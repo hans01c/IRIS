@@ -1,0 +1,43 @@
+# OS / editor
+.DS_Store
+Thumbs.db
+*.swp
+*~
+.vscode/
+
+# Simulation outputs
+*.vcd
+*.fsdb
+*.vpd
+*.wlf
+*.shm/
+*.trn
+*.dsn
+csrc/
+simv
+simv.daidir/
+xcelium.d/
+INCA_libs/
+work/
+transcript
+ucli.key
+*.log
+*.key
+
+# Synthesis / P&R run directories
+syn_out/
+pnr_out/
+alib-52/
+*.svf
+*.cmd.*
+*.history
+command.log
+*.ddc
+*.mr
+*.syn
+*.pvl
+
+# Python
+__pycache__/
+*.pyc
+.venv/
