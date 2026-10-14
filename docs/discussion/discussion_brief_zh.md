@@ -295,4 +295,4 @@ DIMCA 64×16 和 6TP 96×16 共用一套外壳和一个 64 维输入寄存器，
 2. H. Kim, T. Yoo, T. T.-H. Kim, B. Kim, "Colonnade: A Reconfigurable SRAM-Based Digital Bit-Serial Compute-In-Memory Macro for Processing Neural Networks," *IEEE JSSC*, 56(7), 2221–2233, 2021, DOI 10.1109/JSSC.2021.3061508.
 3. I. Shah, K. Sarfraz, M. Chan, "An Efficient 6TP SRAM-Based CIM Macro With Column ADCs for Binarized Neural Networks," *IEEE TCAS-II*, 71(5), 2509–2513, 2024, DOI 10.1109/TCSII.2024.3379330.
 4. C. Yu, T. Yoo, K. T. C. Chai, T. T.-H. Kim, B. Kim, "A 65-nm 8T SRAM Compute-in-Memory Macro With Column ADCs for Processing Neural Networks," *IEEE JSSC*, 57(11), 3466–3476, 2022, DOI 10.1109/JSSC.2022.3162602.
-5. Y.-D. Chih et al., "An 89TOPS/W and 16.3TOPS/mm² All-Digital SRAM-Based Full-Precision Compute-In Memory Macro in 22nm," ISSCC 2021, paper 16.4（仅作架构参考）.
+5. Y.-D. Chih et al., "An 89TOPS/W and 16.3TOPS/mm² All-Digital SRAM-Based Full-Precision Compute-In Memory Macro in 22nm for Machine-Learning Edge Applications," ISSCC 2021, paper 16.4, DOI 10.1109/ISSCC42613.2021.9365766（仅作架构参考）.
