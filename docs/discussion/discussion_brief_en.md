@@ -297,4 +297,4 @@ Questions to prepare for:
 3. I. Shah, K. Sarfraz, M. Chan, "An Efficient 6TP SRAM-Based CIM Macro With Column ADCs for Binarized Neural Networks," *IEEE TCAS-II*, 71(5), 2509–2513, 2024, DOI 10.1109/TCSII.2024.3379330.
 4. C. Yu, T. Yoo, K. T. C. Chai, T. T.-H. Kim, B. Kim, "A 65-nm 8T SRAM Compute-in-Memory Macro With Column ADCs for Processing Neural Networks," *IEEE JSSC*, 57(11), 3466–3476, 2022, DOI 10.1109/JSSC.2022.3162602.
 5. Y.-D. Chih et al., "An 89TOPS/W and 16.3TOPS/mm² All-Digital SRAM-Based Full-Precision Compute-In Memory Macro in 22nm for Machine-Learning Edge Applications," ISSCC 2021, paper 16.4, DOI 10.1109/ISSCC42613.2021.9365766 (architecture reference only).
-6. 6. Y. Ju, Y. Wei, J. Gu, "A 65 nm General-Purpose Compute-in-Memory Processor Supporting Both General Programming and Deep Learning Tasks," *IEEE JSSC*, 60(4), 1500–1511, 2025, DOI 10.1109/JSSC.2024.3453114.
+6. Y. Ju, Y. Wei, J. Gu, "A 65 nm General-Purpose Compute-in-Memory Processor Supporting Both General Programming and Deep Learning Tasks," *IEEE JSSC*, 60(4), 1500–1511, 2025, DOI 10.1109/JSSC.2024.3453114.
