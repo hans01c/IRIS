@@ -1,0 +1,508 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!--HEAD-->
+<title>65nm 安全 CIM 晶片</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="site/style.css">
+<!--/HEAD-->
+</head>
+<body>
+<!--BODY-->
+<!-- 頁面文字：中文寫在標籤裡，英文寫在 data-en；有標記的用 data-en-html。
+     Page text: Chinese inside the tag, English in data-en (or data-en-html when it has markup).
+     各區塊的內容不在這裡，在 blocks/*.js。 Block content lives in blocks/*.js, not here. -->
+<div class="shell">
+<nav class="rail" id="rail" aria-label="Sections">
+  <div class="chip-name" data-en="65nm Secure CIM Chip">65nm 安全 CIM 晶片</div>
+  <div class="seg langseg" id="langSeg" role="group" aria-label="Language">
+    <button type="button" data-l="zh" aria-pressed="true">中文</button>
+    <button type="button" data-l="en" aria-pressed="false">EN</button>
+  </div>
+  <a href="#what" data-en="Overview">在幹嘛</a>
+  <a href="#arch" data-en="Block diagram">架構圖</a>
+  <a href="#blocks" data-en="Block tasks">區塊工作</a>
+  <a href="#ctrl" data-en="Control">控制流程</a>
+  <a href="#timing" data-en="Timing">時序</a>
+  <a href="#improve" data-en="Improvements">改善與實驗</a>
+  <a href="#ext" data-en="Extensions">延伸</a>
+  <a href="#team" data-en="Collaborate">協作方式</a>
+</nav>
+
+<main>
+<div class="errbar" id="loadErr" hidden></div>
+
+<header class="hero" id="top">
+  <span class="eyebrow" id="courseLine">ECE1388 · 65 nm digital CIM</span>
+  <h1 data-en="65nm Secure CIM Chip">65nm 安全 CIM 晶片</h1>
+  <p class="sub" data-en="A small chip for neural-network multiply-accumulate. Weights arrive encrypted; the chip decrypts and checks them before it uses them.">一顆做神經網路乘加的小晶片。權重以密文送進來，晶片自己解密、確認沒被改過，才拿來算。</p>
+  <p class="howto" data-en-html="<b>How to use this page:</b> find your name under <a href=&quot;#blocks&quot;>Block tasks</a>, click your block, and you will see what to do.">
+    <b>怎麼用這一頁：</b>到<a href="#blocks">區塊工作</a>找到自己的名字，點自己的區塊，就會看到要做什麼。</p>
+  <dl class="specs">
+    <div><dt data-en="Process">製程</dt><dd>65 nm CMOS</dd></div>
+    <div><dt data-en="One run">一次運算</dt><dd>X[2][16]·W[16][4]</dd></div>
+    <div><dt data-en="Precision">精度</dt><dd>INT8×INT8→INT32</dd></div>
+    <div><dt data-en="DAMEM (inputs)">DAMEM（輸入）</dt><dd>16×16 · 9T</dd></div>
+    <div><dt data-en="Weight SRAM (+PUF)">權重 SRAM（兼 PUF）</dt><dd>32×16 · 8T</dd></div>
+    <div><dt data-en="DOMEM (results)">DOMEM（結果）</dt><dd>16×16 · 8T</dd></div>
+    <div><dt>CCU</dt><dd data-en="1 · 16-input tree">1 個 · 16 輸入</dd></div>
+    <div><dt data-en="Encryption">加密</dt><dd>Ascon-AEAD128</dd></div>
+    <div><dt data-en="Interface">介面</dt><dd>SPI</dd></div>
+  </dl>
+</header>
+
+<!-- ============ OVERVIEW ============ -->
+<details class="sec" id="what" open>
+  <summary><div class="sec-h"><span class="eyebrow" data-en="What does it do?">它在幹嘛？</span><h2 data-en="Four steps">四個步驟</h2></div><span class="tg"><span class="tg-open" data-en="Hide">收起</span><span class="tg-closed" data-en="Show">展開</span></span></summary>
+  <div class="sec-body">
+    <div class="ribbon">
+      <div><b data-en="1 · once at power-up">1 · 開機一次</b><h4 data-en="Make the key">做出金鑰</h4><p data-en="The weight SRAM acts as a PUF for a moment and produces a 128-bit key.">權重 SRAM 暫時當 PUF，產生 128-bit 金鑰。</p></div>
+      <div><b data-en="2 · per weight batch">2 · 每批權重</b><h4 data-en="Decrypt and check">解密並檢查</h4><p data-en="ASCON decrypts the weights. They can be used only after the check passes.">ASCON 解密權重，檢查通過才能用。</p></div>
+      <div><b data-en="3 · per input">3 · 每筆輸入</b><h4 data-en="Multiply in memory">記憶體內乘加</h4><p data-en="Weights enter DAMEM one bit at a time; the CCU adds and accumulates.">權重一次送一個 bit 進 DAMEM，CCU 加總、累加。</p></div>
+      <div><b data-en="4 · per result">4 · 每個結果</b><h4 data-en="Store and send">存起來並送出</h4><p data-en="Results go to DOMEM, then out through SPI.">結果存進 DOMEM，處理後經 SPI 送出。</p></div>
+    </div>
+    <div class="grid2">
+      <div class="stack">
+        <h3 data-en="The smallest example">最小的例子</h3>
+        <p class="eq">3 × 2 + 4 × 5 = 26</p>
+        <p data-en="3 and 4 are inputs (in DAMEM). 2 and 5 are weights (in the weight SRAM). 26 is the result (in DOMEM). The real chip adds 16 products at a time.">3、4 是輸入（放 DAMEM），2、5 是權重（放權重 SRAM），26 是結果（放 DOMEM）。實際每次是 16 項相乘再相加。</p>
+        <div class="row"><button class="btn" type="button" id="loadTextbook" data-en="Step through it in the CCU block">到 CCU 區塊逐拍看這個例子</button></div>
+      </div>
+      <div class="stack">
+        <h3 data-en="What we protect">保護什麼</h3>
+        <ul class="small">
+          <li data-en="An attacker may read or change the external Flash and the weights on the SPI wires.">攻擊者可以讀或改外部 Flash、SPI 上的權重。</li>
+          <li data-en="Weights stay encrypted outside the chip; tampered weights are never used.">權重在晶片外一直是密文；被改過的權重不會被拿來算。</li>
+          <li data-en="Not covered yet: power or EM side channels, attacks on on-chip SRAM after loading, replay of old valid weights.">這版先不管：功耗與電磁側通道、載入後直接攻擊晶片內部、重放舊的合法權重。</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</details>
+
+<!-- ============ DIAGRAM ============ -->
+<details class="sec" id="arch" open>
+  <summary><div class="sec-h"><span class="eyebrow" data-en="What's inside?">裡面長怎樣？</span><h2 data-en="Block diagram">架構圖</h2><p class="lede" data-en="Click a block to jump to its tasks. Colors show who owns it.">點區塊就跳到它的工作。顏色代表負責人。</p></div><span class="tg"><span class="tg-open" data-en="Hide">收起</span><span class="tg-closed" data-en="Show">展開</span></span></summary>
+  <div class="sec-body">
+    <div class="row" style="justify-content:space-between">
+      <div class="seg" id="flowSeg" role="group" aria-label="Paths">
+        <button type="button" data-f="all" aria-pressed="true" data-en="All">全部</button>
+        <button type="button" data-f="boot" aria-pressed="false" data-en="Power-up">開機</button>
+        <button type="button" data-f="loadw" aria-pressed="false" data-en="Load weights">載入權重</button>
+        <button type="button" data-f="loadx" aria-pressed="false" data-en="Load inputs">載入輸入</button>
+        <button type="button" data-f="mac" aria-pressed="false" data-en="Compute">運算</button>
+        <button type="button" data-f="out" aria-pressed="false" data-en="Output">輸出</button>
+      </div>
+      <label class="chk"><input type="checkbox" id="impToggle" checked> <span data-en="Show improvements">顯示改善項目</span></label>
+    </div>
+    <p class="small muted" id="flowText"></p>
+    <div class="svgwrap"><svg id="archSvg" viewBox="0 0 1000 640" width="1000" style="min-width:860px;width:100%;height:auto" role="img" aria-label="Block diagram"></svg></div>
+    <details class="more">
+      <summary data-en="What changed from the 10/18 sketch">和 10/18 草圖哪裡不同</summary>
+      <div class="scroll"><table class="tbl">
+        <thead><tr><th></th><th data-en="10/18 sketch">10/18 草圖</th><th data-en="This page">本頁</th><th data-en="Effect">影響</th></tr></thead>
+        <tbody>
+          <tr><td>DAMEM</td><td class="mono">32×32</td><td class="mono">16×16</td><td data-en="DOUT lines per cycle: 1,024 → 256">每拍 DOUT 從 1,024 條變 256 條</td></tr>
+          <tr><td>CCU</td><td data-en="4">4 個</td><td data-en="1 + group MUX">1 個＋group MUX</td><td data-en="The two sets take turns">兩組輪流用同一個 CCU</td></tr>
+          <tr><td data-en="Weight SRAM">權重 SRAM</td><td class="mono">64×32</td><td class="mono">32×16</td><td data-en="PUF bits: 2,048 → 512">PUF 位元從 2,048 變 512</td></tr>
+          <tr><td>DOMEM</td><td class="mono">32×32b</td><td class="mono">16×16b</td><td data-en="One INT32 takes two writes">一個 INT32 要寫兩次</td></tr>
+          <tr><td data-en="Cycles">拍數</td><td>21／168</td><td data-en="From the timing model">由時序模型算</td><td data-en="Old numbers no longer apply">舊數字不能沿用</td></tr>
+        </tbody></table></div>
+    </details>
+  </div>
+</details>
+
+<!-- ============ BLOCK TASKS ============ -->
+<details class="sec" id="blocks" open>
+  <summary><div class="sec-h"><span class="eyebrow" data-en="Who builds what">誰做什麼</span><h2 data-en="Block tasks">區塊工作</h2><p class="lede" data-en="Pick a block. Its tasks, layout sketch or code come first; “How it works” is folded away.">選一個區塊。最上面是要做什麼、layout 草圖或要寫的程式；「怎麼運作」先收起來。</p></div><span class="tg"><span class="tg-open" data-en="Hide">收起</span><span class="tg-closed" data-en="Show">展開</span></span></summary>
+  <div class="sec-body">
+    <div class="who" id="whoList"></div>
+    <div class="panel blkp" id="blkPanel" aria-live="polite"></div>
+  </div>
+</details>
+
+<!-- ============ CTRL ============ -->
+<details class="sec" id="ctrl">
+  <summary><div class="sec-h"><span class="eyebrow" data-en="Who does what, and when?">誰在什麼時候做什麼？</span><h2 data-en="Control flow">控制流程</h2><p class="lede" data-en="The main state machine and every signal on the chip.">主控狀態機和整顆晶片的所有訊號。</p></div><span class="tg"><span class="tg-open" data-en="Hide">收起</span><span class="tg-closed" data-en="Show">展開</span></span></summary>
+  <div class="sec-body">
+    <p class="small muted" data-en="Click a state to see what it does.">點一個狀態，看它做什麼。</p>
+    <div class="svgwrap"><svg id="fsmSvg" viewBox="0 0 1000 500" width="1000" style="min-width:860px;width:100%;height:auto" role="img" aria-label="State machine"></svg></div>
+    <div class="panel" id="stDetail" aria-live="polite"></div>
+    <div class="stack">
+      <div class="row" style="justify-content:space-between">
+        <h3 data-en="All signals">所有訊號</h3>
+        <span class="small muted" data-en="Collected from every block file.">從每個區塊檔收集而來。</span>
+      </div>
+      <div class="row">
+        <div class="chips" id="sigChips"></div>
+        <input class="search" id="sigSearch" type="search" placeholder="搜尋訊號" data-en-ph="Search signals" aria-label="Search">
+      </div>
+      <div class="scroll"><table class="tbl" id="sigTbl"></table></div>
+      <p class="small muted" id="sigCount"></p>
+    </div>
+  </div>
+</details>
+
+<!-- ============ TIMING ============ -->
+<details class="sec" id="timing">
+  <summary><div class="sec-h"><span class="eyebrow" data-en="What happens each cycle?">每一拍發生什麼？</span><h2 data-en="Timing">時序</h2><p class="lede" data-en="Cycle-by-cycle schedule, control waveforms, and whole-chip time.">逐拍排程、控制波形、整顆晶片的時間。</p></div><span class="tg"><span class="tg-open" data-en="Hide">收起</span><span class="tg-closed" data-en="Show">展開</span></span></summary>
+  <div class="sec-body">
+    <p class="note small" data-en="All cycle counts here are estimates from adjustable parameters, not circuit results.">這裡的拍數都是可調參數的估算，不是電路結果。</p>
+    <div class="panel stack">
+      <div class="row" style="justify-content:space-between;align-items:flex-start">
+        <div class="ctl"><span data-en="Mode">模式</span>
+          <div class="seg" id="modeSeg" role="group" aria-label="Mode">
+            <button type="button" data-v="base" aria-pressed="true" data-en="Original">原版</button>
+            <button type="button" data-v="reuse" aria-pressed="false" data-en="Weight reuse">權重重用</button>
+            <button type="button" data-v="buf" aria-pressed="false" data-en="Reuse + buffer">重用＋緩衝</button>
+          </div>
+        </div>
+        <div class="ctl"><span data-en="Input sets">輸入組數</span>
+          <div class="seg" id="gnSeg" role="group" aria-label="Input sets">
+            <button type="button" data-v="1" aria-pressed="false">1</button>
+            <button type="button" data-v="2" aria-pressed="true">2</button>
+          </div>
+        </div>
+      </div>
+      <div class="grid4">
+        <div class="ctl"><span><span data-en="Weight SRAM read">權重 SRAM 讀取</span> t_wr = <output id="twrO">1</output></span><input type="range" id="twr" min="1" max="4" value="1"></div>
+        <div class="ctl"><span><span data-en="DAMEM evaluate">DAMEM 評估</span> t_cim = <output id="tcimO">1</output></span><input type="range" id="tcim" min="1" max="3" value="1"></div>
+        <div class="ctl"><span><span data-en="Adder tree">加法樹</span> t_tree = <output id="ttreeO">1</output></span><input type="range" id="ttree" min="1" max="3" value="1"></div>
+        <div class="ctl"><span><span data-en="DOMEM write">DOMEM 寫入</span> t_dw = <output id="tdwO">1</output></span><input type="range" id="tdw" min="1" max="3" value="1"></div>
+        <div class="ctl"><span><span data-en="Weight bits">權重位寬</span> B = <output id="bwO">8</output></span><input type="range" id="bw" min="1" max="8" value="8"></div>
+        <label class="chk"><input type="checkbox" id="fold"> <span data-en="Merge final +C into the last cycle">最後加 C 併進最後一拍</span></label>
+        <label class="chk"><input type="checkbox" id="hold"> <span data-en="DOUT register for set 2">第二組用 DOUT 暫存器</span></label>
+      </div>
+      <p class="small muted" id="paramSrc"></p>
+      <div class="metrics" id="simMetrics"></div>
+      <div class="grid2">
+        <div class="stack"><div class="dl-h" data-en="Total cycles, same settings">同樣設定下的總拍數</div><div id="cmpCycles" class="stack" style="gap:6px"></div></div>
+        <div class="stack"><div class="dl-h" data-en="Weight SRAM reads (main energy difference)">權重 SRAM 讀取次數（能量的主要差別）</div><div id="cmpReads" class="stack" style="gap:6px"></div></div>
+      </div>
+      <p class="note key small" id="simInsight"></p>
+    </div>
+    <div class="stack">
+      <div class="row" style="justify-content:space-between">
+        <h3 data-en="Who is busy each cycle, and the control waveforms">每拍誰在忙、控制波形</h3>
+        <span class="small muted" data-en="One column = one cycle. Hover a box for details. Dashed boxes are set 1.">一格一拍，滑過色塊看細節。虛線框是第二組。</span>
+      </div>
+      <div class="tview"><div class="lab"><svg id="tLab"></svg></div><div class="plot"><svg id="tSvg"></svg></div></div>
+      <details class="more">
+        <summary data-en="Cycle-by-cycle table">逐拍時序表</summary>
+        <div class="cyctbl"><table class="tbl" id="cycTbl"></table></div>
+      </details>
+    </div>
+    <div class="stack">
+      <h3 data-en="Whole-chip time: MAC is a small part">整顆晶片的時間：MAC 只是一小段</h3>
+      <div class="panel stack">
+        <div class="grid4">
+          <div class="ctl"><span>CLK / SCLK</span><select id="spiR"><option value="2">2</option><option value="4" selected>4</option><option value="8">8</option></select></div>
+          <div class="ctl"><span data-en="SPI data lines">SPI 資料線</span><select id="spiL"><option value="1" selected>1</option><option value="4">4 (QSPI)</option></select></div>
+          <div class="ctl"><span data-en="PUF evaluations E">PUF 評估次數 E</span><select id="tmvE"><option>5</option><option selected>7</option><option>9</option><option>15</option></select></div>
+          <div class="ctl"><span data-en="Output format">輸出格式</span><select id="outF"><option value="0" selected>INT32</option><option value="1">INT8</option></select></div>
+        </div>
+        <details>
+          <summary class="small" data-en="More assumptions">更多假設</summary>
+          <div class="grid4" style="margin-top:10px">
+            <div class="ctl"><span data-en="Error fix + KDF cycles">錯誤修正＋KDF 拍數</span><input type="number" id="eccK" value="800" min="0" step="100"></div>
+            <div class="ctl"><span data-en="Helper data bits">helper data 位元數</span><input type="number" id="hlpB" value="512" min="0" step="64"></div>
+            <div class="ctl"><span data-en="ASCON cycles per round">ASCON 每輪拍數</span><select id="cpr"><option value="1" selected>1</option><option value="2">2</option><option value="4">4</option></select></div>
+          </div>
+        </details>
+        <div class="pkey" id="phKey"></div>
+        <div class="pbars" id="phBars"></div>
+      </div>
+      <div class="grid2">
+        <div class="panel stack">
+          <h4 data-en="Average cycles per inference after N reuses">權重用了 N 次後，平均每次的拍數</h4>
+          <div class="scroll"><svg id="amortSvg" viewBox="0 0 460 260" width="460" style="max-width:100%;height:auto;display:block"></svg></div>
+          <p class="small muted" id="amortText"></p>
+        </div>
+        <div class="panel stack">
+          <h4 data-en="One input or two at a time">一次一筆，還是兩筆一起</h4>
+          <div class="ctl"><span><span data-en="Second input arrives late by">第二筆晚到</span> <output id="tarrO">0</output></span><input type="range" id="tarr" min="0" max="6000" step="100" value="0"></div>
+          <div class="scroll"><table class="tbl small" id="batchTbl"></table></div>
+          <p class="small muted" data-en="Batching makes the first input wait for the second. That wait counts toward its latency.">兩筆一起算時，第一筆要等第二筆到，這段等待要算進它的延遲。</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</details>
+
+<!-- ============ IMPROVE ============ -->
+<details class="sec" id="improve">
+  <summary><div class="sec-h"><span class="eyebrow" data-en="How to make it better, and how to prove it">怎麼變好，怎麼證明</span><h2 data-en="Improvements and experiments">改善與實驗</h2><p class="lede" data-en="Four small changes and three experiments.">四項小改動、三個實驗。</p></div><span class="tg"><span class="tg-open" data-en="Hide">收起</span><span class="tg-closed" data-en="Show">展開</span></span></summary>
+  <div class="sec-body">
+    <div class="panel stack">
+      <span class="dl-h" data-en="Research question">研究問題</span>
+      <p class="rq" id="rqText"></p>
+    </div>
+    <div class="grid2" id="impCards"></div>
+    <h3 data-en="Three experiments">三個實驗</h3>
+    <div class="grid3" id="expCards"></div>
+    <p class="note small" data-en="With one SPI line at CLK/SCLK = 4, I/O takes most of the time and MAC only a few percent. Report core time and whole-chip time separately. To speed up the whole chip, start with I/O width.">在單線 SPI、CLK/SCLK = 4 的假設下，I/O 佔大部分時間，MAC 只有幾個百分比。所以核心時間和整體時間要分開報；想讓整體變快，先從 I/O 寬度下手。</p>
+  </div>
+</details>
+
+<!-- ============ EXT ============ -->
+<details class="sec" id="ext">
+  <summary><div class="sec-h"><span class="eyebrow" data-en="What else could we add?">還能加什麼？</span><h2 data-en="Extensions">延伸</h2><p class="lede" data-en="Ideas sorted by when to do them.">依時機排好的點子。</p></div><span class="tg"><span class="tg-open" data-en="Hide">收起</span><span class="tg-closed" data-en="Show">展開</span></span></summary>
+  <div class="sec-body">
+    <div class="chips" id="extChips"></div>
+    <div class="scroll"><table class="tbl" id="extTbl"></table></div>
+  </div>
+</details>
+
+<!-- ============ TEAM ============ -->
+<details class="sec" id="team" open>
+  <summary><div class="sec-h"><span class="eyebrow" data-en="Edit together">一起編輯</span><h2 data-en="How we collaborate">協作方式</h2><p class="lede" data-en="This page lives in the team repo. Edit your block file and push; no pull requests.">這個頁面放在組裡的 repo。改自己的區塊檔、push 就好，不用 PR。</p></div><span class="tg"><span class="tg-open" data-en="Hide">收起</span><span class="tg-closed" data-en="Show">展開</span></span></summary>
+  <div class="sec-body">
+    <dl class="specs" style="grid-template-columns:repeat(auto-fill,minmax(260px,1fr))">
+      <div><dt data-en="Repo">Repo</dt><dd class="cfg-repo"></dd></div>
+      <div><dt data-en="Folder">資料夾</dt><dd class="cfg-path"></dd></div>
+      <div><dt data-en="Shared link (after Pages is on)">共用網址（開了 Pages 之後）</dt><dd><a class="cfg-pages" target="_blank" rel="noopener"></a></dd></div>
+    </dl>
+    <div class="grid2">
+      <div class="stack">
+        <h3 data-en="How to open the page">怎麼看這個頁面</h3>
+        <ul class="small">
+          <li data-en-html="<b>On your computer:</b> after <code>git pull</code>, double-click <code>index.html</code> in this folder. No server needed."><b>在自己電腦：</b><code>git pull</code> 之後，雙擊這個資料夾裡的 <code>index.html</code>，不需要伺服器。</li>
+          <li data-en-html="<b>One link for everyone:</b> turn on GitHub Pages once (below). The site then updates by itself after every push."><b>大家用同一個網址：</b>照下面開一次 GitHub Pages，之後每次 push 都會自動更新。</li>
+        </ul>
+        <h3 data-en="Turn on GitHub Pages (once, by a repo admin)">開啟 GitHub Pages（只做一次，要 repo 管理員）</h3>
+        <ol class="steps">
+          <li data-en-html="Check <b>Settings → Pages</b> first. If the repo already publishes something there, agree with the team before changing it.">先看 <b>Settings → Pages</b>。如果 repo 已經在用 Pages，先和大家確認再改。</li>
+          <li data-en-html="Copy <code>tools/guide-pages.yml</code> to <code>.github/workflows/guide-pages.yml</code> at the repo root, then commit and push.">把 <code>tools/guide-pages.yml</code> 複製到 repo 根目錄的 <code>.github/workflows/guide-pages.yml</code>，commit 並 push。</li>
+          <li data-en-html="<b>Settings → Pages</b> → under “Build and deployment”, set Source to <b>GitHub Actions</b>."><b>Settings → Pages</b> → 「Build and deployment」的 Source 選 <b>GitHub Actions</b>。</li>
+          <li data-en-html="Open the <b>Actions</b> tab → <b>guide-pages</b> → <b>Run workflow</b>. After about a minute the address appears on the Pages screen.">到 <b>Actions</b> 分頁 → <b>guide-pages</b> → <b>Run workflow</b>。約一分鐘後，網址會出現在 Pages 頁面上。</li>
+        </ol>
+        <p class="note small" data-en="Only this folder is published, not the RTL or the rest of docs. The site is public: anyone with the link can see it. Pages on a private repo needs a paid plan for the repo owner (GitHub Pro, Team, or Enterprise).">只會公開這個資料夾，RTL 和 docs 的其他東西不會上去。網站是公開的，知道網址的人都看得到。私人 repo 要開 Pages，repo 擁有者需要付費方案（GitHub Pro、Team 或 Enterprise）。</p>
+      </div>
+      <div class="stack">
+        <h3 data-en="How to update (no pull requests)">怎麼更新（不用 PR）</h3>
+        <ol class="steps">
+          <li data-en-html="In your block, click <b>Edit on GitHub</b>."><b>在 GitHub 編輯：</b>在自己的區塊按「在 GitHub 編輯」。</li>
+          <li data-en-html="Change the text. Finished a task? Change its <code>done: false</code> to <code>done: true</code>. Update <code>stage</code> and <code>updated</code> too.">改內容。做完一項工作，就把它的 <code>done: false</code> 改成 <code>done: true</code>；順便改 <code>stage</code> 和 <code>updated</code>。</li>
+          <li data-en-html="Click <b>Commit changes…</b> → keep <b>Commit directly to the main branch</b> → <b>Commit changes</b>.">按 <b>Commit changes…</b> → 選 <b>Commit directly to the main branch</b> → <b>Commit changes</b>。</li>
+          <li data-en-html="With Pages on, the shared link updates about a minute later. If not, force-refresh: <b>Ctrl+Shift+R</b> (Windows) or <b>Cmd+Shift+R</b> (Mac).">開了 Pages 的話，大約一分鐘後共用網址就是新版。沒變的話強制重新整理：<b>Ctrl+Shift+R</b>（Windows）或 <b>Cmd+Shift+R</b>（Mac）。</li>
+        </ol>
+        <p class="small" data-en-html="Prefer git? From the repo root: <code>git pull</code>, edit, then <code>git add -A</code>, <code>git commit -m &quot;…&quot;</code>, <code>git push</code>.">習慣用 git：在 repo 根目錄 <code>git pull</code>，改完 <code>git add -A</code>、<code>git commit -m "…"</code>、<code>git push</code>。</p>
+        <ul class="small">
+          <li data-en="Edit only your own block files and you will almost never collide with anyone.">只改自己的區塊檔，就幾乎不會和別人撞到。</li>
+          <li data-en="If a file breaks, a red box at the top of the page names it. Open that file’s History on GitHub to see or restore an older version.">檔案改壞了，頁面最上面會出現紅框寫出是哪個檔案。到 GitHub 上那個檔案的 History，可以看舊版、也可以還原。</li>
+          <li data-en-html="Optional: run <code>node tools/check.js</code> in this folder before pushing to catch typos.">想先檢查：push 前在這個資料夾執行 <code>node tools/check.js</code> 找錯字（選用）。</li>
+        </ul>
+        <details class="more">
+          <summary data-en="Which file is what">哪個檔案是什麼</summary>
+<pre class="code">blocks/&lt;id&gt;.js          <span data-en="one file per block (edit yours)">每個區塊一個檔案（改自己的）</span>
+blocks/_template.js     <span data-en="template for a new block">新區塊範本</span>
+content/config.js       <span data-en="team, repo, block list">成員、repo、區塊清單</span>
+content/fsm.js          <span data-en="state machine">狀態機</span>
+content/improve.js      <span data-en="improvements, experiments">改善與實驗</span>
+content/extensions.js   <span data-en="extensions">延伸</span>
+index.html, site/       <span data-en="page code (rarely changes)">頁面程式（很少改）</span>
+tools/check.js          <span data-en="checks every file">檢查所有檔案</span>
+tools/build.js          <span data-en="single-file build">打包成單一檔案</span>
+tools/guide-pages.yml   <span data-en="Pages workflow (copy to .github/workflows/)">Pages 設定（複製到 .github/workflows/）</span></pre>
+        </details>
+      </div>
+    </div>
+  </div>
+</details>
+
+<footer>
+  <ol>
+    <li><a href="https://doi.org/10.1109/JSSC.2024.3453114" target="_blank" rel="noopener">A 65 nm General-Purpose Compute-in-Memory Processor…</a> (JSSC 2024) — <span data-en="DAMEM, CCU and DOMEM path">參考 DAMEM、CCU、DOMEM 的路徑</span></li>
+    <li><a href="https://doi.org/10.1109/JSSC.2025.3534753" target="_blank" rel="noopener">Digital In-Memory Compute … With Input and Model Security</a> (JSSC 2025) — <span data-en="ASCON and feedback-cut SRAM-PUF">參考 ASCON 與 feedback-cut SRAM-PUF</span></li>
+    <li><a href="https://csrc.nist.gov/pubs/sp/800/232/final" target="_blank" rel="noopener">NIST SP 800-232</a> — Ascon-AEAD128</li>
+  </ol>
+  <span data-en="Area, clock speed and energy are not verified yet.">面積、頻率與能量都還沒驗證。</span>
+</footer>
+</main>
+</div>
+
+<!-- 互動元件：在區塊的「怎麼運作」裡顯示 ｜ Widgets shown inside a block's "How it works" -->
+<div id="widgetHome" hidden>
+
+  <div class="widget stack" id="w-ccu-math">
+    <div class="grid3">
+      <div class="card idea"><b>1</b><h4 data-en="One weight bit at a time">一次一個權重 bit</h4><p class="small" data-en="An INT8 weight is split into 8 bits, one per cycle. So one result takes 8 cycles.">INT8 權重拆成 8 個 bit，一拍算一個，所以 8 拍得到一個結果。</p></div>
+      <div class="card idea"><b>2</b><h4 data-en="DAMEM gives NAND">DAMEM 給的是 NAND</h4><p class="small" data-en="NAND is AND inverted. The CCU adds the NAND values directly, flips the add/subtract sign, and adds one constant C at the end.">NAND 是 AND 反過來。CCU 直接加 NAND 的值，把加減號反過來，最後加一個常數 C，答案就對了。</p></div>
+      <div class="card idea"><b>3</b><h4 data-en="Start from the top bit">從最高位開始</h4><p class="small" data-en="Go from bit 7 down to bit 0. Each cycle the accumulator doubles (shift left by one) and then adds or subtracts.">從 bit 7 算到 bit 0。累加器每拍乘 2（左移一位），再加或減。</p></div>
+    </div>
+    <details class="more">
+      <summary data-en="Show the math">看公式</summary>
+      <div class="grid2">
+        <div class="stack">
+          <p class="eq">y = Σ<sub>i</sub> x<sub>i</sub>·w<sub>i</sub> = Σ<sub>b</sub> c<sub>b</sub>·P<sub>b</sub></p>
+          <p class="small" data-en-html="P<sub>b</sub> is the sum of the inputs whose weight bit b is 1. c<sub>b</sub> = 2<sup>b</sup>, and the top bit of a signed weight is −128.">P<sub>b</sub> 是「權重第 b 個 bit 為 1 的輸入」加總。c<sub>b</sub> = 2<sup>b</sup>，有號權重的最高位是 −128。</p>
+          <p class="eq">d<sub>i</sub> = NOT(x<sub>i</sub> AND w<sub>i</sub>[b])　⇒　P<sub>b</sub> = −S<sub>b</sub> − 16</p>
+          <p class="small" data-en-html="So <b>y = −Σ c<sub>b</sub>·S<sub>b</sub> + C</b>, where S<sub>b</sub> is the sum of the 16 NAND words.">所以 <b>y = −Σ c<sub>b</sub>·S<sub>b</sub> + C</b>，S<sub>b</sub> 是 16 個 NAND word 的和。</p>
+        </div>
+        <div class="stack">
+          <div class="scroll"><table class="tbl small">
+            <thead><tr><th data-en="Input">輸入</th><th data-en="Weight">權重</th><th class="num">C</th></tr></thead>
+            <tbody>
+              <tr><td data-en="signed">有號</td><td data-en="signed">有號</td><td class="num">+16</td></tr>
+              <tr><td data-en="signed">有號</td><td data-en="unsigned">無號</td><td class="num">−4,080</td></tr>
+              <tr><td data-en="unsigned">無號</td><td data-en="signed">有號</td><td class="num">−4,080</td></tr>
+              <tr><td data-en="unsigned">無號</td><td data-en="unsigned">無號</td><td class="num">1,040,400</td></tr>
+            </tbody></table></div>
+          <p class="small muted" data-en="Checked against software with random cases in each mode; all match.">四種模式都用隨機數對過軟體答案，全部相同。</p>
+        </div>
+      </div>
+    </details>
+  </div>
+
+  <div class="widget panel stack" id="w-stepper">
+    <div class="row" style="justify-content:space-between">
+      <h4 data-en="Step-by-step simulator">逐拍模擬器</h4>
+      <div class="row">
+        <button class="btn" type="button" id="randBtn" data-en="Random INT8">隨機 INT8</button>
+        <button class="btn" type="button" id="tbBtn" data-en="3·2 + 4·5 example">3·2 + 4·5 例子</button>
+        <button class="btn" type="button" id="copyTv" data-en="Copy test vector">複製測試向量</button>
+      </div>
+    </div>
+    <div class="row">
+      <div class="ctl"><span data-en="Output j">輸出 j</span><div class="seg" id="jSeg"></div></div>
+      <div class="ctl"><span data-en="Input set g">輸入組 g</span><div class="seg" id="gSeg"></div></div>
+      <label class="chk"><input type="checkbox" id="xSgn" checked> <span data-en="signed inputs">輸入有號</span></label>
+      <label class="chk"><input type="checkbox" id="wSgn" checked> <span data-en="signed weights">權重有號</span></label>
+    </div>
+    <div class="row">
+      <button class="btn" type="button" id="stPrev" data-en="◀ Back">◀ 上一拍</button>
+      <button class="btn primary" type="button" id="stNext" data-en="Next ▶">下一拍 ▶</button>
+      <button class="btn" type="button" id="stPlay" data-en="Play">自動播放</button>
+      <div class="stepchips" id="stChips"></div>
+    </div>
+    <p id="stExplain"></p>
+    <div class="grid2" style="align-items:start">
+      <div class="stack">
+        <div class="dl-h" data-en="DAMEM: weight lines, stored bits, NAND output">DAMEM：權重線、存的 bit、NAND 輸出</div>
+        <div class="scroll"><table class="bt" id="bitTbl"></table></div>
+        <p class="small muted" data-en="Gold: weight lines that are 1. Blue: stored input bits. Orange: NAND = 0 (that is, AND = 1).">金色：這拍為 1 的權重線。藍底：存著的輸入 bit。橘色：NAND 為 0（也就是 AND 為 1）。</p>
+      </div>
+      <div class="stack">
+        <div class="dl-h" data-en="Adder tree (16 → 1)">加法樹（16 → 1）</div>
+        <div class="scroll"><svg id="treeSvg" viewBox="0 0 430 300" width="430" style="max-width:100%;height:auto;display:block"></svg></div>
+        <div class="dl-h" data-en="Accumulator">累加器</div>
+        <div class="scroll"><table class="tbl trace" id="traceTbl"></table></div>
+        <p class="eq" id="finalEq"></p>
+      </div>
+    </div>
+    <details>
+      <summary class="small" data-en="Edit inputs X[2][16] and weights W[16][4]">編輯輸入 X[2][16] 與權重 W[16][4]</summary>
+      <div class="stack" style="margin-top:12px">
+        <div class="scroll"><table class="tbl" id="xEdit"></table></div>
+        <div class="scroll"><table class="tbl" id="wEdit"></table></div>
+      </div>
+    </details>
+    <div class="stack">
+      <div class="dl-h" data-en="All 8 results (click one to switch j, g)">全部 8 個結果（點一格切換 j、g）</div>
+      <div class="scroll"><table class="tbl ytbl" id="yTbl"></table></div>
+    </div>
+  </div>
+
+  <div class="widget stack" id="w-bitmap-damem"></div>
+  <div class="widget stack" id="w-bitmap-ws"></div>
+  <div class="widget stack" id="w-bitmap-domem"></div>
+
+  <div class="widget stack" id="w-cell-9t">
+    <div class="dl-h" data-en="9T cell (function only)">9T cell（只表示功能）</div>
+    <div class="scroll"><svg viewBox="0 0 440 230" width="440" style="max-width:100%;height:auto;display:block" role="img" aria-label="9T cell">
+      <rect x="30" y="52" width="232" height="128" rx="8" class="region"/>
+      <rect x="282" y="86" width="132" height="94" rx="8" class="region"/>
+      <text x="112" y="172" class="t-mut" font-size="11">6T</text>
+      <text x="290" y="104" class="t-mut" font-size="11">3T NAND</text>
+      <line x1="20" y1="30" x2="276" y2="30" stroke="var(--ink)" stroke-width="1.4"/><text x="22" y="22" class="t-ink t-mono" font-size="11">WL</text>
+      <line x1="48" y1="40" x2="48" y2="214" stroke="var(--ink)" stroke-width="1.4"/><text x="38" y="226" class="t-ink t-mono" font-size="11">BL</text>
+      <line x1="244" y1="40" x2="244" y2="214" stroke="var(--ink)" stroke-width="1.4"/><text x="232" y="226" class="t-ink t-mono" font-size="11">BLB</text>
+      <rect x="60" y="112" width="26" height="22" rx="3" fill="var(--surface-2)" stroke="var(--ink)"/>
+      <line x1="73" y1="30" x2="73" y2="112" stroke="var(--ink)"/><line x1="48" y1="123" x2="60" y2="123" stroke="var(--ink)"/><line x1="86" y1="123" x2="104" y2="123" stroke="var(--ink)"/>
+      <rect x="206" y="112" width="26" height="22" rx="3" fill="var(--surface-2)" stroke="var(--ink)"/>
+      <line x1="219" y1="30" x2="219" y2="112" stroke="var(--ink)"/><line x1="232" y1="123" x2="244" y2="123" stroke="var(--ink)"/><line x1="188" y1="123" x2="206" y2="123" stroke="var(--ink)"/>
+      <path d="M128 92 L128 116 L150 104 Z" fill="none" stroke="var(--ink)" stroke-width="1.3"/><circle cx="153" cy="104" r="3" fill="var(--surface)" stroke="var(--ink)"/>
+      <path d="M166 130 L166 154 L144 142 Z" fill="none" stroke="var(--ink)" stroke-width="1.3"/><circle cx="141" cy="142" r="3" fill="var(--surface)" stroke="var(--ink)"/>
+      <polyline points="104,123 104,104 128,104" fill="none" stroke="var(--ink)"/><polyline points="156,104 188,104 188,142 166,142" fill="none" stroke="var(--ink)"/>
+      <polyline points="138,142 104,142 104,123" fill="none" stroke="var(--ink)"/>
+      <circle cx="104" cy="123" r="3" fill="var(--ink)"/><text x="94" y="96" class="t-ink t-mono" font-size="11">Q</text>
+      <circle cx="188" cy="123" r="3" fill="var(--ink)"/><text x="192" y="96" class="t-ink t-mono" font-size="11">QB</text>
+      <polyline points="104,142 104,196 300,196 300,150 316,150" fill="none" stroke="var(--accent)" stroke-width="1.6"/>
+      <line x1="268" y1="128" x2="316" y2="128" stroke="var(--alex)" stroke-width="2"/><text x="268" y="122" class="t-mono" fill="var(--alex)" font-size="10.5">wl_w[i]</text>
+      <path d="M316 118 L340 118 A21 21 0 0 1 340 160 L316 160 Z" fill="var(--irene-bg)" stroke="var(--irene)" stroke-width="1.4"/><circle cx="364" cy="139" r="3.5" fill="var(--surface)" stroke="var(--irene)"/>
+      <line x1="368" y1="139" x2="410" y2="139" stroke="var(--irene)" stroke-width="1.6"/><text x="372" y="132" class="t-mono" fill="var(--irene)" font-size="11">DOUT</text>
+    </svg></div>
+    <p class="small" data-en="The 6T part stores an input bit like a normal SRAM. The 3T part outputs Q NAND wl_w[i] straight to DOUT.">6T 照一般 SRAM 存一個輸入 bit；3T 把 Q 和權重線 wl_w[i] 做 NAND，直接從 DOUT 出去。</p>
+  </div>
+
+  <div class="widget stack" id="w-cell-fbc">
+    <div class="dl-h" data-en="8T feedback-cut cell (function only)">8T feedback-cut cell（只表示功能）</div>
+    <div class="scroll"><svg viewBox="0 0 440 200" width="440" style="max-width:100%;height:auto;display:block" role="img" aria-label="Feedback-cut cell">
+      <line x1="20" y1="24" x2="420" y2="24" stroke="var(--ink)" stroke-width="1.4"/><text x="22" y="16" class="t-ink t-mono" font-size="11">WL</text>
+      <line x1="48" y1="34" x2="48" y2="190" stroke="var(--ink)" stroke-width="1.4"/>
+      <line x1="392" y1="34" x2="392" y2="190" stroke="var(--ink)" stroke-width="1.4"/>
+      <rect x="62" y="92" width="26" height="22" rx="3" fill="var(--surface-2)" stroke="var(--ink)"/><line x1="75" y1="24" x2="75" y2="92" stroke="var(--ink)"/><line x1="48" y1="103" x2="62" y2="103" stroke="var(--ink)"/><line x1="88" y1="103" x2="130" y2="103" stroke="var(--ink)"/>
+      <rect x="352" y="92" width="26" height="22" rx="3" fill="var(--surface-2)" stroke="var(--ink)"/><line x1="365" y1="24" x2="365" y2="92" stroke="var(--ink)"/><line x1="378" y1="103" x2="392" y2="103" stroke="var(--ink)"/><line x1="310" y1="103" x2="352" y2="103" stroke="var(--ink)"/>
+      <path d="M196 64 L196 94 L224 79 Z" fill="none" stroke="var(--ink)" stroke-width="1.3"/><circle cx="227" cy="79" r="3" fill="var(--surface)" stroke="var(--ink)"/>
+      <polyline points="130,103 130,79 196,79" fill="none" stroke="var(--ink)"/><polyline points="230,79 310,79 310,103" fill="none" stroke="var(--ink)"/>
+      <path d="M244 130 L244 160 L216 145 Z" fill="none" stroke="var(--ink)" stroke-width="1.3"/><circle cx="213" cy="145" r="3" fill="var(--surface)" stroke="var(--ink)"/>
+      <polyline points="310,103 310,145 244,145" fill="none" stroke="var(--ink)"/><line x1="210" y1="145" x2="176" y2="145" stroke="var(--ink)"/>
+      <line x1="176" y1="145" x2="152" y2="132" stroke="var(--accent)" stroke-width="2"/><circle cx="176" cy="145" r="2.5" fill="var(--accent)"/><circle cx="150" cy="145" r="2.5" fill="var(--accent)"/>
+      <polyline points="150,145 130,145 130,103" fill="none" stroke="var(--ink)"/>
+      <text x="140" y="176" class="t-acc t-mono" font-size="11">FBC</text>
+      <circle cx="130" cy="103" r="3" fill="var(--ink)"/><text x="112" y="94" class="t-ink t-mono" font-size="11">Q</text>
+      <circle cx="310" cy="103" r="3" fill="var(--ink)"/><text x="316" y="94" class="t-ink t-mono" font-size="11">QB</text>
+    </svg></div>
+    <p class="small" data-en="Open the FBC switch, then close it. Like a fresh power-up, transistor mismatch decides whether the cell lands on 0 or 1: that is the PUF bit. With the switch closed it is a normal SRAM.">把 FBC 開關打開再接回，cell 就像重新上電，由電晶體的不匹配決定落到 0 或 1，這就是 PUF 位元。開關接著時，它就是一般 SRAM。</p>
+  </div>
+
+  <div class="widget panel stack" id="w-puf-est">
+    <h4 data-en="Enough PUF bits for a 128-bit key?">PUF 位元夠做 128-bit 金鑰嗎？</h4>
+    <p class="small muted" data-en="Rough rule: usable key bits ≈ cells × (1 − masked share) × code rate. Use it for the order of magnitude only.">粗估：可用位元 ≈ cell 數 ×（1 − 遮掉的比例）× 錯誤修正碼率。只用來看數量級。</p>
+    <div class="grid4">
+      <div class="ctl"><span data-en="Cells">cell 數</span><select id="pufN"><option value="512" selected>512 (32×16)</option><option value="1024">1,024 (64×16)</option><option value="2048">2,048 (64×32)</option></select></div>
+      <div class="ctl"><span><span data-en="Masked share">遮掉的比例</span> <output id="pufMo">15%</output></span><input type="range" id="pufM" min="0" max="40" value="15"></div>
+      <div class="ctl"><span><span data-en="Code rate">碼率</span> <output id="pufRo">0.20</output></span><input type="range" id="pufR" min="5" max="60" value="20"></div>
+      <div class="ctl"><span data-en="Result">結果</span><output id="pufOut" style="font-size:15px"></output></div>
+    </div>
+  </div>
+
+  <div class="widget stack" id="w-spi-regs">
+    <div class="dl-h" data-en="Registers (proposal)">設定暫存器（建議）</div>
+    <div class="scroll"><table class="tbl small">
+      <thead><tr><th data-en="Addr">位址</th><th data-en="Name">名稱</th><th data-en="Access">存取</th><th data-en="Fields">欄位</th></tr></thead>
+      <tbody>
+        <tr><td class="mono">0x00</td><td>CTRL</td><td>W</td><td class="mono">[0] boot [1] load_w [2] load_x [3] run [4] clr_err [5] soft_rst</td></tr>
+        <tr><td class="mono">0x01</td><td>STATUS</td><td>R</td><td class="mono">[0] key_valid [1] weight_valid [2] auth_error [3] key_error [4] busy [5] done [10:8] phase</td></tr>
+        <tr><td class="mono">0x02</td><td>CFG</td><td>RW</td><td class="mono">[0] x_signed [1] w_signed [5:2] w_bits [6] two_sets [7] reuse [8] relu_en [9] out_int8 [10] fold_fin</td></tr>
+        <tr><td class="mono">0x03</td><td>QUANT</td><td>RW</td><td class="mono">[15:0] rq_mult [20:16] rq_shift</td></tr>
+        <tr><td class="mono">0x04</td><td>TILE</td><td>RW</td><td class="mono">[7:0] layer_id [15:8] tile_id [31:16] length</td></tr>
+        <tr><td class="mono">0x05–0x08</td><td>NONCE</td><td>W</td><td data-en="128-bit nonce, write-only">128-bit nonce，只能寫</td></tr>
+        <tr><td class="mono">0x09–0x0C</td><td>TAG</td><td>W</td><td data-en="128-bit tag, write-only">128-bit 標籤，只能寫</td></tr>
+        <tr><td class="mono">0x0D</td><td>TRIM</td><td>RW</td><td class="mono">[8:0] pg_trim</td></tr>
+        <tr><td class="mono">0x10–0x15</td><td>PERF</td><td>R</td><td class="mono">cyc_puf, cyc_load_w, cyc_load_x, cyc_mac, cyc_wb, cyc_out</td></tr>
+      </tbody></table></div>
+    <p class="small muted" data-en="Deliberately missing: the key, raw PUF values, and any read address for the weight SRAM.">刻意沒有的暫存器：金鑰、PUF 原始值、權重 SRAM 的讀出位址。</p>
+  </div>
+
+  <div class="widget row" id="w-link-ctrl"><button class="btn" type="button" data-open="#ctrl" data-en="Open the state machine (Control flow)">打開狀態機（控制流程）</button></div>
+  <div class="widget row" id="w-link-timing"><button class="btn" type="button" data-open="#timing" data-en="Open the waveforms (Timing)">打開波形（時序）</button></div>
+</div>
+<!--/BODY-->
+<!--SCRIPTS-->
+<script src="site/registry.js"></script>
+<script src="site/model.js"></script>
+<script src="content/config.js"></script>
+<script src="content/fsm.js"></script>
+<script src="content/improve.js"></script>
+<script src="content/extensions.js"></script>
+<!--BLOCKS-->
+<script src="site/app.js"></script>
+<!--/SCRIPTS-->
+</body>
+</html>
