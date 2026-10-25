@@ -106,7 +106,7 @@ The complete state encoding is in the linked table. Codes0…24 fit5bits; export
 |FINISH|One job_done pulse;last counted job cycle|ReturnIDLE;CSR retains DONE,counters and settings|
 |FAULT|No new memory requests,MAC updates or publication|OnlyRST_N returns toIDLE;reload required|
 
-The last mac_fire updates the accumulator at edgeE. The controller entersLO_WREQ afterE,so the earliest low-word request is accepted atE+1 and sees the updated sum. Do not sample/write the old accumulator on its last arithmetic edge. Hold it throughout both word writes and their responses.
+The last mac_fire updates the accumulator at edgeE. The controller entersLO_WREQ afterE,so the earliest low-word request is accepted atE+1 and sees the updated sum. Do not sample/write the old accumulator on its last arithmetic edge. Hold it throughout both word writes and their responses. [Block11](11-ccu.md) now defines the user-confirmed synthesizedCCU:oneACC32,combinational16-bit popcount/shift/add-sub,64 accepted updates per dot. mac_en is the MAC_WAIT state permission;ready=run&&mac_en&&!acc_clear,independent of valid. No CCUfinish/valid register orold-sum seed path is needed in the16-only MVP;the controller owns final-result timing.
 
 At ordinary read/write response errors,the error transition overrides success/index advance. Never issue dot_commit for a partially completed pair.
 
