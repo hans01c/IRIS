@@ -17,9 +17,9 @@ For each block: purpose → source-established ports → unresolved choices → 
 |7|Synthesized CIM Interface|[Hardware v1 defined](07-cim-interface.md);one pending command;shared16-bit data/16-bit low word;47 stored bits;custom timing/RTL unverified|
 |8|WL Drivers & Pulse Generator / memory periphery|[Hardware v1 defined](08-memory-periphery.md);clock-counted-first confirmed;registered phase strobes/weight andreturn capture;cell timing/counts unverified|
 |9|Weight SRAM|[Hardware v1 defined](09-weight-sram.md);32×16 and8T feedback-cut normal mode confirmed;actual transistor schematic/sense/timing unverified|
-|10|DAMEM16×16|Not reviewed;per-cell output grouping/polarity unresolved|
-|11|CCU×1|Not reviewed;arithmetic schedule/precision unresolved|
-|12|DOMEM16×16|Not reviewed;8T topology/ports unresolved|
+|10|DAMEM16×16|[Hardware v1 defined](10-damem.md);independent256 DOUTs,one16:1 selector per row,normalized16-bit product path to existing capture;actual9T circuit/restoration/routing/timing unverified|
+|11|CCU×1|[Hardware v1 defined](11-ccu.md);synthesized Verilog confirmed;16-bit popcount/significance/add-sub/oneACC32;64 updates per dot;held paired writeback;RTL/timing unverified|
+|12|DOMEM16×16|[Hardware v1 proposed](12-domem.md);paper8T A-write/B-read cell choice still open;shareddecode,gatedwordlines,paired32-bit write/read andexistingcapture defined;electrical/RTL/timing unverified|
 |13|Final-only bias/ReLU/requantization|Not reviewed|
 |14|Output register ping-pong buffer|Not reviewed|
 |15|Original pads,CLK,RST_N,power,TEST/SCAN,DONE/IRQ|Dedicated connection/implementation review;signals already appear on each applicable block|

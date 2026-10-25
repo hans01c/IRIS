@@ -94,7 +94,7 @@ Block08 makes the detection limit explicit:the MVP has no analog write-success d
 
 The weight16 latch/buffer already belongs to the selected Weight SRAM/periphery path and drives DAMEM directly as in the original proposal. It must retain the selected plane across eight p operations. CI's DATA_REG is reused for products and therefore is **not** that persistent weight-plane latch. Weight-plane validity/reset/overwrite checks belong in the periphery/memory review.
 
-For COMPUTE,m_rdata16 is the selected column's16 logical products,with agreed NAND polarity restoration. Selection from per-cell outputs must occur within existing DAMEM/CCU/periphery boundaries;raw outputs must not be shorted together. This interface contract does not settle the cell transistor topology,output load,selection placement or physical valid window. Existing sense/latch circuits must provide the defined capture window;CI then isolates consumer backpressure from those raw nodes.
+For COMPUTE,m_rdata16 is the selected column's16 logical products. [Block10](10-damem.md) defines per-row16:1 selection andNAND-to-product normalization inside DAMEM's existing edge/localperiphery;256 cell outputs remain independent until selection. B08 RET_HOLD captures normalized16 before cleanup,thenCI captures heldsafecompletion. Actual9T transistor connections,restoration/output loading andphysicalvalidwindow remain unverified. CI isolates consumer backpressure from raw nodes;no extra standalone capture/bridge or256-bitregister is added.
 
 ## 5. FSM and handshake equations
 
@@ -147,7 +147,7 @@ mac_fire = ccu_prod_valid && ccu_prod_ready;
 
 Success response acceptance and mac_fire must be the same edge. p/q stay unchanged until that edge and supply the CCU shift/sign metadata;no duplicate p/q registers are added to CI. On error,acknowledge the response without product-valid or arithmetic. Other memory WAIT states consume status-only responses normally.
 
-The original controller→CI→CCU control path remains: forward acc_clear/mac_en/ccu_sub with reset/test/HALT masking. acc_clear is allowed in controller DOT_INIT even though no memory request occurs;do not require a new CI request to clear the CCU. mac_en permits arithmetic only when the successful product-valid/ready handshake occurs. These are combinational control routes,not additional state in the47-bit count.
+The original controller→CI→CCU control path remains: forward acc_clear/mac_en/ccu_sub with reset/test/HALT masking. acc_clear is allowed in controller DOT_INIT even though no memory request occurs;do not require a new CI request to clear the CCU. [Block11](11-ccu.md) defines mac_en as MAC_WAIT state permission,not mac_fire itself;ccu_prod_ready=run&&mac_en&&!acc_clear independently of product-valid. Only successful valid/ready produces mac_fire andarithmetic. Do not derive mac_en from mac_fire,whichwouldform a ready/fire loop. These are combinational control routes,not additional state in the47-bit count. CCUholds oneACC32 through both DOMEMwordwrites;no extra resultregister is required.
 
 This refines the earlier requirement to hold products through stalls: temporary physical capture is still required at the macro edge,while prolonged CCU backpressure is absorbed by the existing shared CI transaction register. It does not require raw9T dynamic nodes to remain valid indefinitely.
 
@@ -160,6 +160,8 @@ Controller consumes the high-read status response before POST_REQ. During POST_R
 raw_valid is a held availability flag,not an autonomous stream with an implied enqueue each clock. It need not clear when postprocessing accepts;the next CI request or job/reset/fault clears it. The controller must not issue that next request until the current output byte is stored. This is the accepted sequential schedule's lifetime contract. If later overlapped memory/postprocessing is added,this sharing must be revisited.
 
 Example: low read0xBEEF→LO_REG=0xBEEF,raw_valid0. High read0xFFFF→DATA_REG=0xFFFF,raw_valid1 andraw_data=0xFFFFBEEF (signed−16657). A failed high read leaves raw_valid0 andtriggers fault recovery;there is no publish of a partial pair.
+
+[Block12](12-domem.md) now defines the DOMEM draft:16×16 bits hold exactlyeight32-bit sums;row2s low,row2s+1 high. Proposedpaper8T usesportAwrite/portBread sequentially,withshared4→16decode andseparategatedWL banks;cellchoiceisstillopen. The pairisnotanatomic32-bitwrite:controllerprotectsvisibilityuntilbothphysicalwritescomplete anddoesnotstartfinalreads untilalleightcommits. Correctlow/highslotmatchingisanassertedcontrollerinvariant,notanadditionalCIaddresstagcomparison. No extra32-bitbridge/DOMEMregisterbank is added.
 
 ## 8. Four edges, not one completion assumption
 

@@ -71,7 +71,7 @@ Bank ownership/select is managed by the original buffers/controller; bank bits a
 
 Example: g1,j2 gives slot6. With p3,q5, select weight row21 and DAMEM column11. Store its final sum in DOMEM rows12/13 and its output in slot6. While loading DAMEM row12, the formatter reads input bytes12 and28.
 
-`da_col` is a logical selection contract, not proof of the physical DOUT wiring. The paper's per-cell outputs must remain independent until selection/reduction. Exact NAND polarity, selection placement and stable product window remain for DAMEM/CCU/periphery review.
+`da_col` is a logical selection contract, not proof of the physical DOUT wiring. [Block10](10-damem.md) now defines one16:1 selector per row inside DAMEM's existing edge,then NAND-polarity normalization into16 logical products. All256 cell outputs remain independent until selection. Actual transistor restoration,route loading andvalid timing remain unverified;the single captured CI address serves row during WRITE andcolumn during COMPUTE.
 
 ## 5. Flags and address validation
 
