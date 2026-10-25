@@ -1,0 +1,131 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1900" height="1500" viewBox="0 0 1900 1500"><title>08 Clock-counted memory phase control and WL/weight drivers</title><defs>
+<marker id="data" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#008000"/></marker>
+<marker id="address" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#004dff"/></marker>
+<marker id="control" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#d00000"/></marker>
+<marker id="status" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#111"/></marker>
+</defs><rect width="1900" height="1500" fill="white"/><rect x="25" y="95" width="1850" height="1310" fill="#fff3df" stroke="#a25200" stroke-width="2" stroke-dasharray="7 5"/>
+<text x="950" y="33" font-family="Arial,sans-serif" font-size="27" font-weight="700" text-anchor="middle" fill="#111"><tspan x="950" dy="0">08 · WL Drivers &amp; Pulse Generator — clock-counted hardware proposal v1</tspan></text>
+<text x="950" y="65" font-family="Arial,sans-serif" font-size="19" font-weight="400" text-anchor="middle" fill="#111"><tspan x="950" dy="0">Original periphery: RTL phase control + custom line drivers/sensing/capture. No delay-chain trims; timing counts remain uncharacterized.</tspan></text>
+<path d="M15 125H1840" stroke="#111" stroke-width="2.5"/>
+<text x="15" y="113" font-family="Arial,sans-serif" font-size="18" font-weight="700" text-anchor="start" fill="#111"><tspan x="15" dy="0">CLK (1), shared rising edge</tspan></text>
+<rect x="90" y="200" width="420" height="260" fill="#ffc06e" stroke="#a25200" stroke-width="2"/>
+<text x="300" y="228" font-family="Arial,sans-serif" font-size="18" font-weight="700" text-anchor="middle" fill="#111"><tspan x="300" dy="0">Phase / event / next-state logic</tspan><tspan x="300" dy="25">CI target2,op2,addr5 held stable</tspan><tspan x="300" dy="25">Accept → PREP → GAP → ACCESS</tspan><tspan x="300" dy="25">Read/compute: SENSE → CAPTURE</tspan><tspan x="300" dy="25">Then RELEASE → RECOVER → RESP</tspan><tspan x="300" dy="25">BOOT before IDLE; error → HALT</tspan><tspan x="300" dy="25">Next state / counter / CTRL_D</tspan><tspan x="300" dy="25">m_req_valid / m_rsp_ready</tspan></text>
+<polyline points="15,250 90,250" fill="none" stroke="#004dff" stroke-width="2.4" marker-end="url(#address)"/>
+<text x="15" y="181" font-family="Arial,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#004dff"><tspan x="15" dy="0">CI command / handshakes</tspan></text>
+<polyline points="15,445 90,445" fill="none" stroke="#d00000" stroke-width="2.4" marker-end="url(#control)"/>
+<text x="15" y="489" font-family="Arial,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#d00000"><tspan x="15" dy="0">RST_N / TEST_SCAN</tspan></text>
+<rect x="610" y="250" width="230" height="110" fill="#ffc06e" stroke="#a25200" stroke-width="2"/>
+<text x="725" y="278" font-family="Arial,sans-serif" font-size="16" font-weight="700" text-anchor="middle" fill="#111"><tspan x="725" dy="0">PH_STATE[3:0]</tspan><tspan x="725" dy="25">11 states; reset → BOOT</tspan><tspan x="725" dy="25">State feedback / safe decode</tspan></text>
+<path d="M635 360l10 -13l10 13" fill="white" stroke="#111" stroke-width="1.8"/>
+<polyline points="510,310 610,310" fill="none" stroke="#d00000" stroke-width="2.4" marker-end="url(#control)"/>
+<polyline points="840,305 950,305 950,165 300,165 300,200" fill="none" stroke="#111" stroke-width="2.4" marker-end="url(#status)"/>
+<text x="620" y="153" font-family="Arial,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#111"><tspan x="620" dy="0">State Q feedback</tspan></text>
+<rect x="90" y="510" width="420" height="150" fill="#ffc06e" stroke="#a25200" stroke-width="2"/>
+<text x="300" y="538" font-family="Arial,sans-serif" font-size="18" font-weight="700" text-anchor="middle" fill="#111"><tspan x="300" dy="0">Duration lookup / terminal compare</tspan><tspan x="300" dy="25">Constants N(target,op,phase) ≥ 1</tspan><tspan x="300" dy="25">last = (PH_COUNT == N − 1)</tspan><tspan x="300" dy="25">CW from maximum required count</tspan><tspan x="300" dy="25">No runtime trim CSR</tspan></text>
+<polyline points="300,460 300,510" fill="none" stroke="#d00000" stroke-width="2.4" marker-end="url(#control)"/>
+<rect x="610" y="480" width="230" height="110" fill="#ffc06e" stroke="#a25200" stroke-width="2"/>
+<text x="725" y="508" font-family="Arial,sans-serif" font-size="17" font-weight="700" text-anchor="middle" fill="#111"><tspan x="725" dy="0">PH_COUNT[CW−1:0]</tspan><tspan x="725" dy="25">Clear on phase entry</tspan><tspan x="725" dy="25">Else increment / hold</tspan></text>
+<path d="M635 590l10 -13l10 13" fill="white" stroke="#111" stroke-width="1.8"/>
+<polyline points="510,425 580,425 580,545 610,545" fill="none" stroke="#d00000" stroke-width="2.4" marker-end="url(#control)"/>
+<polyline points="840,545 920,545 920,610 510,610" fill="none" stroke="#111" stroke-width="2.4" marker-end="url(#status)"/>
+<polyline points="510,650 540,650 540,445 510,445" fill="none" stroke="#111" stroke-width="2.4" marker-end="url(#status)"/>
+<text x="515" y="636" font-family="Arial,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#111"><tspan x="515" dy="0">last</tspan></text>
+<rect x="1040" y="205" width="240" height="140" fill="#ffc06e" stroke="#a25200" stroke-width="2"/>
+<text x="1160" y="233" font-family="Arial,sans-serif" font-size="16" font-weight="700" text-anchor="middle" fill="#111"><tspan x="1160" dy="0">CTRL_Q[6:0]</tspan><tspan x="1160" dy="25">Registered phase qualifiers</tspan><tspan x="1160" dy="25">PRE,WDRV,WWL,RWL</tspan><tspan x="1160" dy="25">SAE,EVAL,CAP</tspan><tspan x="1160" dy="25">No raw decode → wordline</tspan></text>
+<path d="M1065 345l10 -13l10 13" fill="white" stroke="#111" stroke-width="1.8"/>
+<polyline points="510,355 1000,355 1000,275 1040,275" fill="none" stroke="#d00000" stroke-width="2.4" marker-end="url(#control)"/>
+<rect x="1040" y="410" width="240" height="170" fill="#ffc06e" stroke="#a25200" stroke-width="2"/>
+<text x="1160" y="438" font-family="Arial,sans-serif" font-size="16" font-weight="700" text-anchor="middle" fill="#111"><tspan x="1160" dy="0">Address / target wiring</tspan><tspan x="1160" dy="25">5→32 Weight row decode</tspan><tspan x="1160" dy="25">4→16 DAMEM write decode</tspan><tspan x="1160" dy="25">4→16 DOMEM row decode</tspan><tspan x="1160" dy="25">da_col_sel[3:0]</tspan><tspan x="1160" dy="25">Gate by selected target/op</tspan></text>
+<polyline points="510,380 960,380 960,450 1040,450" fill="none" stroke="#004dff" stroke-width="2.4" marker-end="url(#address)"/>
+<rect x="1400" y="190" width="350" height="140" fill="#ffc06e" stroke="#a25200" stroke-width="2"/>
+<text x="1575" y="218" font-family="Arial,sans-serif" font-size="16" font-weight="700" text-anchor="middle" fill="#111"><tspan x="1575" dy="0">Weight SRAM local periphery</tspan><tspan x="1575" dy="25">ws_wl[31:0]</tspan><tspan x="1575" dy="25">ws_pre / ws_sae / ws_wdrv_en</tspan><tspan x="1575" dy="25">Write word16 → BL/BLB drivers</tspan></text>
+<polyline points="1750,260 1890,260" fill="none" stroke="#d00000" stroke-width="2.4" marker-end="url(#control)"/>
+<rect x="1400" y="370" width="350" height="140" fill="#ffc06e" stroke="#a25200" stroke-width="2"/>
+<text x="1575" y="398" font-family="Arial,sans-serif" font-size="16" font-weight="700" text-anchor="middle" fill="#111"><tspan x="1575" dy="0">DAMEM local periphery</tspan><tspan x="1575" dy="25">da_wwl[15:0] / da_wdrv_en</tspan><tspan x="1575" dy="25">da_pre / da_eval if cell requires</tspan><tspan x="1575" dy="25">da_col_sel[3:0]; full-row writes</tspan></text>
+<polyline points="1750,440 1890,440" fill="none" stroke="#d00000" stroke-width="2.4" marker-end="url(#control)"/>
+<rect x="1400" y="550" width="350" height="140" fill="#ffc06e" stroke="#a25200" stroke-width="2"/>
+<text x="1575" y="578" font-family="Arial,sans-serif" font-size="16" font-weight="700" text-anchor="middle" fill="#111"><tspan x="1575" dy="0">DOMEM local periphery</tspan><tspan x="1575" dy="25">dm_wwl[15:0],dm_rwl[15:0]</tspan><tspan x="1575" dy="25">dm_pre / dm_sae / dm_wdrv_en</tspan><tspan x="1575" dy="25">Write word16 → port adapter</tspan></text>
+<polyline points="1750,620 1890,620" fill="none" stroke="#d00000" stroke-width="2.4" marker-end="url(#control)"/>
+<polyline points="1280,275 1340,275 1400,275" fill="none" stroke="#d00000" stroke-width="2.4" marker-end="url(#control)"/>
+<circle cx="1340" cy="275" r="3.5" fill="#111"/>
+<polyline points="1340,275 1340,445 1400,445" fill="none" stroke="#d00000" stroke-width="2.4" marker-end="url(#control)"/>
+<circle cx="1340" cy="445" r="3.5" fill="#111"/>
+<polyline points="1340,445 1340,625 1400,625" fill="none" stroke="#d00000" stroke-width="2.4" marker-end="url(#control)"/>
+<polyline points="1280,510 1380,510 1380,300 1400,300" fill="none" stroke="#004dff" stroke-width="2.4" marker-end="url(#address)"/>
+<circle cx="1380" cy="510" r="3.5" fill="#111"/>
+<polyline points="1380,510 1380,480 1400,480" fill="none" stroke="#004dff" stroke-width="2.4" marker-end="url(#address)"/>
+<circle cx="1380" cy="480" r="3.5" fill="#111"/>
+<polyline points="1380,510 1380,660 1400,660" fill="none" stroke="#004dff" stroke-width="2.4" marker-end="url(#address)"/>
+<polyline points="15,715 1360,715 1360,320 1400,320" fill="none" stroke="#008000" stroke-width="2.4" marker-end="url(#data)"/>
+<text x="15" y="703" font-family="Arial,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#008000"><tspan x="15" dy="0">m_wdata[15:0] ← CI; stable through write and release</tspan></text>
+<circle cx="1360" cy="715" r="3.5" fill="#111"/>
+<polyline points="1360,500 1400,500" fill="none" stroke="#008000" stroke-width="2.4" marker-end="url(#data)"/>
+<circle cx="1360" cy="500" r="3.5" fill="#111"/>
+<polyline points="1360,680 1400,680" fill="none" stroke="#008000" stroke-width="2.4" marker-end="url(#data)"/>
+<circle cx="1360" cy="680" r="3.5" fill="#111"/>
+<rect x="1040" y="600" width="240" height="100" fill="#ffc06e" stroke="#a25200" stroke-width="2"/>
+<text x="1160" y="628" font-family="Arial,sans-serif" font-size="17" font-weight="700" text-anchor="middle" fill="#111"><tspan x="1160" dy="0">Capture / target qualify</tspan><tspan x="1160" dy="25">CAP_W: Weight READ</tspan><tspan x="1160" dy="25">CAP_R: DOMEM / products</tspan></text>
+<circle cx="1300" cy="275" r="3.5" fill="#111"/>
+<polyline points="1300,275 1300,650 1280,650" fill="none" stroke="#d00000" stroke-width="2.4" marker-end="url(#control)"/>
+<polyline points="1150,580 1150,600" fill="none" stroke="#004dff" stroke-width="2.4" marker-end="url(#address)"/>
+<rect x="610" y="740" width="230" height="110" fill="#ffc06e" stroke="#a25200" stroke-width="2"/>
+<text x="725" y="768" font-family="Arial,sans-serif" font-size="17" font-weight="700" text-anchor="middle" fill="#111"><tspan x="725" dy="0">W_HOLD[15:0]</tspan><tspan x="725" dy="25">Capture CAP_W only</tspan><tspan x="725" dy="25">Hold across 8 p operations</tspan></text>
+<path d="M635 850l10 -13l10 13" fill="white" stroke="#111" stroke-width="1.8"/>
+<polyline points="15,795 610,795" fill="none" stroke="#008000" stroke-width="2.4" marker-end="url(#data)"/>
+<text x="15" y="776" font-family="Arial,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#008000"><tspan x="15" dy="0">ws_sensed[15:0] ← Weight SRAM sense path</tspan></text>
+<rect x="1040" y="740" width="240" height="110" fill="#ffc06e" stroke="#a25200" stroke-width="2"/>
+<text x="1160" y="768" font-family="Arial,sans-serif" font-size="16" font-weight="700" text-anchor="middle" fill="#111"><tspan x="1160" dy="0">16 weight-line buffers</tspan><tspan x="1160" dy="25">Mask if !W_VALID</tspan><tspan x="1160" dy="25">Each drives 16 NAND inputs</tspan><tspan x="1160" dy="25">Include wire/parasitic load</tspan></text>
+<polyline points="840,795 1040,795" fill="none" stroke="#008000" stroke-width="2.4" marker-end="url(#data)"/>
+<circle cx="965" cy="795" r="3.5" fill="#111"/>
+<polyline points="1280,795 1890,795" fill="none" stroke="#008000" stroke-width="2.4" marker-end="url(#data)"/>
+<text x="1320" y="755" font-family="Arial,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#008000"><tspan x="1320" dy="0">weight_lines[15:0] → DAMEM</tspan><tspan x="1320" dy="25">Weight inputs; NOT write wordlines</tspan></text>
+<polyline points="1040,650 990,650 990,710 730,710 730,740" fill="none" stroke="#d00000" stroke-width="2.4" marker-end="url(#control)"/>
+<rect x="610" y="900" width="230" height="120" fill="#ffc06e" stroke="#a25200" stroke-width="2"/>
+<text x="725" y="928" font-family="Arial,sans-serif" font-size="17" font-weight="700" text-anchor="middle" fill="#111"><tspan x="725" dy="0">Return-source mux16</tspan><tspan x="725" dy="25">DOMEM sensed data</tspan><tspan x="725" dy="25">or selected DAMEM</tspan><tspan x="725" dy="25">logical products</tspan></text>
+<polyline points="15,950 610,950" fill="none" stroke="#008000" stroke-width="2.4" marker-end="url(#data)"/>
+<text x="15" y="913" font-family="Arial,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#008000"><tspan x="15" dy="0">dm_sensed16 / da_product_selected16</tspan><tspan x="15" dy="25">(separate input buses)</tspan></text>
+<rect x="1040" y="940" width="240" height="110" fill="#ffc06e" stroke="#a25200" stroke-width="2"/>
+<text x="1160" y="968" font-family="Arial,sans-serif" font-size="14" font-weight="700" text-anchor="middle" fill="#111"><tspan x="1160" dy="0">RET_HOLD[15:0]</tspan><tspan x="1160" dy="25">Capture CAP_R before release</tspan><tspan x="1160" dy="25">Hold through recovery/response</tspan></text>
+<path d="M1065 1050l10 -13l10 13" fill="white" stroke="#111" stroke-width="1.8"/>
+<polyline points="840,955 950,955 950,995 1040,995" fill="none" stroke="#008000" stroke-width="2.4" marker-end="url(#data)"/>
+<polyline points="1280,670 1310,670 1310,900 1180,900 1180,940" fill="none" stroke="#d00000" stroke-width="2.4" marker-end="url(#control)"/>
+<rect x="610" y="1040" width="230" height="110" fill="#ffc06e" stroke="#a25200" stroke-width="2"/>
+<text x="725" y="1068" font-family="Arial,sans-serif" font-size="16" font-weight="700" text-anchor="middle" fill="#111"><tspan x="725" dy="0">Metadata — 2 bits</tspan><tspan x="725" dy="25">W_VALID / ERROR_Q</tspan><tspan x="725" dy="25">Reset / capture / invalidate</tspan></text>
+<path d="M635 1150l10 -13l10 13" fill="white" stroke="#111" stroke-width="1.8"/>
+<polyline points="510,440 550,440 550,1095 610,1095" fill="none" stroke="#d00000" stroke-width="2.4" marker-end="url(#control)"/>
+<polyline points="840,1095 925,1095 925,475 525,475 525,430 510,430" fill="none" stroke="#111" stroke-width="2.4" marker-end="url(#status)"/>
+<circle cx="900" cy="1095" r="3.5" fill="#111"/>
+<polyline points="900,1095 900,710 1200,710 1200,740" fill="none" stroke="#d00000" stroke-width="2.4" marker-end="url(#control)"/>
+<circle cx="990" cy="650" r="3.5" fill="#111"/>
+<polyline points="990,650 990,470 520,470 520,420 510,420" fill="none" stroke="#d00000" stroke-width="2.4" marker-end="url(#control)"/>
+<rect x="1040" y="1200" width="350" height="160" fill="#ffc06e" stroke="#a25200" stroke-width="2"/>
+<text x="1215" y="1228" font-family="Arial,sans-serif" font-size="18" font-weight="700" text-anchor="middle" fill="#111"><tspan x="1215" dy="0">Response / status decode</tspan><tspan x="1215" dy="25">Read: W_HOLD or RET_HOLD</tspan><tspan x="1215" dy="25">Write/error data = 0</tspan><tspan x="1215" dy="25">RESP holds valid until accepted</tspan><tspan x="1215" dy="25">Quiescent only after recovery</tspan></text>
+<polyline points="965,795 965,1260 1040,1260" fill="none" stroke="#008000" stroke-width="2.4" marker-end="url(#data)"/>
+<polyline points="1280,995 1450,995 1450,1150 1300,1150 1300,1200" fill="none" stroke="#008000" stroke-width="2.4" marker-end="url(#data)"/>
+<circle cx="925" cy="1095" r="3.5" fill="#111"/>
+<polyline points="925,1095 1000,1095 1000,1320 1040,1320" fill="none" stroke="#111" stroke-width="2.4" marker-end="url(#status)"/>
+<polyline points="510,390 560,390 560,1185 1150,1185 1150,1200" fill="none" stroke="#d00000" stroke-width="2.4" marker-end="url(#control)"/>
+<circle cx="1300" cy="650" r="3.5" fill="#111"/>
+<polyline points="1300,650 1320,650 1320,1175 1250,1175 1250,1200" fill="none" stroke="#d00000" stroke-width="2.4" marker-end="url(#control)"/>
+<polyline points="1390,1280 1890,1280" fill="none" stroke="#008000" stroke-width="2.4" marker-end="url(#data)"/>
+<text x="1430" y="1260" font-family="Arial,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#008000"><tspan x="1430" dy="0">m_rdata[15:0] → CI</tspan></text>
+<polyline points="1390,1340 1890,1340" fill="none" stroke="#111" stroke-width="2.4" marker-end="url(#status)"/>
+<text x="1420" y="1305" font-family="Arial,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#111"><tspan x="1420" dy="0">m_req_ready / m_idle / m_rsp_valid</tspan><tspan x="1420" dy="25">m_rsp_error / m_quiescent → CI</tspan></text>
+<circle cx="570" cy="125" r="3.5" fill="#111"/>
+<polyline points="570,125 570,380 645,380 645,360" fill="none" stroke="#111" stroke-width="2.4" marker-end="url(#status)"/>
+<circle cx="565" cy="125" r="3.5" fill="#111"/>
+<polyline points="565,125 565,615 645,615 645,590" fill="none" stroke="#111" stroke-width="2.4" marker-end="url(#status)"/>
+<circle cx="1020" cy="125" r="3.5" fill="#111"/>
+<polyline points="1020,125 1020,375 1075,375 1075,345" fill="none" stroke="#111" stroke-width="2.4" marker-end="url(#status)"/>
+<circle cx="575" cy="125" r="3.5" fill="#111"/>
+<polyline points="575,125 575,875 645,875 645,850" fill="none" stroke="#111" stroke-width="2.4" marker-end="url(#status)"/>
+<circle cx="1800" cy="125" r="3.5" fill="#111"/>
+<polyline points="1800,125 1800,1080 1075,1080 1075,1050" fill="none" stroke="#111" stroke-width="2.4" marker-end="url(#status)"/>
+<circle cx="585" cy="125" r="3.5" fill="#111"/>
+<polyline points="585,125 585,1175 645,1175 645,1150" fill="none" stroke="#111" stroke-width="2.4" marker-end="url(#status)"/>
+<rect x="60" y="1200" width="800" height="170" fill="#ffc06e" stroke="#a25200" stroke-width="2"/>
+<text x="460" y="1228" font-family="Arial,sans-serif" font-size="17" font-weight="700" text-anchor="middle" fill="#111"><tspan x="460" dy="0">Read/compute: PREP → GAP → ACCESS → SENSE → CAPTURE → RELEASE → RECOVER</tspan><tspan x="460" dy="25">Write: PREP → GAP → ACCESS → RELEASE → RECOVER</tspan><tspan x="460" dy="25">All phase widths must satisfy measured MINIMUM and MAXIMUM windows.</tspan><tspan x="460" dy="25">Response waiting keeps access controls OFF; captured words stay held.</tspan><tspan x="460" dy="25">RET_HOLD sampling precedes safe completion; CI absorbs later CCU stalls.</tspan></text>
+<rect x="25" y="1420" width="1850" height="50" fill="#ffc06e" stroke="#a25200" stroke-width="2"/>
+<text x="950" y="1448" font-family="Arial,sans-serif" font-size="19" font-weight="700" text-anchor="middle" fill="#111"><tspan x="950" dy="0">45 + CW proposed stored bits. Exact cells, polarities, sensing, phase counts and clock period require circuit/post-layout verification.</tspan></text>
+<text x="25" y="1490" font-family="Arial,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#111"><tspan x="25" dy="0">Sources: without_security.docx §§4–5,8,10; team pulse-gen/wl-driver; textbook §§12.2.1,12.2.3. User selects clock-counted phases first. No timing/circuit result claimed.</tspan></text>
+</svg>

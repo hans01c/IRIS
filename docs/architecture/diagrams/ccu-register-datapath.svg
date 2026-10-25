@@ -1,0 +1,158 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2320" height="1010" viewBox="0 0 2320 1010"><title>Proposed digital SRAM-CIM register-transfer datapath</title><desc>Column selector,product capture,popcount,bit significance shifter,add/subtract,accumulator selection and feedback,paired DOMEM write/read service. All named widths are working draft choices.</desc><defs>
+<marker id="d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#008000"/></marker>
+<marker id="c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#ff0000"/></marker>
+<marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#004dff"/></marker>
+<marker id="s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#111"/></marker>
+</defs><rect width="2320" height="1010" fill="white"/>
+<text x="1160" y="39" font-family="Arial,sans-serif" font-size="27" text-anchor="middle" fill="#111" font-weight="700"><tspan x="1160" dy="0">Digital hardware datapath — one CCU, 16×16 DAMEM and 16×16 DOMEM</tspan></text>
+<text x="1160" y="72" font-family="Arial,sans-serif" font-size="20" text-anchor="middle" fill="#111" font-weight="400"><tspan x="1160" dy="0">Working proposal: unsigned 8-bit activations × signed 8-bit weights; raw sums are signed 32-bit</tspan></text>
+<rect x="20" y="110" width="390" height="680" rx="14" fill="none" stroke="#555" stroke-width="2" stroke-dasharray="4 4"/><rect x="22" y="112" width="386" height="40" rx="10" fill="#dedede"/>
+<text x="215" y="139" font-family="Arial,sans-serif" font-size="19" text-anchor="middle" fill="#111" font-weight="700"><tspan x="215" dy="0">Gray N1 · product selection / capture</tspan></text>
+<rect x="440" y="110" width="1230" height="680" rx="14" fill="none" stroke="#555" stroke-width="2" stroke-dasharray="4 4"/><rect x="442" y="112" width="1226" height="40" rx="10" fill="#8bf2bc"/>
+<text x="1055" y="139" font-family="Arial,sans-serif" font-size="19" text-anchor="middle" fill="#111" font-weight="700"><tspan x="1055" dy="0">CCU × 1 · combinational logic + accumulator</tspan></text>
+<rect x="1700" y="110" width="600" height="680" rx="14" fill="none" stroke="#555" stroke-width="2" stroke-dasharray="4 4"/><rect x="1702" y="112" width="596" height="40" rx="10" fill="#dedede"/>
+<text x="2000" y="139" font-family="Arial,sans-serif" font-size="19" text-anchor="middle" fill="#111" font-weight="700"><tspan x="2000" dy="0">Gray N2 + original DOMEM</tspan></text>
+<path id="COL_MUX" d="M70 285 L170 310 L170 400 L70 425 Z" stroke="#222" stroke-width="2" fill="#dedede"/>
+<text x="118" y="346" font-family="Arial,sans-serif" font-size="17" text-anchor="middle" fill="#111" font-weight="400"><tspan x="118" dy="0">SELECT /</tspan><tspan x="118" dy="23">RESTORE</tspan></text>
+<g id="PROD_REG"><rect x="230" y="300" width="140" height="105" fill="#dedede" stroke="#222" stroke-width="2"/>
+<text x="300" y="347.5" font-family="Arial,sans-serif" font-size="20" text-anchor="middle" fill="#111" font-weight="400"><tspan x="300" dy="0">PROD_REG</tspan><tspan x="300" dy="25">[15:0]</tspan></text>
+<path d="M230 380 l12 8 l-12 8" fill="none" stroke="#222" stroke-width="2"/>
+</g>
+<g id="VALID_REG"><rect x="230" y="500" width="140" height="80" fill="#dedede" stroke="#222" stroke-width="2"/>
+<text x="300" y="535" font-family="Arial,sans-serif" font-size="18" text-anchor="middle" fill="#111" font-weight="400"><tspan x="300" dy="0">VALID_REG</tspan><tspan x="300" dy="25">1 bit</tspan></text>
+<path d="M230 555 l12 8 l-12 8" fill="none" stroke="#222" stroke-width="2"/>
+</g>
+<polyline id="raw_products" points="0,350 70,350" fill="none" stroke="#008000" stroke-width="2.8" marker-end="url(#d)"/>
+<text x="105" y="245" font-family="Arial,sans-serif" font-size="18" text-anchor="middle" fill="#008000" font-weight="400"><tspan x="105" dy="0">cell_products</tspan><tspan x="105" dy="25">[255:0]</tspan></text>
+<polyline id="col_sel" points="120,185 120,297" fill="none" stroke="#004dff" stroke-width="2.8" marker-end="url(#r)"/>
+<text x="115" y="177" font-family="Arial,sans-serif" font-size="18" text-anchor="middle" fill="#004dff" font-weight="400"><tspan x="115" dy="0">col_sel[3:0]</tspan><tspan x="115" dy="25">={g,p}</tspan></text>
+<polyline id="selected_products" points="170,350 230,350" fill="none" stroke="#008000" stroke-width="2.8" marker-end="url(#d)"/>
+<text x="200" y="337" font-family="Arial,sans-serif" font-size="18" text-anchor="middle" fill="#008000" font-weight="400"><tspan x="200" dy="0">16</tspan></text>
+<polyline id="capture_enable" points="300,215 300,300" fill="none" stroke="#ff0000" stroke-width="2.8" marker-end="url(#c)"/>
+<text x="340" y="267" font-family="Arial,sans-serif" font-size="18" text-anchor="middle" fill="#ff0000" font-weight="400"><tspan x="340" dy="0">cap_en</tspan></text>
+<polyline id="valid_set" points="300,260 390,260 390,465 300,465 300,500" fill="none" stroke="#ff0000" stroke-width="2.8" marker-end="url(#c)"/>
+<text x="324" y="487" font-family="Arial,sans-serif" font-size="18" text-anchor="middle" fill="#ff0000" font-weight="400"><tspan x="324" dy="0">set</tspan></text>
+<circle cx="300" cy="260" r="4.5" fill="#ff0000"/>
+<g id="POPCOUNT"><rect x="490" y="305" width="140" height="90" fill="#eafff2" stroke="#222" stroke-width="2"/>
+<text x="560" y="345" font-family="Arial,sans-serif" font-size="20" text-anchor="middle" fill="#111" font-weight="400"><tspan x="560" dy="0">Σ 16 bits</tspan><tspan x="560" dy="25">count[4:0]</tspan></text>
+</g>
+<g id="SHIFT"><rect x="710" y="305" width="190" height="90" fill="#eafff2" stroke="#222" stroke-width="2"/>
+<text x="805" y="345" font-family="Arial,sans-serif" font-size="20" text-anchor="middle" fill="#111" font-weight="400"><tspan x="805" dy="0">ZERO-EXTEND32</tspan><tspan x="805" dy="25">&lt;&lt; shift_amt</tspan></text>
+</g>
+<g id="SHIFT_ADD"><rect x="720" y="170" width="160" height="65" fill="#eafff2" stroke="#222" stroke-width="2"/>
+<text x="800" y="197.5" font-family="Arial,sans-serif" font-size="20" text-anchor="middle" fill="#111" font-weight="400"><tspan x="800" dy="0">p + q</tspan><tspan x="800" dy="25">4-bit add</tspan></text>
+</g>
+<g id="SIGN_CMP"><rect x="1000" y="170" width="120" height="65" fill="#eafff2" stroke="#222" stroke-width="2"/>
+<text x="1060" y="197.5" font-family="Arial,sans-serif" font-size="20" text-anchor="middle" fill="#111" font-weight="400"><tspan x="1060" dy="0">q == 7</tspan><tspan x="1060" dy="25">1-bit sub</tspan></text>
+</g>
+<path id="ADD_SUB" d="M980 305 L1025 305 L1090 360 L1025 415 L980 415 L1000 360 Z" fill="#eafff2" stroke="#222" stroke-width="2"/>
+<text x="1040" y="367" font-family="Arial,sans-serif" font-size="24" text-anchor="middle" fill="#111" font-weight="400"><tspan x="1040" dy="0">+ / −</tspan></text>
+<path id="ACC_MUX" d="M1180 265 L1300 300 L1300 540 L1180 575 Z" fill="#eafff2" stroke="#222" stroke-width="2"/>
+<text x="1240" y="440" font-family="Arial,sans-serif" font-size="21" text-anchor="middle" fill="#111" font-weight="400"><tspan x="1240" dy="0">4:1</tspan><tspan x="1240" dy="25">MUX</tspan></text>
+<text x="1197" y="291" font-family="Arial,sans-serif" font-size="17" text-anchor="middle" fill="#111" font-weight="400"><tspan x="1197" dy="0">3</tspan></text>
+<text x="1197" y="361" font-family="Arial,sans-serif" font-size="17" text-anchor="middle" fill="#111" font-weight="400"><tspan x="1197" dy="0">1</tspan></text>
+<text x="1197" y="436" font-family="Arial,sans-serif" font-size="17" text-anchor="middle" fill="#111" font-weight="400"><tspan x="1197" dy="0">2</tspan></text>
+<text x="1197" y="531" font-family="Arial,sans-serif" font-size="17" text-anchor="middle" fill="#111" font-weight="400"><tspan x="1197" dy="0">0</tspan></text>
+<g id="ACC_REG"><rect x="1420" y="305" width="180" height="110" fill="#eafff2" stroke="#222" stroke-width="2"/>
+<text x="1510" y="355" font-family="Arial,sans-serif" font-size="21" text-anchor="middle" fill="#111" font-weight="400"><tspan x="1510" dy="0">ACC_REG</tspan><tspan x="1510" dy="25">signed [31:0]</tspan></text>
+<path d="M1420 390 l12 8 l-12 8" fill="none" stroke="#222" stroke-width="2"/>
+</g>
+<g id="SEL_LOGIC"><rect x="1170" y="170" width="300" height="65" fill="#eafff2" stroke="#222" stroke-width="2"/>
+<text x="1320" y="197.5" font-family="Arial,sans-serif" font-size="19" text-anchor="middle" fill="#111" font-weight="400"><tspan x="1320" dy="0">SEL: clear &gt; load &gt; fire</tspan><tspan x="1320" dy="25">otherwise hold</tspan></text>
+</g>
+<g id="ACCEPT_LOGIC"><rect x="500" y="500" width="440" height="100" fill="#eafff2" stroke="#222" stroke-width="2"/>
+<text x="720" y="545" font-family="Arial,sans-serif" font-size="18" text-anchor="middle" fill="#111" font-weight="400"><tspan x="720" dy="0">ready = mac_en &amp; ~clear &amp; ~load</tspan><tspan x="720" dy="25">mac_fire = prod_valid &amp; ready</tspan></text>
+</g>
+<polyline id="prod_data" points="370,350 490,350" fill="none" stroke="#008000" stroke-width="2.8" marker-end="url(#d)"/>
+<text x="430" y="286" font-family="Arial,sans-serif" font-size="18" text-anchor="middle" fill="#008000" font-weight="400"><tspan x="430" dy="0">prod[15:0]</tspan></text>
+<polyline id="count_data" points="630,350 710,350" fill="none" stroke="#008000" stroke-width="2.8" marker-end="url(#d)"/>
+<text x="672" y="291" font-family="Arial,sans-serif" font-size="18" text-anchor="middle" fill="#008000" font-weight="400"><tspan x="672" dy="0">count[4:0]</tspan></text>
+<polyline id="delta_data" points="900,350 940,350 940,335 980,335" fill="none" stroke="#008000" stroke-width="2.8" marker-end="url(#d)"/>
+<text x="942" y="287" font-family="Arial,sans-serif" font-size="18" text-anchor="middle" fill="#008000" font-weight="400"><tspan x="942" dy="0">delta[31:0]</tspan></text>
+<polyline id="p_bits" points="490,195 720,195" fill="none" stroke="#004dff" stroke-width="2.8" marker-end="url(#r)"/>
+<text x="570" y="183" font-family="Arial,sans-serif" font-size="18" text-anchor="middle" fill="#004dff" font-weight="400"><tspan x="570" dy="0">p[2:0]</tspan></text>
+<polyline id="q_bits" points="600,250 690,250 690,220 720,220" fill="none" stroke="#004dff" stroke-width="2.8" marker-end="url(#r)"/>
+<text x="620" y="238" font-family="Arial,sans-serif" font-size="18" text-anchor="middle" fill="#004dff" font-weight="400"><tspan x="620" dy="0">q[2:0]</tspan></text>
+<polyline id="q_sign" points="600,250 960,250 960,200 1000,200" fill="none" stroke="#004dff" stroke-width="2.8" marker-end="url(#r)"/>
+<circle cx="600" cy="250" r="4.5" fill="#004dff"/>
+<polyline id="shift_amount" points="800,235 800,305" fill="none" stroke="#004dff" stroke-width="2.8" marker-end="url(#r)"/>
+<text x="795" y="277" font-family="Arial,sans-serif" font-size="18" text-anchor="end" fill="#004dff" font-weight="400"><tspan x="795" dy="0">shift_amt[3:0]</tspan></text>
+<polyline id="subtract" points="1120,200 1150,200 1150,255 1040,255 1040,305" fill="none" stroke="#ff0000" stroke-width="2.8" marker-end="url(#c)"/>
+<text x="1070" y="286" font-family="Arial,sans-serif" font-size="18" text-anchor="middle" fill="#ff0000" font-weight="400"><tspan x="1070" dy="0">sub</tspan></text>
+<polyline id="sum_next" points="1090,360 1180,355" fill="none" stroke="#008000" stroke-width="2.8" marker-end="url(#d)"/>
+<text x="1136" y="313" font-family="Arial,sans-serif" font-size="16" text-anchor="middle" fill="#008000" font-weight="400"><tspan x="1136" dy="0">next_sum</tspan><tspan x="1136" dy="19">[31:0]</tspan></text>
+<polyline id="mux_d" points="1300,355 1420,355" fill="none" stroke="#008000" stroke-width="2.8" marker-end="url(#d)"/>
+<text x="1360" y="338" font-family="Arial,sans-serif" font-size="16" text-anchor="middle" fill="#008000" font-weight="400"><tspan x="1360" dy="0">acc_d[31:0]</tspan></text>
+<polyline id="zero" points="1110,285 1180,285" fill="none" stroke="#008000" stroke-width="2.8" marker-end="url(#d)"/>
+<text x="1140" y="277" font-family="Arial,sans-serif" font-size="17" text-anchor="end" fill="#008000" font-weight="400"><tspan x="1140" dy="0">ZERO32</tspan></text>
+<polyline id="select_code" points="1320,235 1320,252 1240,252 1240,282" fill="none" stroke="#ff0000" stroke-width="2.8" marker-end="url(#c)"/>
+<text x="1375" y="267" font-family="Arial,sans-serif" font-size="18" text-anchor="middle" fill="#ff0000" font-weight="400"><tspan x="1375" dy="0">sel[1:0]</tspan></text>
+<polyline id="acc_controls" points="1410,155 1410,170" fill="none" stroke="#ff0000" stroke-width="2.8" marker-end="url(#c)"/>
+<text x="1460" y="162" font-family="Arial,sans-serif" font-size="16" text-anchor="end" fill="#ff0000" font-weight="400"><tspan x="1460" dy="0">acc_clear, acc_load</tspan></text>
+<polyline id="acc_feedback" points="1600,355 1630,355 1630,630 940,630 940,385 980,385" fill="none" stroke="#008000" stroke-width="2.8" marker-end="url(#d)"/>
+<text x="1450" y="616" font-family="Arial,sans-serif" font-size="18" text-anchor="middle" fill="#008000" font-weight="400"><tspan x="1450" dy="0">acc_q[31:0]</tspan></text>
+<polyline id="hold_feedback" points="1630,630 1630,665 1140,665 1140,525 1180,525" fill="none" stroke="#008000" stroke-width="2.8" marker-end="url(#d)"/>
+<text x="1260" y="651" font-family="Arial,sans-serif" font-size="18" text-anchor="middle" fill="#008000" font-weight="400"><tspan x="1260" dy="0">hold [31:0]</tspan></text>
+<circle cx="1630" cy="630" r="4.5" fill="#008000"/>
+<circle cx="1630" cy="355" r="4.5" fill="#008000"/>
+<polyline id="prod_valid" points="370,540 500,540" fill="none" stroke="#ff0000" stroke-width="2.8" marker-end="url(#c)"/>
+<text x="432" y="526" font-family="Arial,sans-serif" font-size="18" text-anchor="middle" fill="#ff0000" font-weight="400"><tspan x="432" dy="0">prod_valid</tspan></text>
+<polyline id="mac_controls" points="720,690 720,600" fill="none" stroke="#ff0000" stroke-width="2.8" marker-end="url(#c)"/>
+<text x="705" y="709" font-family="Arial,sans-serif" font-size="18" text-anchor="middle" fill="#ff0000" font-weight="400"><tspan x="705" dy="0">mac_en,acc_clear,acc_load</tspan><tspan x="705" dy="25">from controller (1 bit each)</tspan></text>
+<polyline id="fire_to_valid_clear" points="940,550 965,550 965,745 300,745 300,580" fill="none" stroke="#ff0000" stroke-width="2.8" marker-end="url(#c)"/>
+<text x="160" y="682" font-family="Arial,sans-serif" font-size="18" text-anchor="middle" fill="#ff0000" font-weight="400"><tspan x="160" dy="0">clear on mac_fire</tspan></text>
+<polyline id="fire_to_sel" points="965,745 1360,745 1360,235" fill="none" stroke="#ff0000" stroke-width="2.8" marker-end="url(#c)"/>
+<circle cx="965" cy="745" r="4.5" fill="#ff0000"/>
+<polyline id="fire_to_counter" points="1360,745 1640,745 1640,820" fill="none" stroke="#111" stroke-width="2.8" marker-end="url(#s)"/>
+<text x="1635" y="847" font-family="Arial,sans-serif" font-size="18" text-anchor="end" fill="#111" font-weight="400"><tspan x="1635" dy="0">mac_fire → counters / AGU</tspan></text>
+<circle cx="1360" cy="745" r="4.5" fill="#ff0000"/>
+<g id="WORD_FSM"><rect x="1740" y="185" width="200" height="65" fill="#dedede" stroke="#222" stroke-width="2"/>
+<text x="1840" y="212.5" font-family="Arial,sans-serif" font-size="17" text-anchor="middle" fill="#111" font-weight="400"><tspan x="1840" dy="0">WORD_FSM</tspan><tspan x="1840" dy="25">via CIM / periphery</tspan></text>
+</g>
+<g id="WRITE_HALF"><rect x="1740" y="310" width="120" height="100" fill="#dedede" stroke="#222" stroke-width="2"/>
+<text x="1800" y="355" font-family="Arial,sans-serif" font-size="17" text-anchor="middle" fill="#111" font-weight="400"><tspan x="1800" dy="0">LOW / HIGH</tspan><tspan x="1800" dy="25">16-bit MUX</tspan></text>
+</g>
+<g id="READ_REG"><rect x="1740" y="510" width="200" height="100" fill="#dedede" stroke="#222" stroke-width="2"/>
+<text x="1840" y="555" font-family="Arial,sans-serif" font-size="18" text-anchor="middle" fill="#111" font-weight="400"><tspan x="1840" dy="0">READ_REG[31:0]</tspan><tspan x="1840" dy="25">two 16-bit captures</tspan></text>
+<path d="M1740 585 l12 8 l-12 8" fill="none" stroke="#222" stroke-width="2"/>
+</g>
+<g id="DOMEM"><rect x="2040" y="310" width="200" height="260" fill="#d0b9f7" stroke="#222" stroke-width="2"/>
+<text x="2140" y="399" font-family="Arial,sans-serif" font-size="20" text-anchor="middle" fill="#111" font-weight="400"><tspan x="2140" dy="0">DOMEM</tspan><tspan x="2140" dy="25">16 × 16 bits</tspan><tspan x="2140" dy="25"></tspan><tspan x="2140" dy="25">wr_data[15:0]</tspan><tspan x="2140" dy="25">rd_data[15:0]</tspan></text>
+</g>
+<polyline id="result_out" points="1600,355 1740,355" fill="none" stroke="#008000" stroke-width="2.8" marker-end="url(#d)"/>
+<text x="1670" y="294" font-family="Arial,sans-serif" font-size="18" text-anchor="middle" fill="#008000" font-weight="400"><tspan x="1670" dy="0">result[31:0]</tspan></text>
+<polyline id="write_word" points="1860,355 2040,355" fill="none" stroke="#008000" stroke-width="2.8" marker-end="url(#d)"/>
+<text x="1950" y="339" font-family="Arial,sans-serif" font-size="18" text-anchor="middle" fill="#008000" font-weight="400"><tspan x="1950" dy="0">wr_word[15:0]</tspan></text>
+<polyline id="read_word" points="2040,535 1940,535" fill="none" stroke="#004dff" stroke-width="2.8" marker-end="url(#r)"/>
+<text x="1980" y="493" font-family="Arial,sans-serif" font-size="16" text-anchor="middle" fill="#004dff" font-weight="400"><tspan x="1980" dy="0">rd_word[15:0]</tspan></text>
+<polyline id="old_sum" points="1940,575 1980,575 1980,725 1100,725 1100,430 1180,430" fill="none" stroke="#004dff" stroke-width="2.8" marker-end="url(#r)"/>
+<text x="1685" y="711" font-family="Arial,sans-serif" font-size="18" text-anchor="middle" fill="#004dff" font-weight="400"><tspan x="1685" dy="0">old_sum[31:0] (CONTINUE)</tspan></text>
+<polyline id="sum_request" points="1700,160 1800,160 1800,185" fill="none" stroke="#ff0000" stroke-width="2.8" marker-end="url(#c)"/>
+<text x="1715" y="178" font-family="Arial,sans-serif" font-size="16" text-anchor="start" fill="#ff0000" font-weight="400"><tspan x="1715" dy="0">sum_req,sum_wr,slot[2:0]</tspan></text>
+<polyline id="half_sel" points="1800,250 1800,310" fill="none" stroke="#ff0000" stroke-width="2.8" marker-end="url(#c)"/>
+<text x="1845" y="289" font-family="Arial,sans-serif" font-size="18" text-anchor="middle" fill="#ff0000" font-weight="400"><tspan x="1845" dy="0">half_sel</tspan></text>
+<polyline id="read_capture" points="1900,250 1960,250 1960,480 1840,480 1840,510" fill="none" stroke="#ff0000" stroke-width="2.8" marker-end="url(#c)"/>
+<text x="1860" y="466" font-family="Arial,sans-serif" font-size="18" text-anchor="middle" fill="#ff0000" font-weight="400"><tspan x="1860" dy="0">rd_capture</tspan></text>
+<polyline id="dom_addr" points="1940,210 2140,210 2140,310" fill="none" stroke="#004dff" stroke-width="2.8" marker-end="url(#r)"/>
+<text x="2110" y="195" font-family="Arial,sans-serif" font-size="18" text-anchor="middle" fill="#004dff" font-weight="400"><tspan x="2110" dy="0">dom_addr[3:0]</tspan></text>
+<polyline id="dom_req" points="1940,232 2020,232 2020,330 2040,330" fill="none" stroke="#ff0000" stroke-width="2.8" marker-end="url(#c)"/>
+<text x="2140" y="279" font-family="Arial,sans-serif" font-size="18" text-anchor="middle" fill="#ff0000" font-weight="400"><tspan x="2140" dy="0">dom_rd / dom_wr</tspan></text>
+<polyline id="macro_done" points="2280,175 2000,175 2000,200 1940,200" fill="none" stroke="#111" stroke-width="2.8" marker-end="url(#s)"/>
+<text x="2255" y="166" font-family="Arial,sans-serif" font-size="18" text-anchor="end" fill="#111" font-weight="400"><tspan x="2255" dy="0">macro_done / error</tspan></text>
+<polyline id="sum_response" points="1940,225 2270,225 2270,820" fill="none" stroke="#111" stroke-width="2.8" marker-end="url(#s)"/>
+<text x="2260" y="847" font-family="Arial,sans-serif" font-size="18" text-anchor="end" fill="#111" font-weight="400"><tspan x="2260" dy="0">sum_done / error → controller</tspan></text>
+<circle cx="70" cy="865" r="5" fill="white" stroke="#111" stroke-width="2"/><path d="M75 865 H1720" fill="none" stroke="#111" stroke-width="2.4"/>
+<text x="35" y="871" font-family="Arial,sans-serif" font-size="20" text-anchor="middle" fill="#111" font-weight="400"><tspan x="35" dy="0">CLK</tspan></text>
+<polyline id="clk_product" points="210,865 210,388 230,388" fill="none" stroke="#111" stroke-width="2.8" marker-end="url(#s)"/>
+<polyline id="clk_valid" points="210,563 230,563" fill="none" stroke="#111" stroke-width="2.8" marker-end="url(#s)"/>
+<polyline id="clk_acc" points="1400,865 1400,398 1420,398" fill="none" stroke="#111" stroke-width="2.8" marker-end="url(#s)"/>
+<polyline id="clk_read" points="1720,865 1720,593 1740,593" fill="none" stroke="#111" stroke-width="2.8" marker-end="url(#s)"/>
+<circle cx="210" cy="865" r="4.5" fill="#111"/>
+<circle cx="210" cy="563" r="4.5" fill="#111"/>
+<circle cx="1400" cy="865" r="4.5" fill="#111"/>
+<circle cx="1720" cy="865" r="4.5" fill="#111"/>
+<text x="1080" y="887" font-family="Arial,sans-serif" font-size="21" text-anchor="middle" fill="#111" font-weight="400"><tspan x="1080" dy="0">ACC MUX: 00 hold · 01 next_sum · 10 old_sum · 11 zero</tspan></text>
+<text x="1160" y="923" font-family="Arial,sans-serif" font-size="19" text-anchor="middle" fill="#111" font-weight="400"><tspan x="1160" dy="0">CLK clocks PROD_REG, VALID_REG, ACC_REG and READ_REG; RST_N resets control/valid state and ACC_REG.</tspan></text>
+<text x="1160" y="956" font-family="Arial,sans-serif" font-size="19" text-anchor="middle" fill="#111" font-weight="400"><tspan x="1160" dy="0">During SAVE: mac_en=0; hold ACC_REG until sum_done. SRAM contents are not assumed cleared by reset.</tspan></text>
+<text x="1160" y="988" font-family="Arial,sans-serif" font-size="18" text-anchor="middle" fill="#111" font-weight="400"><tspan x="1160" dy="0">Green=data · blue=address / old-sum readback · red=control · black=status / clock. No CPU or PUF added.</tspan></text>
+</svg>

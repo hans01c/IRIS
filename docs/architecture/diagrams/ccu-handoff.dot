@@ -1,0 +1,39 @@
+digraph CCUHandoff {
+  graph [rankdir=TB, bgcolor="white", pad=0.32, nodesep=0.4, ranksep=0.5,
+    fontname="Arial", fontsize=19, labelloc=t,
+    label="MVP draft 1 — CCU input, accumulation and DOMEM handoff\nOne outstanding transaction · capture before consume · physical completion before commit"];
+  node [shape=box, style="rounded,filled", color="#64748b", fillcolor="#eff6ff", fontname="Arial", fontsize=14, margin="0.18,0.13"];
+  edge [fontname="Arial", fontsize=12, color="#1d4ed8", fontcolor="#1e3a8a", arrowsize=0.75];
+
+  D [label="B10 · DAMEM 16×16 [CUSTOM]\nHold stored activations / 16 weight bits\nAllow NAND path to settle", fillcolor="#fff4dd"];
+  Sel [label="B11a · Product selection / restoration\nOne selected column → 16 row products\nUse AND-equivalent polarity"];
+  Cap [label="B11b · ONE input capture bank\nproduct_data [15:0] + valid\nHold until accepted once"];
+  Count [label="B12a · 16-input reduction\nCount 0…16 → 5 bits"];
+  Shift [label="B12b · Significance / sign\nExtend count to 32 bits, then << (p+q)\nq=7 subtract; otherwise add"];
+  Acc [label="B12c · Signed 32-bit accumulator\nFIRST: zero · CONTINUE: old sum\nHold final result through both writes"];
+  Meta [label="B03/B04 · Held metadata / controls\ng,j,p,q,slot,FIRST/CONTINUE/LAST\nAdvance only after accepted update", fillcolor="#f1f5f9"];
+  Write [label="B13a · Paired-word write sequencer\nLOW [15:0] → physical complete\nHIGH [31:16] → physical complete\nOnly then commit slot"];
+  Mem [label="B14 · DOMEM 16×16 [CUSTOM]\nrow 2s = low16 · row 2s+1 = high16\nBusy slots hidden from other readers", fillcolor="#fff4dd"];
+  Read [label="B13b · Sequential read / assembly\nRead low; wait / capture\nRead high; wait / capture\nAssemble signed32({high,low})"];
+  Final [label="B15 / raw readback\nFinal postprocess waits for all final slots\nHost raw reads require idle ownership"];
+  Gate [label="Boundary rules\nNo duplicate input bank by default\nNo extra output register if accumulator holds\nReset mid-write invalidates the slot", fillcolor="#f1f5f9"];
+
+  D -> Sel [label="cell result nodes"];
+  Sel -> Cap [label="16 stable bits; capture edge"];
+  Cap -> Count [label="valid && ready; later consume edge"];
+  Count -> Shift [label="count [4:0]"];
+  Shift -> Acc [label="signed delta [31:0]"];
+  Acc -> Write [label="stable result [31:0]"];
+  Write -> Mem [label="row [3:0], data [15:0]\nthrough physical periphery"];
+  Mem -> Read [label="read response [15:0]"];
+  Read -> Acc [label="old sum [31:0]\nload once before new products", constraint=false];
+  Read -> Final [label="completed raw [31:0]"];
+  Meta -> D [label="column / weight / setup", style=dashed, color="#9a3412", fontcolor="#9a3412", constraint=false];
+  Meta -> Shift [label="p,q", style=dashed, color="#9a3412", fontcolor="#9a3412"];
+  Meta -> Acc [label="seed / update / hold", style=dashed, color="#9a3412", fontcolor="#9a3412"];
+  Meta -> Write [label="slot / write request", style=dashed, color="#9a3412", fontcolor="#9a3412", constraint=false];
+  Gate -> Final [style=invis];
+  {rank=same; Shift; Meta;}
+  {rank=same; Mem; Read;}
+  {rank=same; Final; Gate;}
+}

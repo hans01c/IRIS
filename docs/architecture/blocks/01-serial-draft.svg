@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="800" viewBox="0 0 1500 800"><title>Block 1: single-clock serial host interface, discussion draft</title><defs>
+<marker id="data" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#008000"/></marker>
+<marker id="control" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#d00000"/></marker>
+<marker id="address" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#004dff"/></marker>
+<marker id="status" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#111"/></marker>
+</defs><rect width="1500" height="800" fill="white"/><rect x="110" y="80" width="1270" height="620" fill="#eef9ff" stroke="#004dff" stroke-width="2" stroke-dasharray="7 5"/>
+<text x="750" y="32" font-family="Arial,sans-serif" font-size="27" font-weight="700" text-anchor="middle" fill="#111"><tspan x="750" dy="0">01 · Single-Clock Serial Host Interface</tspan></text>
+<text x="750" y="60" font-family="Arial,sans-serif" font-size="18" font-weight="400" text-anchor="middle" fill="#111"><tspan x="750" dy="0">Existing proposal unit, expanded internally. Protocol choices pending; no RTL implemented.</tspan></text>
+<rect x="180" y="160" width="260" height="100" fill="#b9e5fa" stroke="#004dff" stroke-width="2"/>
+<text x="310" y="189" font-family="Arial,sans-serif" font-size="19" font-weight="700" text-anchor="middle" fill="#111"><tspan x="310" dy="0">RX_SHIFT[W−1:0]</tspan><tspan x="310" dy="25">Serial bits → parallel word</tspan></text>
+<path d="M210 260l10 -13l10 13" fill="white" stroke="#111" stroke-width="1.7"/>
+<rect x="555" y="145" width="315" height="130" fill="#b9e5fa" stroke="#004dff" stroke-width="2"/>
+<text x="712.5" y="174" font-family="Arial,sans-serif" font-size="19" font-weight="700" text-anchor="middle" fill="#111"><tspan x="712.5" dy="0">Frame decode / route</tspan><tspan x="712.5" dy="25">Command + address + payload</tspan><tspan x="712.5" dy="25">Packet format: pending Q1</tspan></text>
+<rect x="180" y="390" width="260" height="105" fill="#b9e5fa" stroke="#004dff" stroke-width="2"/>
+<text x="310" y="419" font-family="Arial,sans-serif" font-size="19" font-weight="700" text-anchor="middle" fill="#111"><tspan x="310" dy="0">BIT_COUNT</tspan><tspan x="310" dy="25">Counts serial bits</tspan><tspan x="310" dy="25">Width depends on W</tspan></text>
+<path d="M210 495l10 -13l10 13" fill="white" stroke="#111" stroke-width="1.7"/>
+<rect x="555" y="395" width="315" height="100" fill="#b9e5fa" stroke="#004dff" stroke-width="2"/>
+<text x="712.5" y="424" font-family="Arial,sans-serif" font-size="19" font-weight="700" text-anchor="middle" fill="#111"><tspan x="712.5" dy="0">TX_SHIFT[W−1:0]</tspan><tspan x="712.5" dy="25">Load parallel word → shift bits</tspan></text>
+<path d="M585 495l10 -13l10 13" fill="white" stroke="#111" stroke-width="1.7"/>
+<rect x="970" y="395" width="290" height="105" fill="#b9e5fa" stroke="#004dff" stroke-width="2"/>
+<text x="1115" y="424" font-family="Arial,sans-serif" font-size="19" font-weight="700" text-anchor="middle" fill="#111"><tspan x="1115" dy="0">CONTROL_STATE register</tspan><tspan x="1115" dy="25">+ next-state/control logic</tspan><tspan x="1115" dy="25">Busy policy: pending Q2</tspan></text>
+<path d="M1000 500l10 -13l10 13" fill="white" stroke="#111" stroke-width="1.7"/>
+<polyline points="15,205 180,205" fill="none" stroke="#008000" stroke-width="2.5" marker-end="url(#data)"/>
+<text x="20" y="190" font-family="Arial,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#008000"><tspan x="20" dy="0">MOSI (1)</tspan></text>
+<polyline points="440,205 555,205" fill="none" stroke="#008000" stroke-width="2.5" marker-end="url(#data)"/>
+<text x="445" y="181" font-family="Arial,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#008000"><tspan x="445" dy="0">rx_word[W−1:0]</tspan></text>
+<polyline points="870,200 1360,200" fill="none" stroke="#008000" stroke-width="2.5" marker-end="url(#data)"/>
+<text x="895" y="174" font-family="Arial,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#008000"><tspan x="895" dy="0">Decoded requests + data → config / weights / input buffer</tspan></text>
+<polyline points="440,443 500,443 500,285 700,285 700,275" fill="none" stroke="#111" stroke-width="2.5" marker-end="url(#status)"/>
+<text x="452" y="316" font-family="Arial,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#111"><tspan x="452" dy="0">word_complete</tspan></text>
+<polyline points="1130,300 715,300 715,395" fill="none" stroke="#008000" stroke-width="2.5" marker-end="url(#data)"/>
+<text x="930" y="355" font-family="Arial,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#008000"><tspan x="930" dy="0">read_word[W−1:0]</tspan><tspan x="930" dy="25">from config/status or output bank</tspan></text>
+<path d="M1110 555L1175 580L1175 645L1110 670Z" fill="#b9e5fa" stroke="#004dff" stroke-width="2"/>
+<text x="1120" y="589" font-family="Arial,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#111"><tspan x="1120" dy="0">0</tspan></text>
+<text x="1120" y="650" font-family="Arial,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#111"><tspan x="1120" dy="0">1</tspan></text>
+<polyline points="870,454 905,454 905,580 1110,580" fill="none" stroke="#008000" stroke-width="2.5" marker-end="url(#data)"/>
+<text x="805" y="557" font-family="Arial,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#008000"><tspan x="805" dy="0">normal TX serial bit (1)</tspan></text>
+<polyline points="1010,645 1110,645" fill="none" stroke="#008000" stroke-width="2.5" marker-end="url(#data)"/>
+<text x="925" y="632" font-family="Arial,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#008000"><tspan x="925" dy="0">scan_out (1)</tspan></text>
+<polyline points="1175,612 1450,612" fill="none" stroke="#008000" stroke-width="2.5" marker-end="url(#data)"/>
+<text x="1320" y="594" font-family="Arial,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#008000"><tspan x="1320" dy="0">MISO (1)</tspan></text>
+<polyline points="1143,690 1143,657" fill="none" stroke="#d00000" stroke-width="2.5" marker-end="url(#control)"/>
+<text x="990" y="686" font-family="Arial,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#d00000"><tspan x="990" dy="0">TEST/SCAN (1)</tspan></text>
+<text x="25" y="365" font-family="Arial,sans-serif" font-size="18" font-weight="400" text-anchor="start" fill="#111"><tspan x="25" dy="0">CS_N (1)</tspan></text>
+<polyline points="100,360 140,360 140,510 960,510 960,454 970,454" fill="none" stroke="#d00000" stroke-width="2.5" marker-end="url(#control)"/>
+<polyline points="1115,395 1115,325 850,325 850,275" fill="none" stroke="#d00000" stroke-width="2.5" marker-end="url(#control)"/>
+<text x="890" y="322" font-family="Arial,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#d00000"><tspan x="890" dy="0">decode / route control</tspan></text>
+<polyline points="970,475 925,475 925,526 160,526 160,470 180,470" fill="none" stroke="#d00000" stroke-width="2.5" marker-end="url(#control)"/>
+<text x="425" y="550" font-family="Arial,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#d00000"><tspan x="425" dy="0">shift / count enable</tspan></text>
+<polyline points="525,526 525,465 555,465" fill="none" stroke="#d00000" stroke-width="2.5" marker-end="url(#control)"/>
+<polyline points="160,526 160,310 285,310 285,260" fill="none" stroke="#d00000" stroke-width="2.5" marker-end="url(#control)"/>
+<polyline points="180,230 145,230 145,585 360,585" fill="none" stroke="#008000" stroke-width="2.5" marker-end="url(#data)"/>
+<text x="165" y="612" font-family="Arial,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#008000"><tspan x="165" dy="0">MOSI → scan_in (1), in scan mode</tspan></text>
+<path d="M140 115H1295" stroke="#111" stroke-width="2.5"/>
+<text x="120" y="105" font-family="Arial,sans-serif" font-size="18" font-weight="700" text-anchor="start" fill="#111"><tspan x="120" dy="0">CLK (1) — shared system clock</tspan></text>
+<circle cx="220" cy="115" r="3.5" fill="#111"/>
+<polyline points="220,115 153,115 153,282 220,282 220,260" fill="none" stroke="#111" stroke-width="2.5" marker-end="url(#status)"/>
+<circle cx="220" cy="115" r="3.5" fill="#111"/>
+<polyline points="220,115 165,115 165,517 220,517 220,495" fill="none" stroke="#111" stroke-width="2.5" marker-end="url(#status)"/>
+<circle cx="595" cy="115" r="3.5" fill="#111"/>
+<polyline points="595,115 537,115 537,517 595,517 595,495" fill="none" stroke="#111" stroke-width="2.5" marker-end="url(#status)"/>
+<circle cx="1010" cy="115" r="3.5" fill="#111"/>
+<polyline points="1010,115 950,115 950,522 1010,522 1010,500" fill="none" stroke="#111" stroke-width="2.5" marker-end="url(#status)"/>
+<text x="160" y="674" font-family="Arial,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#111"><tspan x="160" dy="0">RST_N → reset control/count state; abort partial frame. Exact reset/release policy is pending.</tspan></text>
+<text x="25" y="742" font-family="Arial,sans-serif" font-size="19" font-weight="400" text-anchor="start" fill="#111"><tspan x="25" dy="0">Pending Q1: W and transaction framing. Pending Q2: when loads/reads are allowed. Bit order and sampling/launch edges follow next.</tspan></text>
+<text x="25" y="776" font-family="Arial,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#111"><tspan x="25" dy="0">Source: without_security.docx §§2,3,7,8. Internal shift/count/decode details are our discussion draft; no extra top-level unit.</tspan></text>
+</svg>

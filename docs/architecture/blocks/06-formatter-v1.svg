@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1700" height="1160" viewBox="0 0 1700 1160"><title>06 Fixed8 formatter: two byte registers and three-state sequencer</title><defs>
+<marker id="data" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#008000"/></marker>
+<marker id="address" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#004dff"/></marker>
+<marker id="control" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#d00000"/></marker>
+<marker id="status" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#111"/></marker>
+</defs><rect width="1700" height="1160" fill="white"/><rect x="25" y="95" width="1650" height="980" fill="#eef9ff" stroke="#004dff" stroke-width="2" stroke-dasharray="7 5"/>
+<text x="850" y="33" font-family="Arial,sans-serif" font-size="27" font-weight="700" text-anchor="middle" fill="#111"><tspan x="850" dy="0">06 · Bit Serializer &amp; Data Formatter — fixed8 hardware proposal v1</tspan></text>
+<text x="850" y="65" font-family="Arial,sans-serif" font-size="20" font-weight="400" text-anchor="middle" fill="#111"><tspan x="850" dy="0">Read A0[k] → read A1[k] → hold {A1[k],A0[k]} until CI accepts. Two byte registers + 2-bit state = 18 bits.</tspan></text>
+<path d="M15 125H1640" stroke="#111" stroke-width="2.5"/>
+<text x="15" y="113" font-family="Arial,sans-serif" font-size="18" font-weight="700" text-anchor="start" fill="#111"><tspan x="15" dy="0">CLK (1), shared rising edge</tspan></text>
+<polyline points="15,185 280,185 280,280 350,280" fill="none" stroke="#008000" stroke-width="2.4" marker-end="url(#data)"/>
+<text x="15" y="167" font-family="Arial,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#008000"><tspan x="15" dy="0">fmt_rdata[7:0] ← input buffer</tspan></text>
+<circle cx="280" cy="280" r="3.5" fill="#111"/>
+<polyline points="280,280 280,530 350,530" fill="none" stroke="#008000" stroke-width="2.4" marker-end="url(#data)"/>
+<path d="M350 245L415 265L415 345L350 365Z" fill="#b9e5fa" stroke="#004dff" stroke-width="2"/>
+<text x="365" y="280" font-family="Arial,sans-serif" font-size="16" font-weight="400" text-anchor="start" fill="#111"><tspan x="365" dy="0">1</tspan></text>
+<text x="365" y="340" font-family="Arial,sans-serif" font-size="16" font-weight="400" text-anchor="start" fill="#111"><tspan x="365" dy="0">0</tspan></text>
+<rect x="600" y="250" width="240" height="110" fill="#b9e5fa" stroke="#004dff" stroke-width="2"/>
+<text x="720" y="278" font-family="Arial,sans-serif" font-size="15" font-weight="700" text-anchor="middle" fill="#111"><tspan x="720" dy="0">A0_REG[7:0]</tspan><tspan x="720" dy="25">Capture vector 0 byte</tspan><tspan x="720" dy="25">Else hold Q; no payload reset</tspan></text>
+<path d="M625 360l10 -13l10 13" fill="white" stroke="#111" stroke-width="1.8"/>
+<polyline points="415,305 600,305" fill="none" stroke="#008000" stroke-width="2.4" marker-end="url(#data)"/>
+<text x="465" y="288" font-family="Arial,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#008000"><tspan x="465" dy="0">D[7:0]</tspan></text>
+<polyline points="840,305 1090,305" fill="none" stroke="#008000" stroke-width="2.4" marker-end="url(#data)"/>
+<text x="880" y="287" font-family="Arial,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#008000"><tspan x="880" dy="0">A0_REG Q[7:0]</tspan></text>
+<circle cx="900" cy="305" r="3.5" fill="#111"/>
+<polyline points="900,305 900,205 330,205 330,340 350,340" fill="none" stroke="#008000" stroke-width="2.4" marker-end="url(#data)"/>
+<text x="460" y="193" font-family="Arial,sans-serif" font-size="16" font-weight="400" text-anchor="start" fill="#008000"><tspan x="460" dy="0">Q feedback (hold)</tspan></text>
+<circle cx="520" cy="125" r="3.5" fill="#111"/>
+<polyline points="520,125 520,390 635,390 635,360" fill="none" stroke="#111" stroke-width="2.4" marker-end="url(#status)"/>
+<path d="M350 495L415 515L415 595L350 615Z" fill="#b9e5fa" stroke="#004dff" stroke-width="2"/>
+<text x="365" y="530" font-family="Arial,sans-serif" font-size="16" font-weight="400" text-anchor="start" fill="#111"><tspan x="365" dy="0">1</tspan></text>
+<text x="365" y="590" font-family="Arial,sans-serif" font-size="16" font-weight="400" text-anchor="start" fill="#111"><tspan x="365" dy="0">0</tspan></text>
+<rect x="600" y="500" width="240" height="110" fill="#b9e5fa" stroke="#004dff" stroke-width="2"/>
+<text x="720" y="528" font-family="Arial,sans-serif" font-size="15" font-weight="700" text-anchor="middle" fill="#111"><tspan x="720" dy="0">A1_REG[7:0]</tspan><tspan x="720" dy="25">Capture vector 1 byte</tspan><tspan x="720" dy="25">Else hold Q; no payload reset</tspan></text>
+<path d="M625 610l10 -13l10 13" fill="white" stroke="#111" stroke-width="1.8"/>
+<polyline points="415,555 600,555" fill="none" stroke="#008000" stroke-width="2.4" marker-end="url(#data)"/>
+<text x="465" y="538" font-family="Arial,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#008000"><tspan x="465" dy="0">D[7:0]</tspan></text>
+<polyline points="840,555 1090,555" fill="none" stroke="#008000" stroke-width="2.4" marker-end="url(#data)"/>
+<text x="880" y="537" font-family="Arial,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#008000"><tspan x="880" dy="0">A1_REG Q[7:0]</tspan></text>
+<circle cx="900" cy="555" r="3.5" fill="#111"/>
+<polyline points="900,555 900,455 330,455 330,590 350,590" fill="none" stroke="#008000" stroke-width="2.4" marker-end="url(#data)"/>
+<text x="460" y="443" font-family="Arial,sans-serif" font-size="16" font-weight="400" text-anchor="start" fill="#008000"><tspan x="460" dy="0">Q feedback (hold)</tspan></text>
+<circle cx="535" cy="125" r="3.5" fill="#111"/>
+<polyline points="535,125 535,640 635,640 635,610" fill="none" stroke="#111" stroke-width="2.4" marker-end="url(#status)"/>
+<rect x="1090" y="280" width="240" height="310" fill="#b9e5fa" stroke="#004dff" stroke-width="2"/>
+<text x="1210" y="308" font-family="Arial,sans-serif" font-size="18" font-weight="700" text-anchor="middle" fill="#111"><tspan x="1210" dy="0">Wire concatenation</tspan><tspan x="1210" dy="25">row[15:8] = A1_REG</tspan><tspan x="1210" dy="25">row[7:0] = A0_REG</tspan><tspan x="1210" dy="25">No extra word register</tspan><tspan x="1210" dy="25">No arithmetic / shift</tspan></text>
+<rect x="1390" y="375" width="210" height="110" fill="#b9e5fa" stroke="#004dff" stroke-width="2"/>
+<text x="1495" y="403" font-family="Arial,sans-serif" font-size="17" font-weight="700" text-anchor="middle" fill="#111"><tspan x="1495" dy="0">Output mask</tspan><tspan x="1495" dy="25">valid: pass packed row</tspan><tspan x="1495" dy="25">invalid: drive 16'd0</tspan></text>
+<polyline points="1330,430 1390,430" fill="none" stroke="#008000" stroke-width="2.4" marker-end="url(#data)"/>
+<polyline points="1600,430 1690,430" fill="none" stroke="#008000" stroke-width="2.4" marker-end="url(#data)"/>
+<text x="1400" y="340" font-family="Arial,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#008000"><tspan x="1400" dy="0">fmt_row_data[15:0] → CI</tspan></text>
+<rect x="70" y="750" width="480" height="270" fill="#b9e5fa" stroke="#004dff" stroke-width="2"/>
+<text x="310" y="778" font-family="Arial,sans-serif" font-size="18" font-weight="700" text-anchor="middle" fill="#111"><tspan x="310" dy="0">Next-state / output decode</tspan><tspan x="310" dy="25">READ_A0 + valid → READ_A1</tspan><tspan x="310" dy="25">READ_A1 + valid → ROW_HOLD</tspan><tspan x="310" dy="25">ROW_HOLD + row_accept → READ_A0</tspan><tspan x="310" dy="25">No valid / no accept → hold</tspan><tspan x="310" dy="25">fmt_rd_en in read states only</tspan><tspan x="310" dy="25">fmt_group = 1 only in READ_A1</tspan><tspan x="310" dy="25">row_valid from ROW_HOLD</tspan></text>
+<rect x="740" y="790" width="240" height="100" fill="#b9e5fa" stroke="#004dff" stroke-width="2"/>
+<text x="860" y="818" font-family="Arial,sans-serif" font-size="16" font-weight="700" text-anchor="middle" fill="#111"><tspan x="860" dy="0">STATE_REG[1:0]</tspan><tspan x="860" dy="25">00:A0; 01:A1; 10:HOLD</tspan><tspan x="860" dy="25">11: reserved</tspan></text>
+<path d="M765 890l10 -13l10 13" fill="white" stroke="#111" stroke-width="1.8"/>
+<polyline points="550,845 740,845" fill="none" stroke="#d00000" stroke-width="2.4" marker-end="url(#control)"/>
+<text x="570" y="830" font-family="Arial,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#d00000"><tspan x="570" dy="0">STATE_D[1:0]</tspan></text>
+<polyline points="980,845 1090,845 1090,720 550,720 550,770" fill="none" stroke="#111" stroke-width="2.4" marker-end="url(#status)"/>
+<text x="700" y="703" font-family="Arial,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#111"><tspan x="700" dy="0">STATE_Q[1:0] feedback</tspan></text>
+<circle cx="1010" cy="125" r="3.5" fill="#111"/>
+<polyline points="1010,125 1010,920 775,920 775,890" fill="none" stroke="#111" stroke-width="2.4" marker-end="url(#status)"/>
+<polyline points="550,780 570,780 570,420 380,420 380,365" fill="none" stroke="#d00000" stroke-width="2.4" marker-end="url(#control)"/>
+<text x="380" y="405" font-family="Arial,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#d00000"><tspan x="380" dy="0">capture_A0 (1)</tspan></text>
+<polyline points="550,815 585,815 585,675 380,675 380,615" fill="none" stroke="#d00000" stroke-width="2.4" marker-end="url(#control)"/>
+<text x="380" y="660" font-family="Arial,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#d00000"><tspan x="380" dy="0">capture_A1 (1)</tspan></text>
+<polyline points="15,655 70,655 70,750" fill="none" stroke="#111" stroke-width="2.4" marker-end="url(#status)"/>
+<text x="15" y="637" font-family="Arial,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#111"><tspan x="15" dy="0">fmt_rvalid (1) ← input buffer</tspan></text>
+<polyline points="15,1060 40,1060 40,975 70,975" fill="none" stroke="#d00000" stroke-width="2.4" marker-end="url(#control)"/>
+<text x="60" y="1046" font-family="Arial,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#d00000"><tspan x="60" dy="0">format_en / row_accept / job_init / invalidate_job / RST_N / TEST_SCAN (6 named inputs)</tspan></text>
+<polyline points="550,950 1150,950 1150,660 1690,660" fill="none" stroke="#111" stroke-width="2.4" marker-end="url(#status)"/>
+<text x="1180" y="640" font-family="Arial,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#111"><tspan x="1180" dy="0">fmt_row_valid (1) → controller / CI request qualification</tspan></text>
+<circle cx="1150" cy="660" r="3.5" fill="#111"/>
+<polyline points="1150,660 1490,660 1490,485" fill="none" stroke="#d00000" stroke-width="2.4" marker-end="url(#control)"/>
+<polyline points="550,975 1690,975" fill="none" stroke="#004dff" stroke-width="2.4" marker-end="url(#address)"/>
+<text x="640" y="963" font-family="Arial,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#004dff"><tspan x="640" dy="0">fmt_group (1) → AGU: input-vector byte selection</tspan></text>
+<polyline points="550,1005 600,1005 600,1030 1690,1030" fill="none" stroke="#d00000" stroke-width="2.4" marker-end="url(#control)"/>
+<text x="1000" y="1018" font-family="Arial,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#d00000"><tspan x="1000" dy="0">fmt_rd_en (1) → input buffer</tspan></text>
+<rect x="25" y="1090" width="1650" height="50" fill="#b9e5fa" stroke="#004dff" stroke-width="2"/>
+<text x="850" y="1118" font-family="Arial,sans-serif" font-size="18" font-weight="700" text-anchor="middle" fill="#111"><tspan x="850" dy="0">CI captures the 16-bit row on row_accept; AGU advances k only after physical write completion. p/q serialization stays in AGU/compute.</tspan></text>
+<text x="25" y="1152" font-family="Arial,sans-serif" font-size="16" font-weight="400" text-anchor="start" fill="#111"><tspan x="25" dy="0">Sources: without_security.docx §4 formatter, §§5/8/10; blocks03–05 peer contracts. Fixed-width row packing and FSM are engineering proposals; no RTL/timing result.</tspan></text>
+</svg>
