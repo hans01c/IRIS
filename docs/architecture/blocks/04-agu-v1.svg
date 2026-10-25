@@ -1,0 +1,187 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1950" height="1320" viewBox="0 0 1950 1320"><title>04 Address Generator: counter/register hardware v1</title><defs>
+<marker id="data" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#008000"/></marker>
+<marker id="address" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#004dff"/></marker>
+<marker id="control" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#d00000"/></marker>
+<marker id="status" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#111"/></marker>
+</defs><rect width="1950" height="1320" fill="white"/><rect x="35" y="90" width="1880" height="1100" fill="#f4edff" stroke="#7040dd" stroke-width="2" stroke-dasharray="7 5"/>
+<text x="975" y="33" font-family="Arial,sans-serif" font-size="28" font-weight="700" text-anchor="middle" fill="#111"><tspan x="975" dy="0">04 · Address Generator (AGU) — hardware proposal v1</tspan></text>
+<text x="975" y="65" font-family="Arial,sans-serif" font-size="20" font-weight="400" text-anchor="middle" fill="#111"><tspan x="975" dy="0">Five enabled counters = 19 stored bits. g/j are slices of slot; addresses use wiring and two small muxes.</tspan></text>
+<path d="M15 115H1895" stroke="#111" stroke-width="2.5"/>
+<text x="15" y="103" font-family="Arial,sans-serif" font-size="18" font-weight="700" text-anchor="start" fill="#111"><tspan x="15" dy="0">CLK (1), shared rising edge</tspan></text>
+<text x="215" y="153" font-family="Arial,sans-serif" font-size="19" font-weight="700" text-anchor="middle" fill="#111"><tspan x="215" dy="0">Weight-load tracking</tspan></text>
+<rect x="160" y="195" width="110" height="55" fill="#d0b9f7" stroke="#7040dd" stroke-width="2"/>
+<text x="215" y="223" font-family="Arial,sans-serif" font-size="22" font-weight="700" text-anchor="middle" fill="#111"><tspan x="215" dy="0">+ 1</tspan></text>
+<path d="M60 275L115 300L115 375L60 400Z" fill="#d0b9f7" stroke="#7040dd" stroke-width="2"/>
+<text x="72" y="306" font-family="Arial,sans-serif" font-size="15" font-weight="400" text-anchor="start" fill="#111"><tspan x="72" dy="0">0</tspan></text>
+<text x="72" y="346" font-family="Arial,sans-serif" font-size="15" font-weight="400" text-anchor="start" fill="#111"><tspan x="72" dy="0">1</tspan></text>
+<text x="72" y="386" font-family="Arial,sans-serif" font-size="15" font-weight="400" text-anchor="start" fill="#111"><tspan x="72" dy="0">2</tspan></text>
+<rect x="145" y="300" width="170" height="90" fill="#d0b9f7" stroke="#7040dd" stroke-width="2"/>
+<text x="230" y="328" font-family="Arial,sans-serif" font-size="17" font-weight="700" text-anchor="middle" fill="#111"><tspan x="230" dy="0">W_COUNT[5:0]</tspan></text>
+<path d="M170 390l10 -13l10 13" fill="white" stroke="#111" stroke-width="1.8"/>
+<text x="230" y="353" font-family="Arial,sans-serif" font-size="14" font-weight="700" text-anchor="middle" fill="#111"><tspan x="230" dy="0">0…32 completed rows</tspan></text>
+<polyline points="115,345 145,345" fill="none" stroke="#008000" stroke-width="2.4" marker-end="url(#data)"/>
+<polyline points="315,345 355,345" fill="none" stroke="#008000" stroke-width="2.4" marker-end="url(#data)"/>
+<circle cx="355" cy="345" r="3.5" fill="#111"/>
+<polyline points="355,345 355,165 215,165 215,195" fill="none" stroke="#008000" stroke-width="2.4" marker-end="url(#data)"/>
+<polyline points="270,223 285,223 285,260 50,260 50,340 60,340" fill="none" stroke="#008000" stroke-width="2.4" marker-end="url(#data)"/>
+<polyline points="355,345 355,435 45,435 45,380 60,380" fill="none" stroke="#008000" stroke-width="2.4" marker-end="url(#data)"/>
+<circle cx="355" cy="435" r="3.5" fill="#111"/>
+<polyline points="52,300 60,300" fill="none" stroke="#008000" stroke-width="2.4" marker-end="url(#data)"/>
+<text x="40" y="292" font-family="Arial,sans-serif" font-size="16" font-weight="400" text-anchor="start" fill="#111"><tspan x="40" dy="0">0</tspan></text>
+<rect x="45" y="470" width="330" height="70" fill="#d0b9f7" stroke="#7040dd" stroke-width="2"/>
+<text x="210" y="498" font-family="Arial,sans-serif" font-size="17" font-weight="700" text-anchor="middle" fill="#111"><tspan x="210" dy="0">restart / write_complete</tspan><tspan x="210" dy="25">Clear on restart,not START</tspan></text>
+<polyline points="87,470 87,388" fill="none" stroke="#d00000" stroke-width="2.4" marker-end="url(#control)"/>
+<polyline points="355,435 355,455 340,455 340,470" fill="none" stroke="#008000" stroke-width="2.4" marker-end="url(#data)"/>
+<circle cx="125" cy="115" r="3.5" fill="#111"/>
+<polyline points="125,115 125,410 180,410 180,390" fill="none" stroke="#111" stroke-width="2.4" marker-end="url(#status)"/>
+<polyline points="355,345 390,345 390,700" fill="none" stroke="#004dff" stroke-width="2.4" marker-end="url(#address)"/>
+<polyline points="390,700 350,700 350,750" fill="none" stroke="#004dff" stroke-width="2.4" marker-end="url(#address)"/>
+<text x="405" y="692" font-family="Arial,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#004dff"><tspan x="405" dy="0">W_COUNT[5:0]</tspan></text>
+<text x="580" y="153" font-family="Arial,sans-serif" font-size="19" font-weight="700" text-anchor="middle" fill="#111"><tspan x="580" dy="0">DAMEM loading</tspan></text>
+<rect x="525" y="195" width="110" height="55" fill="#d0b9f7" stroke="#7040dd" stroke-width="2"/>
+<text x="580" y="223" font-family="Arial,sans-serif" font-size="22" font-weight="700" text-anchor="middle" fill="#111"><tspan x="580" dy="0">+ 1</tspan></text>
+<path d="M425 275L480 300L480 375L425 400Z" fill="#d0b9f7" stroke="#7040dd" stroke-width="2"/>
+<text x="437" y="306" font-family="Arial,sans-serif" font-size="15" font-weight="400" text-anchor="start" fill="#111"><tspan x="437" dy="0">0</tspan></text>
+<text x="437" y="346" font-family="Arial,sans-serif" font-size="15" font-weight="400" text-anchor="start" fill="#111"><tspan x="437" dy="0">1</tspan></text>
+<text x="437" y="386" font-family="Arial,sans-serif" font-size="15" font-weight="400" text-anchor="start" fill="#111"><tspan x="437" dy="0">2</tspan></text>
+<rect x="510" y="300" width="170" height="90" fill="#d0b9f7" stroke="#7040dd" stroke-width="2"/>
+<text x="595" y="328" font-family="Arial,sans-serif" font-size="17" font-weight="700" text-anchor="middle" fill="#111"><tspan x="595" dy="0">K_REG[3:0]</tspan></text>
+<path d="M535 390l10 -13l10 13" fill="white" stroke="#111" stroke-width="1.8"/>
+<text x="595" y="353" font-family="Arial,sans-serif" font-size="14" font-weight="700" text-anchor="middle" fill="#111"><tspan x="595" dy="0">0…15 activation rows</tspan></text>
+<polyline points="480,345 510,345" fill="none" stroke="#008000" stroke-width="2.4" marker-end="url(#data)"/>
+<polyline points="680,345 720,345" fill="none" stroke="#008000" stroke-width="2.4" marker-end="url(#data)"/>
+<circle cx="720" cy="345" r="3.5" fill="#111"/>
+<polyline points="720,345 720,165 580,165 580,195" fill="none" stroke="#008000" stroke-width="2.4" marker-end="url(#data)"/>
+<polyline points="635,223 650,223 650,260 415,260 415,340 425,340" fill="none" stroke="#008000" stroke-width="2.4" marker-end="url(#data)"/>
+<polyline points="720,345 720,435 410,435 410,380 425,380" fill="none" stroke="#008000" stroke-width="2.4" marker-end="url(#data)"/>
+<circle cx="720" cy="435" r="3.5" fill="#111"/>
+<polyline points="417,300 425,300" fill="none" stroke="#008000" stroke-width="2.4" marker-end="url(#data)"/>
+<text x="405" y="292" font-family="Arial,sans-serif" font-size="16" font-weight="400" text-anchor="start" fill="#111"><tspan x="405" dy="0">0</tspan></text>
+<rect x="410" y="470" width="330" height="70" fill="#d0b9f7" stroke="#7040dd" stroke-width="2"/>
+<text x="575" y="498" font-family="Arial,sans-serif" font-size="17" font-weight="700" text-anchor="middle" fill="#111"><tspan x="575" dy="0">job_init / row_step</tspan><tspan x="575" dy="25">Increment after DA write</tspan></text>
+<polyline points="452,470 452,388" fill="none" stroke="#d00000" stroke-width="2.4" marker-end="url(#control)"/>
+<polyline points="720,435 720,455 705,455 705,470" fill="none" stroke="#008000" stroke-width="2.4" marker-end="url(#data)"/>
+<circle cx="490" cy="115" r="3.5" fill="#111"/>
+<polyline points="490,115 490,410 545,410 545,390" fill="none" stroke="#111" stroke-width="2.4" marker-end="url(#status)"/>
+<polyline points="720,345 755,345 755,610" fill="none" stroke="#004dff" stroke-width="2.4" marker-end="url(#address)"/>
+<text x="945" y="153" font-family="Arial,sans-serif" font-size="19" font-weight="700" text-anchor="middle" fill="#111"><tspan x="945" dy="0">Activation bit</tspan></text>
+<rect x="890" y="195" width="110" height="55" fill="#d0b9f7" stroke="#7040dd" stroke-width="2"/>
+<text x="945" y="223" font-family="Arial,sans-serif" font-size="22" font-weight="700" text-anchor="middle" fill="#111"><tspan x="945" dy="0">+ 1</tspan></text>
+<path d="M790 275L845 300L845 375L790 400Z" fill="#d0b9f7" stroke="#7040dd" stroke-width="2"/>
+<text x="802" y="306" font-family="Arial,sans-serif" font-size="15" font-weight="400" text-anchor="start" fill="#111"><tspan x="802" dy="0">0</tspan></text>
+<text x="802" y="346" font-family="Arial,sans-serif" font-size="15" font-weight="400" text-anchor="start" fill="#111"><tspan x="802" dy="0">1</tspan></text>
+<text x="802" y="386" font-family="Arial,sans-serif" font-size="15" font-weight="400" text-anchor="start" fill="#111"><tspan x="802" dy="0">2</tspan></text>
+<rect x="875" y="300" width="170" height="90" fill="#d0b9f7" stroke="#7040dd" stroke-width="2"/>
+<text x="960" y="328" font-family="Arial,sans-serif" font-size="17" font-weight="700" text-anchor="middle" fill="#111"><tspan x="960" dy="0">P_REG[2:0]</tspan></text>
+<path d="M900 390l10 -13l10 13" fill="white" stroke="#111" stroke-width="1.8"/>
+<text x="960" y="353" font-family="Arial,sans-serif" font-size="14" font-weight="700" text-anchor="middle" fill="#111"><tspan x="960" dy="0">0…7 activation bits</tspan></text>
+<polyline points="845,345 875,345" fill="none" stroke="#008000" stroke-width="2.4" marker-end="url(#data)"/>
+<polyline points="1045,345 1085,345" fill="none" stroke="#008000" stroke-width="2.4" marker-end="url(#data)"/>
+<circle cx="1085" cy="345" r="3.5" fill="#111"/>
+<polyline points="1085,345 1085,165 945,165 945,195" fill="none" stroke="#008000" stroke-width="2.4" marker-end="url(#data)"/>
+<polyline points="1000,223 1015,223 1015,260 780,260 780,340 790,340" fill="none" stroke="#008000" stroke-width="2.4" marker-end="url(#data)"/>
+<polyline points="1085,345 1085,435 775,435 775,380 790,380" fill="none" stroke="#008000" stroke-width="2.4" marker-end="url(#data)"/>
+<circle cx="1085" cy="435" r="3.5" fill="#111"/>
+<polyline points="782,300 790,300" fill="none" stroke="#008000" stroke-width="2.4" marker-end="url(#data)"/>
+<text x="770" y="292" font-family="Arial,sans-serif" font-size="16" font-weight="400" text-anchor="start" fill="#111"><tspan x="770" dy="0">0</tspan></text>
+<rect x="775" y="470" width="330" height="70" fill="#d0b9f7" stroke="#7040dd" stroke-width="2"/>
+<text x="940" y="498" font-family="Arial,sans-serif" font-size="17" font-weight="700" text-anchor="middle" fill="#111"><tspan x="940" dy="0">plane_init / p_step</tspan><tspan x="940" dy="25">Also clear on q_step</tspan></text>
+<polyline points="817,470 817,388" fill="none" stroke="#d00000" stroke-width="2.4" marker-end="url(#control)"/>
+<polyline points="1085,435 1085,455 1070,455 1070,470" fill="none" stroke="#008000" stroke-width="2.4" marker-end="url(#data)"/>
+<circle cx="855" cy="115" r="3.5" fill="#111"/>
+<polyline points="855,115 855,410 910,410 910,390" fill="none" stroke="#111" stroke-width="2.4" marker-end="url(#status)"/>
+<polyline points="1085,345 1120,345 1120,610" fill="none" stroke="#004dff" stroke-width="2.4" marker-end="url(#address)"/>
+<text x="1310" y="153" font-family="Arial,sans-serif" font-size="19" font-weight="700" text-anchor="middle" fill="#111"><tspan x="1310" dy="0">Weight bit</tspan></text>
+<rect x="1255" y="195" width="110" height="55" fill="#d0b9f7" stroke="#7040dd" stroke-width="2"/>
+<text x="1310" y="223" font-family="Arial,sans-serif" font-size="22" font-weight="700" text-anchor="middle" fill="#111"><tspan x="1310" dy="0">+ 1</tspan></text>
+<path d="M1155 275L1210 300L1210 375L1155 400Z" fill="#d0b9f7" stroke="#7040dd" stroke-width="2"/>
+<text x="1167" y="306" font-family="Arial,sans-serif" font-size="15" font-weight="400" text-anchor="start" fill="#111"><tspan x="1167" dy="0">0</tspan></text>
+<text x="1167" y="346" font-family="Arial,sans-serif" font-size="15" font-weight="400" text-anchor="start" fill="#111"><tspan x="1167" dy="0">1</tspan></text>
+<text x="1167" y="386" font-family="Arial,sans-serif" font-size="15" font-weight="400" text-anchor="start" fill="#111"><tspan x="1167" dy="0">2</tspan></text>
+<rect x="1240" y="300" width="170" height="90" fill="#d0b9f7" stroke="#7040dd" stroke-width="2"/>
+<text x="1325" y="328" font-family="Arial,sans-serif" font-size="17" font-weight="700" text-anchor="middle" fill="#111"><tspan x="1325" dy="0">Q_REG[2:0]</tspan></text>
+<path d="M1265 390l10 -13l10 13" fill="white" stroke="#111" stroke-width="1.8"/>
+<text x="1325" y="353" font-family="Arial,sans-serif" font-size="14" font-weight="700" text-anchor="middle" fill="#111"><tspan x="1325" dy="0">0…7 weight bits</tspan></text>
+<polyline points="1210,345 1240,345" fill="none" stroke="#008000" stroke-width="2.4" marker-end="url(#data)"/>
+<polyline points="1410,345 1450,345" fill="none" stroke="#008000" stroke-width="2.4" marker-end="url(#data)"/>
+<circle cx="1450" cy="345" r="3.5" fill="#111"/>
+<polyline points="1450,345 1450,165 1310,165 1310,195" fill="none" stroke="#008000" stroke-width="2.4" marker-end="url(#data)"/>
+<polyline points="1365,223 1380,223 1380,260 1145,260 1145,340 1155,340" fill="none" stroke="#008000" stroke-width="2.4" marker-end="url(#data)"/>
+<polyline points="1450,345 1450,435 1140,435 1140,380 1155,380" fill="none" stroke="#008000" stroke-width="2.4" marker-end="url(#data)"/>
+<circle cx="1450" cy="435" r="3.5" fill="#111"/>
+<polyline points="1147,300 1155,300" fill="none" stroke="#008000" stroke-width="2.4" marker-end="url(#data)"/>
+<text x="1135" y="292" font-family="Arial,sans-serif" font-size="16" font-weight="400" text-anchor="start" fill="#111"><tspan x="1135" dy="0">0</tspan></text>
+<rect x="1140" y="470" width="330" height="70" fill="#d0b9f7" stroke="#7040dd" stroke-width="2"/>
+<text x="1305" y="498" font-family="Arial,sans-serif" font-size="17" font-weight="700" text-anchor="middle" fill="#111"><tspan x="1305" dy="0">plane_init / q_step</tspan><tspan x="1305" dy="25">Advance after p7 accepts</tspan></text>
+<polyline points="1182,470 1182,388" fill="none" stroke="#d00000" stroke-width="2.4" marker-end="url(#control)"/>
+<polyline points="1450,435 1450,455 1435,455 1435,470" fill="none" stroke="#008000" stroke-width="2.4" marker-end="url(#data)"/>
+<circle cx="1220" cy="115" r="3.5" fill="#111"/>
+<polyline points="1220,115 1220,410 1275,410 1275,390" fill="none" stroke="#111" stroke-width="2.4" marker-end="url(#status)"/>
+<polyline points="1450,345 1485,345 1485,610" fill="none" stroke="#004dff" stroke-width="2.4" marker-end="url(#address)"/>
+<text x="1675" y="153" font-family="Arial,sans-serif" font-size="19" font-weight="700" text-anchor="middle" fill="#111"><tspan x="1675" dy="0">Result selection</tspan></text>
+<rect x="1620" y="195" width="110" height="55" fill="#d0b9f7" stroke="#7040dd" stroke-width="2"/>
+<text x="1675" y="223" font-family="Arial,sans-serif" font-size="22" font-weight="700" text-anchor="middle" fill="#111"><tspan x="1675" dy="0">+ 1</tspan></text>
+<path d="M1520 275L1575 300L1575 375L1520 400Z" fill="#d0b9f7" stroke="#7040dd" stroke-width="2"/>
+<text x="1532" y="306" font-family="Arial,sans-serif" font-size="15" font-weight="400" text-anchor="start" fill="#111"><tspan x="1532" dy="0">0</tspan></text>
+<text x="1532" y="346" font-family="Arial,sans-serif" font-size="15" font-weight="400" text-anchor="start" fill="#111"><tspan x="1532" dy="0">1</tspan></text>
+<text x="1532" y="386" font-family="Arial,sans-serif" font-size="15" font-weight="400" text-anchor="start" fill="#111"><tspan x="1532" dy="0">2</tspan></text>
+<rect x="1605" y="300" width="170" height="90" fill="#d0b9f7" stroke="#7040dd" stroke-width="2"/>
+<text x="1690" y="328" font-family="Arial,sans-serif" font-size="17" font-weight="700" text-anchor="middle" fill="#111"><tspan x="1690" dy="0">SLOT_REG[2:0]</tspan></text>
+<path d="M1630 390l10 -13l10 13" fill="white" stroke="#111" stroke-width="1.8"/>
+<text x="1690" y="353" font-family="Arial,sans-serif" font-size="14" font-weight="700" text-anchor="middle" fill="#111"><tspan x="1690" dy="0">0…7 result slots</tspan></text>
+<polyline points="1575,345 1605,345" fill="none" stroke="#008000" stroke-width="2.4" marker-end="url(#data)"/>
+<polyline points="1775,345 1815,345" fill="none" stroke="#008000" stroke-width="2.4" marker-end="url(#data)"/>
+<circle cx="1815" cy="345" r="3.5" fill="#111"/>
+<polyline points="1815,345 1815,165 1675,165 1675,195" fill="none" stroke="#008000" stroke-width="2.4" marker-end="url(#data)"/>
+<polyline points="1730,223 1745,223 1745,260 1510,260 1510,340 1520,340" fill="none" stroke="#008000" stroke-width="2.4" marker-end="url(#data)"/>
+<polyline points="1815,345 1815,435 1505,435 1505,380 1520,380" fill="none" stroke="#008000" stroke-width="2.4" marker-end="url(#data)"/>
+<circle cx="1815" cy="435" r="3.5" fill="#111"/>
+<polyline points="1512,300 1520,300" fill="none" stroke="#008000" stroke-width="2.4" marker-end="url(#data)"/>
+<text x="1500" y="292" font-family="Arial,sans-serif" font-size="16" font-weight="400" text-anchor="start" fill="#111"><tspan x="1500" dy="0">0</tspan></text>
+<rect x="1505" y="470" width="330" height="70" fill="#d0b9f7" stroke="#7040dd" stroke-width="2"/>
+<text x="1670" y="498" font-family="Arial,sans-serif" font-size="17" font-weight="700" text-anchor="middle" fill="#111"><tspan x="1670" dy="0">job_init,post_init / slot_step</tspan><tspan x="1670" dy="25">Reuse for compute + post</tspan></text>
+<polyline points="1547,470 1547,388" fill="none" stroke="#d00000" stroke-width="2.4" marker-end="url(#control)"/>
+<polyline points="1815,435 1815,455 1800,455 1800,470" fill="none" stroke="#008000" stroke-width="2.4" marker-end="url(#data)"/>
+<circle cx="1585" cy="115" r="3.5" fill="#111"/>
+<polyline points="1585,115 1585,410 1640,410 1640,390" fill="none" stroke="#111" stroke-width="2.4" marker-end="url(#status)"/>
+<polyline points="1815,345 1850,345 1850,610" fill="none" stroke="#004dff" stroke-width="2.4" marker-end="url(#address)"/>
+<path d="M15 580H1880" stroke="#d00000" stroke-width="2.4"/>
+<text x="15" y="564" font-family="Arial,sans-serif" font-size="18" font-weight="400" text-anchor="start" fill="#d00000"><tspan x="15" dy="0">Controller events + RST_N / TEST_SCAN (12 separate named inputs; drawn as a wiring bundle)</tspan></text>
+<circle cx="215" cy="580" r="3.5" fill="#111"/>
+<polyline points="215,580 215,540" fill="none" stroke="#d00000" stroke-width="2.4" marker-end="url(#control)"/>
+<circle cx="580" cy="580" r="3.5" fill="#111"/>
+<polyline points="580,580 580,540" fill="none" stroke="#d00000" stroke-width="2.4" marker-end="url(#control)"/>
+<circle cx="945" cy="580" r="3.5" fill="#111"/>
+<polyline points="945,580 945,540" fill="none" stroke="#d00000" stroke-width="2.4" marker-end="url(#control)"/>
+<circle cx="1310" cy="580" r="3.5" fill="#111"/>
+<polyline points="1310,580 1310,540" fill="none" stroke="#d00000" stroke-width="2.4" marker-end="url(#control)"/>
+<circle cx="1675" cy="580" r="3.5" fill="#111"/>
+<polyline points="1675,580 1675,540" fill="none" stroke="#d00000" stroke-width="2.4" marker-end="url(#control)"/>
+<rect x="700" y="610" width="1190" height="60" fill="#d0b9f7" stroke="#7040dd" stroke-width="2"/>
+<text x="1295" y="638" font-family="Arial,sans-serif" font-size="18" font-weight="700" text-anchor="middle" fill="#111"><tspan x="1295" dy="0">Wiring bundle: k[3:0] | p[2:0] | q[2:0] | slot[2:0] — 13 separate index bits</tspan></text>
+<polyline points="1295,670 1295,750" fill="none" stroke="#004dff" stroke-width="2.4" marker-end="url(#address)"/>
+<polyline points="700,640 680,640 680,730 500,730 500,750" fill="none" stroke="#004dff" stroke-width="2.4" marker-end="url(#address)"/>
+<rect x="160" y="750" width="510" height="250" fill="#d0b9f7" stroke="#7040dd" stroke-width="2"/>
+<text x="415" y="778" font-family="Arial,sans-serif" font-size="18" font-weight="700" text-anchor="middle" fill="#111"><tspan x="415" dy="0">Comparators / range checks</tspan><tspan x="415" dy="25">last_row = (k == 15)</tspan><tspan x="415" dy="25">last_p = (p == 7); last_q = (q == 7)</tspan><tspan x="415" dy="25">last_slot = (slot == 7)</tspan><tspan x="415" dy="25">weights_complete = (W_COUNT == 32)</tspan><tspan x="415" dy="25">Sequential host weight-address check</tspan><tspan x="415" dy="25">Host output-address range check</tspan></text>
+<rect x="760" y="750" width="650" height="250" fill="#d0b9f7" stroke="#7040dd" stroke-width="2"/>
+<text x="1085" y="778" font-family="Arial,sans-serif" font-size="17" font-weight="700" text-anchor="middle" fill="#111"><tspan x="1085" dy="0">Address wiring + 2:1 muxes</tspan><tspan x="1085" dy="25">j = slot[1:0]; g = slot[2]</tspan><tspan x="1085" dy="25">w_read = {j,q}; ws_addr = host_w_sel ? host_w : w_read</tspan><tspan x="1085" dy="25">da_row = k; da_col = {g,p}</tspan><tspan x="1085" dy="25">dm_addr = {slot,half_sel}</tspan><tspan x="1085" dy="25">in_addr = {fmt_group,k}</tspan><tspan x="1085" dy="25">out_addr = host_out_sel ? host_out[2:0] : slot</tspan></text>
+<polyline points="15,825 160,825" fill="none" stroke="#004dff" stroke-width="2.4" marker-end="url(#address)"/>
+<text x="15" y="808" font-family="Arial,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#004dff"><tspan x="15" dy="0">host_w_addr[7:0]</tspan></text>
+<polyline points="100,825 100,715 735,715 735,810 760,810" fill="none" stroke="#004dff" stroke-width="2.4" marker-end="url(#address)"/>
+<circle cx="100" cy="825" r="3.5" fill="#111"/>
+<polyline points="15,950 160,950" fill="none" stroke="#004dff" stroke-width="2.4" marker-end="url(#address)"/>
+<text x="15" y="933" font-family="Arial,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#004dff"><tspan x="15" dy="0">host_out_addr[7:0]</tspan></text>
+<polyline points="100,950 100,1045 1100,1045 1100,1000" fill="none" stroke="#004dff" stroke-width="2.4" marker-end="url(#address)"/>
+<circle cx="100" cy="950" r="3.5" fill="#111"/>
+<polyline points="15,1100 1300,1100 1300,1000" fill="none" stroke="#d00000" stroke-width="2.4" marker-end="url(#control)"/>
+<text x="15" y="1082" font-family="Arial,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#d00000"><tspan x="15" dy="0">half_sel / host_w_sel / host_out_sel ← controller; fmt_group ← formatter (1 bit each)</tspan></text>
+<polyline points="670,925 720,925 720,1145 1880,1145" fill="none" stroke="#111" stroke-width="2.4" marker-end="url(#status)"/>
+<text x="765" y="1129" font-family="Arial,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#111"><tspan x="765" dy="0">last_row / last_p / last_q / last_slot / weights_complete / address_ok → controller</tspan></text>
+<polyline points="1410,875 1920,875" fill="none" stroke="#004dff" stroke-width="2.4" marker-end="url(#address)"/>
+<text x="1435" y="779" font-family="Arial,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#004dff"><tspan x="1435" dy="0">ws_addr[4:0]</tspan><tspan x="1435" dy="25">da_row[3:0],da_col[3:0]</tspan><tspan x="1435" dy="25">dm_addr[3:0]</tspan><tspan x="1435" dy="25">in_addr[4:0],out_addr[2:0]</tspan></text>
+<polyline points="1410,970 1920,970" fill="none" stroke="#004dff" stroke-width="2.4" marker-end="url(#address)"/>
+<text x="1435" y="925" font-family="Arial,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#004dff"><tspan x="1435" dy="0">p[2:0],q[2:0],slot[2:0]</tspan><tspan x="1435" dy="25">j[1:0],g → CCU / configuration</tspan></text>
+<rect x="25" y="1215" width="1900" height="70" fill="#d0b9f7" stroke="#7040dd" stroke-width="2"/>
+<text x="975" y="1243" font-family="Arial,sans-serif" font-size="18" font-weight="700" text-anchor="middle" fill="#111"><tspan x="975" dy="0">D mux codes: 0=zero,1=Q+1,2=hold. Reset/invalidation clear; TEST_SCAN holds normal state; terminal indices hold.</tspan><tspan x="975" dy="25">Physical SRAM wordline decoding remains in memory periphery. Addresses/metadata advance only on accepted successful events.</tspan></text>
+<text x="25" y="1305" font-family="Arial,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#111"><tspan x="25" dy="0">Sources: without_security.docx §2 AGU and §§3–5,10; current workload/memory decisions. Bit packing/logic are proposed; RTL and physical timing remain unverified.</tspan></text>
+</svg>

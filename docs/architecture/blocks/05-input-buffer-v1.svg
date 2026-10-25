@@ -1,0 +1,127 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1220" viewBox="0 0 1800 1220"><title>05 Input ping-pong register buffer hardware proposal</title><defs>
+<marker id="data" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#008000"/></marker>
+<marker id="address" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#004dff"/></marker>
+<marker id="control" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#d00000"/></marker>
+<marker id="status" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#111"/></marker>
+</defs><rect width="1800" height="1220" fill="white"/><rect x="25" y="95" width="1750" height="1040" fill="#eef9ff" stroke="#004dff" stroke-width="2" stroke-dasharray="7 5"/>
+<text x="900" y="33" font-family="Arial,sans-serif" font-size="28" font-weight="700" text-anchor="middle" fill="#111"><tspan x="900" dy="0">05 · Input Ping-Pong Buffer — hardware proposal v1</tspan></text>
+<text x="900" y="65" font-family="Arial,sans-serif" font-size="20" font-weight="400" text-anchor="middle" fill="#111"><tspan x="900" dy="0">Two register banks × 32 bytes; one complete activation batch per bank. Sequential LOAD → COMPUTE → READ.</tspan></text>
+<path d="M15 130H1710" stroke="#111" stroke-width="2.5"/>
+<text x="15" y="117" font-family="Arial,sans-serif" font-size="18" font-weight="700" text-anchor="start" fill="#111"><tspan x="15" dy="0">CLK (1), shared rising edge</tspan></text>
+<rect x="530" y="230" width="350" height="170" fill="#b9e5fa" stroke="#004dff" stroke-width="2"/>
+<text x="705" y="258" font-family="Arial,sans-serif" font-size="18" font-weight="700" text-anchor="middle" fill="#111"><tspan x="705" dy="0">BANK 0: X0[0…31][7:0]</tspan><tspan x="705" dy="25">32 × 8-bit enabled registers</tspan><tspan x="705" dy="25">WE = byte decode AND bank select</tspan><tspan x="705" dy="25">D = host data if WE; else Q</tspan><tspan x="705" dy="25">Addresses 0…15: A0; 16…31: A1</tspan></text>
+<path d="M555 400l10 -13l10 13" fill="white" stroke="#111" stroke-width="1.8"/>
+<circle cx="480" cy="130" r="3.5" fill="#111"/>
+<polyline points="480,130 480,425 565,425 565,400" fill="none" stroke="#111" stroke-width="2.4" marker-end="url(#status)"/>
+<path d="M1020 230L1130 260L1130 370L1020 400Z" fill="#b9e5fa" stroke="#004dff" stroke-width="2"/>
+<text x="1075" y="305" font-family="Arial,sans-serif" font-size="17" font-weight="700" text-anchor="middle" fill="#111"><tspan x="1075" dy="0">32:1</tspan><tspan x="1075" dy="25">byte mux</tspan><tspan x="1075" dy="25">8 bits</tspan></text>
+<polyline points="880,315 1020,315" fill="none" stroke="#008000" stroke-width="2.4" marker-end="url(#data)"/>
+<text x="890" y="298" font-family="Arial,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#008000"><tspan x="890" dy="0">Q[255:0]</tspan></text>
+<rect x="530" y="500" width="350" height="170" fill="#b9e5fa" stroke="#004dff" stroke-width="2"/>
+<text x="705" y="528" font-family="Arial,sans-serif" font-size="18" font-weight="700" text-anchor="middle" fill="#111"><tspan x="705" dy="0">BANK 1: X1[0…31][7:0]</tspan><tspan x="705" dy="25">32 × 8-bit enabled registers</tspan><tspan x="705" dy="25">WE = byte decode AND bank select</tspan><tspan x="705" dy="25">D = host data if WE; else Q</tspan><tspan x="705" dy="25">Addresses 0…15: A0; 16…31: A1</tspan></text>
+<path d="M555 670l10 -13l10 13" fill="white" stroke="#111" stroke-width="1.8"/>
+<circle cx="490" cy="130" r="3.5" fill="#111"/>
+<polyline points="490,130 490,695 565,695 565,670" fill="none" stroke="#111" stroke-width="2.4" marker-end="url(#status)"/>
+<path d="M1020 500L1130 530L1130 640L1020 670Z" fill="#b9e5fa" stroke="#004dff" stroke-width="2"/>
+<text x="1075" y="575" font-family="Arial,sans-serif" font-size="17" font-weight="700" text-anchor="middle" fill="#111"><tspan x="1075" dy="0">32:1</tspan><tspan x="1075" dy="25">byte mux</tspan><tspan x="1075" dy="25">8 bits</tspan></text>
+<polyline points="880,585 1020,585" fill="none" stroke="#008000" stroke-width="2.4" marker-end="url(#data)"/>
+<text x="890" y="568" font-family="Arial,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#008000"><tspan x="890" dy="0">Q[255:0]</tspan></text>
+<polyline points="15,205 425,205 425,285 530,285" fill="none" stroke="#008000" stroke-width="2.4" marker-end="url(#data)"/>
+<text x="15" y="187" font-family="Arial,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#008000"><tspan x="15" dy="0">host_x_data[7:0] ← serial DATA[7:0]</tspan></text>
+<circle cx="425" cy="285" r="3.5" fill="#111"/>
+<polyline points="425,285 425,555 530,555" fill="none" stroke="#008000" stroke-width="2.4" marker-end="url(#data)"/>
+<rect x="80" y="315" width="300" height="200" fill="#b9e5fa" stroke="#004dff" stroke-width="2"/>
+<text x="230" y="343" font-family="Arial,sans-serif" font-size="17" font-weight="700" text-anchor="middle" fill="#111"><tspan x="230" dy="0">Write qualification / decoder</tspan><tspan x="230" dy="25">Check full 8-bit address</tspan><tspan x="230" dy="25">addr0 restarts; else addr=count</tspan><tspan x="230" dy="25">write_fire = valid &amp; ready &amp; !error</tspan><tspan x="230" dy="25">5-to-32 byte decode</tspan><tspan x="230" dy="25">Bank mask → WE0[31:0],WE1[31:0]</tspan></text>
+<polyline points="15,335 80,335" fill="none" stroke="#004dff" stroke-width="2.4" marker-end="url(#address)"/>
+<text x="15" y="310" font-family="Arial,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#004dff"><tspan x="15" dy="0">host_x_addr[7:0]</tspan></text>
+<polyline points="15,470 80,470" fill="none" stroke="#d00000" stroke-width="2.4" marker-end="url(#control)"/>
+<text x="15" y="452" font-family="Arial,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#d00000"><tspan x="15" dy="0">in_write_valid</tspan></text>
+<polyline points="380,385 460,385 460,360 530,360" fill="none" stroke="#d00000" stroke-width="2.4" marker-end="url(#control)"/>
+<circle cx="460" cy="385" r="3.5" fill="#111"/>
+<polyline points="460,385 460,630 530,630" fill="none" stroke="#d00000" stroke-width="2.4" marker-end="url(#control)"/>
+<text x="390" y="467" font-family="Arial,sans-serif" font-size="16" font-weight="400" text-anchor="start" fill="#d00000"><tspan x="390" dy="0">WE0 / WE1</tspan><tspan x="390" dy="25">32 bits each</tspan></text>
+<polyline points="80,495 60,495 60,600 15,600" fill="none" stroke="#111" stroke-width="2.4" marker-end="url(#status)"/>
+<text x="80" y="600" font-family="Arial,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#111"><tspan x="80" dy="0">in_write_ready / in_write_error → controller → serial</tspan></text>
+<path d="M1230 355L1315 385L1315 505L1230 535Z" fill="#b9e5fa" stroke="#004dff" stroke-width="2"/>
+<text x="1272.5" y="435" font-family="Arial,sans-serif" font-size="17" font-weight="700" text-anchor="middle" fill="#111"><tspan x="1272.5" dy="0">2:1</tspan><tspan x="1272.5" dy="25">bank mux</tspan></text>
+<text x="1241" y="385" font-family="Arial,sans-serif" font-size="15" font-weight="400" text-anchor="start" fill="#111"><tspan x="1241" dy="0">0</tspan></text>
+<text x="1241" y="515" font-family="Arial,sans-serif" font-size="15" font-weight="400" text-anchor="start" fill="#111"><tspan x="1241" dy="0">1</tspan></text>
+<polyline points="1130,315 1180,315 1180,390 1230,390" fill="none" stroke="#008000" stroke-width="2.4" marker-end="url(#data)"/>
+<polyline points="1130,585 1180,585 1180,500 1230,500" fill="none" stroke="#008000" stroke-width="2.4" marker-end="url(#data)"/>
+<rect x="1400" y="395" width="225" height="100" fill="#b9e5fa" stroke="#004dff" stroke-width="2"/>
+<text x="1512.5" y="423" font-family="Arial,sans-serif" font-size="17" font-weight="700" text-anchor="middle" fill="#111"><tspan x="1512.5" dy="0">Read qualify / mask</tspan><tspan x="1512.5" dy="25">fmt_rvalid = read_enable</tspan><tspan x="1512.5" dy="25">AND locked AND normal</tspan></text>
+<polyline points="1315,445 1400,445" fill="none" stroke="#008000" stroke-width="2.4" marker-end="url(#data)"/>
+<polyline points="1625,445 1790,445" fill="none" stroke="#008000" stroke-width="2.4" marker-end="url(#data)"/>
+<text x="1635" y="405" font-family="Arial,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#008000"><tspan x="1635" dy="0">fmt_rdata[7:0]</tspan><tspan x="1635" dy="25">→ formatter</tspan></text>
+<polyline points="1625,480 1790,480" fill="none" stroke="#111" stroke-width="2.4" marker-end="url(#status)"/>
+<text x="1635" y="518" font-family="Arial,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#111"><tspan x="1635" dy="0">fmt_rvalid (1)</tspan></text>
+<polyline points="15,725 1075,725 1075,670" fill="none" stroke="#004dff" stroke-width="2.4" marker-end="url(#address)"/>
+<text x="15" y="709" font-family="Arial,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#004dff"><tspan x="15" dy="0">in_addr[4:0] ← AGU = {fmt_group,k}; one combinational byte-read port</tspan></text>
+<circle cx="965" cy="725" r="3.5" fill="#111"/>
+<polyline points="965,725 965,440 1075,440 1075,400" fill="none" stroke="#004dff" stroke-width="2.4" marker-end="url(#address)"/>
+<polyline points="1790,640 1510,640 1510,495" fill="none" stroke="#d00000" stroke-width="2.4" marker-end="url(#control)"/>
+<text x="1530" y="622" font-family="Arial,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#d00000"><tspan x="1530" dy="0">fmt_rd_en ← formatter</tspan></text>
+<rect x="80" y="865" width="600" height="155" fill="none" stroke="#004dff" stroke-width="1.5"/>
+<text x="380" y="890" font-family="Arial,sans-serif" font-size="18" font-weight="700" text-anchor="middle" fill="#111"><tspan x="380" dy="0">Metadata registers — 8 bits; payload has no reset</tspan></text>
+<rect x="110" y="910" width="150" height="90" fill="#b9e5fa" stroke="#004dff" stroke-width="2"/>
+<text x="185" y="938" font-family="Arial,sans-serif" font-size="17" font-weight="700" text-anchor="middle" fill="#111"><tspan x="185" dy="0">X_COUNT[5:0]</tspan><tspan x="185" dy="25">0…32 bytes</tspan></text>
+<path d="M135 1000l10 -13l10 13" fill="white" stroke="#111" stroke-width="1.8"/>
+<polyline points="145,1050 145,1000" fill="none" stroke="#111" stroke-width="2.4" marker-end="url(#status)"/>
+<circle cx="145" cy="1050" r="3.5" fill="#111"/>
+<rect x="300" y="910" width="150" height="90" fill="#b9e5fa" stroke="#004dff" stroke-width="2"/>
+<text x="375" y="938" font-family="Arial,sans-serif" font-size="17" font-weight="700" text-anchor="middle" fill="#111"><tspan x="375" dy="0">BANK_SEL</tspan><tspan x="375" dy="25">1 bit: 0 or 1</tspan></text>
+<path d="M325 1000l10 -13l10 13" fill="white" stroke="#111" stroke-width="1.8"/>
+<polyline points="335,1050 335,1000" fill="none" stroke="#111" stroke-width="2.4" marker-end="url(#status)"/>
+<circle cx="335" cy="1050" r="3.5" fill="#111"/>
+<rect x="490" y="910" width="150" height="90" fill="#b9e5fa" stroke="#004dff" stroke-width="2"/>
+<text x="565" y="938" font-family="Arial,sans-serif" font-size="17" font-weight="700" text-anchor="middle" fill="#111"><tspan x="565" dy="0">LOCKED</tspan><tspan x="565" dy="25">1 bit</tspan></text>
+<path d="M515 1000l10 -13l10 13" fill="white" stroke="#111" stroke-width="1.8"/>
+<polyline points="525,1050 525,1000" fill="none" stroke="#111" stroke-width="2.4" marker-end="url(#status)"/>
+<circle cx="525" cy="1050" r="3.5" fill="#111"/>
+<circle cx="40" cy="130" r="3.5" fill="#111"/>
+<polyline points="40,130 40,1050 525,1050" fill="none" stroke="#111" stroke-width="2.4" marker-end="url(#status)"/>
+<rect x="820" y="865" width="500" height="155" fill="#b9e5fa" stroke="#004dff" stroke-width="2"/>
+<text x="1070" y="893" font-family="Arial,sans-serif" font-size="18" font-weight="700" text-anchor="middle" fill="#111"><tspan x="1070" dy="0">Metadata next-state / status logic</tspan><tspan x="1070" dy="25">Write: count=1 at addr0, else count+1</tspan><tspan x="1070" dy="25">START: lock selected complete bank</tspan><tspan x="1070" dy="25">FINISH: unlock, count=0, toggle bank</tspan><tspan x="1070" dy="25">Fault/reset: count=0, bank=0, unlocked</tspan></text>
+<polyline points="820,1000 760,1000 760,1100 50,1100 50,900 95,900" fill="none" stroke="#d00000" stroke-width="2.4" marker-end="url(#control)"/>
+<text x="255" y="1086" font-family="Arial,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#d00000"><tspan x="255" dy="0">D[7:0] (separate next-state bits)</tspan></text>
+<path d="M95 900H650" stroke="#d00000" stroke-width="2.4"/>
+<polyline points="185,900 185,910" fill="none" stroke="#d00000" stroke-width="2.4" marker-end="url(#control)"/>
+<text x="195" y="907" font-family="Arial,sans-serif" font-size="13" font-weight="400" text-anchor="start" fill="#d00000"><tspan x="195" dy="0">6</tspan></text>
+<polyline points="375,900 375,910" fill="none" stroke="#d00000" stroke-width="2.4" marker-end="url(#control)"/>
+<text x="385" y="907" font-family="Arial,sans-serif" font-size="13" font-weight="400" text-anchor="start" fill="#d00000"><tspan x="385" dy="0">1</tspan></text>
+<polyline points="565,900 565,910" fill="none" stroke="#d00000" stroke-width="2.4" marker-end="url(#control)"/>
+<text x="575" y="907" font-family="Arial,sans-serif" font-size="13" font-weight="400" text-anchor="start" fill="#d00000"><tspan x="575" dy="0">1</tspan></text>
+<path d="M275 1010H700" stroke="#111" stroke-width="2.4"/>
+<polyline points="260,950 275,950 275,1010" fill="none" stroke="#111" stroke-width="2.4" marker-end="url(#status)"/>
+<text x="277" y="977" font-family="Arial,sans-serif" font-size="13" font-weight="400" text-anchor="start" fill="#111"><tspan x="277" dy="0">6</tspan></text>
+<polyline points="450,950 465,950 465,1010" fill="none" stroke="#111" stroke-width="2.4" marker-end="url(#status)"/>
+<text x="467" y="977" font-family="Arial,sans-serif" font-size="13" font-weight="400" text-anchor="start" fill="#111"><tspan x="467" dy="0">1</tspan></text>
+<polyline points="640,950 655,950 655,1010" fill="none" stroke="#111" stroke-width="2.4" marker-end="url(#status)"/>
+<text x="657" y="977" font-family="Arial,sans-serif" font-size="13" font-weight="400" text-anchor="start" fill="#111"><tspan x="657" dy="0">1</tspan></text>
+<polyline points="700,1010 715,1010 715,940 820,940" fill="none" stroke="#111" stroke-width="2.4" marker-end="url(#status)"/>
+<text x="720" y="923" font-family="Arial,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#111"><tspan x="720" dy="0">Q[7:0]</tspan></text>
+<circle cx="715" cy="940" r="3.5" fill="#111"/>
+<polyline points="715,940 715,790 55,790 55,500 80,500" fill="none" stroke="#111" stroke-width="2.4" marker-end="url(#status)"/>
+<text x="80" y="772" font-family="Arial,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#111"><tspan x="80" dy="0">Count / bank / lock feedback → access guard</tspan></text>
+<rect x="1370" y="730" width="260" height="100" fill="#b9e5fa" stroke="#004dff" stroke-width="2"/>
+<text x="1500" y="758" font-family="Arial,sans-serif" font-size="17" font-weight="700" text-anchor="middle" fill="#111"><tspan x="1500" dy="0">Read-control wiring / decode</tspan><tspan x="1500" dy="25">BANK_SEL; LOCKED;</tspan><tspan x="1500" dy="25">RST_N,TEST_SCAN,invalidate</tspan></text>
+<circle cx="715" cy="790" r="3.5" fill="#111"/>
+<polyline points="715,790 1370,790" fill="none" stroke="#111" stroke-width="2.4" marker-end="url(#status)"/>
+<polyline points="1370,750 1340,750 1340,570 1270,570 1270,535" fill="none" stroke="#d00000" stroke-width="2.4" marker-end="url(#control)"/>
+<text x="1215" y="620" font-family="Arial,sans-serif" font-size="16" font-weight="400" text-anchor="start" fill="#d00000"><tspan x="1215" dy="0">BANK_SEL</tspan></text>
+<polyline points="1500,730 1500,680 1550,680 1550,495" fill="none" stroke="#d00000" stroke-width="2.4" marker-end="url(#control)"/>
+<text x="1565" y="565" font-family="Arial,sans-serif" font-size="16" font-weight="400" text-anchor="start" fill="#d00000"><tspan x="1565" dy="0">LOCKED / normal</tspan></text>
+<polyline points="15,830 1070,830 1070,865" fill="none" stroke="#d00000" stroke-width="2.4" marker-end="url(#control)"/>
+<text x="15" y="812" font-family="Arial,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#d00000"><tspan x="15" dy="0">RST_N / TEST_SCAN / input_lock / input_release / invalidate_job (5 separate inputs)</tspan></text>
+<circle cx="1070" cy="830" r="3.5" fill="#111"/>
+<polyline points="1070,830 1070,850 1650,850 1650,780 1630,780" fill="none" stroke="#d00000" stroke-width="2.4" marker-end="url(#control)"/>
+<circle cx="390" cy="830" r="3.5" fill="#111"/>
+<polyline points="390,830 390,550 350,550 350,515" fill="none" stroke="#d00000" stroke-width="2.4" marker-end="url(#control)"/>
+<polyline points="380,500 400,500 400,760 810,760 810,890 820,890" fill="none" stroke="#d00000" stroke-width="2.4" marker-end="url(#control)"/>
+<text x="420" y="745" font-family="Arial,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#d00000"><tspan x="420" dy="0">write_fire / restart → metadata update</tspan></text>
+<polyline points="1320,990 1790,990" fill="none" stroke="#111" stroke-width="2.4" marker-end="url(#status)"/>
+<text x="1330" y="945" font-family="Arial,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#111"><tspan x="1330" dy="0">input_bank_ready = (count==32) &amp; !locked &amp; normal</tspan><tspan x="1330" dy="25">→ controller START guard / CSR INPUT_READY</tspan></text>
+<rect x="25" y="1150" width="1750" height="50" fill="#b9e5fa" stroke="#004dff" stroke-width="2"/>
+<text x="900" y="1178" font-family="Arial,sans-serif" font-size="19" font-weight="700" text-anchor="middle" fill="#111"><tspan x="900" dy="0">512 payload bits + 8 metadata bits = 520 proposed bits. No custom SRAM, async FIFO, extra read register or new clock.</tspan></text>
+<text x="25" y="1214" font-family="Arial,sans-serif" font-size="16" font-weight="400" text-anchor="start" fill="#111"><tspan x="25" dy="0">Source: without_security.docx §4, §8, §10; two-input/16-term MVP and sequential traffic are confirmed. Exact packing/ownership are engineering proposals; no RTL/timing verification.</tspan></text>
+</svg>

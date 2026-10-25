@@ -1,0 +1,37 @@
+digraph ControlIO {
+  graph [rankdir=TB, bgcolor="white", pad=0.32, nodesep=0.42, ranksep=0.58,
+    fontname="Arial", fontsize=19, labelloc=t,
+    label="MVP draft 1 — control and physical-operation hierarchy\nDashed = requests / control / completion · solid = addresses / digital or physical signals"];
+  node [shape=box, style="rounded,filled", color="#64748b", fillcolor="#eff6ff", fontname="Arial", fontsize=14, margin="0.18,0.13"];
+  edge [fontname="Arial", fontsize=12, color="#9a3412", fontcolor="#9a3412", style=dashed, arrowsize=0.75];
+
+  Pads [label="B18 · Pads / infrastructure\nCLK · RST_N · CS_N · MOSI / MISO\nDONE_IRQ · optional TEST_SCAN\nCIM / DIG / IO supplies: verify libraries", fillcolor="#f1f5f9"];
+  Serial [label="B01/B02 · Host and config/status [RTL]\nShared system clock; config locked during job\nLOAD / FIRST / CONTINUE / LAST / READ"];
+  FSM [label="B03 · Controller [RTL]\nDecides what / when\nOwns banks, memory clients and job validity"];
+  AGU [label="B04 · AGU / loop state [RTL]\nDecides where\nWeight row [4:0] · DAMEM / DOMEM row [3:0]\nColumn [3:0] · p,q,g,j,slot"];
+  Interface [label="B07 · CIM request interface [RTL]\nHold operation / address / data\nOne outstanding request\nAcceptance is not physical completion"];
+  Periph [label="B08 · Memory periphery [CUSTOM]\nRow decode / WL drive / write drive\nOrdinary-read precharge / sensing / capture\nDAMEM-specific compute controls", fillcolor="#fff4dd"];
+  W [label="B09 · Weight SRAM\nread / write timing", fillcolor="#fff4dd"];
+  D [label="B10/B11 · DAMEM / product capture\nload / compute / capture timing", fillcolor="#fff4dd"];
+  O [label="B14 · DOMEM\nread / write / sense timing", fillcolor="#fff4dd"];
+  Digital [label="Digital datapath clients\nB05/06 banks / loader\nB11/12 capture / CCU\nB13 bridge · B15/16 final output"];
+  Obs [label="B17 · Status / counters / test\nDONE_IRQ · ERROR · elapsed / update / stall\nRaw-read access only under idle ownership"];
+
+  Pads -> Serial [style=solid, color="#475569", fontcolor="#475569", label="legal pad-level signals"];
+  Serial -> FSM [label="command / config"];
+  FSM -> AGU [label="operation / loop control"];
+  AGU -> Interface [style=solid, color="#1d4ed8", fontcolor="#1e3a8a", label="addresses / metadata"];
+  FSM -> Interface [label="READ / WRITE / COMPUTE", constraint=false];
+  Interface -> Periph [label="high-level operation / enables"];
+  Periph -> Interface [label="complete / data-valid\nafter characterized timing", constraint=false];
+  Periph -> W [style=solid, color="#475569", fontcolor="#475569", label="WL / BL /\nsense controls", minlen=2];
+  Periph -> D [style=solid, color="#475569", fontcolor="#475569", label="load / compute\ncontrols", minlen=2];
+  Periph -> O [style=solid, color="#475569", fontcolor="#475569", label="WL / BL /\nsense controls", minlen=2];
+  Interface -> FSM [label="busy / complete / error", constraint=false];
+  FSM -> Digital [label="ownership / seed / capture / update / hold"];
+  Digital -> FSM [label="accepted / done / error", constraint=false];
+  FSM -> Obs [label="events / state"];
+  Obs -> Serial [label="status readback", constraint=false];
+  {rank=same; AGU; Digital;}
+  {rank=same; W; D; O;}
+}
