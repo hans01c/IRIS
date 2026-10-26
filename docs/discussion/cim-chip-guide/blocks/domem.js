@@ -1,62 +1,96 @@
-// DOMEM ｜ DOMEM — Hans
+// 12 DOMEM 16×16：存並讀回 8 個 raw sum ｜ 12 DOMEM 16×16: store and read back eight raw sums — Hans
+// 內容來源：Irene 10/25 docs/architecture/blocks/12-domem.md（commit f4a08a8）
 CIM.block({
   id: 'domem',
   owner: ['hans'],
   kind: 'layout',
-  stage: 'plan',
-  updated: '2026-10-19',
-  name:   { zh: 'DOMEM 16 × 16', en: 'DOMEM 16 × 16' },
-  short:  { zh: 'DOMEM', en: 'DOMEM' },
+  stage: 'design',
+  updated: '2026-10-25',
+  ref: {
+    no: '12', diagram: 'arch/12-domem.svg', src: 'docs/architecture/12-domem/',
+    status: { zh: 'Hardware v1 **提案**：16×16、8 個 S32、循序操作已確認；**cell 還沒定**——提案用論文 Fig. 4(b) 的 8T，A 埠寫、B 埠讀。電性／RTL／時序都沒驗證。', en: 'Hardware v1 **proposal**: 16×16, eight S32 and sequential operation confirmed; **cell still open**—proposed paper Fig. 4(b) 8T with port A write / port B read. Electrical/RTL/timing unverified.' }
+  },
+  changed: [
+    { zh: '不再有獨立的讀／寫解碼器：一個 4→16 解碼供兩組分開閘控的 WL（WL_A 寫、WL_B 讀），因為一次只做一個操作。', en: 'No separate read/write decoders: one 4→16 decode feeds two separately gated WL banks (WL_A write, WL_B read), since only one access happens at a time.' },
+    { zh: '**不允許** A 寫／B 讀重疊（就算不同位址）；舊頁面的「同時讀寫、讀到舊值」規則不需要了。', en: '**No** A-write/B-read overlap (even at different addresses); the old “simultaneous read/write returns old value” rule is unnecessary.' },
+    { zh: '拿掉部分和讀回 CCU（psum）：MVP 只有 16 項，DOMEM 只給最後的後處理讀。寫入資料直接來自 CI 選的 CCU 半字，不經結果緩衝。', en: 'No partial-sum readback to the CCU (psum): with 16 terms DOMEM is read only for final post-processing. Write data comes straight from the CCU half selected by CI, no result buffer.' },
+    { zh: '舊頁面寫「1R/1W 8T」不等於論文的雙埠 8T；也不同於權重 SRAM 的 FBC 8T。', en: 'The old page’s “1R/1W 8T” is not the paper’s dual-port 8T, nor Weight SRAM’s FBC 8T.' }
+  ],
+  name:   { zh: '12 DOMEM 16 × 16', en: '12 DOMEM 16 × 16' },
+  short:  { zh: '12 DOMEM', en: '12 DOMEM' },
   oneLine: {
-    zh: '16 × 16 的 8T 雙埠 SRAM，存結果。一個 INT32 結果佔兩個 row。',
-    en: 'A 16 × 16 8T dual-port SRAM for results. One INT32 result uses two rows.'
+    zh: '存 CCU 的 8 個 raw sum 直到後處理讀走：16 × 16 = 256 bit = 剛好 8 個 32-bit 結果，每個佔兩個 row（2s 低、2s+1 高）。不做任何運算。',
+    en: 'Keeps the CCU’s eight raw sums until post-processing reads them: 16 × 16 = 256 bits = exactly eight 32-bit results, two rows each (2s low, 2s+1 high). No arithmetic.'
   },
   tasks: [
-    { zh: '畫 8T 雙埠 cell（一個寫入埠、一個讀出埠），過 DRC／LVS。', en: 'Draw the 8T dual-port cell (one write port, one read port) and pass DRC/LVS.', done: false },
-    { zh: '畫周邊：寫入解碼器（左）、讀出解碼器（右）、16 個寫入驅動（上）、16 個 SA（下）。', en: 'Draw the periphery: write decoder (left), read decoder (right), 16 write drivers (top), 16 sense amps (bottom).', done: false },
-    { zh: '模擬同一個位址同時讀寫會怎樣，訂好規則（例如讀到舊值）。', en: 'Simulate a read and a write to the same address at once, and set the rule (e.g. read returns the old value).', done: false },
-    { zh: '後模擬量寫入時間 t_dw 和讀取時間；把 t_dw 填進 params。', en: 'Measure write time t_dw and read time after layout; put t_dw into params.', done: false },
-    { zh: '估改成一次寫 32 bit（16 × 32）要多少面積，和結果緩衝一起比。', en: 'Estimate the area of 32-bit writes (16 × 32) and compare with the result buffer.', done: false }
+    { zh: '**先決定 cell**：照論文 Fig. 4(b) 確認 4 顆儲存＋4 顆存取電晶體、WL_A／WL_B、兩組 bitline pair、電源與極性；或改選別的拓樸並更新 bitline／sense。', en: '**Decide the cell first**: from paper Fig. 4(b) confirm 4 storage + 4 access transistors, WL_A/WL_B, two bitline pairs, supplies and polarity; or pick another topology and update bitlines/sensing.', done: false },
+    { zh: '單一 cell：兩種保持、A 埠 0→1／1→0 寫入、B 埠讀、read SNM／disturb、寫入裕度、保持；包含沒用到的那對存取電晶體的負載。不要假設 B 埠是 read-isolated。', en: 'Single cell: both states, port-A 0→1/1→0 writes, port-B reads, read SNM/disturb, write margin, retention, including the idle access pair’s loading. Do not assume port B is read-isolated.', done: false },
+    { zh: '周邊（和 B08 同一組）：一個共用 4→16 解碼、16 個 A 寫入 WL driver、16 個 B 讀取 WL driver、16 對 A 寫入驅動、16 對 B precharge／sense。', en: 'Periphery (same set as B08): one shared 4→16 decode, 16 A write-WL drivers, 16 B read-WL drivers, 16 A write-driver pairs, 16 B precharge/sense channels.', done: false },
+    { zh: '有負載的切片與所有位址／圖樣：0x0000／FFFF、棋盤、walking bit、覆寫、鄰居保持；低／高不同的組合與負的 32-bit 值。', en: 'Loaded slices and all addresses/patterns: 0x0000/FFFF, checkerboards, walking bits, overwrite and neighbours; differing low/high halves and negative 32-bit values.', done: false },
+    { zh: '協定：A/B 不重疊、每組 WL onehot0、位址／資料保持、cleanup 前 capture、實體完成才 dot_commit、ACC／slot 在兩次寫入期間不變、8 個都 commit 才開始讀。', en: 'Protocol: no A/B overlap, onehot0 WL per bank, address/data held, capture before cleanup, dot_commit only after physical completion, ACC/slot held through both writes, no reads until all eight commit.', done: false },
+    { zh: 'Layout／抽出：64 條獨立類比 bitline、32 條 wordline；DRC/LVS 後重新量保持／寫入／讀取／sense 視窗，交給 B08 決定 phase 數。', en: 'Layout/extraction: 64 separate analog bitlines and 32 wordlines; after DRC/LVS re-measure retention/write/read/sense windows for B08’s phase counts.', done: false }
   ],
   deliver: [
-    { zh: 'GDS、LEF、SPICE、.lib。', en: 'GDS, LEF, SPICE, .lib.' },
-    { zh: 't_dw 與讀取時間。', en: 't_dw and read time.' }
+    { zh: 'GDS、LEF、SPICE、需要的時序 view；16×16 行為模型（不要和客製 macro 一起合成）。', en: 'GDS, LEF, SPICE and needed timing views; a 16×16 behavioural model (never synthesized next to the custom macro).' },
+    { zh: '量到的寫入／讀取視窗與 sense → RET_HOLD 的 setup/hold。', en: 'Measured write/read windows and sense → RET_HOLD setup/hold.' }
   ],
   questions: [
-    { zh: '要不要改成一次寫 32 bit？', en: 'Switch to 32-bit writes?' }
+    { zh: '**cell 選擇還沒定**：論文 Fig. 4(b) 8T（A 寫／B 讀，循序）是提案，不是確認。', en: '**Cell choice is open**: paper Fig. 4(b) 8T (A write / B read, sequential) is a proposal, not a decision.' },
+    { zh: '舊頁面問的「改成一次寫 32 bit」：目前不需要，容量維持 16×16；低／高兩次寫入靠 controller 保證可見性。', en: 'The old question “switch to 32-bit writes”: not needed; capacity stays 16×16 and controller sequencing protects the two writes.' }
   ],
   floorplan: {
-    w: 440, h: 260,
+    w: 470, h: 270,
     boxes: [
-      { x: 60, y: 0, w: 320, h: 24, k: 'periph', t: { zh: '16 個寫入驅動', en: '16 write drivers' } },
-      { x: 0, y: 30, w: 54, h: 180, k: 'periph', t: { zh: '寫解碼', en: 'W dec' }, s: '4 → 16' },
-      { x: 60, y: 30, w: 320, h: 180, k: 'array', grid: [16, 16], t: { zh: '8T 雙埠陣列 16 × 16', en: '8T dual-port 16 × 16' }, s: { zh: '一個 INT32 佔兩個 row', en: 'one INT32 = two rows' } },
-      { x: 386, y: 30, w: 54, h: 180, k: 'periph', t: { zh: '讀解碼', en: 'R dec' }, s: '4 → 16' },
-      { x: 60, y: 216, w: 320, h: 44, k: 'periph', t: { zh: '16 個 SA（讀出埠）', en: '16 sense amps (read port)' } }
+      { x: 60, y: 0, w: 320, h: 24, k: 'periph', t: { zh: 'A 埠：16 對寫入驅動', en: 'Port A: 16 write-driver pairs' } },
+      { x: 0, y: 30, w: 54, h: 180, k: 'periph', t: { zh: '共用解碼', en: 'Shared dec' }, s: '4 → 16' },
+      { x: 60, y: 30, w: 320, h: 180, k: 'array', grid: [16, 16], t: { zh: '8T 陣列 16 × 16（提案）', en: '8T array 16 × 16 (proposed)' }, s: { zh: 'row 2s = 低 16 · 2s+1 = 高 16', en: 'row 2s = low 16 · 2s+1 = high 16' } },
+      { x: 386, y: 30, w: 84, h: 180, k: 'periph', t: { zh: 'WL_A / WL_B', en: 'WL_A / WL_B' }, s: { zh: '16 + 16 driver', en: '16 + 16 drivers' } },
+      { x: 60, y: 216, w: 320, h: 54, k: 'periph', t: { zh: 'B 埠：16 對 precharge／sense', en: 'Port B: 16 precharge / sense' }, s: '→ dm_sensed → RET_HOLD' }
     ],
     pins: [
       { side: 'top', at: 0.5, t: 'dm_wdata[15:0]', dir: 'in' },
-      { side: 'left', at: 0.36, t: 'dm_waddr[3:0]', dir: 'in' },
-      { side: 'left', at: 0.6, t: 'dm_we', dir: 'in' },
-      { side: 'right', at: 0.36, t: 'dm_raddr[3:0]', dir: 'in' },
-      { side: 'right', at: 0.6, t: 'dm_re', dir: 'in' },
-      { side: 'bottom', at: 0.5, t: 'dm_rdata[15:0]', dir: 'out' }
+      { side: 'left', at: 0.3, t: 'dm_addr[3:0]', dir: 'in' },
+      { side: 'right', at: 0.2, t: 'dm_wwl_en', dir: 'in' },
+      { side: 'right', at: 0.36, t: 'dm_rwl_en', dir: 'in' },
+      { side: 'top', at: 0.86, t: 'dm_wdrv_en', dir: 'in' },
+      { side: 'left', at: 0.86, t: 'dm_pre / dm_sae', dir: 'in' },
+      { side: 'bottom', at: 0.5, t: 'dm_sensed[15:0]', dir: 'out' }
     ]
   },
+  tables: [
+    { title: { zh: '誰說了什麼', en: 'Which source says what' },
+      head: [{ zh: '來源', en: 'Source' }, { zh: '說了什麼', en: 'What it says' }, { zh: '代表', en: 'Implication' }],
+      rows: [
+        ['DOCX §5', { zh: '雙埠結果記憶體；運算在 CCU；controller／CI／周邊管存取', en: 'Dual-port result memory; arithmetic in CCU; controller/CI/periphery govern access' }, { zh: '保留原本 DOMEM 角色', en: 'Keep the original DOMEM role' }],
+        [{ zh: '論文 §II-A、Fig. 4(b)', en: 'Paper §II-A, Fig. 4(b)' }, { zh: '8T：WL_A／WL_B、BL_A/BLB_A 和 BL_B/BLB_B', en: '8T with WL_A/WL_B, BL_A/BLB_A and BL_B/BLB_B' }, { zh: '兩對存取電晶體接同一個 latch', en: 'Two access pairs on the same latch' }],
+        [{ zh: '舊頁面 domem.js', en: 'Old domem.js' }, { zh: '一寫一讀、兩個解碼器、16 個寫入驅動、16 個 SA', en: 'One write, one read port, two decoders, 16 drivers, 16 SAs' }, { zh: '用法清楚，但不是驗證過的 netlist', en: 'Usage is clear, but not a verified netlist' }],
+        [{ zh: '現在的 controller／CI／B08', en: 'Current controller/CI/B08' }, { zh: '一次一筆、一個位址、先寫完再讀', en: 'One operation, one address, writes then reads' }, { zh: 'MVP 不需要同時存取或碰撞規則', en: 'No simultaneous access or collision rules in the MVP' }]
+      ] },
+    { title: { zh: '內部硬體', en: 'Internal hardware' },
+      head: [{ zh: '元件', en: 'Element' }, { zh: '大小／角色', en: 'Size / role' }],
+      rows: [
+        [{ zh: '提案的論文 8T cell', en: 'Proposed paper 8T cells' }, { zh: '16 × 16；256 bit；每 cell 4 儲存 + 4 存取', en: '16 × 16; 256 bits; 4 latch + 4 access per cell' }],
+        [{ zh: '共用 row 解碼', en: 'Shared row decoder' }, { zh: '一個 4→16，沒有新的位址暫存器', en: 'One 4→16, no new address register' }],
+        [{ zh: 'A 寫入 WL driver', en: 'A write-WL drivers' }, { zh: '16 條，各帶 16 個 A 存取 gate', en: '16, each with 16 A access gates' }],
+        [{ zh: 'B 讀取 WL driver', en: 'B read-WL drivers' }, { zh: '16 條，各帶 16 個 B 存取 gate', en: '16, each with 16 B access gates' }],
+        [{ zh: 'A 寫入 bitline／驅動', en: 'A write bitlines / drivers' }, { zh: '16 對 BL_A/BLB_A，整個 row', en: '16 BL_A/BLB_A pairs, full row' }],
+        [{ zh: 'B 讀取 bitline／conditioning', en: 'B read bitlines / conditioning' }, { zh: '16 對 BL_B/BLB_B＋precharge', en: '16 BL_B/BLB_B pairs + precharge' }],
+        [{ zh: 'B sense', en: 'B sensing' }, { zh: '16 個差動讀取，拓樸未定', en: '16 differential channels, topology open' }],
+        [{ zh: '初始 capture', en: 'Initial capture' }, { zh: 'B08 RET_HOLD16（cleanup 前）', en: 'B08 RET_HOLD16 (before cleanup)' }],
+        [{ zh: '32-bit 組合', en: '32-bit assembly' }, { zh: 'CI 的 LO16＋共用 DATA16（高半字）', en: 'CI LO16 + shared DATA16 (high)' }]
+      ],
+      note: { zh: '用論文 8T 的話 cell 本身 256 × 8 = 2,048 顆電晶體，不含周邊。MVP 不需要 A 埠 sense 或 B 埠寫入驅動，但每個 cell 的兩對存取電晶體都要保留。', en: 'With the paper 8T: 256 × 8 = 2,048 cell transistors, excluding periphery. The MVP needs no port-A sense or port-B write drivers, but both access pairs stay in every cell.' } }
+  ],
   about: [
-    { zh: 'row = (g·4 + j)·2 + h；h = 0 是低 16 bit。', en: 'row = (g·4 + j)·2 + h; h = 0 is the low 16 bits.' },
-    { zh: '雙埠：寫回和讀出（後處理或部分和）可以同時做。', en: 'Dual port: write-back and reads (post-processing or the partial sum) can happen at the same time.' },
-    { zh: 'K 超過 16 時，舊的部分和從這裡讀回來，在 CCU 結尾時加進去。', en: 'When K is over 16, the old partial sum is read back from here and added at the end in the CCU.' }
+    { zh: 'slot s = 4g + j（0…7）：row 2s = raw_sum[s][15:0]、row 2s+1 = raw_sum[s][31:16]；`dm_addr[3:0] = {slot, half_sel}`。例子：g = 1、j = 2 → slot 6 → row 12／13；−6 = 0xFFFFFFFA → row 12 = 0xFFFA、row 13 = 0xFFFF。組合時用 {高, 低}，不要先把低半字做 sign-extend。', en: 'Slot s = 4g + j (0…7): row 2s = raw_sum[s][15:0], row 2s+1 = raw_sum[s][31:16]; `dm_addr[3:0] = {slot, half_sel}`. Example: g = 1, j = 2 → slot 6 → rows 12/13; −6 = 0xFFFFFFFA → row 12 = 0xFFFA, row 13 = 0xFFFF. Combine as {high, low}; never sign-extend the low half first.' },
+    { zh: '**一對不是原子的 32-bit 寫入**：低半字寫完、高半字還沒完成時，記憶體裡是新低＋舊高。靠 controller 的順序保證：8 對都 commit 之前不准讀；錯誤／reset 作廢 job，不會用到撕裂的一對。', en: '**A pair is not an atomic 32-bit write**: after the low write and before the high completes, memory holds new low + old high. Controller ordering protects it: no reads until all eight pairs commit; faults/resets invalidate the job.' },
+    { zh: '讀取：PREP precharge B 埠 → GAP → ACCESS 開 WL_B → SENSE → CAPTURE 進 RET_HOLD（在 RELEASE／RECOVER 之前）→ CI 存低半字到 LO16、高半字到 DATA16 → raw32 給後處理。', en: 'Read: PREP precharges port B → GAP → ACCESS raises WL_B → SENSE → CAPTURE into RET_HOLD (before RELEASE/RECOVER) → CI puts low in LO16, high in DATA16 → raw32 to post-processing.' },
+    { zh: '每個成功的 job 會覆寫全部 16 個 row，所以不需要主機預載、清除掃描或額外的 serial 命令。', en: 'Every successful job overwrites all 16 rows, so no host preload, clear sweep or extra serial opcode is needed.' },
+    { zh: '完成只代表計時序列執行完；沒有類比寫入成功偵測、ECC、read-verify。CLK 打的是 B08／CI 的暫存器，不直接打 cell；reset 不清 DOMEM。', en: 'Completion means the timed sequence ran; no analog write detector, ECC or read-verify. CLK clocks B08/CI registers, not the cells; reset does not erase DOMEM.' }
   ],
   widgets: ['bitmap-domem'],
   signals: [
-    { name: 'dm_we', w: '1', from: 'result-buffer', to: 'domem', zh: '寫入致能（沒有緩衝時由序列器送）。', en: 'Write enable (from the sequencer when there is no buffer).' },
-    { name: 'dm_waddr', w: '4', from: 'result-buffer', to: 'domem', zh: '= slot·2 + h。', en: '= slot·2 + h.' },
-    { name: 'dm_wdata', w: '16', from: 'result-buffer', to: 'domem', zh: '結果的一半。', en: 'Half of a result.' },
-    { name: 'dm_re / dm_raddr', w: '1 / 4', from: 'sequencer', to: 'domem', zh: '讀出（後處理或部分和）。', en: 'Read (for post-processing or the partial sum).' },
-    { name: 'dm_rdata', w: '16', from: 'domem', to: 'post', zh: '讀出的資料。', en: 'Data read out.' }
+    { name: 'dm_sensed', w: '16', from: 'domem', to: 'wl-driver', zh: 'B 埠 sense 恢復後的讀出 word，在量好的 capture 視窗內有效。', en: 'Restored port-B read word, valid in the characterized capture window.' }
   ],
-  params: {
-    tdw: { value: 1, zh: '每次寫入拍數 t_dw', en: 'cycles per write t_dw' }
-  }
+  params: {}
 });

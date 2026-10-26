@@ -1,3 +1,6 @@
+// 安全選項（go/no-go 待定）：10/25 基準（Irene，without_security）沒有這個區塊。本週 Alex 測簡化版 PUF weight SRAM 後決定要不要加回。
+// Security option (go/no-go pending): not in the 10/25 baseline (Irene, without_security). Decided after Alex's simplified PUF weight-SRAM test this week.
+// 內容保留 10/19 版本；訊號裡的 spi / sequencer 指的是舊區塊（現在是 serial / controller）。
 // ASCON 解密 ｜ ASCON decryption — Jiawei
 CIM.block({
   id: 'ascon',

@@ -1,0 +1,151 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1900" height="1320" viewBox="0 0 1900 1320"><title>09 Weight SRAM32x16 withnormal8T feedback andlocalperiphery</title><defs>
+<marker id="data" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#008000"/></marker>
+<marker id="address" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#004dff"/></marker>
+<marker id="control" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#d00000"/></marker>
+<marker id="status" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#111"/></marker>
+</defs><rect width="1900" height="1320" fill="white"/><rect x="200" y="160" width="1320" height="900" fill="#fffde0" stroke="#7d6200" stroke-width="2" stroke-dasharray="7 5"/>
+<text x="950" y="33" font-family="Arial,sans-serif" font-size="28" font-weight="700" text-anchor="middle" fill="#111"><tspan x="950" dy="0">09 · Weight SRAM — 32 × 16 bits, proposed 8T cell in normal mode</tspan></text>
+<text x="950" y="65" font-family="Arial,sans-serif" font-size="20" font-weight="400" text-anchor="middle" fill="#111"><tspan x="950" dy="0">512 storage bits / 64 bytes. Feedback stays enabled. Original local decoder/write/precharge/sense circuits; no PUF operation.</tspan></text>
+<polyline points="15,115 1535,115 1535,910 1625,910 1625,890" fill="none" stroke="#111" stroke-width="2.4"  marker-end="url(#status)"/>
+<text x="15" y="103" font-family="Arial,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#111"><tspan x="15" dy="0">CLK → existing B08 capture register only; SRAM cells have no direct CLK pin</tspan></text>
+<path d="M220 180H1500M220 1040H1500" stroke="#111" stroke-width="2.5"/>
+<text x="225" y="173" font-family="Arial,sans-serif" font-size="16" font-weight="400" text-anchor="start" fill="#111"><tspan x="225" dy="0">VDD_CIM (global supply)</tspan></text>
+<text x="225" y="1032" font-family="Arial,sans-serif" font-size="16" font-weight="400" text-anchor="start" fill="#111"><tspan x="225" dy="0">VSS_CIM (global supply)</tspan></text>
+<rect x="300" y="210" width="270" height="90" fill="#fff58b" stroke="#7d6200" stroke-width="2"/>
+<text x="435" y="238" font-family="Arial,sans-serif" font-size="16" font-weight="700" text-anchor="middle" fill="#111"><tspan x="435" dy="0">FBC_RUN — fixed normal mode</tspan><tspan x="435" dy="25">Keep feedback enabled</tspan><tspan x="435" dy="25">Electrical levels from actual cell</tspan></text>
+<polyline points="570,255 600,255 600,295 1190,295 1190,330" fill="none" stroke="#d00000" stroke-width="2.4"  marker-end="url(#control)"/>
+<rect x="650" y="210" width="550" height="70" fill="#fff58b" stroke="#7d6200" stroke-width="2"/>
+<text x="925" y="238" font-family="Arial,sans-serif" font-size="17" font-weight="700" text-anchor="middle" fill="#111"><tspan x="925" dy="0">16 precharge / equalization channels</tspan><tspan x="925" dy="25">PRE active only with wordlines and write drivers OFF</tspan></text>
+<polyline points="15,200 620,200 620,245 650,245" fill="none" stroke="#d00000" stroke-width="2.4"  marker-end="url(#control)"/>
+<text x="15" y="190" font-family="Arial,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#d00000"><tspan x="15" dy="0">ws_pre (1) ← B08</tspan></text>
+<rect x="650" y="330" width="550" height="360" fill="#fff58b" stroke="#7d6200" stroke-width="2"/>
+<path d="M650 341.25H1200" stroke="#b9a95a" stroke-width="0.7"/>
+<path d="M650 352.5H1200" stroke="#b9a95a" stroke-width="0.7"/>
+<path d="M650 363.75H1200" stroke="#b9a95a" stroke-width="0.7"/>
+<path d="M650 375H1200" stroke="#b9a95a" stroke-width="0.7"/>
+<path d="M650 386.25H1200" stroke="#b9a95a" stroke-width="0.7"/>
+<path d="M650 397.5H1200" stroke="#b9a95a" stroke-width="0.7"/>
+<path d="M650 408.75H1200" stroke="#b9a95a" stroke-width="0.7"/>
+<path d="M650 420H1200" stroke="#b9a95a" stroke-width="0.7"/>
+<path d="M650 431.25H1200" stroke="#b9a95a" stroke-width="0.7"/>
+<path d="M650 442.5H1200" stroke="#b9a95a" stroke-width="0.7"/>
+<path d="M650 453.75H1200" stroke="#b9a95a" stroke-width="0.7"/>
+<path d="M650 465H1200" stroke="#b9a95a" stroke-width="0.7"/>
+<path d="M650 476.25H1200" stroke="#b9a95a" stroke-width="0.7"/>
+<path d="M650 487.5H1200" stroke="#b9a95a" stroke-width="0.7"/>
+<path d="M650 498.75H1200" stroke="#b9a95a" stroke-width="0.7"/>
+<path d="M650 510H1200" stroke="#b9a95a" stroke-width="0.7"/>
+<path d="M650 521.25H1200" stroke="#b9a95a" stroke-width="0.7"/>
+<path d="M650 532.5H1200" stroke="#b9a95a" stroke-width="0.7"/>
+<path d="M650 543.75H1200" stroke="#b9a95a" stroke-width="0.7"/>
+<path d="M650 555H1200" stroke="#b9a95a" stroke-width="0.7"/>
+<path d="M650 566.25H1200" stroke="#b9a95a" stroke-width="0.7"/>
+<path d="M650 577.5H1200" stroke="#b9a95a" stroke-width="0.7"/>
+<path d="M650 588.75H1200" stroke="#b9a95a" stroke-width="0.7"/>
+<path d="M650 600H1200" stroke="#b9a95a" stroke-width="0.7"/>
+<path d="M650 611.25H1200" stroke="#b9a95a" stroke-width="0.7"/>
+<path d="M650 622.5H1200" stroke="#b9a95a" stroke-width="0.7"/>
+<path d="M650 633.75H1200" stroke="#b9a95a" stroke-width="0.7"/>
+<path d="M650 645H1200" stroke="#b9a95a" stroke-width="0.7"/>
+<path d="M650 656.25H1200" stroke="#b9a95a" stroke-width="0.7"/>
+<path d="M650 667.5H1200" stroke="#b9a95a" stroke-width="0.7"/>
+<path d="M650 678.75H1200" stroke="#b9a95a" stroke-width="0.7"/>
+<path d="M684.375 330V690" stroke="#b9a95a" stroke-width="0.7"/>
+<path d="M718.75 330V690" stroke="#b9a95a" stroke-width="0.7"/>
+<path d="M753.125 330V690" stroke="#b9a95a" stroke-width="0.7"/>
+<path d="M787.5 330V690" stroke="#b9a95a" stroke-width="0.7"/>
+<path d="M821.875 330V690" stroke="#b9a95a" stroke-width="0.7"/>
+<path d="M856.25 330V690" stroke="#b9a95a" stroke-width="0.7"/>
+<path d="M890.625 330V690" stroke="#b9a95a" stroke-width="0.7"/>
+<path d="M925 330V690" stroke="#b9a95a" stroke-width="0.7"/>
+<path d="M959.375 330V690" stroke="#b9a95a" stroke-width="0.7"/>
+<path d="M993.75 330V690" stroke="#b9a95a" stroke-width="0.7"/>
+<path d="M1028.125 330V690" stroke="#b9a95a" stroke-width="0.7"/>
+<path d="M1062.5 330V690" stroke="#b9a95a" stroke-width="0.7"/>
+<path d="M1096.875 330V690" stroke="#b9a95a" stroke-width="0.7"/>
+<path d="M1131.25 330V690" stroke="#b9a95a" stroke-width="0.7"/>
+<path d="M1165.625 330V690" stroke="#b9a95a" stroke-width="0.7"/>
+<text x="925" y="318" font-family="Arial,sans-serif" font-size="20" font-weight="700" text-anchor="middle" fill="#111"><tspan x="925" dy="0">32 rows × 16 columns of 8T feedback-cut cells</tspan></text>
+<rect x="740" y="460" width="370" height="105" fill="#fffde0" opacity="0.96"/>
+<text x="925" y="487" font-family="Arial,sans-serif" font-size="18" font-weight="700" text-anchor="middle" fill="#111"><tspan x="925" dy="0">Each cell stores one weight bit</tspan><tspan x="925" dy="25">Feedback enabled; no clock/reset pin</tspan><tspan x="925" dy="25">Actual transistor schematic unverified</tspan></text>
+<text x="1285" y="350" font-family="Arial,sans-serif" font-size="16" font-weight="400" text-anchor="start" fill="#008000"><tspan x="1285" dy="0">BL / BLB[15:0] pairs</tspan><tspan x="1285" dy="25">32 separate analog nets</tspan><tspan x="1285" dy="25">32 cells load each pair</tspan></text>
+<rect x="295" y="430" width="200" height="130" fill="#fff58b" stroke="#7d6200" stroke-width="2"/>
+<text x="395" y="458" font-family="Arial,sans-serif" font-size="17" font-weight="700" text-anchor="middle" fill="#111"><tspan x="395" dy="0">5 → 32 decoder</tspan><tspan x="395" dy="25">Combinational</tspan><tspan x="395" dy="25">No address register</tspan><tspan x="395" dy="25">Address held by CI</tspan></text>
+<rect x="545" y="330" width="70" height="360" fill="#fff58b" stroke="#7d6200" stroke-width="2"/>
+<text x="580" y="358" font-family="Arial,sans-serif" font-size="17" font-weight="700" text-anchor="middle" fill="#111"></text>
+<text x="580" y="465" font-family="Arial,sans-serif" font-size="16" font-weight="700" text-anchor="middle" fill="#111"><tspan x="580" dy="0">32</tspan><tspan x="580" dy="25">WL</tspan><tspan x="580" dy="25">driver</tspan><tspan x="580" dy="25">channels</tspan></text>
+<polyline points="15,490 295,490" fill="none" stroke="#004dff" stroke-width="2.4"  marker-end="url(#address)"/>
+<text x="15" y="472" font-family="Arial,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#004dff"><tspan x="15" dy="0">ws_addr[4:0] ← CI / B08</tspan></text>
+<polyline points="495,495 545,495" fill="none" stroke="#004dff" stroke-width="2.4"  marker-end="url(#address)"/>
+<polyline points="15,370 545,370" fill="none" stroke="#d00000" stroke-width="2.4"  marker-end="url(#control)"/>
+<text x="15" y="351" font-family="Arial,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#d00000"><tspan x="15" dy="0">ws_wl_en (1) ← B08 read/write phase</tspan></text>
+<polyline points="615,335.625 650,335.625" fill="none" stroke="#004dff" stroke-width="2.4"  marker-end="url(#address)"/>
+<polyline points="615,346.875 650,346.875" fill="none" stroke="#004dff" stroke-width="2.4"  marker-end="url(#address)"/>
+<polyline points="615,358.125 650,358.125" fill="none" stroke="#004dff" stroke-width="2.4"  marker-end="url(#address)"/>
+<polyline points="615,369.375 650,369.375" fill="none" stroke="#004dff" stroke-width="2.4"  marker-end="url(#address)"/>
+<polyline points="615,380.625 650,380.625" fill="none" stroke="#004dff" stroke-width="2.4"  marker-end="url(#address)"/>
+<polyline points="615,391.875 650,391.875" fill="none" stroke="#004dff" stroke-width="2.4"  marker-end="url(#address)"/>
+<polyline points="615,403.125 650,403.125" fill="none" stroke="#004dff" stroke-width="2.4"  marker-end="url(#address)"/>
+<polyline points="615,414.375 650,414.375" fill="none" stroke="#004dff" stroke-width="2.4"  marker-end="url(#address)"/>
+<polyline points="615,425.625 650,425.625" fill="none" stroke="#004dff" stroke-width="2.4"  marker-end="url(#address)"/>
+<polyline points="615,436.875 650,436.875" fill="none" stroke="#004dff" stroke-width="2.4"  marker-end="url(#address)"/>
+<polyline points="615,448.125 650,448.125" fill="none" stroke="#004dff" stroke-width="2.4"  marker-end="url(#address)"/>
+<polyline points="615,459.375 650,459.375" fill="none" stroke="#004dff" stroke-width="2.4"  marker-end="url(#address)"/>
+<polyline points="615,470.625 650,470.625" fill="none" stroke="#004dff" stroke-width="2.4"  marker-end="url(#address)"/>
+<polyline points="615,481.875 650,481.875" fill="none" stroke="#004dff" stroke-width="2.4"  marker-end="url(#address)"/>
+<polyline points="615,493.125 650,493.125" fill="none" stroke="#004dff" stroke-width="2.4"  marker-end="url(#address)"/>
+<polyline points="615,504.375 650,504.375" fill="none" stroke="#004dff" stroke-width="2.4"  marker-end="url(#address)"/>
+<polyline points="615,515.625 650,515.625" fill="none" stroke="#004dff" stroke-width="2.4"  marker-end="url(#address)"/>
+<polyline points="615,526.875 650,526.875" fill="none" stroke="#004dff" stroke-width="2.4"  marker-end="url(#address)"/>
+<polyline points="615,538.125 650,538.125" fill="none" stroke="#004dff" stroke-width="2.4"  marker-end="url(#address)"/>
+<polyline points="615,549.375 650,549.375" fill="none" stroke="#004dff" stroke-width="2.4"  marker-end="url(#address)"/>
+<polyline points="615,560.625 650,560.625" fill="none" stroke="#004dff" stroke-width="2.4"  marker-end="url(#address)"/>
+<polyline points="615,571.875 650,571.875" fill="none" stroke="#004dff" stroke-width="2.4"  marker-end="url(#address)"/>
+<polyline points="615,583.125 650,583.125" fill="none" stroke="#004dff" stroke-width="2.4"  marker-end="url(#address)"/>
+<polyline points="615,594.375 650,594.375" fill="none" stroke="#004dff" stroke-width="2.4"  marker-end="url(#address)"/>
+<polyline points="615,605.625 650,605.625" fill="none" stroke="#004dff" stroke-width="2.4"  marker-end="url(#address)"/>
+<polyline points="615,616.875 650,616.875" fill="none" stroke="#004dff" stroke-width="2.4"  marker-end="url(#address)"/>
+<polyline points="615,628.125 650,628.125" fill="none" stroke="#004dff" stroke-width="2.4"  marker-end="url(#address)"/>
+<polyline points="615,639.375 650,639.375" fill="none" stroke="#004dff" stroke-width="2.4"  marker-end="url(#address)"/>
+<polyline points="615,650.625 650,650.625" fill="none" stroke="#004dff" stroke-width="2.4"  marker-end="url(#address)"/>
+<polyline points="615,661.875 650,661.875" fill="none" stroke="#004dff" stroke-width="2.4"  marker-end="url(#address)"/>
+<polyline points="615,673.125 650,673.125" fill="none" stroke="#004dff" stroke-width="2.4"  marker-end="url(#address)"/>
+<polyline points="615,684.375 650,684.375" fill="none" stroke="#004dff" stroke-width="2.4"  marker-end="url(#address)"/>
+<text x="625" y="343" font-family="Arial,sans-serif" font-size="12" font-weight="400" text-anchor="start" fill="#111"><tspan x="625" dy="0">0</tspan></text>
+<text x="625" y="686" font-family="Arial,sans-serif" font-size="12" font-weight="400" text-anchor="start" fill="#111"><tspan x="625" dy="0">31</tspan></text>
+<path d="M1260 245V970" fill="none" stroke="#008000" stroke-width="2.8"/>
+<polyline points="1200,245 1260,245" fill="none" stroke="#008000" stroke-width="2.4"  marker-end="url(#data)"/>
+<circle cx="1260" cy="245" r="3.5" fill="#111"/>
+<polyline points="1200,510 1260,510" fill="none" stroke="#008000" stroke-width="2.4" marker-start="url(#data)" marker-end="url(#data)"/>
+<circle cx="1260" cy="510" r="3.5" fill="#111"/>
+<rect x="650" y="760" width="550" height="100" fill="#fff58b" stroke="#7d6200" stroke-width="2"/>
+<text x="925" y="788" font-family="Arial,sans-serif" font-size="17" font-weight="700" text-anchor="middle" fill="#111"><tspan x="925" dy="0">16 sense / restoration channels</tspan><tspan x="925" dy="25">Read data valid in the characterized capture window</tspan><tspan x="925" dy="25">Sense topology / offset / timing need simulation</tspan></text>
+<polyline points="1260,735 1130,735 1130,760" fill="none" stroke="#008000" stroke-width="2.4"  marker-end="url(#data)"/>
+<circle cx="1260" cy="735" r="3.5" fill="#111"/>
+<polyline points="15,810 650,810" fill="none" stroke="#d00000" stroke-width="2.4"  marker-end="url(#control)"/>
+<text x="15" y="790" font-family="Arial,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#d00000"><tspan x="15" dy="0">ws_sae (1) ← B08 sense phase</tspan></text>
+<rect x="650" y="920" width="550" height="90" fill="#fff58b" stroke="#7d6200" stroke-width="2"/>
+<text x="925" y="948" font-family="Arial,sans-serif" font-size="18" font-weight="700" text-anchor="middle" fill="#111"><tspan x="925" dy="0">16 complementary write-driver channels</tspan><tspan x="925" dy="25">Full word16; establish data before WL, hold after WL falls</tspan></text>
+<polyline points="1200,965 1260,965" fill="none" stroke="#008000" stroke-width="2.4"  marker-end="url(#data)"/>
+<circle cx="1260" cy="965" r="3.5" fill="#111"/>
+<polyline points="15,975 650,975" fill="none" stroke="#008000" stroke-width="2.4"  marker-end="url(#data)"/>
+<text x="15" y="955" font-family="Arial,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#008000"><tspan x="15" dy="0">ws_wdata[15:0] ← captured CI payload</tspan></text>
+<polyline points="15,900 925,900 925,920" fill="none" stroke="#d00000" stroke-width="2.4"  marker-end="url(#control)"/>
+<text x="15" y="880" font-family="Arial,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#d00000"><tspan x="15" dy="0">ws_wdrv_en (1) ← B08 write-drive / hold phases</tspan></text>
+<rect x="1590" y="760" width="280" height="130" fill="#ffc06e" stroke="#a25200" stroke-width="2"/>
+<text x="1730" y="788" font-family="Arial,sans-serif" font-size="17" font-weight="700" text-anchor="middle" fill="#111"><tspan x="1730" dy="0">Existing B08 W_HOLD[15:0]</tspan><tspan x="1730" dy="25">CAP_W captures sensed word</tspan><tspan x="1730" dy="25">Else hold Q</tspan><tspan x="1730" dy="25">This register is not duplicated</tspan></text>
+<path d="M1615 890l10 -13l10 13" fill="white" stroke="#111" stroke-width="1.8"/>
+<polyline points="1200,810 1590,810" fill="none" stroke="#008000" stroke-width="2.4"  marker-end="url(#data)"/>
+<text x="1320" y="790" font-family="Arial,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#008000"><tspan x="1320" dy="0">ws_sensed[15:0]</tspan></text>
+<polyline points="1590,730 1730,730 1730,760" fill="none" stroke="#d00000" stroke-width="2.4"  marker-end="url(#control)"/>
+<text x="1590" y="711" font-family="Arial,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#d00000"><tspan x="1590" dy="0">CAP_W ← B08</tspan></text>
+<rect x="1590" y="950" width="280" height="100" fill="#ffc06e" stroke="#a25200" stroke-width="2"/>
+<text x="1730" y="978" font-family="Arial,sans-serif" font-size="17" font-weight="700" text-anchor="middle" fill="#111"><tspan x="1730" dy="0">Existing B08 16 buffers</tspan><tspan x="1730" dy="25">Drive DAMEM weight inputs</tspan><tspan x="1730" dy="25">Hold across eight p operations</tspan></text>
+<polyline points="1870,825 1885,825 1885,925 1730,925 1730,950" fill="none" stroke="#008000" stroke-width="2.4"  marker-end="url(#data)"/>
+<polyline points="1870,1000 1890,1000" fill="none" stroke="#008000" stroke-width="2.4"  marker-end="url(#data)"/>
+<text x="1570" y="1090" font-family="Arial,sans-serif" font-size="16" font-weight="400" text-anchor="start" fill="#008000"><tspan x="1570" dy="0">weight_lines[15:0] → DAMEM</tspan><tspan x="1570" dy="25">Weights do not write DAMEM storage</tspan></text>
+<text x="1570" y="240" font-family="Arial,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#111"><tspan x="1570" dy="0">Cell type retained by user choice</tspan><tspan x="1570" dy="25">8T feedback-cut; normal SRAM mode</tspan><tspan x="1570" dy="25">No PUF evaluation / mode controls</tspan><tspan x="1570" dy="25">No security / zeroize workflow</tspan><tspan x="1570" dy="25">No unverified transistor wiring drawn</tspan></text>
+<rect x="200" y="1130" width="1320" height="100" fill="#fff58b" stroke="#7d6200" stroke-width="2"/>
+<text x="860" y="1158" font-family="Arial,sans-serif" font-size="18" font-weight="700" text-anchor="middle" fill="#111"><tspan x="860" dy="0">One physical decoder/write/precharge/sense set — shared ownership with B08, not duplicate periphery.</tspan><tspan x="860" dy="25">32 × 16 × 8 = 4096 cell transistors if final cell is 8T; excludes all peripheral circuitry.</tspan><tspan x="860" dy="25">Reset invalidates load/capture metadata; it does not erase the array or open feedback.</tspan></text>
+<text x="25" y="1305" font-family="Arial,sans-serif" font-size="16" font-weight="400" text-anchor="start" fill="#111"><tspan x="25" dy="0">Sources: without_security.docx §§3–5,8; team weight-sram.js and function-only FBC sketch; blocks04/07/08. Capacity/type confirmed; cell connections, sensing, dimensions and timing remain unverified.</tspan></text>
+</svg>

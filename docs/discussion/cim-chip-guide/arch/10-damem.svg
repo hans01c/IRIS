@@ -1,0 +1,128 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1900" height="1450" viewBox="0 0 1900 1450"><title>10 DAMEM16x16: activation storage, independent NAND outputs and one-CCU selection</title><defs>
+<marker id="data" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#008000"/></marker>
+<marker id="address" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#004dff"/></marker>
+<marker id="control" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#d00000"/></marker>
+<marker id="status" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#111"/></marker>
+</defs><rect width="1900" height="1450" fill="white"/><rect x="235" y="170" width="1270" height="1050" fill="#fff2df" stroke="#a25200" stroke-width="2" stroke-dasharray="7 5"/>
+<text x="950" y="35" font-family="Arial,sans-serif" font-size="27" font-weight="700" text-anchor="middle" fill="#111"><tspan x="950" dy="0">10 · DAMEM — 16 × 16 activation cells with existing 3T NAND multiplication</tspan></text>
+<text x="950" y="67" font-family="Arial,sans-serif" font-size="20" font-weight="400" text-anchor="middle" fill="#111"><tspan x="950" dy="0">LOAD: sixteen 16-bit rows. COMPUTE: select sixteen 1-bit products for one CCU. No new top-level block.</tspan></text>
+<text x="25" y="108" font-family="Arial,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#111"><tspan x="25" dy="0">Green: data   Blue: address / selection   Red: control   Black: clock / status   Gray: newly detailed internal selection</tspan></text>
+<polyline points="20,142 1890,142 1890,1210 1605,1210 1605,1195" fill="none" stroke="#111" stroke-width="2.4" marker-end="url(#status)"/>
+<text x="25" y="132" font-family="Arial,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#111"><tspan x="25" dy="0">CLK → existing B08 capture / CI registers; SRAM cells have no direct clock/reset</tspan></text>
+<polyline points="1890,1105 1605,1105 1605,1080" fill="none" stroke="#111" stroke-width="2.4" marker-end="url(#status)"/>
+<text x="260" y="197" font-family="Arial,sans-serif" font-size="20" font-weight="700" text-anchor="start" fill="#111"><tspan x="260" dy="0">Original DAMEM + its existing local write periphery</tspan></text>
+<rect x="655" y="235" width="550" height="90" fill="#ffc06e" stroke="#a25200" stroke-width="2"/>
+<text x="930" y="263" font-family="Arial,sans-serif" font-size="18" font-weight="700" text-anchor="middle" fill="#111"><tspan x="930" dy="0">16 complementary BL / BLB write drivers</tspan><tspan x="930" dy="25">da_be = 11 if wrapper retains half-row enables</tspan></text>
+<polyline points="20,265 655,265" fill="none" stroke="#008000" stroke-width="2.4" marker-end="url(#data)"/>
+<text x="20" y="245" font-family="Arial,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#008000"><tspan x="20" dy="0">da_wdata[15:0] ← captured CI word</tspan></text>
+<polyline points="20,340 925,340 925,325" fill="none" stroke="#d00000" stroke-width="2.4" marker-end="url(#control)"/>
+<text x="20" y="330" font-family="Arial,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#d00000"><tspan x="20" dy="0">da_wdrv_en ← B08; data setup / hold surrounds write WL</tspan></text>
+<polyline points="925,325 925,375" fill="none" stroke="#008000" stroke-width="2.4" marker-end="url(#data)"/>
+<text x="945" y="362" font-family="Arial,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#008000"><tspan x="945" dy="0">16 BL / BLB pairs</tspan></text>
+<rect x="285" y="425" width="205" height="125" fill="#ffc06e" stroke="#a25200" stroke-width="2"/>
+<text x="387.5" y="453" font-family="Arial,sans-serif" font-size="18" font-weight="700" text-anchor="middle" fill="#111"><tspan x="387.5" dy="0">4 → 16 decoder</tspan><tspan x="387.5" dy="25">Write row only</tspan><tspan x="387.5" dy="25">No local address FF</tspan></text>
+<rect x="535" y="375" width="75" height="360" fill="#ffc06e" stroke="#a25200" stroke-width="2"/>
+<text x="572.5" y="403" font-family="Arial,sans-serif" font-size="16" font-weight="700" text-anchor="middle" fill="#111"></text>
+<text x="572" y="485" font-family="Arial,sans-serif" font-size="16" font-weight="700" text-anchor="middle" fill="#111"><tspan x="572" dy="0">16</tspan><tspan x="572" dy="25">write</tspan><tspan x="572" dy="25">WL</tspan><tspan x="572" dy="25">drivers</tspan></text>
+<polyline points="20,480 285,480" fill="none" stroke="#004dff" stroke-width="2.4" marker-end="url(#address)"/>
+<text x="20" y="461" font-family="Arial,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#004dff"><tspan x="20" dy="0">row_addr[3:0] ← CI</tspan></text>
+<polyline points="490,485 535,485" fill="none" stroke="#004dff" stroke-width="2.4" marker-end="url(#address)"/>
+<polyline points="20,395 535,395" fill="none" stroke="#d00000" stroke-width="2.4" marker-end="url(#control)"/>
+<text x="20" y="381" font-family="Arial,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#d00000"><tspan x="20" dy="0">da_wwl_en ← B08</tspan></text>
+<polyline points="610,386.25 655,386.25" fill="none" stroke="#004dff" stroke-width="2.4" marker-end="url(#address)"/>
+<polyline points="610,408.75 655,408.75" fill="none" stroke="#004dff" stroke-width="2.4" marker-end="url(#address)"/>
+<polyline points="610,431.25 655,431.25" fill="none" stroke="#004dff" stroke-width="2.4" marker-end="url(#address)"/>
+<polyline points="610,453.75 655,453.75" fill="none" stroke="#004dff" stroke-width="2.4" marker-end="url(#address)"/>
+<polyline points="610,476.25 655,476.25" fill="none" stroke="#004dff" stroke-width="2.4" marker-end="url(#address)"/>
+<polyline points="610,498.75 655,498.75" fill="none" stroke="#004dff" stroke-width="2.4" marker-end="url(#address)"/>
+<polyline points="610,521.25 655,521.25" fill="none" stroke="#004dff" stroke-width="2.4" marker-end="url(#address)"/>
+<polyline points="610,543.75 655,543.75" fill="none" stroke="#004dff" stroke-width="2.4" marker-end="url(#address)"/>
+<polyline points="610,566.25 655,566.25" fill="none" stroke="#004dff" stroke-width="2.4" marker-end="url(#address)"/>
+<polyline points="610,588.75 655,588.75" fill="none" stroke="#004dff" stroke-width="2.4" marker-end="url(#address)"/>
+<polyline points="610,611.25 655,611.25" fill="none" stroke="#004dff" stroke-width="2.4" marker-end="url(#address)"/>
+<polyline points="610,633.75 655,633.75" fill="none" stroke="#004dff" stroke-width="2.4" marker-end="url(#address)"/>
+<polyline points="610,656.25 655,656.25" fill="none" stroke="#004dff" stroke-width="2.4" marker-end="url(#address)"/>
+<polyline points="610,678.75 655,678.75" fill="none" stroke="#004dff" stroke-width="2.4" marker-end="url(#address)"/>
+<polyline points="610,701.25 655,701.25" fill="none" stroke="#004dff" stroke-width="2.4" marker-end="url(#address)"/>
+<polyline points="610,723.75 655,723.75" fill="none" stroke="#004dff" stroke-width="2.4" marker-end="url(#address)"/>
+<rect x="655" y="375" width="550" height="360" fill="#ffc06e" stroke="#a25200" stroke-width="2"/>
+<path d="M655 397.5H1205" stroke="#b87836" stroke-width="0.8"/>
+<path d="M655 420H1205" stroke="#b87836" stroke-width="0.8"/>
+<path d="M655 442.5H1205" stroke="#b87836" stroke-width="0.8"/>
+<path d="M655 465H1205" stroke="#b87836" stroke-width="0.8"/>
+<path d="M655 487.5H1205" stroke="#b87836" stroke-width="0.8"/>
+<path d="M655 510H1205" stroke="#b87836" stroke-width="0.8"/>
+<path d="M655 532.5H1205" stroke="#b87836" stroke-width="0.8"/>
+<path d="M655 555H1205" stroke="#b87836" stroke-width="0.8"/>
+<path d="M655 577.5H1205" stroke="#b87836" stroke-width="0.8"/>
+<path d="M655 600H1205" stroke="#b87836" stroke-width="0.8"/>
+<path d="M655 622.5H1205" stroke="#b87836" stroke-width="0.8"/>
+<path d="M655 645H1205" stroke="#b87836" stroke-width="0.8"/>
+<path d="M655 667.5H1205" stroke="#b87836" stroke-width="0.8"/>
+<path d="M655 690H1205" stroke="#b87836" stroke-width="0.8"/>
+<path d="M655 712.5H1205" stroke="#b87836" stroke-width="0.8"/>
+<path d="M689.375 375V735" stroke="#b87836" stroke-width="0.8"/>
+<path d="M723.75 375V735" stroke="#b87836" stroke-width="0.8"/>
+<path d="M758.125 375V735" stroke="#b87836" stroke-width="0.8"/>
+<path d="M792.5 375V735" stroke="#b87836" stroke-width="0.8"/>
+<path d="M826.875 375V735" stroke="#b87836" stroke-width="0.8"/>
+<path d="M861.25 375V735" stroke="#b87836" stroke-width="0.8"/>
+<path d="M895.625 375V735" stroke="#b87836" stroke-width="0.8"/>
+<path d="M930 375V735" stroke="#b87836" stroke-width="0.8"/>
+<path d="M964.375 375V735" stroke="#b87836" stroke-width="0.8"/>
+<path d="M998.75 375V735" stroke="#b87836" stroke-width="0.8"/>
+<path d="M1033.125 375V735" stroke="#b87836" stroke-width="0.8"/>
+<path d="M1067.5 375V735" stroke="#b87836" stroke-width="0.8"/>
+<path d="M1101.875 375V735" stroke="#b87836" stroke-width="0.8"/>
+<path d="M1136.25 375V735" stroke="#b87836" stroke-width="0.8"/>
+<path d="M1170.625 375V735" stroke="#b87836" stroke-width="0.8"/>
+<path d="M930 375V735" stroke="#a25200" stroke-width="3"/><rect x="685" y="505" width="490" height="100" fill="#fff2df" opacity="0.97"/>
+<text x="930" y="532" font-family="Arial,sans-serif" font-size="18" font-weight="700" text-anchor="middle" fill="#111"><tspan x="930" dy="0">256 cells: each 6T store + proposed 3T NAND</tspan><tspan x="930" dy="25">Row k stores { A1[k], A0[k] }</tspan><tspan x="930" dy="25">Each cell has its own DOUT; no shared-output short</tspan></text>
+<text x="790" y="763" font-family="Arial,sans-serif" font-size="18" font-weight="700" text-anchor="middle" fill="#111"><tspan x="790" dy="0">col 15 … 8: A1</tspan></text>
+<text x="1060" y="763" font-family="Arial,sans-serif" font-size="18" font-weight="700" text-anchor="middle" fill="#111"><tspan x="1060" dy="0">col 7 … 0: A0</tspan></text>
+<polyline points="1480,555 1205,555" fill="none" stroke="#008000" stroke-width="2.4" marker-end="url(#data)"/>
+<text x="1230" y="420" font-family="Arial,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#008000"><tspan x="1230" dy="0">weight_lines[15:0]</tspan><tspan x="1230" dy="25">← existing B08 W_HOLD</tspan><tspan x="1230" dy="25">+ 16 buffers</tspan><tspan x="1230" dy="25">One distinct weight bit / row</tspan><tspan x="1230" dy="25">Each line drives 16 cells</tspan></text>
+<text x="265" y="626" font-family="Arial,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#111"><tspan x="265" dy="0">VDD_CIM / VSS_CIM</tspan><tspan x="265" dy="25">power every cell and</tspan><tspan x="265" dy="25">custom peripheral circuit.</tspan><tspan x="265" dy="25">Reset invalidates metadata;</tspan><tspan x="265" dy="25">it does not erase SRAM.</tspan></text>
+<polyline points="930,735 930,820" fill="none" stroke="#008000" stroke-width="2.4" marker-end="url(#data)"/>
+<text x="975" y="792" font-family="Arial,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#008000"><tspan x="975" dy="0">256 independent NAND outputs</tspan><tspan x="975" dy="25">dout_n[k,c] = NOT(A[k,c] AND weight[k])</tspan></text>
+<rect x="655" y="820" width="550" height="115" fill="#dedede" stroke="#555" stroke-width="2"/>
+<text x="930" y="848" font-family="Arial,sans-serif" font-size="18" font-weight="700" text-anchor="middle" fill="#111"><tspan x="930" dy="0">16 parallel 16:1 selectors — one per row k</tspan><tspan x="930" dy="25">Common column {g,p}; preserve row order</tspan><tspan x="930" dy="25">Newly detailed internal logic, not a new top-level unit</tspan></text>
+<polyline points="20,875 655,875" fill="none" stroke="#004dff" stroke-width="2.4" marker-end="url(#address)"/>
+<text x="20" y="852" font-family="Arial,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#004dff"><tspan x="20" dy="0">da_col_sel[3:0] = {g,p} ← captured CI address</tspan></text>
+<polyline points="930,935 930,990" fill="none" stroke="#008000" stroke-width="2.4" marker-end="url(#data)"/>
+<text x="965" y="970" font-family="Arial,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#008000"><tspan x="965" dy="0">selected_n[15:0]</tspan></text>
+<rect x="655" y="990" width="550" height="115" fill="#dedede" stroke="#555" stroke-width="2"/>
+<text x="930" y="1018" font-family="Arial,sans-serif" font-size="17" font-weight="700" text-anchor="middle" fill="#111"><tspan x="930" dy="0">Polarity / electrical restoration + output qualification</tspan><tspan x="930" dy="25">Logical product[k] = da_compute AND NOT selected_n[k]</tspan><tspan x="930" dy="25">Physical restoring circuit depends on measured DOUT levels</tspan></text>
+<polyline points="20,1040 655,1040" fill="none" stroke="#d00000" stroke-width="2.4" marker-end="url(#control)"/>
+<text x="20" y="1016" font-family="Arial,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#d00000"><tspan x="20" dy="0">da_compute ← B08; never enables storage-write WL</tspan></text>
+<polyline points="1205,1040 1570,1040" fill="none" stroke="#008000" stroke-width="2.4" marker-end="url(#data)"/>
+<text x="1220" y="1020" font-family="Arial,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#008000"><tspan x="1220" dy="0">da_product_selected[15:0]</tspan></text>
+<rect x="1570" y="950" width="305" height="130" fill="#ffc06e" stroke="#a25200" stroke-width="2"/>
+<text x="1722.5" y="978" font-family="Arial,sans-serif" font-size="18" font-weight="700" text-anchor="middle" fill="#111"><tspan x="1722.5" dy="0">Existing B08 RET_HOLD16</tspan><tspan x="1722.5" dy="25">Capture before cleanup</tspan><tspan x="1722.5" dy="25">Hold through recovery</tspan><tspan x="1722.5" dy="25">No new output register bank</tspan></text>
+<path d="M1595 1080l10 -13l10 13" fill="white" stroke="#111" stroke-width="1.8"/>
+<polyline points="1720,890 1720,950" fill="none" stroke="#d00000" stroke-width="2.4" marker-end="url(#control)"/>
+<text x="1530" y="867" font-family="Arial,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#d00000"><tspan x="1530" dy="0">CAP_PRODUCT ← B08</tspan></text>
+<polyline points="1720,1080 1720,1130" fill="none" stroke="#008000" stroke-width="2.4" marker-end="url(#data)"/>
+<rect x="1570" y="1130" width="305" height="65" fill="#d0b9f7" stroke="#7040dd" stroke-width="2"/>
+<text x="1722.5" y="1158" font-family="Arial,sans-serif" font-size="18" font-weight="700" text-anchor="middle" fill="#111"><tspan x="1722.5" dy="0">Existing CI DATA16</tspan></text>
+<path d="M1595 1195l10 -13l10 13" fill="white" stroke="#111" stroke-width="1.8"/>
+<polyline points="1720,1195 1720,1235" fill="none" stroke="#008000" stroke-width="2.4" marker-end="url(#data)"/>
+<text x="1720" y="1260" font-family="Arial,sans-serif" font-size="17" font-weight="400" text-anchor="middle" fill="#008000"><tspan x="1720" dy="0">ci_prod_data[15:0] → CCU</tspan><tspan x="1720" dy="25">Held until one accepted update</tspan></text>
+<rect x="1570" y="220" width="305" height="85" fill="#ffc06e" stroke="#a25200" stroke-width="2"/>
+<text x="1722.5" y="248" font-family="Arial,sans-serif" font-size="17" font-weight="700" text-anchor="middle" fill="#111"><tspan x="1722.5" dy="0">Cell[k,c]: functional view</tspan><tspan x="1722.5" dy="25">Actual circuit: paper Fig.4(a)</tspan></text>
+<rect x="1590" y="345" width="265" height="80" fill="#ffc06e" stroke="#a25200" stroke-width="2"/>
+<text x="1722.5" y="373" font-family="Arial,sans-serif" font-size="17" font-weight="700" text-anchor="middle" fill="#111"><tspan x="1722.5" dy="0">6T storage: A / A_bar</tspan><tspan x="1722.5" dy="25">WL and BL/BLB write access</tspan></text>
+<polyline points="1720,425 1720,475" fill="none" stroke="#008000" stroke-width="2.4" marker-end="url(#data)"/>
+<text x="1735" y="455" font-family="Arial,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#008000"><tspan x="1735" dy="0">A</tspan></text>
+<rect x="1590" y="475" width="265" height="85" fill="#ffc06e" stroke="#a25200" stroke-width="2"/>
+<text x="1722.5" y="503" font-family="Arial,sans-serif" font-size="17" font-weight="700" text-anchor="middle" fill="#111"><tspan x="1722.5" dy="0">Existing 3T NAND path</tspan><tspan x="1722.5" dy="25">NOT (A AND weight[k])</tspan></text>
+<polyline points="1530,520 1590,520" fill="none" stroke="#008000" stroke-width="2.4" marker-end="url(#data)"/>
+<text x="1530" y="595" font-family="Arial,sans-serif" font-size="16" font-weight="400" text-anchor="start" fill="#008000"><tspan x="1530" dy="0">weight[k]</tspan></text>
+<polyline points="1720,560 1720,635" fill="none" stroke="#008000" stroke-width="2.4" marker-end="url(#data)"/>
+<text x="1540" y="670" font-family="Arial,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#008000"><tspan x="1540" dy="0">Independent DOUT[k,c]</tspan></text>
+<text x="1530" y="715" font-family="Arial,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#111"><tspan x="1530" dy="0">No extra multiplier.</tspan><tspan x="1530" dy="25">No assumed precharge/eval pin</tspan><tspan x="1530" dy="25">inside the paper cell.</tspan><tspan x="1530" dy="25">Restoration / loading / timing</tspan><tspan x="1530" dy="25">remain circuit-validation work.</tspan></text>
+<text x="260" y="1164" font-family="Arial,sans-serif" font-size="18" font-weight="400" text-anchor="start" fill="#111"><tspan x="260" dy="0">Write decoder/drivers shown here are the same local B08 periphery; instantiate once.</tspan><tspan x="260" dy="25">Gray selection/restoration stays inside DAMEM. Raw 256-bit DOUT is internal, not 256 chip pads.</tspan></text>
+<rect x="235" y="1290" width="1270" height="90" fill="#ffc06e" stroke="#a25200" stroke-width="2"/>
+<text x="870" y="1318" font-family="Arial,sans-serif" font-size="18" font-weight="700" text-anchor="middle" fill="#111"><tspan x="870" dy="0">LOAD → complete all 16 rows → retain weight plane → select {g,p} → settle → capture → safe response → CCU</tspan><tspan x="870" dy="25">512 product-vector updates / job; 128 useful scalar MACs. Counts are not elapsed clock cycles.</tspan></text>
+<text x="25" y="1420" font-family="Arial,sans-serif" font-size="16" font-weight="400" text-anchor="start" fill="#111"><tspan x="25" dy="0">Sources: without_security.docx §§4–5,8; getPDF.jsp.pdf §II-A (journal1502/PDF3), Figs3–4(a) (journal1503/PDF4); team damem.js; blocks04/06/07/08. Hardware proposal, not verified circuitry.</tspan></text>
+</svg>
