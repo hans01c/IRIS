@@ -7,6 +7,7 @@ const path = require('path');
 const vm = require('vm');
 
 const ROOT = path.join(__dirname, '..');
+const ARCH_SRC = path.join(ROOT, '..', '..', 'architecture');   // docs/architecture (Irene)
 const errors = [];
 const warnings = [];
 const err = (file, msg) => errors.push(`${file}: ${msg}`);
@@ -30,7 +31,7 @@ function run(rel) {
   }
 }
 
-['site/registry.js', 'content/config.js', 'content/fsm.js', 'content/improve.js', 'content/extensions.js'].forEach(run);
+['site/registry.js', 'content/config.js', 'content/update-1025.js', 'content/fsm.js', 'content/improve.js', 'content/extensions.js'].forEach(run);
 const D = ctx.CIM ? ctx.CIM.data : null;
 if (!D || !D.config) {
   console.error('✗ content/config.js 沒有載入 / did not load');
@@ -40,15 +41,26 @@ if (!D || !D.config) {
 const cfg = D.config;
 const teamIds = new Set((cfg.team || []).map(t => t.id));
 const blockIds = cfg.blocks || [];
+const optional = cfg.optional || [];
+const retired = Object.keys(cfg.retired || {});
 blockIds.forEach(id => run(`blocks/${id}.js`));
+optional.forEach(id => run(`blocks/${id}.js`));
 
 // 沒列在 config 裡的區塊檔 ｜ block files missing from the config list
 fs.readdirSync(path.join(ROOT, 'blocks')).filter(f => f.endsWith('.js') && !f.startsWith('_')).forEach(f => {
   const id = f.replace(/\.js$/, '');
-  if (!blockIds.includes(id)) warn(`blocks/${f}`, '沒有列在 content/config.js 的 blocks 裡，頁面不會載入 / not listed in content/config.js blocks');
+  if (!blockIds.includes(id) && !optional.includes(id)) warn(`blocks/${f}`, '沒有列在 content/config.js 的 blocks／optional 裡，頁面不會載入 / not listed in content/config.js');
 });
+retired.forEach(id => {
+  if (fs.existsSync(path.join(ROOT, 'blocks', id + '.js'))) warn(`blocks/${id}.js`, '已在 config.retired，應該移到 blocks/archive/ / listed as retired; move it to blocks/archive/');
+  (cfg.retired[id] || []).forEach(n => { if (!blockIds.includes(n)) err('content/config.js', `retired.${id} 指向不存在的區塊 '${n}'`); });
+});
+if (cfg.security) {
+  if (!['pending', 'go', 'nogo'].includes(cfg.security.status)) err('content/config.js', 'security.status 要是 pending、go、nogo 之一');
+  if (cfg.security.owner && !teamIds.has(cfg.security.owner)) err('content/config.js', `security.owner '${cfg.security.owner}' 不在 team 裡`);
+}
 
-const EXTRA_EP = new Set(['host', 'all', 'csr', 'ofifo', 'post', 'counters', 'dout-reg', 'wb-mux', 'srams', 'pad']);
+const EXTRA_EP = new Set(['host', 'all', 'pad', 'tie', 'csr', 'srams']);
 const STAGES = new Set(['plan', 'design', 'verify', 'done']);
 function text(file, where, o, required) {
   if (o == null) { if (required) err(file, `${where} 缺少 / missing`); return; }
@@ -65,12 +77,13 @@ function list(file, where, arr) {
 const KINDS = new Set(['layout', 'rtl', 'both']);
 const BOX_KINDS = new Set(['array', 'periph', 'logic', 'io', 'core']);
 const SIDES = new Set(['left', 'right', 'top', 'bottom']);
-const WIDGETS = new Set(['ccu-math', 'stepper', 'cell-9t', 'cell-fbc', 'bitmap-damem', 'bitmap-ws', 'bitmap-domem', 'puf-est', 'spi-regs', 'link-ctrl', 'link-timing']);
+const WIDGETS = new Set(['ccu-math', 'stepper', 'cell-9t', 'cell-fbc', 'bitmap-damem', 'bitmap-ws', 'bitmap-domem', 'puf-est', 'serial-frame', 'link-ctrl', 'link-timing', 'board']);
 const num = v => typeof v === 'number' && isFinite(v);
 let sigCount = 0, taskTotal = 0, taskDone = 0;
 const sigNames = new Map();
-blockIds.forEach(id => {
+[...blockIds, ...optional].forEach(id => {
   const file = `blocks/${id}.js`;
+  const isOpt = optional.includes(id);
   const b = D.blocks[id];
   if (!b) { if (!errors.some(e => e.startsWith(file))) err(file, `沒有呼叫 CIM.block({ id: '${id}' }) / no CIM.block() with id '${id}'`); return; }
   if (!Array.isArray(b.owner) || !b.owner.length) err(file, 'owner 要是成員 id 陣列 / owner must be a list of member ids');
@@ -80,13 +93,25 @@ blockIds.forEach(id => {
   if (b.updated && !/^\d{4}-\d{2}-\d{2}$/.test(b.updated)) err(file, `updated 要寫成 YYYY-MM-DD / must be YYYY-MM-DD`);
   ['name', 'oneLine'].forEach(k => text(file, k, b[k], true));
   text(file, 'short', b.short, false);
+  text(file, 'ownerFrom', b.ownerFrom, false);
   if (!Array.isArray(b.tasks) || !b.tasks.length) err(file, 'tasks 至少要有一項 / needs at least one task');
   else b.tasks.forEach((t, i) => {
     text(file, `tasks[${i}]`, t, true);
     if (t && t.done !== undefined && typeof t.done !== 'boolean') err(file, `tasks[${i}].done 要是 true 或 false / must be true or false`);
-    taskTotal++; if (t && t.done) taskDone++;
+    if (!isOpt) { taskTotal++; if (t && t.done) taskDone++; }
   });
-  ['deliver', 'questions', 'about'].forEach(k => list(file, k, b[k]));
+  ['deliver', 'questions', 'about', 'changed', 'secWith'].forEach(k => list(file, k, b[k]));
+  if (b.ref) {
+    if (b.ref.no && !/^\d{2}$/.test(String(b.ref.no))) err(file, 'ref.no 要是兩位數字，例如 "01"');
+    text(file, 'ref.status', b.ref.status, true);
+    if (b.ref.diagram && !fs.existsSync(path.join(ROOT, b.ref.diagram))) err(file, `ref.diagram '${b.ref.diagram}' 找不到；執行 node tools/sync-arch.js / not found; run node tools/sync-arch.js`);
+  } else if (!isOpt) warn(file, '沒有 ref（Irene 的編號／狀態／圖）/ no ref');
+  (b.tables || []).forEach((t, i) => {
+    text(file, `tables[${i}].title`, t.title, true);
+    if (!Array.isArray(t.head) || !Array.isArray(t.rows)) { err(file, `tables[${i}] 要有 head 和 rows 陣列`); return; }
+    t.rows.forEach((r, j) => { if (!Array.isArray(r) || r.length !== t.head.length) err(file, `tables[${i}].rows[${j}] 欄數要和 head 一樣（${t.head.length}）/ column count must match head`); });
+    if (t.note) text(file, `tables[${i}].note`, t.note, true);
+  });
   if ((b.kind === 'layout' || b.kind === 'both') && !b.floorplan) warn(file, '是 layout 區塊但沒有 floorplan / layout block without a floorplan');
   if ((b.kind === 'rtl' || b.kind === 'both') && !b.code) warn(file, '是 RTL 區塊但沒有 code / RTL block without code');
   if (b.code !== undefined && typeof b.code !== 'string') err(file, 'code 要是字串（用反引號 ` 包起來）/ code must be a string');
@@ -111,10 +136,12 @@ blockIds.forEach(id => {
     if (!s || !s.name) { err(file, `${w} 缺少 name`); return; }
     if (s.w == null) err(file, `${w} 缺少 w（寬度）/ missing w`);
     ['from', 'to'].forEach(k => {
+      const okEp = blockIds.includes(s[k]) || EXTRA_EP.has(s[k]) || (isOpt && (optional.includes(s[k]) || retired.includes(s[k])));
       if (!s[k]) err(file, `${w} 缺少 ${k}`);
-      else if (!blockIds.includes(s[k]) && !EXTRA_EP.has(s[k])) err(file, `${w} 的 ${k} = '${s[k]}' 不是區塊 id，也不是 ${[...EXTRA_EP].join('、')}`);
+      else if (!okEp) err(file, `${w} 的 ${k} = '${s[k]}' 不是區塊 id，也不是 ${[...EXTRA_EP].join('、')}`);
     });
     text(file, `${w} 說明`, { zh: s.zh, en: s.en }, true);
+    if (isOpt) return;                       // 安全選項的訊號不進總表 ｜ security-option signals stay out of the table
     if (sigNames.has(s.name)) warn(file, `${s.name} 也出現在 ${sigNames.get(s.name)} / also defined there`);
     else sigNames.set(s.name, file);
     sigCount++;
@@ -124,54 +151,116 @@ blockIds.forEach(id => {
 
 // FSM
 if (D.fsm) {
-  const ids = new Set();
-  (D.fsm.states || []).forEach((s, i) => {
+  const F = D.fsm, ids = new Set(), codes = new Set();
+  const W = F.w || 1000, H = F.h || 500;
+  (F.states || []).forEach((s, i) => {
     if (!s.id) err('content/fsm.js', `states[${i}] 缺少 id`);
     else if (ids.has(s.id)) err('content/fsm.js', `狀態 ${s.id} 重複 / duplicate`);
     ids.add(s.id);
+    if (s.code !== undefined) { if (codes.has(s.code)) err('content/fsm.js', `code ${s.code} 重複`); codes.add(s.code); }
+    if (!(s.x > 0 && s.x < W && s.y > 0 && s.y < H)) err('content/fsm.js', `${s.id} 的 x、y 不在畫布 ${W} × ${H} 裡`);
     ['s2', 'does', 'exit'].forEach(k => text('content/fsm.js', `${s.id}.${k}`, s[k], true));
   });
+  (F.edges || []).forEach((e, i) => { if (!Array.isArray(e.p) || e.p.length < 2) err('content/fsm.js', `edges[${i}].p 至少兩個點`); if (e.l && !e.at) err('content/fsm.js', `edges[${i}] 有 l 但沒有 at`); });
+  // 有安全時多出來的狀態 ｜ security add-on states
+  if (F.sec) {
+    const SW = F.sec.w || 1000, SH = F.sec.h || 200;
+    text('content/fsm.js', 'sec.title', F.sec.title, true);
+    (F.sec.states || []).forEach((s, i) => {
+      if (!s.id) { err('content/fsm.js', `sec.states[${i}] 缺少 id`); return; }
+      if (!(s.x > 0 && s.x < SW && s.y > 0 && s.y < SH)) err('content/fsm.js', `sec ${s.id} 的 x、y 不在畫布 ${SW} × ${SH} 裡`);
+      if (s.ghost) { if (!ids.has(s.id)) err('content/fsm.js', `sec ${s.id} 是 ghost，但 25 個狀態裡沒有它`); return; }
+      if (ids.has(s.id)) err('content/fsm.js', `sec ${s.id} 和主狀態機重複；要用 ghost: true`);
+      ['s2', 'does', 'exit'].forEach(k => text('content/fsm.js', `sec.${s.id}.${k}`, s[k], true));
+    });
+    (F.sec.edges || []).forEach((e, i) => { if (!Array.isArray(e.p) || e.p.length < 2) err('content/fsm.js', `sec.edges[${i}].p 至少兩個點`); if (e.l && !e.at) err('content/fsm.js', `sec.edges[${i}] 有 l 但沒有 at`); });
+  }
 }
 if (D.improve) (D.improve.items || []).forEach((m, i) => ['title', 'what', 'cost', 'gain'].forEach(k => text('content/improve.js', `items[${i}].${k}`, m[k], true)));
 (D.extensions || []).forEach((r, i) => ['name', 'gain', 'cost'].forEach(k => text('content/extensions.js', `[${i}].${k}`, r[k], true)));
+if (D.u1025) {
+  const U = D.u1025, f = 'content/update-1025.js';
+  ['summary', 'decisions', 'open', 'notes'].forEach(k => list(f, k, U[k]));
+  (U.diff || []).forEach((r, i) => {
+    ['item', 'old', 'now'].forEach(k => text(f, `diff[${i}].${k}`, r[k], true));
+    (r.blocks || []).forEach(id => { if (!blockIds.includes(id)) err(f, `diff[${i}].blocks 裡的 '${id}' 不是區塊`); });
+  });
+  (U.mapping || []).forEach((r, i) => (r.now || []).forEach(id => { if (!blockIds.includes(id)) err(f, `mapping[${i}].now 裡的 '${id}' 不是區塊`); }));
+  const G = U.gonogo || {};
+  ['title', 'what', 'criteria'].forEach(k => text(f, `gonogo.${k}`, G[k], true));
+  list(f, 'gonogo.measure', G.measure);
+  ['without', 'with'].forEach(k => {
+    const v = G[k];
+    if (!v) { err(f, `gonogo.${k} 缺少 / missing`); return; }
+    text(f, `gonogo.${k}.title`, v.title, true);
+    text(f, `gonogo.${k}.tag`, v.tag, false);
+    list(f, `gonogo.${k}.points`, v.points);
+  });
+  (U.schedule || []).forEach((r, i) => text(f, `schedule[${i}].what`, r.what, true));
+} else err('content/update-1025.js', '沒有 CIM.set(\'u1025\') / missing');
+
+// Irene 的圖：arch/ 和 docs/architecture/ 是否同步 ｜ are arch/ copies in sync with docs/architecture/?
+if (fs.existsSync(ARCH_SRC)) {
+  const src = fs.readdirSync(ARCH_SRC, { withFileTypes: true }).filter(d => d.isDirectory())
+    .flatMap(d => fs.readdirSync(path.join(ARCH_SRC, d.name)).filter(f => f.endsWith('.svg')).map(f => path.join(ARCH_SRC, d.name, f)));
+  src.forEach(p => {
+    const copy = path.join(ROOT, 'arch', path.basename(p));
+    if (!fs.existsSync(copy)) warn('arch/', `${path.basename(p)} 還沒複製過來；執行 node tools/sync-arch.js / not copied yet`);
+    else if (!fs.readFileSync(copy).equals(fs.readFileSync(p))) warn('arch/', `${path.basename(p)} 和 docs/architecture 不同；執行 node tools/sync-arch.js / out of date`);
+  });
+}
 
 // ---- 模型測試 ｜ model tests ----
 const Model = require(path.join(ROOT, 'site/model.js'));
-let macFail = 0;
 let seed = 1;
 const rnd = (lo, hi) => { seed = (seed * 1103515245 + 12345) % 2147483648; return lo + (seed % (hi - lo + 1)); };
-for (const xS of [true, false]) for (const wS of [true, false]) for (const B of [8, 4]) for (let t = 0; t < 400; t++) {
-  const x = Array.from({ length: 16 }, () => (xS ? rnd(-128, 127) : rnd(0, 255)));
-  const w = Array.from({ length: 16 }, () => (wS ? rnd(-(1 << (B - 1)), (1 << (B - 1)) - 1) : rnd(0, (1 << B) - 1)));
-  const r = Model.mac(x, w, { xSigned: xS, wSigned: wS, B });
+let macFail = 0, rangeFail = 0;
+for (let t = 0; t < 3000; t++) {
+  const a = Array.from({ length: 16 }, () => rnd(0, 255));
+  const w = Array.from({ length: 16 }, () => rnd(-128, 127));
+  const r = Model.mac(a, w);
   if (r.y !== r.ref) macFail++;
+  if (r.lo < Model.ACC_MIN || r.hi > Model.ACC_MAX) rangeFail++;
 }
-if (macFail) err('site/model.js', `bit-serial MAC 有 ${macFail} 組和參考答案不同 / mismatches`);
-// blocks/ccu.js 的 Verilog 算法（13-bit S、32-bit 累加器）用 JS 照抄一次，對參考答案
-// Mirror of the ccu.js Verilog arithmetic (13-bit S, 32-bit accumulator), checked against the reference
-const wrap = (v, n) => { const m = 2 ** n; v = ((v % m) + m) % m; return v >= m / 2 ? v - m : v; };
+[[255, -128], [255, 127], [0, -128], [255, -1]].forEach(([av, wv]) => {
+  const r = Model.mac(Array(16).fill(av), Array(16).fill(wv));
+  if (r.y !== r.ref) macFail++;
+  if (r.lo < Model.ACC_MIN || r.hi > Model.ACC_MAX) rangeFail++;
+});
+if (Model.mac([3, ...Array(15).fill(0)], [-2, ...Array(15).fill(0)]).y !== -6) macFail++;   // Irene's 3 × (−2) example
+if (macFail) err('site/model.js', `bit-plane MAC 有 ${macFail} 組和參考答案不同 / mismatches`);
+if (rangeFail) err('site/model.js', `有 ${rangeFail} 組中間值超出 −522,240…518,160 / intermediate out of range`);
+// blocks/ccu.js 的 Verilog 算法（四層 popcount、4-bit p+q、32-bit 加減）用 JS 照抄，對參考答案
+// Mirror of the ccu.js Verilog (four-level popcount, 4-bit p+q, 32-bit add/sub), checked against the reference
+const wrap32 = v => { v = ((v % 2 ** 32) + 2 ** 32) % 2 ** 32; return v >= 2 ** 31 ? v - 2 ** 32 : v; };
+const pop16 = x => { let l = Array.from({ length: 16 }, (_, i) => (x >> i) & 1); while (l.length > 1) { const n = []; for (let i = 0; i < l.length; i += 2) n.push(l[i] + l[i + 1]); l = n; } return l[0]; };
+let popFail = 0;
+for (let x = 0; x < 65536; x++) { let c = 0; for (let v = x; v; v >>= 1) c += v & 1; if (pop16(x) !== c) popFail++; }
+if (popFail) err('blocks/ccu.js', `popcount 有 ${popFail} 種輸入算錯 / popcount mismatches`);
 let rtlFail = 0;
-for (const xS of [true, false]) for (const wS of [true, false]) for (let t = 0; t < 400; t++) {
-  const x = Array.from({ length: 16 }, () => (xS ? rnd(-128, 127) : rnd(0, 255)));
-  const w = Array.from({ length: 16 }, () => (wS ? rnd(-128, 127) : rnd(0, 255)));
-  const r = Model.mac(x, w, { xSigned: xS, wSigned: wS, B: 8 });
+for (let t = 0; t < 1000; t++) {
+  const a = Array.from({ length: 16 }, () => rnd(0, 255)), w = Array.from({ length: 16 }, () => rnd(-128, 127));
   let acc = 0;
-  r.steps.forEach(st => {
-    let S = 0;
-    st.dout.forEach(d => { S = wrap(S + (xS ? (d & 0x80 ? d - 256 : d) : d), 13); });
-    const sub = !(wS && st.b === 7), first = st.b === 7;
-    const add = wrap(sub ? -S : S, 32);
-    acc = first ? add : wrap(acc * 2 + add, 32);
-  });
-  const result = wrap(acc + Model.constC(16, 8, xS, wS), 32);
-  if (result !== r.ref) rtlFail++;
+  for (let q = 0; q < 8; q++) for (let p = 0; p < 8; p++) {
+    let prod = 0;
+    for (let k = 0; k < 16; k++) prod |= (((a[k] >> p) & 1) & (((w[k] & 0xff) >> q) & 1)) << k;
+    const shift = (p + q) & 0xf, delta = wrap32(pop16(prod) * 2 ** shift);
+    acc = wrap32(q === 7 ? acc - delta : acc + delta);
+  }
+  if (acc !== a.reduce((s, v, k) => s + v * w[k], 0)) rtlFail++;
 }
 if (rtlFail) err('blocks/ccu.js', `Verilog 算法照抄後有 ${rtlFail} 組和參考答案不同 / mismatches`);
-for (const mode of ['base', 'reuse', 'buf']) {
-  const s = Model.schedule({ mode, G: 2, B: 8, twr: 2, tcim: 1, ttree: 1, tdw: 1 });
-  const wantReads = mode === 'base' ? 64 : 32;
-  if (s.cnt.reads !== wantReads || s.cnt.writes !== 16 || s.cnt.trees !== 64) err('site/model.js', `schedule(${mode}) 次數不對 / wrong counts`);
-}
+// controller 排程的操作次數 ｜ operation counts of the controller schedule
+const j1 = Model.job({});
+const want = { wsRead: 64, daWrite: 16, daCompute: 512, dmWrite: 16, dmRead: 16, mac: 512, commit: 8, post: 8 };
+Object.entries(want).forEach(([k, v]) => { if (j1.cnt[k] !== v) err('site/model.js', `job().cnt.${k} = ${j1.cnt[k]}，應該是 ${v}`); });
+const R = Model.opLen({}, 'R'), C = Model.opLen({}, 'C'), Wr = Model.opLen({}, 'W');
+const expect = 16 * (3 + Wr - 1) + 8 * (1 + 8 * (R + 8 * C) + 2 * Wr + 1) + 1 + 8 * (2 * R + 3) + 1 + 1;
+if (j1.total !== expect) err('site/model.js', `job().total = ${j1.total}，公式算 ${expect} / total does not match the formula`);
+const states = new Set(j1.cyc.map(r => r.st));
+['HOST_W_WAIT', 'FAULT', 'IDLE'].forEach(s => { if (states.has(s)) err('site/model.js', `job 不應該經過 ${s}`); });
+if (D.fsm) [...states].forEach(s => { if (!D.fsm.states.some(x => x.id === s)) err('content/fsm.js', `模型用到的狀態 ${s} 不在狀態機裡`); });
+if (Model.job({ reuse: true }).cnt.wsRead !== 32) err('site/model.js', 'reuse 延伸應該只讀 32 次權重');
 
 warnings.forEach(w => console.log('  ! ' + w));
 if (errors.length) {
@@ -179,5 +268,5 @@ if (errors.length) {
   console.error(`\n✗ ${errors.length} 個錯誤 / errors`);
   process.exit(1);
 }
-console.log(`✓ ${blockIds.length} 個區塊、${taskDone}/${taskTotal} 項工作完成、${sigCount} 條訊號、模型測試通過${warnings.length ? `（${warnings.length} 個提醒）` : ''}`);
-console.log(`✓ ${blockIds.length} blocks, ${taskDone}/${taskTotal} tasks done, ${sigCount} signals, model tests pass${warnings.length ? ` (${warnings.length} warnings)` : ''}`);
+console.log(`✓ ${blockIds.length} 個區塊（＋${optional.length} 個安全選項）、${taskDone}/${taskTotal} 項工作完成、${sigCount} 條訊號、模型測試通過${warnings.length ? `（${warnings.length} 個提醒）` : ''}`);
+console.log(`✓ ${blockIds.length} blocks (+${optional.length} security option), ${taskDone}/${taskTotal} tasks done, ${sigCount} signals, model tests pass${warnings.length ? ` (${warnings.length} warnings)` : ''}`);

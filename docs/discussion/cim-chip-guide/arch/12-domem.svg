@@ -1,0 +1,143 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1900" height="1460" viewBox="0 0 1900 1460"><title>12 DOMEM16x16: proposed paper8T cell, sequential writes/reads and paired32-bit sums</title><defs>
+<marker id="data" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#008000"/></marker>
+<marker id="address" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#004dff"/></marker>
+<marker id="control" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#d00000"/></marker>
+<marker id="status" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#111"/></marker>
+</defs><rect width="1900" height="1460" fill="white"/><rect x="200" y="170" width="1325" height="940" fill="#f6efff" stroke="#7040dd" stroke-width="2" stroke-dasharray="7 5"/>
+<text x="950" y="35" font-family="Arial,sans-serif" font-size="26" font-weight="700" text-anchor="middle" fill="#111"><tspan x="950" dy="0">12 · DOMEM — 16 × 16 bits = eight signed32 sums, stored as low / high row pairs</tspan></text>
+<text x="950" y="68" font-family="Arial,sans-serif" font-size="19" font-weight="400" text-anchor="middle" fill="#111"><tspan x="950" dy="0">Proposed cell: paper Fig.4(b) 8T; port A writes, port B reads. All accesses sequential. Cell choice remains open.</tspan></text>
+<text x="20" y="105" font-family="Arial,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#111"><tspan x="20" dy="0">Green: data   Blue: addresses / decoded rows   Red: controls   Black: clock. Original DOMEM fill / parent preserved.</tspan></text>
+<polyline points="20,140 1890,140 1890,1250 1605,1250 1605,1235" fill="none" stroke="#111" stroke-width="2.4"  marker-end="url(#status)"/>
+<text x="20" y="129" font-family="Arial,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#111"><tspan x="20" dy="0">CLK → existing B08 / CI capture registers; no direct cell clock or reset</tspan></text>
+<polyline points="1890,1100 1605,1100 1605,1075" fill="none" stroke="#111" stroke-width="2.4"  marker-end="url(#status)"/>
+<text x="220" y="200" font-family="Arial,sans-serif" font-size="19" font-weight="700" text-anchor="start" fill="#111"><tspan x="220" dy="0">Original DOMEM and its existing local memory periphery — instantiate once</tspan></text>
+<rect x="655" y="235" width="540" height="80" fill="#d0b9f7" stroke="#7040dd" stroke-width="2"/>
+<text x="925" y="263" font-family="Arial,sans-serif" font-size="18" font-weight="700" text-anchor="middle" fill="#111"><tspan x="925" dy="0">Port A: 16 complementary write drivers</tspan><tspan x="925" dy="25">Write low16 OR high16 captured by CI</tspan></text>
+<polyline points="20,270 655,270" fill="none" stroke="#008000" stroke-width="2.4"  marker-end="url(#data)"/>
+<text x="20" y="247" font-family="Arial,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#008000"><tspan x="20" dy="0">dm_wdata[15:0] ← existing CI DATA16</tspan></text>
+<polyline points="20,350 670,350 670,315" fill="none" stroke="#d00000" stroke-width="2.4"  marker-end="url(#control)"/>
+<text x="20" y="336" font-family="Arial,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#d00000"><tspan x="20" dy="0">dm_wdrv_en ← B08; data held after write WL falls</tspan></text>
+<polyline points="925,315 925,395" fill="none" stroke="#008000" stroke-width="2.4"  marker-end="url(#data)"/>
+<text x="965" y="365" font-family="Arial,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#008000"><tspan x="965" dy="0">A: 16 BL / BLB pairs</tspan></text>
+<rect x="280" y="445" width="205" height="115" fill="#d0b9f7" stroke="#7040dd" stroke-width="2"/>
+<text x="382.5" y="473" font-family="Arial,sans-serif" font-size="17" font-weight="700" text-anchor="middle" fill="#111"><tspan x="382.5" dy="0">Shared 4 → 16 decode</tspan><tspan x="382.5" dy="25">One captured address</tspan><tspan x="382.5" dy="25">No local address FF</tspan></text>
+<polyline points="20,510 280,510" fill="none" stroke="#004dff" stroke-width="2.4"  marker-end="url(#address)"/>
+<text x="20" y="484" font-family="Arial,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#004dff"><tspan x="20" dy="0">dm_addr[3:0] = {s,h}</tspan></text>
+<polyline points="485,500 550,500" fill="none" stroke="#004dff" stroke-width="2.4"  marker-end="url(#address)"/>
+<circle cx="520" cy="500" r="3.5" fill="#004dff"/>
+<rect x="550" y="395" width="65" height="360" fill="#d0b9f7" stroke="#7040dd" stroke-width="2"/>
+<text x="582.5" y="423" font-family="Arial,sans-serif" font-size="18" font-weight="700" text-anchor="middle" fill="#111"></text>
+<text x="582" y="488" font-family="Arial,sans-serif" font-size="15" font-weight="700" text-anchor="middle" fill="#111"><tspan x="582" dy="0">16</tspan><tspan x="582" dy="25">A</tspan><tspan x="582" dy="25">write</tspan><tspan x="582" dy="25">WL</tspan><tspan x="582" dy="25">drivers</tspan></text>
+<rect x="1240" y="395" width="65" height="360" fill="#d0b9f7" stroke="#7040dd" stroke-width="2"/>
+<text x="1272.5" y="423" font-family="Arial,sans-serif" font-size="18" font-weight="700" text-anchor="middle" fill="#111"></text>
+<text x="1272" y="488" font-family="Arial,sans-serif" font-size="15" font-weight="700" text-anchor="middle" fill="#111"><tspan x="1272" dy="0">16</tspan><tspan x="1272" dy="25">B</tspan><tspan x="1272" dy="25">read</tspan><tspan x="1272" dy="25">WL</tspan><tspan x="1272" dy="25">drivers</tspan></text>
+<polyline points="520,500 520,790 1415,790 1415,570 1305,570" fill="none" stroke="#004dff" stroke-width="2.4"  marker-end="url(#address)"/>
+<text x="570" y="815" font-family="Arial,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#004dff"><tspan x="570" dy="0">Same decoded row index; A / B enables are separate and never overlap</tspan></text>
+<polyline points="20,382 582,382 582,395" fill="none" stroke="#d00000" stroke-width="2.4"  marker-end="url(#control)"/>
+<text x="20" y="374" font-family="Arial,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#d00000"><tspan x="20" dy="0">dm_wwl_en ← B08</tspan></text>
+<polyline points="1875,370 1272,370 1272,395" fill="none" stroke="#d00000" stroke-width="2.4"  marker-end="url(#control)"/>
+<text x="1445" y="348" font-family="Arial,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#d00000"><tspan x="1445" dy="0">dm_rwl_en ← B08</tspan></text>
+<polyline points="615,406.25 655,406.25" fill="none" stroke="#004dff" stroke-width="2.4"  marker-end="url(#address)"/>
+<polyline points="1240,406.25 1195,406.25" fill="none" stroke="#004dff" stroke-width="2.4"  marker-end="url(#address)"/>
+<polyline points="615,428.75 655,428.75" fill="none" stroke="#004dff" stroke-width="2.4"  marker-end="url(#address)"/>
+<polyline points="1240,428.75 1195,428.75" fill="none" stroke="#004dff" stroke-width="2.4"  marker-end="url(#address)"/>
+<polyline points="615,451.25 655,451.25" fill="none" stroke="#004dff" stroke-width="2.4"  marker-end="url(#address)"/>
+<polyline points="1240,451.25 1195,451.25" fill="none" stroke="#004dff" stroke-width="2.4"  marker-end="url(#address)"/>
+<polyline points="615,473.75 655,473.75" fill="none" stroke="#004dff" stroke-width="2.4"  marker-end="url(#address)"/>
+<polyline points="1240,473.75 1195,473.75" fill="none" stroke="#004dff" stroke-width="2.4"  marker-end="url(#address)"/>
+<polyline points="615,496.25 655,496.25" fill="none" stroke="#004dff" stroke-width="2.4"  marker-end="url(#address)"/>
+<polyline points="1240,496.25 1195,496.25" fill="none" stroke="#004dff" stroke-width="2.4"  marker-end="url(#address)"/>
+<polyline points="615,518.75 655,518.75" fill="none" stroke="#004dff" stroke-width="2.4"  marker-end="url(#address)"/>
+<polyline points="1240,518.75 1195,518.75" fill="none" stroke="#004dff" stroke-width="2.4"  marker-end="url(#address)"/>
+<polyline points="615,541.25 655,541.25" fill="none" stroke="#004dff" stroke-width="2.4"  marker-end="url(#address)"/>
+<polyline points="1240,541.25 1195,541.25" fill="none" stroke="#004dff" stroke-width="2.4"  marker-end="url(#address)"/>
+<polyline points="615,563.75 655,563.75" fill="none" stroke="#004dff" stroke-width="2.4"  marker-end="url(#address)"/>
+<polyline points="1240,563.75 1195,563.75" fill="none" stroke="#004dff" stroke-width="2.4"  marker-end="url(#address)"/>
+<polyline points="615,586.25 655,586.25" fill="none" stroke="#004dff" stroke-width="2.4"  marker-end="url(#address)"/>
+<polyline points="1240,586.25 1195,586.25" fill="none" stroke="#004dff" stroke-width="2.4"  marker-end="url(#address)"/>
+<polyline points="615,608.75 655,608.75" fill="none" stroke="#004dff" stroke-width="2.4"  marker-end="url(#address)"/>
+<polyline points="1240,608.75 1195,608.75" fill="none" stroke="#004dff" stroke-width="2.4"  marker-end="url(#address)"/>
+<polyline points="615,631.25 655,631.25" fill="none" stroke="#004dff" stroke-width="2.4"  marker-end="url(#address)"/>
+<polyline points="1240,631.25 1195,631.25" fill="none" stroke="#004dff" stroke-width="2.4"  marker-end="url(#address)"/>
+<polyline points="615,653.75 655,653.75" fill="none" stroke="#004dff" stroke-width="2.4"  marker-end="url(#address)"/>
+<polyline points="1240,653.75 1195,653.75" fill="none" stroke="#004dff" stroke-width="2.4"  marker-end="url(#address)"/>
+<polyline points="615,676.25 655,676.25" fill="none" stroke="#004dff" stroke-width="2.4"  marker-end="url(#address)"/>
+<polyline points="1240,676.25 1195,676.25" fill="none" stroke="#004dff" stroke-width="2.4"  marker-end="url(#address)"/>
+<polyline points="615,698.75 655,698.75" fill="none" stroke="#004dff" stroke-width="2.4"  marker-end="url(#address)"/>
+<polyline points="1240,698.75 1195,698.75" fill="none" stroke="#004dff" stroke-width="2.4"  marker-end="url(#address)"/>
+<polyline points="615,721.25 655,721.25" fill="none" stroke="#004dff" stroke-width="2.4"  marker-end="url(#address)"/>
+<polyline points="1240,721.25 1195,721.25" fill="none" stroke="#004dff" stroke-width="2.4"  marker-end="url(#address)"/>
+<polyline points="615,743.75 655,743.75" fill="none" stroke="#004dff" stroke-width="2.4"  marker-end="url(#address)"/>
+<polyline points="1240,743.75 1195,743.75" fill="none" stroke="#004dff" stroke-width="2.4"  marker-end="url(#address)"/>
+<rect x="655" y="395" width="540" height="360" fill="#d0b9f7" stroke="#7040dd" stroke-width="2"/>
+<path d="M655 417.5H1195" stroke="#9476be" stroke-width="0.8"/>
+<path d="M655 440H1195" stroke="#9476be" stroke-width="0.8"/>
+<path d="M655 462.5H1195" stroke="#9476be" stroke-width="0.8"/>
+<path d="M655 485H1195" stroke="#9476be" stroke-width="0.8"/>
+<path d="M655 507.5H1195" stroke="#9476be" stroke-width="0.8"/>
+<path d="M655 530H1195" stroke="#9476be" stroke-width="0.8"/>
+<path d="M655 552.5H1195" stroke="#9476be" stroke-width="0.8"/>
+<path d="M655 575H1195" stroke="#9476be" stroke-width="0.8"/>
+<path d="M655 597.5H1195" stroke="#9476be" stroke-width="0.8"/>
+<path d="M655 620H1195" stroke="#9476be" stroke-width="0.8"/>
+<path d="M655 642.5H1195" stroke="#9476be" stroke-width="0.8"/>
+<path d="M655 665H1195" stroke="#9476be" stroke-width="0.8"/>
+<path d="M655 687.5H1195" stroke="#9476be" stroke-width="0.8"/>
+<path d="M655 710H1195" stroke="#9476be" stroke-width="0.8"/>
+<path d="M655 732.5H1195" stroke="#9476be" stroke-width="0.8"/>
+<path d="M688.75 395V755" stroke="#9476be" stroke-width="0.8"/>
+<path d="M722.5 395V755" stroke="#9476be" stroke-width="0.8"/>
+<path d="M756.25 395V755" stroke="#9476be" stroke-width="0.8"/>
+<path d="M790 395V755" stroke="#9476be" stroke-width="0.8"/>
+<path d="M823.75 395V755" stroke="#9476be" stroke-width="0.8"/>
+<path d="M857.5 395V755" stroke="#9476be" stroke-width="0.8"/>
+<path d="M891.25 395V755" stroke="#9476be" stroke-width="0.8"/>
+<path d="M925 395V755" stroke="#9476be" stroke-width="0.8"/>
+<path d="M958.75 395V755" stroke="#9476be" stroke-width="0.8"/>
+<path d="M992.5 395V755" stroke="#9476be" stroke-width="0.8"/>
+<path d="M1026.25 395V755" stroke="#9476be" stroke-width="0.8"/>
+<path d="M1060 395V755" stroke="#9476be" stroke-width="0.8"/>
+<path d="M1093.75 395V755" stroke="#9476be" stroke-width="0.8"/>
+<path d="M1127.5 395V755" stroke="#9476be" stroke-width="0.8"/>
+<path d="M1161.25 395V755" stroke="#9476be" stroke-width="0.8"/>
+<rect x="690" y="510" width="470" height="120" fill="#f6efff" opacity="0.97"/>
+<text x="925" y="538" font-family="Arial,sans-serif" font-size="18" font-weight="700" text-anchor="middle" fill="#111"><tspan x="925" dy="0">16 rows × 16 proposed 8T cells</tspan><tspan x="925" dy="25">row 2s = raw_sum[s][15:0]</tspan><tspan x="925" dy="25">row 2s+1 = raw_sum[s][31:16]</tspan><tspan x="925" dy="25">Two access ports touch the same stored latch</tspan></text>
+<text x="225" y="635" font-family="Arial,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#111"><tspan x="225" dy="0">VDD_CIM / VSS_CIM</tspan><tspan x="225" dy="25">power cells and custom periphery.</tspan><tspan x="225" dy="25">Reset invalidates results;</tspan><tspan x="225" dy="25">it does not erase stored bits.</tspan></text>
+<polyline points="1080,755 1080,775 1340,775" fill="none" stroke="#008000" stroke-width="2.4" marker-start="url(#data)" marker-end="url(#data)"/>
+<path d="M1340 775V1020" fill="none" stroke="#008000" stroke-width="2.8"/>
+<circle cx="1340" cy="775" r="3.5" fill="#008000"/>
+<rect x="655" y="845" width="540" height="75" fill="#d0b9f7" stroke="#7040dd" stroke-width="2"/>
+<text x="925" y="873" font-family="Arial,sans-serif" font-size="18" font-weight="700" text-anchor="middle" fill="#111"><tspan x="925" dy="0">Port B: 16 precharge / equalization channels</tspan><tspan x="925" dy="25">All wordlines inactive during precharge</tspan></text>
+<polyline points="1195,882 1340,882" fill="none" stroke="#008000" stroke-width="2.4"  marker-end="url(#data)"/>
+<circle cx="1340" cy="882" r="3.5" fill="#008000"/>
+<polyline points="20,880 655,880" fill="none" stroke="#d00000" stroke-width="2.4"  marker-end="url(#control)"/>
+<text x="20" y="859" font-family="Arial,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#d00000"><tspan x="20" dy="0">dm_pre ← B08</tspan></text>
+<text x="1355" y="925" font-family="Arial,sans-serif" font-size="15" font-weight="400" text-anchor="start" fill="#008000"><tspan x="1355" dy="0">B: 16 BL / BLB pairs</tspan><tspan x="1355" dy="25">32 separate analog nets</tspan></text>
+<rect x="655" y="975" width="540" height="90" fill="#d0b9f7" stroke="#7040dd" stroke-width="2"/>
+<text x="925" y="1003" font-family="Arial,sans-serif" font-size="17" font-weight="700" text-anchor="middle" fill="#111"><tspan x="925" dy="0">Port B: 16 read-sense / restoration channels</tspan><tspan x="925" dy="25">Capture only in measured valid window</tspan><tspan x="925" dy="25">Sense polarity / sizing / margins need verification</tspan></text>
+<polyline points="1340,1020 1195,1020" fill="none" stroke="#008000" stroke-width="2.4"  marker-end="url(#data)"/>
+<circle cx="1340" cy="1020" r="3.5" fill="#008000"/>
+<polyline points="20,1020 655,1020" fill="none" stroke="#d00000" stroke-width="2.4"  marker-end="url(#control)"/>
+<text x="20" y="997" font-family="Arial,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#d00000"><tspan x="20" dy="0">dm_sae ← B08</tspan></text>
+<polyline points="1195,1040 1570,1040" fill="none" stroke="#008000" stroke-width="2.4"  marker-end="url(#data)"/>
+<text x="1370" y="1020" font-family="Arial,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#008000"><tspan x="1370" dy="0">dm_sensed[15:0]</tspan></text>
+<rect x="1570" y="955" width="305" height="120" fill="#ffc06e" stroke="#a25200" stroke-width="2"/>
+<text x="1722.5" y="983" font-family="Arial,sans-serif" font-size="17" font-weight="700" text-anchor="middle" fill="#111"><tspan x="1722.5" dy="0">Existing B08 RET_HOLD16</tspan><tspan x="1722.5" dy="25">Capture before cleanup</tspan><tspan x="1722.5" dy="25">Hold through recovery</tspan><tspan x="1722.5" dy="25">This register is not duplicated</tspan></text>
+<path d="M1595 1075l10 -13l10 13" fill="white" stroke="#111" stroke-width="1.8"/>
+<polyline points="1720,900 1720,955" fill="none" stroke="#d00000" stroke-width="2.4"  marker-end="url(#control)"/>
+<text x="1580" y="880" font-family="Arial,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#d00000"><tspan x="1580" dy="0">CAP_DM ← B08</tspan></text>
+<polyline points="1720,1075 1720,1135" fill="none" stroke="#008000" stroke-width="2.4"  marker-end="url(#data)"/>
+<rect x="1570" y="1135" width="305" height="100" fill="#d0b9f7" stroke="#7040dd" stroke-width="2"/>
+<text x="1722.5" y="1163" font-family="Arial,sans-serif" font-size="17" font-weight="700" text-anchor="middle" fill="#111"><tspan x="1722.5" dy="0">Existing CI LO16 + DATA16</tspan><tspan x="1722.5" dy="25">Low first, then high</tspan><tspan x="1722.5" dy="25">RAW_VALID only for complete pair</tspan></text>
+<path d="M1595 1235l10 -13l10 13" fill="white" stroke="#111" stroke-width="1.8"/>
+<polyline points="1720,1235 1720,1300" fill="none" stroke="#008000" stroke-width="2.4"  marker-end="url(#data)"/>
+<text x="1720" y="1325" font-family="Arial,sans-serif" font-size="16" font-weight="400" text-anchor="middle" fill="#008000"><tspan x="1720" dy="0">raw_data[31:0] → postprocess</tspan><tspan x="1720" dy="25">Hold until its output byte is stored</tspan></text>
+<rect x="1570" y="220" width="305" height="85" fill="#d0b9f7" stroke="#7040dd" stroke-width="2"/>
+<text x="1722.5" y="248" font-family="Arial,sans-serif" font-size="17" font-weight="700" text-anchor="middle" fill="#111"><tspan x="1722.5" dy="0">Proposed paper 8T cell</tspan><tspan x="1722.5" dy="25">4T latch + two 2T access pairs</tspan></text>
+<text x="1570" y="440" font-family="Arial,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#111"><tspan x="1570" dy="0">Port A: restricted to WRITE</tspan><tspan x="1570" dy="25">Port B: restricted to READ</tspan><tspan x="1570" dy="25">Never enable both together.</tspan><tspan x="1570" dy="25">Neither is assumed read-isolated.</tspan><tspan x="1570" dy="25"></tspan><tspan x="1570" dy="25">No A sense / B write periphery</tspan><tspan x="1570" dy="25">is required for this MVP.</tspan><tspan x="1570" dy="25">Both access pairs stay in the cell.</tspan></text>
+<text x="1570" y="720" font-family="Arial,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#111"><tspan x="1570" dy="0">Team domem.js describes</tspan><tspan x="1570" dy="25">one write / one read port;</tspan><tspan x="1570" dy="25">its actual cell netlist is unverified.</tspan><tspan x="1570" dy="25">Cell selection is still a proposal.</tspan></text>
+<rect x="200" y="1175" width="1325" height="100" fill="#d0b9f7" stroke="#7040dd" stroke-width="2"/>
+<text x="862.5" y="1203" font-family="Arial,sans-serif" font-size="18" font-weight="700" text-anchor="middle" fill="#111"><tspan x="862.5" dy="0">Write: low → physical completion → high → physical completion → dot_commit</tspan><tspan x="862.5" dy="25">Read: low → CI LO16 → high → CI DATA16 → signed32 raw word → final postprocess</tspan><tspan x="862.5" dy="25">No new macro FSM / pair-valid bitmap / 32-bit result bank. No direct DAMEM-to-DOMEM arithmetic path.</tspan></text>
+<text x="220" y="1330" font-family="Arial,sans-serif" font-size="18" font-weight="400" text-anchor="start" fill="#111"><tspan x="220" dy="0">Example: slot6, sum −6 = 0xFFFFFFFA → row12 = 0xFFFA, row13 = 0xFFFF.</tspan><tspan x="220" dy="25">All 16 rows are used. A pair is visible only after completion; it is not an atomic 32-bit SRAM write.</tspan></text>
+<text x="20" y="1430" font-family="Arial,sans-serif" font-size="16" font-weight="400" text-anchor="start" fill="#111"><tspan x="20" dy="0">Sources: without_security.docx §§4–6,8; getPDF.jsp.pdf §II-A (journal1502/PDF3), Figs3/4(b) (journal1503/PDF4); team domem.js; blocks03/04/07/08/11. No RTL/circuit/timing verification claimed.</tspan></text>
+</svg>

@@ -1,71 +1,105 @@
-// 權重 SRAM ｜ Weight SRAM — Alex
+// 09 權重 SRAM 32×16（8T feedback-cut，一般 SRAM 模式）｜ 09 Weight SRAM 32×16 in normal 8T mode — Alex
+// 內容來源：Irene 10/25 docs/architecture/blocks/09-weight-sram.md（commit f4a08a8）
+// 安全功能 go/no-go（本週，Alex）：PUF 模式是否回來，見 content/update-1025.js 的 gonogo。
 CIM.block({
   id: 'weight-sram',
   owner: ['alex'],
   kind: 'layout',
-  stage: 'plan',
-  updated: '2026-10-19',
-  name:   { zh: '權重 SRAM（兼 PUF）', en: 'Weight SRAM (also the PUF)' },
-  short:  { zh: '權重 SRAM', en: 'weight SRAM' },
+  stage: 'design',
+  updated: '2026-10-25',
+  ref: {
+    no: '09', diagram: 'arch/09-weight-sram.svg', src: 'docs/architecture/09-weight-sram/',
+    status: { zh: 'Hardware v1：32×16 與「8T feedback-cut cell、只當一般 SRAM、feedback 一直開」已由 Irene 確認。實際電晶體 netlist、sense 與時序都還沒驗證。PUF 模式是否回來看本週 go/no-go。', en: 'Hardware v1: 32×16 and “8T feedback-cut cell in normal mode, feedback always on” confirmed by Irene. Transistor netlist, sensing and timing unverified. Whether PUF mode returns depends on this week’s go/no-go.' }
+  },
+  changed: [
+    { zh: '**10/25 基準不用 PUF 模式**：FBC 開關固定接著（`FBC_RUN` 常數），拿掉 `ws_mode`、`puf_fbcut`、`puf_eval`、`zeroize`。8T FBC cell 和 32×16 容量都沿用 Alex 原本的提案，由 Irene 確認。', en: '**The 10/25 baseline has no PUF mode**: the FBC switch stays closed (`FBC_RUN` constant); `ws_mode`, `puf_fbcut`, `puf_eval` and `zeroize` are gone. The 8T FBC cell and 32×16 capacity both come from Alex’s original proposal, confirmed by Irene.' },
+    { zh: '權重是主機直接寫的明文（不經 ASCON）；讀取不再是「每拍一個 row」，而是由 B08 的 phase 計數完成，讀出存在 W_HOLD。', en: 'Weights are plaintext host writes (no ASCON); reads are B08 phase sequences, not one row per clock, and land in W_HOLD.' },
+    { zh: '權重 bit 名稱改成 q：row = 8j + q（舊頁面寫 j·8 + b）。', en: 'The weight bit is now q: row = 8j + q (the old page said j·8 + b).' }
+  ],
+  // 有安全（go）時要多做的事 ｜ Extra work if security is a go
+  secWith: [
+    { zh: '`FBC_RUN` 改成可控：開機切斷再接回，讀出 PUF 值。', en: '`FBC_RUN` becomes controllable: open and close it at power-up to read the PUF values.' },
+    { zh: '金鑰做好後鎖在一般模式，不能再進 PUF 模式。', en: 'After the key is made, lock normal mode; PUF mode cannot be re-entered.' }
+  ],
+  name:   { zh: '09 權重 SRAM 32 × 16（8T，一般模式）', en: '09 Weight SRAM 32 × 16 (8T, normal mode)' },
+  short:  { zh: '09 Weight SRAM', en: '09 Weight SRAM' },
   oneLine: {
-    zh: '32 × 16 bit 的 8T feedback-cut SRAM。開機時當 PUF，平常存權重。',
-    en: 'A 32 × 16-bit 8T feedback-cut SRAM. It is a PUF at power-up and stores weights the rest of the time.'
+    zh: '存四個通道各 16 個 S8 權重 = 512 bit，按 bit plane 放：row 8j+q 的 bit k 是 W[j,k] 的 bit q。讀一個 row 就是 16 條權重線要的值。',
+    en: 'Stores four channels × 16 S8 weights = 512 bits as bit planes: bit k of row 8j+q is bit q of W[j,k]. One row read is exactly what the 16 weight lines need.'
   },
   tasks: [
-    { zh: '畫 8T feedback-cut cell，過 DRC／LVS。', en: 'Draw the 8T feedback-cut cell and pass DRC/LVS.', done: false },
-    { zh: '模擬 cell：讀取穩定度（read SNM）和寫入裕度；確認 FBC 開關沒有讓它們變差。', en: 'Simulate the cell: read SNM and write margin. Confirm the FBC switch does not make them worse.', done: false },
-    { zh: '畫周邊：5→32 列解碼器、WL 驅動、預充、16 個 SA、16 個寫入驅動。', en: 'Draw the periphery: 5→32 row decoder, WL drivers, precharge, 16 sense amps, 16 write drivers.', done: false },
-    { zh: '拼成 32 × 16 macro，後模擬量讀取時間 t_wr 和寫入時間。', en: 'Assemble the 32 × 16 macro. Run post-layout sims for read time t_wr and write time.', done: false },
-    { zh: 'PUF 模式跑 Monte Carlo：0／1 是否平均、不同晶片差多少、電壓溫度改變時翻轉多少（BER）。', en: 'Run Monte Carlo in PUF mode: 0/1 balance, chip-to-chip difference, and how many bits flip across voltage and temperature (BER).', done: false },
-    { zh: '把 t_wr 填進下面的 params，時序模擬器就會用新的值。', en: 'Put t_wr into params below so the timing simulator uses it.', done: false }
+    { zh: '**本週 go/no-go（Alex）**：畫簡化版 PUF weight SRAM（8T FBC cell＋最少周邊），跨電壓測能否穩定產生 128-bit 金鑰；結果決定 with／without security（見「10/25 更新」的 go/no-go 卡）。', en: '**This week’s go/no-go (Alex)**: draw a simplified PUF weight SRAM (8T FBC cell + minimal periphery) and test across voltage whether it reliably yields a 128-bit key; the result decides with/without security (see the go/no-go card in “10/25 update”).', done: false },
+    { zh: '定下 8T feedback-cut 的電晶體 netlist：多出的兩顆接哪裡、控制的互補訊號怎麼給、對穩定度和可寫性的影響；用 PDK 確認電源接法。功能示意圖不能拿去過 LVS。', en: 'Freeze the 8T feedback-cut transistor netlist: where the two extra devices connect, how complementary controls are supplied, their effect on stability and writability; check supply legality in the PDK. The function sketch cannot pass LVS.', done: false },
+    { zh: '單一 cell 一般模式：兩種保持狀態、0→1／1→0 寫入、hold／read SNM、寫入裕度、read disturb、FBC 開關的影響。', en: 'Single cell in normal mode: both retained states, 0→1/1→0 writes, hold/read SNM, write margin, read disturb, FBC switch influence.', done: false },
+    { zh: '周邊（和 B08 同一組）：5→32 row 解碼、32 個 WL driver（每條 16 個 cell）、16 對寫入驅動、16 個 precharge、16 個讀取 sense；沒有 column MUX。', en: 'Periphery (same set as B08): 5→32 row decode, 32 WL drivers (16 cells each), 16 write-driver pairs, 16 precharge channels, 16 read senses; no column mux.', done: false },
+    { zh: '有負載的切片：16-cell WL、32-cell bitline pair 加寄生；precharge 殘留、sense 正確、寫入 overdrive、未選 cell 保持。', en: 'Loaded slices: 16-cell WL and 32-cell BL pair plus parasitics; precharge residue, sense correctness, write overdrive, unselected retention.', done: false },
+    { zh: '完整 macro：32 個位址、全 0／全 1／棋盤／反棋盤／walking bit／row 相關圖樣、覆寫、鄰居保持；確認 word／bit 順序和主機打包一致。', en: 'Full macro: all 32 addresses, all-0/all-1/checkerboard/inverse/walking-bit/row-dependent patterns, overwrite and neighbour checks; confirm word/bit order matches host packing.', done: false },
+    { zh: '時序／PVT 量測交給 B08 決定 phase 數；cell／周邊／macro DRC/LVS，抽出後重新量讀寫裕度。', en: 'Hand timing/PVT measurements to B08 for the phase counts; cell/periphery/macro DRC/LVS and re-measured margins after extraction.', done: false }
   ],
   deliver: [
-    { zh: 'cell 與 macro 的 GDS、LEF、SPICE netlist。', en: 'GDS, LEF and SPICE netlist for the cell and the macro.' },
-    { zh: '.lib 時序（讀、寫延遲）。', en: '.lib timing (read and write delay).' },
-    { zh: 'PUF 數據：偏差、BER，交給 Alex 的 PUF 控制用。', en: 'PUF data: bias and BER, for the PUF controller.' }
+    { zh: 'cell 與 macro 的 GDS、LEF、SPICE netlist；給協定模擬用的 32×16 行為模型（不要和客製 macro 一起合成）。', en: 'GDS, LEF and SPICE netlist for cell and macro; a 32×16 behavioural model for protocol simulation (never synthesized next to the custom macro).' },
+    { zh: '量到的讀寫時序與裕度，交給 B08；本週的 PUF go/no-go 數據。', en: 'Measured read/write timing and margins for B08; this week’s PUF go/no-go data.' }
   ],
   questions: [
-    { zh: '要不要加大到 64 × 32，讓 PUF 位元夠用？', en: 'Grow to 64 × 32 so the PUF has enough bits?' },
-    { zh: '整塊轉 90° 擺放，讓 16 個 SA 輸出直接對齊權重驅動？', en: 'Rotate the macro 90° so the 16 sense-amp outputs line up with the WL driver?' }
+    { zh: '**Go 的話**：PUF 模式要回來——FBC 控制改成可切換（`puf_fbcut`／`puf_eval`）、開機時先產生金鑰再寫權重、之後不能再進 PUF 模式；controller、serial、CSR 也要跟著改（見 go/no-go 卡）。', en: '**If Go**: PUF mode returns—FBC controls become switchable (`puf_fbcut`/`puf_eval`), the key is made at power-up before weights are written, PUF mode is off-limits afterwards; controller, serial and CSR change too (see the go/no-go card).' },
+    { zh: '如果實際的 feedback 網路讓一般記憶體不可靠，要明確重新討論 cell 選擇；8T 不保證比 6T 簡單。', en: 'If the actual feedback network prevents reliable normal operation, revisit the cell explicitly; 8T is not proven simpler than 6T.' },
+    { zh: '整塊轉 90° 讓 16 個 sense 輸出直接對齊 B08 的 W_HOLD／權重線 buffer？', en: 'Rotate the macro 90° so the 16 sense outputs line up with B08’s W_HOLD / weight-line buffers?' }
   ],
   floorplan: {
     w: 440, h: 270,
     boxes: [
-      { x: 80, y: 0, w: 280, h: 22, k: 'periph', t: { zh: 'FBC 開關控制', en: 'FBC switch control' } },
+      { x: 80, y: 0, w: 280, h: 22, k: 'periph', t: { zh: 'FBC 固定接著（FBC_RUN）', en: 'FBC tied closed (FBC_RUN)' } },
       { x: 0, y: 28, w: 72, h: 180, k: 'periph', t: { zh: '列解碼', en: 'Row dec' }, s: '5 → 32' },
-      { x: 80, y: 28, w: 280, h: 180, k: 'array', grid: [32, 16], t: { zh: '8T FBC 陣列', en: '8T FBC array' }, s: '32 × 16' },
-      { x: 80, y: 214, w: 280, h: 26, k: 'periph', t: { zh: '預充 · 16 個 SA', en: 'Precharge · 16 SAs' } },
-      { x: 80, y: 244, w: 280, h: 26, k: 'periph', t: { zh: '16 個寫入驅動', en: '16 write drivers' } },
-      { x: 366, y: 214, w: 74, h: 56, k: 'logic', t: { zh: '讀寫控制', en: 'R/W ctrl' } }
+      { x: 80, y: 28, w: 280, h: 180, k: 'array', grid: [32, 16], t: { zh: '8T FBC 陣列', en: '8T FBC array' }, s: '32 × 16 · 512 bit' },
+      { x: 80, y: 214, w: 280, h: 26, k: 'periph', t: { zh: '16 個 precharge · 16 個 sense', en: '16 precharge · 16 sense' } },
+      { x: 80, y: 244, w: 280, h: 26, k: 'periph', t: { zh: '16 對寫入驅動', en: '16 write-driver pairs' } },
+      { x: 366, y: 28, w: 74, h: 180, k: 'periph', t: 'WL drv', s: '× 32' }
     ],
     pins: [
-      { side: 'top', at: 0.3, t: 'puf_fbcut', dir: 'in' },
-      { side: 'top', at: 0.62, t: 'puf_eval', dir: 'in' },
-      { side: 'left', at: 0.4, t: 'ws_addr[4:0]', dir: 'in' },
-      { side: 'left', at: 0.62, t: 'ws_mode', dir: 'in' },
-      { side: 'right', at: 0.84, t: 'ws_rdata[15:0]', dir: 'out' },
-      { side: 'bottom', at: 0.45, t: 'ws_wdata[15:0]', dir: 'in' },
-      { side: 'bottom', at: 0.9, t: 'ws_rd_en / ws_wr_en', dir: 'in' }
+      { side: 'left', at: 0.32, t: 'ws_addr[4:0]', dir: 'in' },
+      { side: 'left', at: 0.5, t: 'ws_wl_en', dir: 'in' },
+      { side: 'left', at: 0.68, t: 'ws_pre / ws_sae', dir: 'in' },
+      { side: 'bottom', at: 0.3, t: 'ws_wdata[15:0]', dir: 'in' },
+      { side: 'bottom', at: 0.62, t: 'ws_wdrv_en', dir: 'in' },
+      { side: 'right', at: 0.9, t: 'ws_sensed[15:0] → W_HOLD', dir: 'out' }
     ]
   },
+  tables: [
+    { title: { zh: '內部硬體', en: 'Internal hardware' },
+      head: [{ zh: '元件', en: 'Element' }, { zh: '大小／責任', en: 'Size / responsibility' }],
+      rows: [
+        [{ zh: '8T feedback-cut 陣列', en: '8T feedback-cut array' }, { zh: '32 × 16 cell，512 bit', en: '32 × 16 cells, 512 bits' }],
+        [{ zh: '位址解碼', en: 'Address decode' }, { zh: '一個 5→32 組合解碼，不是 32 個位址暫存器', en: 'One combinational 5→32 decode, not 32 address registers' }],
+        [{ zh: 'WL driver', en: 'Wordline drivers' }, { zh: '32 條，每條帶 16 個 cell 的 WL 電容加走線', en: '32 channels, each loaded by 16 cells plus wire' }],
+        [{ zh: '寫入通道', en: 'Write channels' }, { zh: '16 對互補 BL/BLB 驅動，整個 row 寫', en: '16 complementary BL/BLB pairs, full-row writes' }],
+        ['Precharge / equalization', { zh: '16 個 bitline pair', en: '16 bitline pairs' }],
+        [{ zh: '讀取 sense／restoration', en: 'Read sensing / restoration' }, { zh: '16 個，配合實際 cell 的訊號形式', en: '16 channels matching the real cell’s signal' }],
+        [{ zh: 'Feedback 設定', en: 'Feedback setting' }, { zh: '一般模式的固定電位，不能浮接', en: 'Fixed normal-mode levels, never floating' }],
+        [{ zh: '輸出保持', en: 'Output retention' }, { zh: '用 B08 的 W_HOLD16，**不另加**輸出暫存器', en: 'B08’s W_HOLD16; **no extra** output register bank' }]
+      ],
+      note: { zh: '如果真的是 8T：cell 本身 512 × 8 = 4,096 顆電晶體，不含周邊；這不是面積或速度預估。', en: 'If the final cell is 8T: 512 × 8 = 4,096 cell transistors, excluding periphery—not an area or speed estimate.' } },
+    { title: { zh: '寫入與讀取順序（由 B08 的 phase 執行）', en: 'Write and read sequences (run by B08 phases)' },
+      head: [{ zh: '步驟', en: 'Step' }, { zh: '寫一個 16-bit plane', en: 'Write one 16-bit plane' }, { zh: '讀一個 16-bit plane', en: 'Read one 16-bit plane' }],
+      rows: [
+        ['1', { zh: 'CI 存 row／data；位址、資料保持', en: 'CI captures row/data; address and data held' }, { zh: 'PREP：WL、寫入驅動關；16 對 precharge', en: 'PREP: WLs and drivers off; precharge 16 pairs' }],
+        ['2', { zh: 'PREP/GAP：precharge 關、WL 關、驅動建立 BL/BLB', en: 'PREP/GAP: precharge off, WLs off, drivers set BL/BLB' }, { zh: 'GAP：precharge 關、留非重疊', en: 'GAP: precharge off, non-overlap' }],
+        ['3', { zh: 'ACCESS：只開選到的 WL', en: 'ACCESS: only the selected WL' }, { zh: 'ACCESS：開選到的 WL、bitline 拉開', en: 'ACCESS: selected WL, bitlines develop' }],
+        ['4', { zh: 'RELEASE：先降 WL，資料再保持一下', en: 'RELEASE: WL first, data held a little longer' }, { zh: 'SENSE：拉開夠了才開 sense', en: 'SENSE: enable sense after enough signal' }],
+        ['5', { zh: 'RECOVER：關驅動，回報完成', en: 'RECOVER: drivers off, report completion' }, { zh: 'CAPTURE：B08 把 ws_sensed 存進 W_HOLD', en: 'CAPTURE: B08 loads ws_sensed into W_HOLD' }],
+        ['6', { zh: '只有成功完成才讓 AGU 的 W_COUNT +1', en: 'Only success advances AGU W_COUNT' }, { zh: 'RELEASE/RECOVER；W_HOLD 撐過 8 個 p', en: 'RELEASE/RECOVER; W_HOLD lasts all eight p' }]
+      ] }
+  ],
   about: [
-    { zh: '權重按 bit 存：row = j·8 + b，放的是輸出 j、第 b 個 bit 的 16 個權重 bit。讀一個 row 剛好給 16 條權重線用。', en: 'Weights are stored by bit: row = j·8 + b holds bit b of the 16 weights for output j. One row read feeds all 16 weight lines.' },
-    { zh: 'PUF 模式（`ws_mode` = 1）：把 FBC 開關打開再接回，cell 就像重新上電，由電晶體不匹配決定落到 0 或 1。', en: 'PUF mode (`ws_mode` = 1): open the FBC switch and close it again. Like a fresh power-up, transistor mismatch decides whether each cell lands on 0 or 1.' },
-    { zh: '金鑰做好之後才寫權重。之後不能再進 PUF 模式，不然權重會被洗掉。', en: 'Weights are written only after the key is ready. PUF mode is off-limits afterwards, since it would erase the weights.' },
-    { zh: '64 B 剛好放下一批 W[16][4]；一個 128-bit ASCON 區塊剛好是 8 個 row。', en: '64 B holds exactly one W[16][4] batch; one 128-bit ASCON block fills exactly 8 rows.' }
+    { zh: '主機／testbench 先打包：row = 8j + q（j = 0…3、q = 0…7），word bit k = (W[j,k] >> q) & 1（W 為二補數 8-bit）。32 個 row 剛好放滿整個工作集。', en: 'The host/testbench packs first: row = 8j + q (j = 0…3, q = 0…7), word bit k = (W[j,k] >> q) & 1 (two’s-complement 8-bit W). The 32 rows hold exactly the working set.' },
+    { zh: '權重 SRAM 不位移、不解讀正負、不做 MAC；q7 的負權重由 AGU／CCU 處理。乘法在 DAMEM。', en: 'The Weight SRAM does not shift, interpret sign or MAC; q7’s negative weight is handled by the AGU/CCU. Multiplication happens in DAMEM.' },
+    { zh: '系統 CLK 打的是 B08 的 phase／capture 暫存器（含 W_HOLD），**不直接打 512 個 cell**。RST_N 只重設周邊控制和有效旗標，不清權重、不打開 feedback。', en: 'The system CLK clocks B08’s phase/capture registers (including W_HOLD), **not the 512 cells**. RST_N resets periphery control and validity; it neither erases weights nor opens the feedback.' },
+    { zh: '不要偷換成標準的 read-isolated 8T 或 DOMEM 的雙埠 8T：電晶體數相同不代表拓樸相同。', en: 'Do not silently substitute a standard read-isolated 8T or DOMEM’s dual-port 8T: equal transistor counts are not equal topologies.' },
+    { zh: '這個基準裡沒有 512-bit 清除線、PUF 模式暫存器、feedback-cut 命令、zeroize 或額外的 serial 命令。', en: 'This baseline has no 512-bit clear line, PUF-mode register, feedback-cut command, zeroize or extra serial opcode.' }
   ],
-  widgets: ['cell-fbc', 'bitmap-ws'],
+  widgets: ['cell-fbc', 'bitmap-ws', 'board'],
   signals: [
-    { name: 'ws_mode', w: '1', from: 'puf', to: 'weight-sram', zh: '0 = 存權重，1 = PUF。', en: '0 = weights, 1 = PUF.' },
-    { name: 'puf_fbcut', w: '1', from: 'puf', to: 'weight-sram', zh: '切斷 cell 回授。', en: 'Cut the cell feedback.' },
-    { name: 'puf_eval', w: '1', from: 'puf', to: 'weight-sram', zh: '接回回授，讓 cell 落定（脈衝）。', en: 'Reconnect the feedback so cells settle (pulse).' },
-    { name: 'ws_rd_en / ws_wr_en', w: '1 / 1', from: 'sequencer', to: 'weight-sram', zh: '讀、寫致能。', en: 'Read and write enable.' },
-    { name: 'ws_addr', w: '5', from: 'sequencer', to: 'weight-sram', zh: 'row 位址；運算時 = j·8 + b。', en: 'Row address; j·8 + b while computing.' },
-    { name: 'ws_wdata', w: '16', from: 'ascon', to: 'weight-sram', zh: '解密後的權重 row。', en: 'A decrypted weight row.' },
-    { name: 'ws_rdata', w: '16', from: 'weight-sram', to: 'wl-driver', zh: '讀出的 row（PUF 模式時給 PUF 控制）。', en: 'The row read out (to the PUF controller in PUF mode).' },
-    { name: 'zeroize', w: '1', from: 'sequencer', to: 'weight-sram', zh: '檢查失敗時把權重全部寫 0。', en: 'Write all weights to 0 when the check fails.' }
+    { name: 'ws_sensed', w: '16', from: 'weight-sram', to: 'wl-driver', zh: '恢復後的讀出 word，只在量好的讀取／capture 視窗內有效。', en: 'Restored read word, valid only inside the characterized read/capture window.' },
+    { name: 'FBC_RUN', w: '1 (const)', from: 'tie', to: 'weight-sram', zh: '讓 cell feedback 一直接著的固定設定；實際控制數與極性看 netlist。', en: 'Fixed setting that keeps the cell feedback closed; actual count/polarity depends on the netlist.' }
   ],
-  params: {
-    twr: { value: 1, zh: '讀取拍數 t_wr', en: 'read cycles t_wr' }
-  }
+  params: {}
 });

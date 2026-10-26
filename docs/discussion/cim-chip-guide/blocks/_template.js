@@ -15,7 +15,20 @@ CIM.block({
   owner: ['ana'],                 // content/config.js 裡的成員 id ｜ member ids from content/config.js
   kind: 'layout',                 // layout 畫版圖 | rtl 寫程式 | both 兩者都有
   stage: 'plan',                  // plan 規劃中 | design 設計中 | verify 驗證中 | done 完成
-  updated: '2026-10-19',          // 最後更新日期 ｜ last edit date
+  updated: '2026-10-25',          // 最後更新日期 ｜ last edit date
+  // ownerFrom: { zh: '負責人是怎麼來的（選填）', en: 'Where the owner came from (optional)' },
+
+  // 對應 Irene 的區塊文件（選填）｜ Link to Irene's block docs (optional)
+  // diagram 放 arch/ 裡的檔名；用 node tools/sync-arch.js 從 docs/architecture/ 複製
+  // diagram is a file in arch/; copy it from docs/architecture/ with node tools/sync-arch.js
+  ref: {
+    no: '00', diagram: null, src: 'docs/architecture/00-my-block/',
+    status: { zh: '目前做到哪。', en: 'Where it stands.' }
+  },
+  // 和上一版比改了什麼（選填，會顯示在區塊最上面）｜ What changed since the last version (optional, shown at the top)
+  changed: [
+    { zh: '改了什麼。', en: 'What changed.' }
+  ],
   name:   { zh: '區塊全名', en: 'Full block name' },
   short:  { zh: '短名', en: 'Short name' },
   oneLine: { zh: '一句話說它做什麼。', en: 'One sentence on what it does.' },
@@ -31,6 +44,13 @@ CIM.block({
   // 還要確認的事 ｜ Things still to confirm
   questions: [
     { zh: '要確認的事。', en: 'Something to confirm.' }
+  ],
+  // 表格（選填）：每列的欄數要和 head 一樣；格子可以是字串或 { zh, en } ｜ Tables (optional): each row has as many cells as head; a cell is a string or { zh, en }
+  tables: [
+    { title: { zh: '表格標題', en: 'Table title' },
+      head: [{ zh: '名稱', en: 'Name' }, { zh: '用途', en: 'Purpose' }],
+      rows: [['my_reg', { zh: '說明', en: 'Description' }]],
+      note: { zh: '表格下的註解（選填）。', en: 'Note under the table (optional).' } }
   ],
 
   // layout 草圖（kind 是 layout 或 both 時）。座標單位任意，只表示相對位置。
@@ -56,9 +76,9 @@ CIM.block({
   ],
   // widgets: ['bitmap-damem'],   // 放進「怎麼運作」的互動元件，見 tools/check.js 的清單
 
-  // from / to 用區塊 id，或 host、all、csr、ofifo、post、counters、dout-reg、wb-mux、srams、pad
+  // from / to 用區塊 id，或 host、all、pad、tie、csr、srams
   signals: [
-    { name: 'my_en', w: '1', from: 'sequencer', to: 'my-block', zh: '這拍啟動。', en: 'Enable this cycle.' }
+    { name: 'my_en', w: '1', from: 'controller', to: 'my-block', zh: '這拍啟動。', en: 'Enable this cycle.' }
   ],
-  params: {}                      // 例如 { twr: { value: 1, zh: '讀取拍數', en: 'read cycles' } }
+  params: {}                      // 時序模擬器預設值，例如 wl-driver 的 { access: { value: 1, zh: 'ACCESS 拍數', en: 'ACCESS clocks' } }
 });

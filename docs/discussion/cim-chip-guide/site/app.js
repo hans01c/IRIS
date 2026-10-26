@@ -1,5 +1,6 @@
 // 頁面程式：讀 CIM.data（各內容檔登記的資料）並畫出整個頁面。
 // Page code: reads CIM.data (registered by the content files) and draws the page.
+// 10/25：架構、模擬器、狀態機都改成 Irene 的 docs/architecture（without_security 版本）。
 (() => {
 'use strict';
 const $ = (s, r = document) => r.querySelector(s);
@@ -17,8 +18,8 @@ const root = document.documentElement;
 let LG = 'zh';
 
 const fmt = n => (Math.round(n)).toLocaleString('en-US');
-const sgn = n => (n > 0 ? '+' : n < 0 ? '−' : '') + fmt(Math.abs(n));
 const neg = n => (n < 0 ? '−' + fmt(-n) : fmt(n));
+const pct = (a, b) => (b ? Math.round(100 * a / b) : 0);
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const md = s => esc(s).replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>');
 const enOf = o => (o.en && String(o.en).trim() ? o.en : o.zh);
@@ -47,21 +48,31 @@ const jump = sel => {
 };
 
 const cfg = D.config || { blocks: [], team: [], repo: '', branch: 'main', course: '' };
+const OPTIONAL = cfg.optional || [];
+const ALL_IDS = [...(cfg.blocks || []), ...OPTIONAL];
 const TEAM = Object.fromEntries((cfg.team || []).map(t => [t.id, t]));
+const isOptional = id => OPTIONAL.includes(id);
 const ownerKey = b => (!b || !b.owner || !b.owner.length ? 'mix' : b.owner.length > 1 ? 'mix' : b.owner[0]);
 const ownChip = id => `<span class="own" data-o="${esc(id)}">${esc(TEAM[id] ? TEAM[id].name : id)}</span>`;
 const STAGE = { plan: ['規劃中', 'Planning'], design: ['設計中', 'Designing'], verify: ['驗證中', 'Verifying'], done: ['完成', 'Done'] };
 const stagePill = s => { const t = STAGE[s] || STAGE.plan; return `<span class="stage ${esc(s || 'plan')}">${B(t[0], t[1])}</span>`; };
 const EP = {
-  host: ['主機', 'host'], all: ['全晶片', 'whole chip'], csr: ['設定暫存器', 'registers'], ofifo: ['輸出 FIFO', 'output FIFO'],
-  post: ['後處理', 'post-proc'], counters: ['計數器', 'counters'], 'dout-reg': ['DOUT 暫存器', 'DOUT register'],
-  'wb-mux': ['寫回 MUX', 'write-back mux'], srams: ['三塊 SRAM', 'the SRAMs'], pad: ['腳位', 'pin']
+  host: ['主機', 'host'], all: ['全晶片', 'whole chip'], pad: ['腳位', 'pin'], tie: ['固定電位', 'tie-off'],
+  csr: ['設定暫存器', 'registers'], srams: ['三塊 SRAM', 'the SRAMs']
 };
-const ep = id => (D.blocks[id] ? L(D.blocks[id].short || D.blocks[id].name) : EP[id] ? B(EP[id][0], EP[id][1]) : esc(id));
+// 安全選項的檔案還寫著 10/19 的 id ｜ the security-option files still use 10/19 ids
+const ALIAS = { spi: 'serial', sequencer: 'controller' };
+const ep = id => { const k = D.blocks[id] ? id : ALIAS[id]; return D.blocks[k] ? L(D.blocks[k].short || D.blocks[k].name) : EP[id] ? B(EP[id][0], EP[id][1]) : esc(id); };
 const fileOf = id => `blocks/${id}.js`;
 const repoPath = () => (cfg.path ? String(cfg.path).replace(/^\/+|\/+$/g, '') + '/' : '');
 const editUrl = id => (cfg.repo ? `https://github.com/${cfg.repo}/edit/${cfg.branch || 'main'}/${repoPath()}${fileOf(id)}` : '');
 const param = (blockId, key, dflt) => { const b = D.blocks[blockId]; const p = b && b.params && b.params[key]; return p && typeof p.value === 'number' ? p.value : dflt; };
+const imgSrc = p => (D.img && D.img[p]) || p;   // tools/build.js inlines drawings as data URIs
+// 10/19 頁面就有的區塊 id；其他是 10/25 新增的 ｜ ids that existed on the 10/19 page; the rest are new on 10/25
+const OLD_IDS = new Set(['weight-sram', 'puf', 'wl-driver', 'damem', 'ccu', 'domem', 'padframe', 'ascon']);
+const sigName = n => String(n).split(' / ').map(x => `<code>${esc(x)}</code>`).join(' / ');
+const blockLabel = id => { const b = D.blocks[id]; return b ? L(b.short || b.name) : esc(id); };
+const blockBtn = id => `<button type="button" class="blink" data-goto="${esc(id)}" data-o="${esc(ownerKey(D.blocks[id]))}">${blockLabel(id)}</button>`;
 
 // ---------------- language ----------------
 function applyStatic() {
@@ -89,12 +100,43 @@ function setLang(l, rerender) {
 }
 $$('#langSeg button').forEach(b => b.addEventListener('click', () => setLang(b.dataset.l, true)));
 
+// ---------------- with / without security ----------------
+// 整頁跟著切換：架構圖、區塊、狀態機、訊號、時序註記 ｜ the whole page follows: diagram, blocks, FSM, signals, timing note
+let SEC = 'without';
+function setSec(m, rerender) {
+  SEC = m === 'with' ? 'with' : 'without';
+  root.dataset.sec = SEC;
+  $$('.secseg button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.sec === SEC)));
+  $$('#vsCards .vcard').forEach(c => { c.classList.toggle('on', c.dataset.sec === SEC); c.setAttribute('aria-checked', String(c.dataset.sec === SEC)); });
+  store.set('cim-sec', SEC);
+  if (!rerender) return;
+  renderSecSpec(); buildArch(); renderWho(); renderBlockPanel(); renderSigChips(); renderSigTable(); buildFsm();
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('.secseg [data-sec], #vsCards [data-sec], [data-setsec]');
+  if (b) setSec(b.dataset.sec || b.dataset.setsec, true);
+});
+document.addEventListener('keydown', e => {
+  const c = e.target.closest && e.target.closest('#vsCards .vcard');
+  if (c && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); setSec(c.dataset.sec, true); }
+});
+function renderSecSpec() {
+  const sec = cfg.security || {};
+  const owner = TEAM[sec.owner] ? TEAM[sec.owner].name : (sec.owner || '');
+  const due = String(sec.due || '').slice(5).replace('-', '/');
+  $('#secSpec').innerHTML = SEC === 'with' ? B('PUF 金鑰＋ASCON（提案）', 'PUF key + ASCON (proposal)') : B('無（10/25 基準）', 'none (10/25 baseline)');
+  $('#mbNote').innerHTML = sec.status === 'go' ? B('go/no-go：GO', 'go/no-go: GO') : sec.status === 'nogo' ? B('go/no-go：NO-GO', 'go/no-go: NO-GO')
+    : B(`${esc(owner)} ${esc(due)} 前決定 · 整頁跟著切換`, `${esc(owner)} decides by ${esc(due)} · the whole page follows`);
+}
+
 // ---------------- nav ----------------
 function initNav() {
   const links = $$('#rail a');
   const secs = links.map(a => $(a.getAttribute('href'))).filter(Boolean);
   document.addEventListener('click', e => {
     if (e.defaultPrevented) return;
+    const g = e.target.closest('[data-goto]');
+    if (g) { e.preventDefault(); selectBlock(g.dataset.goto, true, true); return; }
     const a = e.target.closest('a[href^="#"]');
     if (a && a.getAttribute('href').length > 1) {
       const t = document.getElementById(a.getAttribute('href').slice(1));
@@ -117,8 +159,8 @@ function initNav() {
 // ---------------- load errors ----------------
 function showErrors() {
   const items = [...D.errors];
-  (cfg.blocks || []).forEach(id => { if (!D.blocks[id] && !items.some(e => e.file === fileOf(id))) items.push({ file: fileOf(id), msg: 'not loaded' }); });
-  ['fsm', 'improve', 'extensions'].forEach(k => { if (!D[k]) items.push({ file: `content/${k}.js`, msg: 'not loaded' }); });
+  ALL_IDS.forEach(id => { if (!D.blocks[id] && !items.some(e => e.file === fileOf(id))) items.push({ file: fileOf(id), msg: 'not loaded' }); });
+  [['fsm', 'fsm'], ['improve', 'improve'], ['extensions', 'extensions'], ['u1025', 'update-1025']].forEach(([k, f]) => { if (!D[k]) items.push({ file: `content/${f}.js`, msg: 'not loaded' }); });
   const bar = $('#loadErr');
   if (!items.length) { bar.hidden = true; return; }
   bar.hidden = false;
@@ -127,100 +169,110 @@ function showErrors() {
 }
 
 // =====================================================================
-// Shared data: X[2][16], W[16][4]
+// Shared data: A[2][16] (U8), W[k][j] (S8, k = term 0…15, j = channel 0…3)
 // =====================================================================
-const ST = { X: [[], []], W: [], xS: true, wS: true, j: 0, g: 0, step: 0 };
+const ST = { X: [[], []], W: [], j: 0, g: 0, step: 0 };
 function rng(seed) {
   return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 }
 function randomize(seed) {
   const r = rng(seed);
-  const v = s => (s ? Math.floor(r() * 256) - 128 : Math.floor(r() * 256));
-  ST.X = [0, 1].map(() => Array.from({ length: 16 }, () => v(ST.xS)));
-  ST.W = Array.from({ length: 16 }, () => Array.from({ length: 4 }, () => v(ST.wS)));
+  ST.X = [0, 1].map(() => Array.from({ length: 16 }, () => Math.floor(r() * 256)));
+  ST.W = Array.from({ length: 16 }, () => Array.from({ length: 4 }, () => Math.floor(r() * 256) - 128));
 }
-function textbook() {
+function zeroData() {
   ST.X = [Array(16).fill(0), Array(16).fill(0)];
   ST.W = Array.from({ length: 16 }, () => Array(4).fill(0));
-  ST.X[0][0] = 3; ST.X[0][1] = 4; ST.W[0][0] = 2; ST.W[1][0] = 5;
   ST.j = 0; ST.g = 0; ST.step = 0;
 }
-const reinterp = (v, signed) => (signed ? (v > 127 ? v - 256 : v) : (v < 0 ? v + 256 : v));
+function textbook() { zeroData(); ST.X[0][0] = 3; ST.X[0][1] = 4; ST.W[0][0] = 2; ST.W[1][0] = 5; }
+function ireneExample() { zeroData(); ST.X[0][0] = 3; ST.W[0][0] = -2; }
 const colW = j => ST.W.map(r => r[j]);
-const macFor = (j, g) => M.mac(ST.X[g], colW(j), { xSigned: ST.xS, wSigned: ST.wS, B: 8 });
+const macFor = (j, g) => M.mac(ST.X[g], colW(j));
 const pat = (v, n) => M.toPat(v, n);
-const hex = (v, d) => v.toString(16).toUpperCase().padStart(d, '0');
-randomize(20261019);
+const hex = (v, d) => (v >>> 0).toString(16).toUpperCase().padStart(d, '0').slice(-d);
+const bitsToHex = arr => hex(arr.reduce((a, v, i) => a | (v << i), 0), 4);
+randomize(20261025);
 
 // =====================================================================
 // Architecture diagram (layout lives here; text about each block lives in blocks/*.js)
 // =====================================================================
 const GEO = [
-  { id: 'weight-sram', x: 56, y: 122, w: 170, h: 176, t: { zh: '權重 SRAM', en: 'Weight SRAM' }, l: ['32 × 16 bit · 8T'],
-    subs: [{ x: 68, y: 166, w: 146, h: 44, t: { zh: '模式 A｜PUF', en: 'Mode A | PUF' }, l: { zh: '只在開機時', en: 'power-up only' } },
-           { x: 68, y: 216, w: 146, h: 44, t: { zh: '模式 B｜存權重', en: 'Mode B | weights' }, l: { zh: '檢查通過後給 CIM 用', en: 'used after the check' } }],
-    foot: 'row = j·8 + b' },
-  { id: 'wl-driver', x: 240, y: 122, w: 64, h: 176, t: { zh: '權重', en: 'WL' }, t2: { zh: '驅動', en: 'driver' }, l: ['latch', '16 bit', '', { zh: '16 條', en: '16' }, { zh: '權重線', en: 'lines' }] },
-  { id: 'damem', x: 318, y: 122, w: 296, h: 176, t: 'DAMEM 16 × 16', l: [{ zh: '9T：6T 存值 ＋ 3T NAND', en: '9T: 6T store + 3T NAND' }],
-    subs: [{ x: 332, y: 166, w: 130, h: 80, t: 'Group 0', l: '16 × 8b · x[0][i]', l2: 'col 7..0' }, { x: 470, y: 166, w: 130, h: 80, t: 'Group 1', l: '16 × 8b · x[1][i]', l2: 'col 15..8' }],
-    foot: { zh: 'DOUT 256 條 · 每 row 共用一條權重線', en: '256 DOUT · one weight line per row' } },
-  { id: 'group-mux', x: 318, y: 314, w: 296, h: 34, t: 'Group MUX · 128 × 2:1 · grp_sel', single: true },
-  { id: 'ccu', x: 318, y: 362, w: 296, h: 118, t: 'CCU',
-    subs: [{ x: 330, y: 392, w: 150, h: 40, t: { zh: '加法樹', en: 'adder tree' }, l: '16 × 9b → 13b' }, { x: 488, y: 392, w: 56, h: 40, t: 'acc0', l: '32b' }, { x: 550, y: 392, w: 56, h: 40, t: 'acc1', l: '32b', imp: true },
-           { x: 330, y: 440, w: 276, h: 24, t: { zh: 'A ← 2A ± S · 最後 ＋C', en: 'A ← 2A ± S · then +C' }, small: true }] },
-  { id: 'result-buffer', x: 182, y: 494, w: 122, h: 64, t: { zh: '結果緩衝', en: 'Result buffer' }, l: ['2 × 32b'], imp: true },
-  { id: 'domem', x: 318, y: 494, w: 296, h: 64, t: 'DOMEM 16 × 16', l: [{ zh: '8T 雙埠 · INT32 佔兩個 row', en: '8T dual-port · INT32 = 2 rows' }] },
-  { id: 'pulse-gen', x: 56, y: 494, w: 112, h: 64, t: { zh: '脈衝產生', en: 'Pulse gen' }, l: ['PRE / SAE / WE'] },
-  { id: 'puf', x: 666, y: 122, w: 278, h: 84, t: { zh: 'PUF 控制與金鑰', en: 'PUF control and key' }, l: [{ zh: '多數決 → 修正 → KDF', en: 'vote → fix → KDF' }, 'key[127:0] · key_valid'] },
-  { id: 'ascon', x: 666, y: 222, w: 278, h: 84, t: 'ASCON-AEAD128', l: [{ zh: '解密＋檢查 · p12 / p8', en: 'decrypt + check · p12 / p8' }, 'tag_ok → weight_valid'] },
-  { id: 'sequencer', x: 666, y: 322, w: 278, h: 120, t: { zh: '序列器＋後處理', en: 'Sequencer + post-proc' }, l: ['(j, b, g) · compute_en', 'ReLU → requant → FIFO'],
-    subs: [{ x: 680, y: 396, w: 250, h: 24, t: { zh: '效能計數器 × 6', en: '6 performance counters' }, small: true, imp: true }] },
-  { id: 'spi', x: 666, y: 458, w: 278, h: 100, t: { zh: 'SPI＋設定暫存器', en: 'SPI + registers' }, l: ['SCLK → CDC → CLK', 'CMD · STATUS · DIN · DOUT · DONE'] },
-  { id: 'padframe', x: 40, y: 582, w: 920, h: 44, t: 'Padframe', single: true, padtxt: true }
+  { id: 'weight-sram', x: 40, y: 96, w: 200, h: 116, t: { zh: '09 權重 SRAM', en: '09 Weight SRAM' }, l: ['32 × 16 · 8T FBC', { zh: '一般模式（FBC 接著）', en: 'normal mode (FBC closed)' }],
+    lWith: ['32 × 16 · 8T FBC', { zh: '開機當 PUF，之後一般', en: 'PUF at boot, then normal' }], foot: 'row = 8j + q' },
+  // 有安全才畫 ｜ drawn only with security
+  { id: 'puf', sec: 'with', x: 150, y: 160, w: 82, h: 30, one: true, t: { zh: 'PUF → 金鑰', en: 'PUF → key' } },
+  { id: 'ascon', sec: 'with', x: 548, y: 54, w: 150, h: 34, one: true, t: { zh: 'ASCON 解密＋tag', en: 'ASCON decrypt + tag' } },
+  { id: 'damem', x: 40, y: 226, w: 200, h: 160, t: '10 DAMEM 16 × 16', l: [{ zh: '9T：6T 存值 ＋ 3T NAND', en: '9T: 6T store + 3T NAND' }],
+    subs: [{ x: 52, y: 274, w: 86, h: 48, t: 'A1', l: 'col 15..8' }, { x: 144, y: 274, w: 86, h: 48, t: 'A0', l: 'col 7..0' }],
+    foot: { zh: '16 × 16:1 選擇 → 16-bit 乘積', en: '16 × 16:1 select → 16-bit product' } },
+  { id: 'domem', x: 40, y: 400, w: 200, h: 96, t: '12 DOMEM 16 × 16', l: [{ zh: '8T · A 寫 / B 讀（cell 未定）', en: '8T · A write / B read (cell open)' }, { zh: 'row 2s 低 · 2s+1 高', en: 'row 2s low · 2s+1 high' }] },
+  { id: 'wl-driver', x: 254, y: 96, w: 120, h: 400, t: { zh: '08 WL／周邊', en: '08 WL / periph' }, l: [{ zh: 'phase FSM', en: 'phase FSM' }, 'CTRL_Q[6:0]', { zh: '解碼 · 驅動', en: 'decode · drive' }, 'pre · sense'],
+    subs: [{ x: 264, y: 200, w: 100, h: 44, t: 'W_HOLD16', l: { zh: '→ 權重線', en: '→ weight lines' } }, { x: 264, y: 330, w: 100, h: 44, t: 'RET_HOLD16', l: { zh: '讀值／乘積', en: 'read / product' } }],
+    foot: { zh: 'clock 計數', en: 'clock-counted' } },
+  { id: 'cim-interface', x: 400, y: 96, w: 120, h: 400, t: '07 CI', l: [{ zh: '合成 · 47 bit', en: 'synth. · 47 bits' }, 'CMD9 · DATA16', 'LO16', { zh: '一次一筆', en: 'one op at a time' }], foot: 'IDLE→ISSUE→WAIT→RESP', footSmall: true },
+  { id: 'input-buffer', x: 536, y: 96, w: 144, h: 70, t: { zh: '05 輸入 buffer', en: '05 Input buffer' }, l: [{ zh: '2 × 32 B ping-pong', en: '2 × 32 B ping-pong' }] },
+  { id: 'formatter', x: 536, y: 180, w: 144, h: 60, t: '06 Formatter', l: ['{A1[k], A0[k]}'] },
+  { id: 'ccu', x: 536, y: 254, w: 144, h: 120, t: '11 CCU × 1',
+    subs: [{ x: 546, y: 280, w: 124, h: 38, t: 'popcount16', l: 'count[4:0]' }, { x: 546, y: 324, w: 124, h: 40, t: '≪(p+q) · ACC32', l: { zh: 'q7 用減', en: 'q7 subtracts' } }] },
+  { id: 'postproc', x: 536, y: 388, w: 144, h: 60, t: { zh: '13 後處理', en: '13 Post' }, l: ['bias · ReLU · ≫shift'] },
+  { id: 'output-buffer', x: 536, y: 462, w: 144, h: 46, t: { zh: '14 輸出 buffer', en: '14 Output buf' }, l: ['8 × U8'] },
+  { id: 'serial', x: 712, y: 96, w: 248, h: 76, t: { zh: '01 序列主機介面', en: '01 Serial host I/F' }, l: ['CLK · CS_N · MOSI · MISO', { zh: '96 拍／筆 · 5 個 opcode', en: '96 clk/frame · 5 opcodes' }] },
+  { id: 'config-status', x: 712, y: 186, w: 248, h: 70, t: '02 Config / status', l: ['CONTROL · STATUS · BIAS / SHIFT', 'CYCLE · MAC · STALL'] },
+  { id: 'controller', x: 712, y: 270, w: 248, h: 110, t: '03 Controller', l: [{ zh: '25 狀態 FSM', en: '25-state FSM' }, { zh: '何時做什麼 · valid/ready', en: 'when · valid/ready' }, 'DONE_IRQ'] },
+  { id: 'agu', x: 712, y: 394, w: 248, h: 114, t: '04 AGU', l: ['K · P · Q · SLOT · W_COUNT', 'ws {j,q} · da {g,p}', 'dm {slot, half}', { zh: '19 bit', en: '19 bits' }] },
+  { id: 'padframe', x: 40, y: 574, w: 920, h: 44, t: '15 Padframe', single: true, padtxt: true }
 ];
 const WIRES = [
-  { id: 'spi_bus', d: 'M944 508 H954 V74', c: 'bi' },
-  { id: 'bus_puf', d: 'M900 74 V122' },
-  { id: 'puf_asc', d: 'M805 206 V222', c: 'keyw', lbl: ['key', 812, 217] },
-  { id: 'bus_asc', d: 'M658 74 V250 H666' },
-  { id: 'asc_bus', d: 'M666 286 H644 V74' },
-  { id: 'ws_bus', d: 'M200 74 V122', c: 'bi', lbl: [{ zh: '寫入／PUF 讀出', en: 'write / PUF read' }, 206, 104] },
-  { id: 'bus_da', d: 'M540 74 V122', lbl: ['activation', 546, 104] },
-  { id: 'ws_wdrv', d: 'M226 210 H240' },
-  { id: 'wdrv_da', d: 'M304 210 H318' },
-  { id: 'da_mux', d: 'M466 298 V314', lbl: ['256', 472, 310] },
-  { id: 'mux_ccu', d: 'M466 348 V362', lbl: ['128', 472, 359] },
-  { id: 'ccu_dm', d: 'M440 480 V494', noimp: true },
-  { id: 'ccu_rb', d: 'M318 470 H243 V494', imp: true },
-  { id: 'rb_dm', d: 'M304 526 H318', imp: true },
-  { id: 'dm_ccu', d: 'M580 494 V480', lbl: ['psum', 586, 491] },
-  { id: 'dm_seq', d: 'M614 526 H638 V410 H666' },
-  { id: 'ctrl', d: 'M666 350 H624 V210 H614', c: 'ctrl' },
-  { id: 'ctrl', d: 'M624 331 H614', c: 'ctrl' },
-  { id: 'ctrl', d: 'M624 350 V420 H614', c: 'ctrl' },
-  { id: 'ctrl', d: 'M624 420 V510 H614', c: 'ctrl' },
-  { id: 'pulse_ws', d: 'M112 494 V300', c: 'ctrl' },
-  { id: 'seq_spi', d: 'M805 442 V458' }
+  { id: 'pad_ser', d: 'M978 574 V134 H960', c: 'bi' },
+  { id: 'irq', d: 'M960 330 H988 V574', lbl: ['DONE_IRQ', 922, 566] },
+  { id: 'ser_csr', d: 'M836 172 V186', c: 'bi' },
+  { id: 'csr_ctrl', d: 'M836 256 V270', c: 'bi' },
+  { id: 'ctrl_agu', d: 'M836 380 V394', c: 'bi' },
+  { id: 'ser_inb', d: 'M712 120 H680' },
+  { id: 'ser_ci', sec: 'without', d: 'M760 96 V84 H460 V96', lbl: [{ zh: 'LOAD_W 資料 16', en: 'LOAD_W data16' }, 552, 80] },
+  { id: 'ser_asc', sec: 'with', c: 'secw', d: 'M730 96 V71 H698', lbl: [{ zh: '密文', en: 'cipher' }, 716, 63, 'middle'] },
+  { id: 'asc_ci', sec: 'with', c: 'secw', d: 'M548 71 H460 V96', lbl: [{ zh: '明文 16', en: 'plain 16' }, 504, 64, 'middle'] },
+  { id: 'key', sec: 'with', c: 'secw', d: 'M232 175 H247 V42 H623 V54', lbl: [{ zh: '128-bit 金鑰', en: '128-bit key' }, 435, 37, 'middle'] },
+  { id: 'inb_fmt', d: 'M608 166 V180' },
+  { id: 'fmt_ci', d: 'M536 214 H520', lbl: ['row16', 514, 209, 'end'] },
+  { id: 'ci_ccu', d: 'M520 292 H536', lbl: ['prod16', 514, 287, 'end'] },
+  { id: 'ccu_ci', d: 'M536 352 H520', lbl: ['acc32', 514, 347, 'end'] },
+  { id: 'ci_post', d: 'M520 418 H536', lbl: ['raw32', 514, 413, 'end'] },
+  { id: 'csr_post', d: 'M712 236 H690 V418 H680' },
+  { id: 'post_out', d: 'M608 448 V462' },
+  { id: 'out_ser', d: 'M608 508 V546 H970 V156 H960', lbl: ['READ_OUT', 880, 541] },
+  { id: 'ci_per', d: 'M400 296 H374', c: 'bi', lbl: ['m_*', 387, 288, 'middle'] },
+  { id: 'per_ws', d: 'M254 154 H240', c: 'bi' },
+  { id: 'per_da', d: 'M254 300 H240', c: 'bi' },
+  { id: 'per_dm', d: 'M254 448 H240', c: 'bi' },
+  { id: 'ctrl', d: 'M712 300 H702 V131 H680', c: 'ctrl' },
+  { id: 'ctrl', d: 'M702 210 H680', c: 'ctrl' },
+  { id: 'ctrl', d: 'M702 300 V486 H680', c: 'ctrl' },
+  { id: 'ctrl', d: 'M702 318 H680', c: 'ctrl' },
+  { id: 'ctrl_ci', d: 'M702 486 V522 H460 V496', c: 'ctrl', lbl: ['ci_req · target · op', 470, 518] },
+  { id: 'agu_ci', d: 'M744 508 V532 H486 V496', lbl: ['ws / da / dm addr', 560, 530] }
 ];
+const onlyWith = t => `<span class="only-with sectext">${t}</span>`;
 const FLOWS = {
-  all: { b: null, w: null, t: B('顯示全部。選一個步驟，只看那一步用到的路徑。', 'Showing everything. Pick a step to see only its paths.') },
-  boot: { b: ['puf', 'weight-sram', 'spi', 'ascon', 'sequencer'], w: ['ws_bus', 'bus_puf', 'spi_bus', 'puf_asc'], bus: true,
-    t: B('權重 SRAM 切到 PUF 模式。PUF 控制讀出 PUF 值、修正錯誤，做出金鑰交給 ASCON。', 'The weight SRAM switches to PUF mode. The PUF controller reads it, fixes errors, and hands the key to ASCON.') },
-  loadw: { b: ['spi', 'ascon', 'weight-sram', 'sequencer'], w: ['spi_bus', 'bus_asc', 'asc_bus', 'ws_bus', 'puf_asc'], bus: true,
-    t: B('密文從 SPI 進來，ASCON 解密後寫進權重 SRAM。最後檢查標籤，相符才標成可用。', 'Ciphertext arrives over SPI. ASCON decrypts it into the weight SRAM, then checks the tag. Only a match marks the weights usable.') },
-  loadx: { b: ['spi', 'damem', 'sequencer'], w: ['spi_bus', 'bus_da'], bus: true,
-    t: B('輸入從 SPI 寫進 DAMEM，每個 row 放兩組輸入各一個數。', 'Inputs go from SPI into DAMEM. Each row holds one number from each input set.') },
-  mac: { b: ['weight-sram', 'wl-driver', 'damem', 'group-mux', 'ccu', 'result-buffer', 'domem', 'sequencer', 'pulse-gen'], w: ['ws_wdrv', 'wdrv_da', 'da_mux', 'mux_ccu', 'ccu_dm', 'ccu_rb', 'rb_dm', 'dm_ccu', 'ctrl', 'pulse_ws'],
-    t: B('每拍讀一個權重 row，送進 DAMEM 做 NAND，MUX 選一組給 CCU 累加；8 拍得到一個結果，寫進 DOMEM。', 'Each cycle reads one weight row into DAMEM for NAND. The MUX picks one set for the CCU. After 8 cycles one result goes to DOMEM.') },
-  out: { b: ['domem', 'sequencer', 'spi'], w: ['dm_seq', 'seq_spi', 'spi_bus'], bus: true,
-    t: B('從 DOMEM 讀出結果，做 ReLU 和 requant，經 SPI 送出。', 'Results are read from DOMEM, go through ReLU and requant, and leave over SPI.') }
+  all: { b: null, w: null, t: B('資料實線、控制虛線。選一步只看它的路徑。', 'Data solid, control dashed. Pick a step to see only its paths.') },
+  loadw: { b: ['serial', 'controller', 'agu', 'cim-interface', 'wl-driver', 'weight-sram', 'ascon', 'puf'], w: ['pad_ser', 'ser_ci', 'ser_asc', 'asc_ci', 'key', 'ctrl_ci', 'agu_ci', 'ci_per', 'per_ws'],
+    t: B('LOAD_W：serial → CI → B08 → 權重 SRAM；寫成功 W_COUNT 才 +1。' + onlyWith('有安全：先經 ASCON 解密，金鑰來自 PUF。'), 'LOAD_W: serial → CI → B08 → weight SRAM; W_COUNT +1 only on success.' + onlyWith(' With security: ASCON decrypts first, keyed by the PUF.')) },
+  loadx: { b: ['serial', 'input-buffer', 'config-status', 'controller'], w: ['pad_ser', 'ser_inb', 'ser_csr', 'csr_ctrl', 'ctrl'],
+    t: B('LOAD_X → 輸入 buffer；WR_CSR 設 bias／shift；寫 CONTROL = START。', 'LOAD_X → input buffer; WR_CSR sets bias/shift; CONTROL write = START.') },
+  fill: { b: ['input-buffer', 'formatter', 'controller', 'agu', 'cim-interface', 'wl-driver', 'damem'], w: ['inb_fmt', 'fmt_ci', 'ctrl', 'ctrl_ci', 'agu_ci', 'ci_per', 'per_da'],
+    t: B('START 後：formatter 組 row → CI → DAMEM，寫 16 個 row。', 'After START: the formatter builds rows → CI → DAMEM, 16 rows.') },
+  mac: { b: ['weight-sram', 'wl-driver', 'damem', 'cim-interface', 'ccu', 'controller', 'agu', 'domem'], w: ['per_ws', 'per_da', 'ci_per', 'ci_ccu', 'ccu_ci', 'per_dm', 'ctrl', 'ctrl_ci', 'agu_ci'],
+    t: B('每個結果：讀權重 row → 8 次 DAMEM 運算 → CCU popcount ≪(p+q) 累加 → 寫 DOMEM。', 'Per result: read a weight row → 8 DAMEM computes → CCU popcount ≪(p+q) accumulate → DOMEM.') },
+  out: { b: ['domem', 'wl-driver', 'cim-interface', 'postproc', 'config-status', 'output-buffer', 'controller', 'serial'], w: ['per_dm', 'ci_per', 'ci_post', 'csr_post', 'post_out', 'out_ser', 'irq', 'pad_ser', 'ctrl'],
+    t: B('讀回 DOMEM → bias／ReLU／shift → 輸出 bank → DONE_IRQ → READ_OUT。', 'Read DOMEM → bias/ReLU/shift → output bank → DONE_IRQ → READ_OUT.') }
 };
-let selBlk = 'ccu', curFlow = 'all', howOpen = false, ifOpen = false;
+let selBlk = 'ccu', curFlow = 'all', howOpen = false, ifOpen = false, diagOpen = true, chgOpen = false, codeOpen = false;
 function buildArch() {
   const svg = $('#archSvg');
   svg.innerHTML = '';
   const defs = S('defs');
-  [['arw', 'mk-m'], ['arw-a', 'mk-a']].forEach(([id, cls]) => {
+  [['arw', 'mk-m'], ['arw-a', 'mk-a'], ['arw-s', 'mk-s']].forEach(([id, cls]) => {
     const m = S('marker', { id, viewBox: '0 0 10 10', refX: 9, refY: 5, markerWidth: 7, markerHeight: 7, orient: 'auto-start-reverse' });
     m.appendChild(S('path', { d: 'M0 0 L10 5 L0 10 Z', class: cls }));
     defs.appendChild(m);
@@ -228,66 +280,52 @@ function buildArch() {
   svg.appendChild(defs);
   svg.appendChild(S('rect', { x: 6, y: 6, width: 988, height: 628, rx: 14, class: 'frame' }));
   svg.appendChild(S('text', { x: 22, y: 30, class: 't-mut', 'font-size': 12 }, 'PADFRAME · I/O · ESD'));
-  svg.appendChild(S('rect', { x: 40, y: 44, width: 920, height: 30, rx: 6, class: 'bus', id: 'busRect' }));
-  svgT(svg, { x: 500, y: 63, 'text-anchor': 'middle', class: 't-ink', 'font-size': 12.5 }, { zh: '片上資料／控制通道', en: 'On-chip data / control channel' });
-  svg.appendChild(S('rect', { x: 40, y: 90, width: 590, height: 480, rx: 10, class: 'region' }));
-  svgT(svg, { x: 52, y: 110, class: 't-mut', 'font-size': 11.5 }, { zh: 'VDD_CIM · 全客製', en: 'VDD_CIM · full custom' });
-  svg.appendChild(S('rect', { x: 650, y: 90, width: 310, height: 480, rx: 10, class: 'region' }));
-  svgT(svg, { x: 662, y: 110, class: 't-mut', 'font-size': 11.5 }, { zh: 'VDD_DIG · 合成', en: 'VDD_DIG · synthesized' });
-  const notes = { zh: ['讀圖方式', '權重 bit 由左往右：', 'SRAM → latch → DAMEM。', 'DAMEM 兩組同時算，', 'MUX 選一組給 CCU。', 'CCU 累加 8 拍，', '得到一個 INT32。'],
-    en: ['How to read it', 'Weight bits flow left', 'to right: SRAM →', 'latch → DAMEM.', 'The MUX picks one set', 'for the CCU; 8 cycles', 'make one INT32.'] };
-  ['zh', 'en'].forEach(k => {
-    const g = S('g', { lang: k === 'zh' ? 'zh-Hant' : 'en' });
-    notes[k].forEach((n, i) => g.appendChild(S('text', { x: 128, y: 336 + i * 17, class: i ? 't-mut' : 't-ink', 'font-size': i ? 11.5 : 12, 'font-weight': i ? 400 : 600 }, n)));
-    svg.appendChild(g);
-  });
+  svgT(svg, { x: 978, y: 30, 'text-anchor': 'end', class: 't-mut', 'font-size': 11.5 }, { zh: '一個外部 CLK · 沒有 SCLK／PLL', en: 'one external CLK · no SCLK / PLL' });
+  svg.appendChild(S('rect', { x: 30, y: 50, width: 354, height: 456 + 14, rx: 10, class: 'region' }));
+  svgT(svg, { x: 40, y: 513, class: 't-mut', 'font-size': 11.5 }, { zh: 'VDD_CIM · 全客製（陣列＋周邊）', en: 'VDD_CIM · full custom (arrays + periphery)' });
+  svg.appendChild(S('rect', { x: 392, y: 50, width: 572, height: 470, rx: 10, class: 'region' }));
+  svgT(svg, { x: 954, y: 70, 'text-anchor': 'end', class: 't-mut', 'font-size': 11.5 }, { zh: 'VDD_DIG · 合成（含 CCU）', en: 'VDD_DIG · synthesized (incl. CCU)' });
   const wg = S('g');
-  WIRES.forEach(w => {
+  const inMode = o => !o.sec || o.sec === SEC;
+  WIRES.filter(inMode).forEach(w => {
     const p = S('path', { d: w.d, class: 'wire ' + (w.c || ''), 'data-w': w.id });
-    if (w.imp) p.setAttribute('data-imp', '1');
-    if (w.noimp) p.setAttribute('data-noimp', '1');
     wg.appendChild(p);
-    if (w.lbl) { const g = S('g', { 'data-w': w.id }); svgT(g, { x: w.lbl[1], y: w.lbl[2], class: 'wlbl' }, w.lbl[0]); wg.appendChild(g); }
+    if (w.lbl) { const g = S('g', { 'data-w': w.id }); svgT(g, { x: w.lbl[1], y: w.lbl[2], class: 'wlbl', 'text-anchor': w.lbl[3] || null }, w.lbl[0]); wg.appendChild(g); }
   });
   const bg = S('g');
-  GEO.forEach(g => {
+  GEO.filter(inMode).forEach(g => {
     const blk = D.blocks[g.id];
     const ok = ownerKey(blk);
-    const imp = g.imp || (blk && blk.imp);
-    const grp = S('g', { class: 'blk' + (imp ? ' imp' : ''), 'data-b': g.id, 'data-o': ok, tabindex: 0, role: 'button', 'aria-label': blk ? cur(blk.name) : g.id });
-    if (imp) grp.setAttribute('data-imp', '1');
+    const grp = S('g', { class: 'blk' + (g.sec ? ' secb' : ''), 'data-b': g.id, 'data-o': ok, tabindex: 0, role: 'button', 'aria-label': blk ? cur(blk.name) : g.id });
     grp.appendChild(S('rect', { x: g.x, y: g.y, width: g.w, height: g.h, rx: 7, class: 'box' }));
-    const ownerTxt = blk ? (blk.owner || []).map(o => (TEAM[o] ? TEAM[o].name : o)).join(' + ') : '';
-    if (g.single) {
-      if (g.padtxt) {
-        grp.appendChild(S('text', { x: g.x + 14, y: g.y + 19, class: 'ttl' }, 'Padframe'));
-        grp.appendChild(S('text', { x: g.x + 100, y: g.y + 19, class: 'ln t-mono' }, 'SCLK · CS_N · MOSI · MISO · CLK · RST_N · DONE · TEST'));
-        grp.appendChild(S('text', { x: g.x + 100, y: g.y + 35, class: 'ln' }, 'VDD/VSS_CIM · VDD/VSS_DIG · VDDIO/VSSIO · 16–20 pads'));
-        grp.appendChild(S('text', { x: g.x + g.w - 10, y: g.y + 19, 'text-anchor': 'end', class: 'ownlbl' }, ownerTxt));
-      } else {
-        svgT(grp, { x: g.x + 12, y: g.y + 22, class: 'ttl', 'font-size': 13 }, g.t);
-        grp.appendChild(S('text', { x: g.x + g.w - 8, y: g.y + 22, 'text-anchor': 'end', class: 'ownlbl' }, ownerTxt));
-      }
+    const ownerTxt = blk ? (blk.owner || []).map(o => (TEAM[o] ? (o === 'tbd' ? 'TBD' : TEAM[o].name) : o)).join(' + ') : '';
+    if (g.one) {
+      svgT(grp, { x: g.x + g.w / 2, y: g.y + g.h / 2 + 4.5, 'text-anchor': 'middle', class: 'ttl', 'font-size': 12.5 }, g.t);
+    } else if (g.single) {
+      grp.appendChild(S('text', { x: g.x + 14, y: g.y + 19, class: 'ttl' }, '15 Padframe'));
+      grp.appendChild(S('text', { x: g.x + 130, y: g.y + 19, class: 'ln t-mono' }, 'CLK · RST_N · CS_N · MOSI · MISO · DONE_IRQ · TEST_SCAN'));
+      grp.appendChild(S('text', { x: g.x + 130, y: g.y + 35, class: 'ln' }, 'VDD/VSS_CIM · VDD/VSS_DIG · VDDIO/VSSIO'));
+      grp.appendChild(S('text', { x: g.x + g.w - 10, y: g.y + 19, 'text-anchor': 'end', class: 'ownlbl' }, ownerTxt));
     } else {
-      svgT(grp, { x: g.x + 10, y: g.y + 22, class: 'ttl' }, g.t);
-      let yy = g.y + 22;
-      if (g.t2) { yy += 18; svgT(grp, { x: g.x + 10, y: yy, class: 'ttl' }, g.t2); }
-      (g.l || []).forEach(l => { yy += 17; if (l) svgT(grp, { x: g.x + 10, y: yy, class: 'ln' }, l); });
+      svgT(grp, { x: g.x + 10, y: g.y + 21, class: 'ttl' }, g.t);
+      let yy = g.y + 21;
+      ((SEC === 'with' && g.lWith) || g.l || []).forEach(l => { yy += 16.5; if (l) svgT(grp, { x: g.x + 10, y: yy, class: 'ln' }, l); });
       (g.subs || []).forEach(s => {
         const sg = S('g');
-        if (s.imp) sg.setAttribute('data-imp', '1');
-        sg.appendChild(S('rect', { x: s.x, y: s.y, width: s.w, height: s.h, rx: 5, class: 'sub', 'stroke-dasharray': s.imp ? '4 3' : null }));
-        if (s.small) svgT(sg, { x: s.x + 8, y: s.y + 16, class: 'ln', 'font-size': 11 }, s.t);
-        else {
-          svgT(sg, { x: s.x + 8, y: s.y + 17, class: 'ttl', 'font-size': 12.5 }, s.t);
-          if (s.l) svgT(sg, { x: s.x + 8, y: s.y + 33, class: 'ln', 'font-size': 10.5 }, s.l);
-          if (s.l2) sg.appendChild(S('text', { x: s.x + 8, y: s.y + 50, class: 'ln t-mono', 'font-size': 10.5 }, s.l2));
-        }
+        sg.appendChild(S('rect', { x: s.x, y: s.y, width: s.w, height: s.h, rx: 5, class: 'sub' }));
+        svgT(sg, { x: s.x + 7, y: s.y + 16, class: 'ttl', 'font-size': 12 }, s.t);
+        if (s.l) svgT(sg, { x: s.x + 7, y: s.y + 31, class: 'ln', 'font-size': 10.5 }, s.l);
         grp.appendChild(sg);
       });
-      if (g.foot) svgT(grp, { x: g.x + 10, y: g.y + g.h - 12, class: 'ln' }, g.foot);
-      if (g.w >= 160) grp.appendChild(S('text', { x: g.x + g.w - 8, y: g.y + 22, 'text-anchor': 'end', class: 'ownlbl' }, ownerTxt));
-      else if (g.w >= 100) grp.appendChild(S('text', { x: g.x + g.w - 8, y: g.y + g.h - 10, 'text-anchor': 'end', class: 'ownlbl' }, ownerTxt));
+      if (g.foot) svgT(grp, { x: g.x + 10, y: g.y + g.h - 10, class: 'ln', 'font-size': g.footSmall ? 10 : null }, g.foot);
+      if (g.w >= 190) grp.appendChild(S('text', { x: g.x + g.w - 8, y: g.y + 21, 'text-anchor': 'end', class: 'ownlbl' }, ownerTxt));
+      else grp.appendChild(S('text', { x: g.x + g.w - 8, y: g.y + g.h - (g.foot ? 26 : 8), 'text-anchor': 'end', class: 'ownlbl' }, ownerTxt));
+      if (!OLD_IDS.has(g.id)) {
+        const ng = S('g', { class: 'newb', 'data-new': '1' });
+        ng.appendChild(S('rect', { x: g.x + g.w - 36, y: g.y - 7, width: 32, height: 14, rx: 7 }));
+        ng.appendChild(S('text', { x: g.x + g.w - 20, y: g.y + 3.5, 'text-anchor': 'middle' }, 'NEW'));
+        grp.appendChild(ng);
+      }
     }
     grp.addEventListener('click', () => selectBlock(g.id, true));
     grp.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); selectBlock(g.id, true); } });
@@ -299,16 +337,14 @@ function buildArch() {
 }
 function applyFlow() {
   const f = FLOWS[curFlow];
-  const imp = $('#impToggle').checked;
-  $$('#archSvg [data-imp]').forEach(e => { if (imp) e.removeAttribute('hidden'); else e.setAttribute('hidden', ''); });
-  $$('#archSvg [data-noimp]').forEach(e => { if (imp) e.setAttribute('hidden', ''); else e.removeAttribute('hidden'); });
-  $$('#archSvg .blk').forEach(b => b.classList.toggle('dim', !!f.b && !f.b.includes(b.dataset.b)));
+  const showNew = $('#impToggle').checked;
+  $$('#archSvg [data-new]').forEach(e => { if (showNew) e.removeAttribute('hidden'); else e.setAttribute('hidden', ''); });
+  $$('#archSvg .blk').forEach(b => { b.classList.toggle('dim', !!f.b && !f.b.includes(b.dataset.b)); b.classList.toggle('sel', b.dataset.b === selBlk); });
   $$('#archSvg [data-w]').forEach(w => {
     const on = !!f.w && f.w.includes(w.dataset.w);
     if (w.tagName === 'path') { w.classList.toggle('on', on); w.classList.toggle('dim', !!f.w && !on); }
     else w.style.opacity = (!f.w || on) ? 1 : 0.2;
   });
-  $('#busRect').classList.toggle('on', !!f.bus);
   $('#flowText').innerHTML = f.t;
 }
 $$('#flowSeg button').forEach(b => b.addEventListener('click', () => {
@@ -321,20 +357,30 @@ $('#impToggle').addEventListener('change', applyFlow);
 // ---------------- block tasks ----------------
 const KIND = { layout: 'Layout', rtl: 'RTL', both: 'Layout + RTL' };
 const taskCount = b => { const t = (b && b.tasks) || []; return [t.filter(x => x.done).length, t.length]; };
+function chipFor(id, o) {
+  const b = D.blocks[id], [d, n] = taskCount(b);
+  const mark = SEC === 'with' && (isOptional(id) || (b.secWith || []).length) ? `<i class="secdot" title="${esc(tl('有安全時要做', 'work with security'))}"></i>` : '';
+  return `<button type="button" data-b="${esc(id)}" data-o="${esc(o)}" aria-pressed="${id === selBlk}"><i class="dot"></i>${L(b.short || b.name)}${mark}<span class="pg">${d}/${n}</span></button>`;
+}
 function renderWho() {
   const host = $('#whoList');
+  const withSec = SEC === 'with';
+  const pool = [...(cfg.blocks || []), ...(withSec ? OPTIONAL : [])];
   let html = (cfg.team || []).map(t => {
-    const ids = (cfg.blocks || []).filter(id => D.blocks[id] && (D.blocks[id].owner || []).includes(t.id));
-    const chips = ids.map(id => {
-      const b = D.blocks[id], [d, n] = taskCount(b);
-      return `<button type="button" data-b="${esc(id)}" data-o="${esc(t.id)}" aria-pressed="${id === selBlk}"><i class="dot"></i>${L(b.short || b.name)}<span class="pg">${d}/${n}</span></button>`;
-    }).join('');
+    const ids = pool.filter(id => D.blocks[id] && (D.blocks[id].owner || []).includes(t.id));
+    if (!ids.length && t.id === 'tbd') return '';
+    const chips = ids.map(id => chipFor(id, t.id)).join('');
     return `<div class="whorow">${ownChip(t.id)}<div class="chips">${chips || '<span class="muted small">—</span>'}</div></div>`;
   }).join('');
-  const bad = (cfg.blocks || []).filter(id => !D.blocks[id]);
+  const opt = OPTIONAL.filter(id => D.blocks[id]);
+  if (!withSec && opt.length) {
+    html += `<div class="whorow opt"><span class="own" data-o="mix">${B('安全選項', 'Security option')}</span><div class="chips">${opt.map(id => chipFor(id, ownerKey(D.blocks[id]))).join('')}<button type="button" class="linkish" data-setsec="with">${B('切到「有安全」看', 'Switch to “Security”')}</button></div></div>`;
+  }
+  if (withSec) html += `<p class="small muted"><i class="secdot"></i> ${B('= 有安全時要多做', '= extra work with security')}</p>`;
+  const bad = ALL_IDS.filter(id => !D.blocks[id]);
   if (bad.length) html += `<div class="whorow"><span class="own" data-o="mix">?</span><div class="chips">${bad.map(id => `<button type="button" data-b="${esc(id)}" aria-pressed="${id === selBlk}">${esc(id)}.js</button>`).join('')}</div></div>`;
   host.innerHTML = html;
-  $$('button', host).forEach(btn => btn.addEventListener('click', () => selectBlock(btn.dataset.b, false, true)));
+  $$('button[data-b]', host).forEach(btn => btn.addEventListener('click', () => selectBlock(btn.dataset.b, false, true)));
 }
 function selectBlock(id, scroll, setHash) {
   selBlk = id;
@@ -397,6 +443,12 @@ function floorplanSVG(fp, ok) {
   });
   return svg.outerHTML;
 }
+const cell = c => (c == null ? '' : typeof c === 'string' || typeof c === 'number' ? md(String(c)) : L(c));
+function tableHTML(t) {
+  const head = `<thead><tr>${(t.head || []).map(h => `<th>${cell(h)}</th>`).join('')}</tr></thead>`;
+  const body = `<tbody>${(t.rows || []).map(r => `<tr>${r.map((c, i) => `<td${i === 0 ? ' class="nw"' : ''}>${cell(c)}</td>`).join('')}</tr>`).join('')}</tbody>`;
+  return `<div class="scroll"><table class="tbl small">${head}${body}</table></div>${t.note ? `<p class="small muted">${L(t.note)}</p>` : ''}`;
+}
 
 function renderBlockPanel() {
   parkWidgets();
@@ -409,12 +461,25 @@ function renderBlockPanel() {
   const url = editUrl(id);
   const list = arr => `<ul>${arr.map(p => `<li>${L(p)}</li>`).join('')}</ul>`;
   const sigs = b.signals || [];
-  const sigRows = sigs.map(s => `<tr><td class="nw"><code>${esc(s.name)}</code>${s.imp ? ` <span class="tag imp">${B('改善', 'improvement')}</span>` : ''}</td><td class="mono nw">${esc(s.w)}</td><td class="nw">${ep(s.from)} → ${ep(s.to)}</td><td>${L({ zh: s.zh, en: s.en })}</td></tr>`).join('');
+  const sigRows = sigs.map(s => `<tr><td class="signame">${sigName(s.name)}</td><td class="mono nw">${esc(s.w)}</td><td class="nw">${ep(s.from)} → ${ep(s.to)}</td><td>${L({ zh: s.zh, en: s.en })}</td></tr>`).join('');
   const params = Object.entries(b.params || {});
+  const ref = b.ref || {};
+  const sec = cfg.security || {};
+  const optBanner = !isOptional(id) ? '' : SEC === 'with'
+    ? `<div class="secbox-p small">${B('只有「有安全」才有這個區塊（10/19 內容，提案）。訊號裡的 <code>spi</code>／<code>sequencer</code> 現在是 serial／controller。', 'Only exists with security (10/19 content, proposal). <code>spi</code>/<code>sequencer</code> in its signals are now serial/controller.')}</div>`
+    : `<div class="note small">${B('安全選項：go 才做，10/25 基準沒有。', 'Security option: only if go; not in the 10/25 baseline.')} <button type="button" class="linkish" data-setsec="with">${B('切到「有安全」', 'Switch to “Security”')}</button></div>`;
+  const secWith = SEC === 'with' && (b.secWith || []).length ? `<div class="secbox-p"><div class="dl-h">${B('有安全時要多做', 'Extra work with security')}</div>${list(b.secWith)}</div>` : '';
+  const nChg = (b.changed || []).length;
+  const changed = nChg || ref.no ? `<details class="more chgdet" id="chgDet" ${chgOpen ? 'open' : ''}><summary>${B('10/25 改了什麼', 'What changed on 10/25')} ${nChg ? `<span class="tag imp">${nChg}</span>` : ''}</summary><div class="stack" style="gap:8px">${ref.no ? `<div class="refline"><span class="refno">${esc(ref.no)}</span><span>${L(ref.status)}</span></div>` : ''}${nChg ? list(b.changed) : ''}</div></details>` : '';
+  const fig = ref.diagram ? `<details class="more" id="diagDet" ${diagOpen ? 'open' : ''}><summary>${B('Irene 的硬體圖', 'Irene’s hardware drawing')} <span class="mono small muted">${esc(ref.src || '')}</span></summary>
+      <figure class="archfig"><a href="${esc(imgSrc(ref.diagram))}" target="_blank" rel="noopener"><img src="${esc(imgSrc(ref.diagram))}" alt="${esc(cur(b.name))} — hardware drawing" loading="lazy"></a>
+      <figcaption>${B('點圖開新分頁看原尺寸。顏色：綠 = 資料、藍 = 位址／索引、紅 = 控制、黑 = clock／事件。', 'Click to open full size. Colours: green = data, blue = address/index, red = control, black = clock/events.')}</figcaption></figure></details>` : '';
+  const tables = (b.tables || []).map(t => `<details class="more"><summary>${L(t.title)}</summary>${tableHTML(t)}</details>`).join('');
   panel.innerHTML = `
-    <div class="hd"><h3>${L(b.name)}</h3>${(b.owner || []).map(ownChip).join('')}${stagePill(b.stage)}${KIND[b.kind] ? `<span class="kindtag">${KIND[b.kind]}</span>` : ''}${b.imp ? `<span class="tag imp">${B('改善項目', 'improvement')}</span>` : ''}</div>
+    <div class="hd"><h3>${L(b.name)}</h3>${(b.owner || []).map(ownChip).join('')}${stagePill(b.stage)}${KIND[b.kind] ? `<span class="kindtag">${KIND[b.kind]}</span>` : ''}${!OLD_IDS.has(id) ? `<span class="tag imp">${B('10/25 新增', 'new on 10/25')}</span>` : ''}</div>
     <p class="one">${L(b.oneLine)}</p>
-    <div class="filebar"><span>${B('檔案：', 'File: ')}<code>${fileOf(id)}</code></span>${url ? `<a href="${esc(url)}" target="_blank" rel="noopener">${B('在 GitHub 編輯', 'Edit on GitHub')}</a>` : ''}<span>${B('更新', 'Updated')} ${esc(b.updated || '—')}</span></div>
+    <div class="filebar"><span>${B('檔案：', 'File: ')}<code>${fileOf(id)}</code></span>${url ? `<a href="${esc(url)}" target="_blank" rel="noopener">${B('在 GitHub 編輯', 'Edit on GitHub')}</a>` : ''}<span>${B('更新', 'Updated')} ${esc(b.updated || '—')}</span>${b.ownerFrom ? `<span>${B('負責人：', 'Owner: ')}${L(b.ownerFrom)}</span>` : ''}</div>
+    ${optBanner}${secWith}${changed}
     <div class="cols">
       <div class="stack">
         <h4>${B('要做什麼', 'What to do')}<span class="mono small muted">${d} / ${n}</span></h4>
@@ -427,43 +492,53 @@ function renderBlockPanel() {
         ${params.length ? `<div><div class="dl-h">${B('模型參數（時序模擬器的預設值）', 'Model parameters (timing simulator defaults)')}</div><ul>${params.map(([k, v]) => `<li>${L({ zh: v.zh || k, en: v.en || k })} = <b class="mono">${esc(v.value)}</b></li>`).join('')}</ul></div>` : ''}
       </div>
     </div>
+    ${fig}
+    ${tables ? `<div class="stack tblstack" style="gap:0"><div class="dl-h">${B('細節表（Irene 的文件）', 'Detail tables (Irene’s notes)')}</div>${tables}</div>` : ''}
     ${b.floorplan ? `<div class="stack"><h4>${B('Layout 大概長這樣', 'Rough layout')}</h4><div class="fpbox scroll">${floorplanSVG(b.floorplan, ownerKey(b))}</div><p class="small muted">${B('不按比例，只表示相對位置和接腳在哪一邊。改檔案裡的 <code>floorplan</code> 就能調整這張圖。', 'Not to scale: it shows relative position and which side each pin is on. Edit <code>floorplan</code> in the file to change it.')}</p></div>` : ''}
-    ${b.code ? `<div class="codebox"><div class="row" style="justify-content:space-between"><h4>${B('要寫的程式', 'Code to write')}</h4><button class="btn" type="button" id="copyCode">${B('複製程式', 'Copy code')}</button></div><pre class="code" id="codePre">${esc(b.code)}</pre></div>` : ''}
+    ${b.code ? `<details class="more" id="codeDet" ${codeOpen ? 'open' : ''}><summary>${B('要寫的程式', 'Code to write')} <span class="mono small muted">${b.code.split('\n').length} ${B('行', 'lines')}</span></summary><div class="stack codebox" style="gap:8px"><div class="row"><button class="btn" type="button" id="copyCode">${B('複製程式', 'Copy code')}</button></div><pre class="code" id="codePre">${esc(b.code)}</pre></div></details>` : ''}
     ${sigRows ? `<details class="more" id="ifDet" ${ifOpen ? 'open' : ''}><summary>${B(`介面訊號（${sigs.length} 條）`, `Interface signals (${sigs.length})`)}</summary><div class="scroll"><table class="tbl"><thead><tr><th>${B('訊號', 'Signal')}</th><th>${B('寬度', 'Width')}</th><th>${B('從 → 到', 'From → to')}</th><th>${B('說明', 'Meaning')}</th></tr></thead><tbody>${sigRows}</tbody></table></div></details>` : ''}
     <details class="more" id="howDet" ${howOpen ? 'open' : ''}><summary>${B('怎麼運作', 'How it works')}</summary><div class="stack">${(b.about || []).length ? list(b.about) : ''}${(b.widgets || []).map(w => `<div data-wslot="${esc(w)}"></div>`).join('')}</div></details>`;
-  $$('#blkPanel [data-wslot]').forEach(slot => { const w = document.getElementById('w-' + slot.dataset.wslot); if (w) slot.appendChild(w); });
+  $$('#blkPanel [data-wslot]').forEach(slot => {
+    const w = document.getElementById('w-' + slot.dataset.wslot);
+    if (!w) return;
+    if (w.dataset.pin) { slot.innerHTML = `<button class="btn" type="button" data-open="${esc(w.dataset.pin)}">${B(esc(w.dataset.pinZh || '這個工具在別處'), esc(w.dataset.pinEn || 'This tool lives elsewhere'))}</button>`; return; }
+    slot.appendChild(w);
+  });
   const ifd = $('#ifDet'); if (ifd) ifd.addEventListener('toggle', e => { ifOpen = e.target.open; });
+  const dd = $('#diagDet'); if (dd) dd.addEventListener('toggle', e => { diagOpen = e.target.open; });
+  const cd = $('#chgDet'); if (cd) cd.addEventListener('toggle', e => { chgOpen = e.target.open; });
+  const kd = $('#codeDet'); if (kd) kd.addEventListener('toggle', e => { codeOpen = e.target.open; });
   $('#howDet').addEventListener('toggle', e => { howOpen = e.target.open; });
   const cb = $('#copyCode');
   if (cb) cb.addEventListener('click', () => copyText(b.code, cb, B('已複製', 'Copied'), B('複製程式', 'Copy code'), () => selectEl($('#codePre'))));
 }
 
 // =====================================================================
-// Bitmaps (shown inside DAMEM, weight SRAM and DOMEM)
+// Bitmaps (shown inside DAMEM, weight SRAM and DOMEM) — U8 activations, S8 weights
 // =====================================================================
 const yAll = () => [0, 1].map(g => [0, 1, 2, 3].map(j => macFor(j, g).y));
 const BM = {
-  damem: { el: 'w-bitmap-damem', rows: 16, title: B('DAMEM 位元圖（用逐拍模擬器的數字）', 'DAMEM bit map (numbers from the CCU simulator)'),
-    cap: B('row i 放兩組輸入的第 i 個數：col 7..0 是 x[0][i]，col 15..8 是 x[1][i]。', 'Row i holds the i-th number of both input sets: col 7..0 is x[0][i], col 15..8 is x[1][i].'),
-    leg: `<span><i class="sw" style="background:var(--g0)"></i>group 0</span><span><i class="sw" style="background:var(--g1)"></i>group 1</span>` },
+  damem: { el: 'w-bitmap-damem', rows: 16, title: B('DAMEM 位元圖（用逐步模擬器的數字）', 'DAMEM bit map (numbers from the CCU simulator)'),
+    cap: B('row k 放兩個輸入的第 k 項：col 7..0 是 A[0,k]，col 15..8 是 A[1,k]；cell[k, 8g+p] = A[g,k] 的 bit p。', 'Row k holds term k of both inputs: col 7..0 is A[0,k], col 15..8 is A[1,k]; cell[k, 8g+p] = bit p of A[g,k].'),
+    leg: `<span><i class="sw" style="background:var(--g0)"></i>A0 (g = 0)</span><span><i class="sw" style="background:var(--g1)"></i>A1 (g = 1)</span>` },
   'weight-sram': { el: 'w-bitmap-ws', rows: 32, title: B('權重 SRAM 位元圖', 'Weight SRAM bit map'),
-    cap: B('row = j·8 + b：輸出 j 的第 b 個 bit；col c 是權重 w[c][j]。', 'row = j·8 + b: bit b of output j; column c is weight w[c][j].'),
+    cap: B('row = 8j + q：輸出 j 的權重 bit q；col k 是 W[j,k]（二補數）的 bit q。', 'row = 8j + q: weight bit q of output j; column k is bit q of W[j,k] (two’s complement).'),
     leg: `<span><i class="sw" style="background:var(--g0)"></i>j = 0, 2</span><span><i class="sw" style="background:var(--g1)"></i>j = 1, 3</span>` },
-  domem: { el: 'w-bitmap-domem', rows: 16, title: B('DOMEM 位元圖（8 個結果）', 'DOMEM bit map (8 results)'),
-    cap: B('row = (g·4 + j)·2 + h：每個 INT32 結果佔兩個 row，h = 0 是低 16 bit。', 'row = (g·4 + j)·2 + h: each INT32 result uses two rows; h = 0 is the low 16 bits.'),
+  domem: { el: 'w-bitmap-domem', rows: 16, title: B('DOMEM 位元圖（8 個 S32 結果）', 'DOMEM bit map (8 S32 results)'),
+    cap: B('row = 2s + h，s = 4g + j：每個 S32 佔兩個 row，h = 0 是低 16 bit。', 'row = 2s + h, s = 4g + j: each S32 uses two rows; h = 0 is the low 16 bits.'),
     leg: `<span><i class="sw" style="background:var(--g0)"></i>g = 0</span><span><i class="sw" style="background:var(--g1)"></i>g = 1</span>` }
 };
 function bmInfo(mode, r, c) {
   if (mode === 'damem') {
-    const g = c >= 8 ? 1 : 0, b = c % 8, v = ST.X[g][r], bit = (pat(v, 8) >> b) & 1;
-    return { html: B(`row ${r}, col ${c} → x[${g}][${r}] 的 bit ${b} = ${bit}（x = ${neg(v)}）`, `row ${r}, col ${c} → bit ${b} of x[${g}][${r}] = ${bit} (x = ${neg(v)})`), hi: (rr, cc) => rr === r && (cc >= 8 ? 1 : 0) === g };
+    const g = c >= 8 ? 1 : 0, p = c % 8, v = ST.X[g][r], bit = (v >> p) & 1;
+    return { html: B(`row ${r}, col ${c} → A[${g},${r}] 的 bit ${p} = ${bit}（A = ${v}）`, `row ${r}, col ${c} → bit ${p} of A[${g},${r}] = ${bit} (A = ${v})`), hi: (rr, cc) => rr === r && (cc >= 8 ? 1 : 0) === g };
   }
   if (mode === 'weight-sram') {
-    const j = r >> 3, b = r & 7, v = ST.W[c][j], bit = (pat(v, 8) >> b) & 1;
-    return { html: B(`row ${r}（j = ${j}, b = ${b}），col ${c} → w[${c}][${j}] 的 bit ${b} = ${bit}（w = ${neg(v)}）`, `row ${r} (j = ${j}, b = ${b}), col ${c} → bit ${b} of w[${c}][${j}] = ${bit} (w = ${neg(v)})`), hi: rr => rr === r };
+    const j = r >> 3, q = r & 7, v = ST.W[c][j], bit = (pat(v, 8) >> q) & 1;
+    return { html: B(`row ${r}（j = ${j}, q = ${q}），col ${c} → W[${j},${c}] 的 bit ${q} = ${bit}（W = ${neg(v)}）`, `row ${r} (j = ${j}, q = ${q}), col ${c} → bit ${q} of W[${j},${c}] = ${bit} (W = ${neg(v)})`), hi: rr => rr === r };
   }
-  const Y = yAll(), k = r >> 1, h = r & 1, g = k >> 2, j = k & 3;
-  return { html: B(`row ${r} → Y[${g}][${j}] 的${h ? '高' : '低'} 16 bit，col ${c} 是 bit ${h * 16 + c}（Y = ${neg(Y[g][j])}）`, `row ${r} → ${h ? 'high' : 'low'} 16 bits of Y[${g}][${j}], col ${c} is bit ${h * 16 + c} (Y = ${neg(Y[g][j])})`), hi: rr => (rr >> 1) === k };
+  const Y = yAll(), s = r >> 1, h = r & 1, g = s >> 2, j = s & 3;
+  return { html: B(`row ${r} → slot ${s}（g = ${g}, j = ${j}）的${h ? '高' : '低'} 16 bit，col ${c} 是 bit ${h * 16 + c}（S = ${neg(Y[g][j])}）`, `row ${r} → ${h ? 'high' : 'low'} 16 bits of slot ${s} (g = ${g}, j = ${j}), col ${c} is bit ${h * 16 + c} (S = ${neg(Y[g][j])})`), hi: rr => (rr >> 1) === s };
 }
 function mountBitmap(mode) {
   const cfgB = BM[mode], el = document.getElementById(cfgB.el);
@@ -475,9 +550,9 @@ function mountBitmap(mode) {
     g += `<div class="h">r${r}</div>`;
     for (let c = 15; c >= 0; c--) {
       let bit, cls;
-      if (mode === 'damem') { const gg = c >= 8 ? 1 : 0; bit = (pat(ST.X[gg][r], 8) >> (c % 8)) & 1; cls = gg ? 'gb' : 'ga'; }
-      else if (mode === 'weight-sram') { const j = r >> 3, b = r & 7; bit = (pat(ST.W[c][j], 8) >> b) & 1; cls = j % 2 ? 'gb' : 'ga'; }
-      else { const k = r >> 1, h = r & 1, gg = k >> 2, j = k & 3; bit = ((Y[gg][j] >>> 0) >>> (h * 16 + c)) & 1; cls = gg ? 'gb' : 'ga'; }
+      if (mode === 'damem') { const gg = c >= 8 ? 1 : 0; bit = (ST.X[gg][r] >> (c % 8)) & 1; cls = gg ? 'gb' : 'ga'; }
+      else if (mode === 'weight-sram') { const j = r >> 3, q = r & 7; bit = (pat(ST.W[c][j], 8) >> q) & 1; cls = j % 2 ? 'gb' : 'ga'; }
+      else { const s = r >> 1, h = r & 1, gg = s >> 2, j = s & 3; bit = ((Y[gg][j] >>> 0) >>> (h * 16 + c)) & 1; cls = gg ? 'gb' : 'ga'; }
       g += `<div class="c ${cls}${bit ? ' one' : ''}" data-r="${r}" data-c="${c}">${bit}</div>`;
     }
   }
@@ -508,8 +583,48 @@ function renderPuf() {
 ['pufN', 'pufM', 'pufR'].forEach(id => $('#' + id).addEventListener('input', renderPuf));
 
 // =====================================================================
-// Stepper
+// Serial frame widget (B01): 48 request + 8 turnaround + 40 reply clocks, then CS_N high
 // =====================================================================
+function renderSerialFrame() {
+  const el = $('#w-serial-frame');
+  if (!el) return;
+  const cw = 9, x0 = 70, W = x0 + 98 * cw + 20, H = 176;
+  const svg = S('svg', { viewBox: `0 0 ${W} ${H}`, width: W, height: H, role: 'img', 'aria-label': 'serial frame' });
+  const X = e => x0 + (e - 1) * cw;
+  const rows = [['CLK', 22], ['CS_N', 52], ['MOSI', 84], ['MISO', 116]];
+  rows.forEach(([n, y]) => svg.appendChild(S('text', { x: 8, y: y + 4, class: 't-ink t-mono', 'font-size': 11 }, n)));
+  let d = '';
+  for (let e = 1; e <= 98; e++) { const x = X(e); d += `M${x} 28 V16 H${x + cw / 2} V28 H${x + cw} `; }
+  svg.appendChild(S('path', { d, class: 'wv-clk' }));
+  svg.appendChild(S('path', { d: `M${x0 - 10} 46 H${X(1)} V60 H${X(97)} V46 H${X(98) + cw}`, class: 'wv' }));
+  const seg = (y, e0, e1, label, cls) => {
+    const a = X(e0), b = X(e1 + 1);
+    svg.appendChild(S('rect', { x: a + 0.5, y: y - 9, width: b - a - 1, height: 18, rx: 3, class: cls }));
+    svgT(svg, { x: (a + b) / 2, y: y + 4, 'text-anchor': 'middle', class: 'wv-t' }, label);
+  };
+  [['OP8', 1, 8], ['ADDR8', 9, 16], ['D31:24', 17, 24], ['D23:16', 25, 32], ['D15:8', 33, 40], ['D7:0', 41, 48]].forEach(([l, a, b]) => seg(84, a, b, l, 'fr-req'));
+  seg(84, 49, 56, { zh: '0（轉向）', en: '0 (turn)' }, 'fr-turn');
+  seg(116, 49, 56, { zh: '轉向', en: 'turn' }, 'fr-turn');
+  [['STATUS8', 57, 64], ['R31:24', 65, 72], ['R23:16', 73, 80], ['R15:8', 81, 88], ['R7:0', 89, 96]].forEach(([l, a, b]) => seg(116, a, b, l, 'fr-rep'));
+  const mark = (e, label, y) => {
+    svg.appendChild(S('line', { x1: X(e), x2: X(e), y1: 10, y2: 130, class: 'fr-mark' }));
+    svgT(svg, { x: X(e) + 3, y, class: 't-acc t-mono', 'font-size': 10.5 }, label);
+  };
+  mark(49, { zh: '49：接受＋快照', en: '49: accept + snapshot' }, 154);
+  mark(57, { zh: '57：第一個回覆 bit', en: '57: first reply bit' }, 166);
+  mark(96, '96', 154);
+  [1, 8, 16, 24, 32, 40, 48, 56, 64, 72, 80, 88, 96].forEach(e => svg.appendChild(S('text', { x: X(e) + cw / 2, y: 140, 'text-anchor': 'middle', class: 'g-tick' }, e)));
+  el.innerHTML = `<div class="dl-h">${B('一筆交易（96 個有效上升緣＋至少 1 拍 CS_N 高）', 'One transaction (96 active rising edges + at least 1 clock CS_N high)')}</div>`;
+  const wrap = document.createElement('div'); wrap.className = 'scroll'; wrap.appendChild(svg); el.appendChild(wrap);
+  const p = document.createElement('p'); p.className = 'small muted';
+  p.innerHTML = B('主機在下降緣改 MOSI／CS_N、在下降緣取樣 MISO；晶片暫存器只用上升緣。第 49 拍是唯一的請求邊緣，回覆在同一拍快照，所以讀值不會在傳送途中被撕裂。', 'The host changes MOSI/CS_N and samples MISO on falling edges; chip registers use rising edges only. Edge 49 is the only request edge and the reply is snapshotted there, so read data cannot tear mid-transfer.');
+  el.appendChild(p);
+}
+
+// =====================================================================
+// Stepper — Irene's B11 arithmetic: 64 updates per slot (q outer, p inner)
+// =====================================================================
+const LAST = 66;   // 0 clear, 1…64 updates, 65 low write, 66 high write + commit
 function segButtons(host, vals, curV, fn, lbl) {
   host.innerHTML = vals.map(v => `<button type="button" data-v="${v}" aria-pressed="${v === curV}">${lbl(v)}</button>`).join('');
   $$('button', host).forEach(b => b.addEventListener('click', () => fn(+b.dataset.v)));
@@ -518,45 +633,62 @@ function renderStepper() {
   segButtons($('#jSeg'), [0, 1, 2, 3], ST.j, v => { ST.j = v; renderStepper(); }, v => String(v));
   segButtons($('#gSeg'), [0, 1], ST.g, v => { ST.g = v; renderStepper(); }, v => String(v));
   const R = macFor(ST.j, ST.g);
-  const k = ST.step;
-  const st = k >= 1 ? R.steps[Math.min(k, 8) - 1] : null;
-  const names = [B('清除', 'clear'), 'b7', 'b6', 'b5', 'b4', 'b3', 'b2', 'b1', 'b0', B('加 C', '+C')];
-  $('#stChips').innerHTML = names.map((n, i) => `<button type="button" data-i="${i}" class="${i === k ? 'cur' : i < k ? 'done' : ''}">${n}</button>`).join('');
+  const k = ST.step, s = 4 * ST.g + ST.j;
+  const st = k >= 1 && k <= 64 ? R.steps[k - 1] : null;
+  $('#slotLine').innerHTML = B(`slot s = 4g + j = ${s}　·　DOMEM row ${2 * s}／${2 * s + 1}`, `slot s = 4g + j = ${s} · DOMEM rows ${2 * s}/${2 * s + 1}`);
+  // q × p grid of steps
+  let gh = `<button type="button" data-i="0" class="wide ${k === 0 ? 'cur' : 'done'}">${B('清除 ACC', 'clear ACC')}</button>`;
+  for (let q = 0; q < 8; q++) {
+    gh += `<span class="qlab">q${q}${q === 7 ? ' −' : ''}</span>`;
+    for (let p = 0; p < 8; p++) {
+      const i = q * 8 + p + 1, done = i < k, c = R.steps[i - 1].count;
+      gh += `<button type="button" data-i="${i}" class="${i === k ? 'cur' : done ? 'done' : ''}" title="q${q} p${p} · count ${c}">${done || i === k ? c : 'p' + p}</button>`;
+    }
+  }
+  gh += `<button type="button" data-i="65" class="wlo ${k === 65 ? 'cur' : k > 65 ? 'done' : ''}">${B('寫低 16', 'write low 16')}</button><button type="button" data-i="66" class="whi ${k === 66 ? 'cur' : ''}">${B('寫高 16＋commit', 'write high 16 + commit')}</button>`;
+  $('#stChips').innerHTML = gh;
   $$('#stChips button').forEach(b => b.addEventListener('click', () => { stopPlay(); ST.step = +b.dataset.i; renderStepper(); }));
-  const r0 = (ST.g * 4 + ST.j) * 2;
+  const lo = (R.y >>> 0) & 0xffff, hi = (R.y >>> 16) & 0xffff;
   let ex;
-  if (k === 0) ex = B(`清除：累加器歸零。從權重 bit 7 開始，每拍讀一個 row，算 Y[${ST.g}][${ST.j}]。`, `Clear: the accumulator starts at 0. Starting from weight bit 7, each cycle reads one row to compute Y[${ST.g}][${ST.j}].`);
-  else if (k <= 8) {
-    const op = st.first ? `A = ${st.sub ? '−' : '+'}S` : `A = 2A ${st.sub ? '−' : '+'} S`;
-    ex = B(`讀權重 row ${ST.j * 8 + st.b}（j = ${ST.j}, b = ${st.b}）。group ${ST.g} 的 16 個 NAND word 加起來 S = ${neg(st.S)}。${op} = ${neg(st.A)}。`,
-      `Read weight row ${ST.j * 8 + st.b} (j = ${ST.j}, b = ${st.b}). The 16 NAND words of group ${ST.g} add up to S = ${neg(st.S)}. ${op} = ${neg(st.A)}.`);
-  } else ex = B(`最後加常數 C = ${sgn(R.C)}，得到 y = ${neg(R.y)}，寫進 DOMEM row ${r0}、${r0 + 1}。`, `Finally add C = ${sgn(R.C)} to get y = ${neg(R.y)}, written to DOMEM rows ${r0} and ${r0 + 1}.`);
+  if (k === 0) ex = B(`清除（DOT_INIT）：ACC = 0、p = q = 0。接下來 q 0…7，每個 q 讀一次權重 row 8j+q；p 0…7 選 DAMEM column 8g+p。共 64 次更新。`, `Clear (DOT_INIT): ACC = 0, p = q = 0. Then q 0…7, one weight-row read 8j+q per q; p 0…7 selects DAMEM column 8g+p. 64 updates in all.`);
+  else if (st) {
+    const row = 8 * ST.j + st.q, col = 8 * ST.g + st.p;
+    const rd = st.p === 0 ? B(`讀權重 row ${row} 進 W_HOLD（新的 plane）`, `read weight row ${row} into W_HOLD (new plane)`) : B(`權重 row ${row} 還在 W_HOLD`, `weight row ${row} still in W_HOLD`);
+    ex = B(`q = ${st.q}、p = ${st.p}：${rd}，選 column ${col}。16 個乘積有 <b>${st.count}</b> 個 1 → delta = ${st.count} ≪ ${st.shift} = ${fmt(st.delta)}；ACC = ${neg(st.prev)} ${st.sub ? '−' : '+'} ${fmt(st.delta)} = <b>${neg(st.acc)}</b>${st.sub ? '（q7：權重 bit 7 值 −128，所以用減的）' : ''}。`,
+      `q = ${st.q}, p = ${st.p}: ${rd}, select column ${col}. The 16 products have <b>${st.count}</b> ones → delta = ${st.count} ≪ ${st.shift} = ${fmt(st.delta)}; ACC = ${neg(st.prev)} ${st.sub ? '−' : '+'} ${fmt(st.delta)} = <b>${neg(st.acc)}</b>${st.sub ? ' (q7: weight bit 7 is worth −128, so subtract)' : ''}.`);
+  } else if (k === 65) ex = B(`最後一次更新在邊緣 E；最早 E+1 CI 才收低半字。ACC = ${neg(R.y)} = 0x${hex(R.y, 8)} → 低 16 = 0x${hex(lo, 4)} 寫進 DOMEM row ${2 * s}。ACC 保持不變。`, `The last update is edge E; CI takes the low word at E+1 at the earliest. ACC = ${neg(R.y)} = 0x${hex(R.y, 8)} → low 16 = 0x${hex(lo, 4)} into DOMEM row ${2 * s}. ACC stays held.`);
+  else ex = B(`高 16 = 0x${hex(hi, 4)} 寫進 row ${2 * s + 1}；實體寫入成功才發 dot_commit（MAC_COUNT +16），下一個 slot 才能清 ACC。讀回時 {高, 低} = 0x${hex(R.y, 8)} = ${neg(R.y)}。`, `High 16 = 0x${hex(hi, 4)} into row ${2 * s + 1}; dot_commit (MAC_COUNT +16) only after the physical write succeeds, and only then may the next slot clear ACC. Read back {high, low} = 0x${hex(R.y, 8)} = ${neg(R.y)}.`);
   $('#stExplain').innerHTML = ex;
-  const x = ST.X[ST.g];
-  let h = `<thead><tr><th></th><th></th><th></th><th colspan="8">x[g][i] bit 7…0</th><th></th><th colspan="8">DOUT = NAND</th><th></th></tr><tr><th>i</th><th>wl_w</th><th></th>` +
-    [7, 6, 5, 4, 3, 2, 1, 0].map(b => `<th>${b}</th>`).join('') + '<th></th>' + [7, 6, 5, 4, 3, 2, 1, 0].map(b => `<th>${b}</th>`).join('') + `<th>${st ? 'd_i' : 'x_i'}</th></tr></thead><tbody>`;
-  for (let i = 0; i < 16; i++) {
-    const p = pat(x[i], 8);
-    h += `<tr><td class="idx">${i}</td>` + (st ? `<td class="${st.wb[i] ? 'w1' : 'w0'}">${st.wb[i]}</td>` : '<td class="w0"></td>') + '<td class="gap"></td>';
-    for (let b = 7; b >= 0; b--) { const v = (p >> b) & 1; h += `<td class="${v ? 'b1' : ''}">${v}</td>`; }
+  // DAMEM row table
+  const sel = st ? 8 * ST.g + st.p : -1;
+  let h = `<thead><tr><th>k</th><th>${st ? 'wl' : ''}</th><th></th>` + Array.from({ length: 16 }, (_, i) => `<th class="${15 - i === sel ? 'selh' : ''}">${15 - i}</th>`).join('') + `<th></th><th>NAND</th><th>${B('乘積', 'prod')}</th></tr></thead><tbody>`;
+  for (let r = 0; r < 16; r++) {
+    h += `<tr><td class="idx">${r}</td>` + (st ? `<td class="${st.wq[r] ? 'w1' : 'w0'}">${st.wq[r]}</td>` : '<td class="w0"></td>') + '<td class="gap"></td>';
+    for (let c = 15; c >= 0; c--) {
+      const g = c >= 8 ? 1 : 0, v = (ST.X[g][r] >> (c % 8)) & 1;
+      h += `<td class="${v ? (g ? 'b1 g1' : 'b1') : ''}${c === sel ? ' sel' : ''}">${v}</td>`;
+    }
     h += '<td class="gap"></td>';
-    for (let b = 7; b >= 0; b--) { if (!st) { h += '<td class="d1"></td>'; continue; } const v = (st.dout[i] >> b) & 1; h += `<td class="${v ? 'd1' : 'd0'}">${v}</td>`; }
-    h += `<td class="val">${st ? neg(st.dval[i]) : neg(x[i])}</td></tr>`;
+    if (st) h += `<td class="${st.doutN[r] ? 'd1' : 'd0'}">${st.doutN[r]}</td><td class="${st.prod[r] ? 'pr1' : 'd1'}">${st.prod[r]}</td>`;
+    else h += '<td class="d1"></td><td class="d1"></td>';
+    h += '</tr>';
   }
   $('#bitTbl').innerHTML = h + '</tbody>';
   renderTree(st);
-  let t = `<thead><tr><th>${B('拍', 'cycle')}</th><th>b</th><th>row</th><th>wl_w</th><th class="num">S</th><th>${B('運算', 'op')}</th><th class="num">A</th></tr></thead><tbody>`;
-  R.steps.forEach((s, i) => {
-    if (i + 1 > Math.min(k, 8)) return;
-    const wl = s.wb.reduce((a, v, ii) => a | (v << ii), 0);
-    t += `<tr class="${i + 1 === k ? 'cur' : ''}"><td>${i + 1}</td><td>${s.b}</td><td>${ST.j * 8 + s.b}</td><td>0x${hex(wl, 4)}</td><td class="num">${neg(s.S)}</td><td>${s.first ? (s.sub ? 'A = −S' : 'A = +S') : (s.sub ? 'A = 2A − S' : 'A = 2A + S')}</td><td class="num">${neg(s.A)}</td></tr>`;
+  // accumulator trace
+  let t = `<thead><tr><th>#</th><th>q</th><th>p</th><th>WS row</th><th>DA col</th><th>prod</th><th class="num">count</th><th>≪</th><th class="num">± delta</th><th class="num">ACC</th></tr></thead><tbody>`;
+  if (k === 0) t += `<tr class="cur"><td>0</td><td colspan="8">DOT_INIT · acc_clear</td><td class="num">0</td></tr>`;
+  R.steps.forEach((x, i) => {
+    if (i + 1 > Math.min(k, 64)) return;
+    t += `<tr class="${i + 1 === k ? 'cur' : ''}${x.sub ? ' subr' : ''}"><td>${i + 1}</td><td>${x.q}</td><td>${x.p}</td><td>${8 * ST.j + x.q}</td><td>${8 * ST.g + x.p}</td><td>0x${bitsToHex(x.prod)}</td><td class="num">${x.count}</td><td>${x.shift}</td><td class="num">${x.sub ? '−' : '+'}${fmt(x.delta)}</td><td class="num">${neg(x.acc)}</td></tr>`;
   });
-  if (k === 9) t += `<tr class="cur"><td>9</td><td>—</td><td>—</td><td>—</td><td class="num">C = ${sgn(R.C)}</td><td>y = A + C</td><td class="num">${neg(R.y)}</td></tr>`;
-  if (k === 0) t += `<tr><td colspan="7" class="muted">${B('還沒開始，按「下一拍」。', 'Not started. Press Next.')}</td></tr>`;
+  if (k >= 65) t += `<tr class="${k === 65 ? 'cur' : ''}"><td>LO</td><td colspan="8">DOMEM row ${2 * s} ← 0x${hex(lo, 4)}</td><td class="num">${neg(R.y)}</td></tr>`;
+  if (k === 66) t += `<tr class="cur"><td>HI</td><td colspan="8">DOMEM row ${2 * s + 1} ← 0x${hex(hi, 4)} · dot_commit</td><td class="num">${neg(R.y)}</td></tr>`;
   $('#traceTbl').innerHTML = t + '</tbody>';
-  $('#finalEq').innerHTML = k === 9
-    ? `y = ${neg(R.A)} ${R.C < 0 ? '−' : '+'} ${fmt(Math.abs(R.C))} = <b>${neg(R.y)}</b>　${B('參考', 'reference')} Σx·w = ${neg(R.ref)}　<span class="${R.y === R.ref ? 'okmark' : 'badmark'}">${R.y === R.ref ? B('✓ 一致', '✓ match') : B('✗ 不一致', '✗ mismatch')}</span>`
-    : `${B('8 拍後再加常數', 'After 8 cycles, add')} C = ${sgn(R.C)}　·　${B('參考答案', 'reference')} Σx·w = ${neg(R.ref)}`;
+  const curRow = $('#traceTbl tr.cur'); if (curRow) { const wrap = curRow.closest('.trace-wrap'); if (wrap) wrap.scrollTop = Math.max(0, curRow.offsetTop - wrap.clientHeight + 40); }
+  $('#finalEq').innerHTML = k >= 64
+    ? `ACC = <b>${neg(R.y)}</b>　${B('參考', 'reference')} Σ A·W = ${neg(R.ref)}　<span class="${R.y === R.ref ? 'okmark' : 'badmark'}">${R.y === R.ref ? B('✓ 一致', '✓ match') : B('✗ 不一致', '✗ mismatch')}</span>　· row ${2 * s} = 0x${hex(lo, 4)}, row ${2 * s + 1} = 0x${hex(hi, 4)}`
+    : `${B('64 次更新後 ACC 就是結果', 'After 64 updates ACC is the result')}　·　${B('參考答案', 'reference')} Σ A·W = ${neg(R.ref)}`;
   let y = '<thead><tr><th></th>' + [0, 1, 2, 3].map(j => `<th class="num">j = ${j}</th>`).join('') + '</tr></thead><tbody>';
   for (let g = 0; g < 2; g++) {
     y += `<tr><th>g = ${g}</th>`;
@@ -569,7 +701,7 @@ function renderStepper() {
 function renderTree(st) {
   const svg = $('#treeSvg');
   svg.innerHTML = '';
-  const xs = [4, 96, 184, 268, 350], bw = [56, 60, 62, 64, 74], wid = ['9b', '10b', '11b', '12b', '13b'];
+  const xs = [4, 96, 184, 268, 350], bw = [48, 56, 60, 64, 74], wid = ['1b', '2b', '3b', '4b', '5b'];
   const lv = st ? st.lv : [Array(16).fill(null), Array(8).fill(null), Array(4).fill(null), Array(2).fill(null), [null]];
   const all = [Array.from({ length: 16 }, (_, i) => 12 + i * 16.6)];
   for (let l = 1; l < 5; l++) { const p = all[l - 1], q = []; for (let i = 0; i < p.length; i += 2) q.push((p[i] + p[i + 1]) / 2); all.push(q); }
@@ -577,51 +709,50 @@ function renderTree(st) {
     [all[l - 1][2 * i], all[l - 1][2 * i + 1]].forEach(cy => svg.appendChild(S('path', { d: `M${xs[l - 1] + bw[l - 1]} ${cy} C ${xs[l - 1] + bw[l - 1] + 18} ${cy}, ${xs[l] - 18} ${y}, ${xs[l]} ${y}`, fill: 'none', stroke: 'var(--line)', 'stroke-width': 1.2 })));
   });
   for (let l = 0; l < 5; l++) all[l].forEach((y, i) => {
-    const v = lv[l][i], last = l === 4;
-    svg.appendChild(S('rect', { x: xs[l], y: y - 7.5, width: bw[l], height: 15, rx: 3, fill: last ? 'var(--accent-soft)' : 'var(--surface-2)', stroke: last ? 'var(--accent)' : 'none' }));
-    svg.appendChild(S('text', { x: xs[l] + bw[l] - 5, y: y + 4, 'text-anchor': 'end', class: 't-ink t-mono', 'font-size': 10.5 }, v === null ? '—' : neg(v)));
+    const v = lv[l][i], last = l === 4, on = l === 0 && v === 1;
+    svg.appendChild(S('rect', { x: xs[l], y: y - 7.5, width: bw[l], height: 15, rx: 3, fill: last ? 'var(--accent-soft)' : on ? 'var(--irene-bg)' : 'var(--surface-2)', stroke: last ? 'var(--accent)' : 'none' }));
+    svg.appendChild(S('text', { x: xs[l] + bw[l] - 5, y: y + 4, 'text-anchor': 'end', class: 't-ink t-mono', 'font-size': 10.5 }, v === null ? '—' : String(v)));
   });
   wid.forEach((w, l) => svg.appendChild(S('text', { x: xs[l] + bw[l] / 2, y: 296, 'text-anchor': 'middle', class: 't-mut t-mono', 'font-size': 10.5 }, w)));
-  svg.appendChild(S('text', { x: xs[4] + bw[4] / 2, y: all[4][0] - 14, 'text-anchor': 'middle', class: 't-acc t-mono', 'font-size': 11 }, 'S'));
+  svg.appendChild(S('text', { x: xs[4] + bw[4] / 2, y: all[4][0] - 14, 'text-anchor': 'middle', class: 't-acc t-mono', 'font-size': 11 }, 'count'));
+  if (st) svg.appendChild(S('text', { x: xs[4] + bw[4] / 2, y: all[4][0] + 24, 'text-anchor': 'middle', class: 't-acc t-mono', 'font-size': 10.5 }, `≪ ${st.shift} = ${fmt(st.delta)}`));
 }
 let playT = null;
 function stopPlay() { if (playT) { clearInterval(playT); playT = null; $('#stPlay').innerHTML = B('自動播放', 'Play'); } }
-$('#stNext').addEventListener('click', () => { stopPlay(); ST.step = Math.min(9, ST.step + 1); renderStepper(); });
+$('#stNext').addEventListener('click', () => { stopPlay(); ST.step = Math.min(LAST, ST.step + 1); renderStepper(); });
 $('#stPrev').addEventListener('click', () => { stopPlay(); ST.step = Math.max(0, ST.step - 1); renderStepper(); });
+$('#stEnd').addEventListener('click', () => { stopPlay(); ST.step = LAST; renderStepper(); });
 $('#stPlay').addEventListener('click', () => {
   if (playT) { stopPlay(); return; }
-  if (ST.step >= 9) ST.step = 0;
+  if (ST.step >= LAST) ST.step = 0;
   renderStepper();
   $('#stPlay').innerHTML = B('暫停', 'Pause');
-  playT = setInterval(() => { ST.step++; renderStepper(); if (ST.step >= 9) stopPlay(); }, 1100);
+  playT = setInterval(() => { ST.step++; renderStepper(); if (ST.step >= LAST) stopPlay(); }, 450);
 });
 function rerenderData() { renderStepper(); renderBitmaps(); renderEditors(); }
 $('#randBtn').addEventListener('click', () => { stopPlay(); randomize(Math.floor(Math.random() * 1e9)); ST.step = 0; rerenderData(); });
 $('#tbBtn').addEventListener('click', () => { stopPlay(); textbook(); rerenderData(); });
-$('#loadTextbook').addEventListener('click', () => { stopPlay(); textbook(); rerenderData(); howOpen = true; selectBlock('ccu', false, true); jump('#w-stepper'); });
-$('#xSgn').addEventListener('change', e => { ST.xS = e.target.checked; ST.X = ST.X.map(r => r.map(v => reinterp(v, ST.xS))); rerenderData(); });
-$('#wSgn').addEventListener('change', e => { ST.wS = e.target.checked; ST.W = ST.W.map(r => r.map(v => reinterp(v, ST.wS))); rerenderData(); });
-const clampV = (v, s) => { v = Math.round(+v || 0); return s ? Math.max(-128, Math.min(127, v)) : Math.max(0, Math.min(255, v)); };
+$('#ireneBtn').addEventListener('click', () => { stopPlay(); ireneExample(); rerenderData(); });
+const clampU8 = v => Math.max(0, Math.min(255, Math.round(+v || 0)));
+const clampS8 = v => Math.max(-128, Math.min(127, Math.round(+v || 0)));
 function renderEditors() {
-  let x = '<thead><tr><th>i</th>' + Array.from({ length: 16 }, (_, i) => `<th>${i}</th>`).join('') + '</tr></thead><tbody>';
-  for (let g = 0; g < 2; g++) x += `<tr><th>x[${g}]</th>` + ST.X[g].map((v, i) => `<td><input type="number" id="ex-${g}-${i}" data-g="${g}" data-i="${i}" value="${v}" style="width:62px" aria-label="x[${g}][${i}]"></td>`).join('') + '</tr>';
+  let x = '<thead><tr><th>k</th>' + Array.from({ length: 16 }, (_, i) => `<th>${i}</th>`).join('') + '</tr></thead><tbody>';
+  for (let g = 0; g < 2; g++) x += `<tr><th>A[${g},k]</th>` + ST.X[g].map((v, i) => `<td><input type="number" min="0" max="255" id="ex-${g}-${i}" data-g="${g}" data-i="${i}" value="${v}" style="width:62px" aria-label="A[${g},${i}]"></td>`).join('') + '</tr>';
   $('#xEdit').innerHTML = x + '</tbody>';
-  let w = '<thead><tr><th>i</th>' + [0, 1, 2, 3].map(j => `<th>W[i][${j}]</th>`).join('') + '</tr></thead><tbody>';
-  for (let i = 0; i < 16; i++) w += `<tr><th>${i}</th>` + [0, 1, 2, 3].map(j => `<td><input type="number" id="ew-${i}-${j}" data-i="${i}" data-j="${j}" value="${ST.W[i][j]}" style="width:66px" aria-label="W[${i}][${j}]"></td>`).join('') + '</tr>';
+  let w = '<thead><tr><th>k</th>' + [0, 1, 2, 3].map(j => `<th>W[${j},k]</th>`).join('') + '</tr></thead><tbody>';
+  for (let i = 0; i < 16; i++) w += `<tr><th>${i}</th>` + [0, 1, 2, 3].map(j => `<td><input type="number" min="-128" max="127" id="ew-${i}-${j}" data-i="${i}" data-j="${j}" value="${ST.W[i][j]}" style="width:66px" aria-label="W[${j},${i}]"></td>`).join('') + '</tr>';
   $('#wEdit').innerHTML = w + '</tbody>';
-  $$('#xEdit input').forEach(inp => inp.addEventListener('change', () => { const v = clampV(inp.value, ST.xS); inp.value = v; ST.X[+inp.dataset.g][+inp.dataset.i] = v; renderStepper(); renderBitmaps(); }));
-  $$('#wEdit input').forEach(inp => inp.addEventListener('change', () => { const v = clampV(inp.value, ST.wS); inp.value = v; ST.W[+inp.dataset.i][+inp.dataset.j] = v; renderStepper(); renderBitmaps(); }));
+  $$('#xEdit input').forEach(inp => inp.addEventListener('change', () => { const v = clampU8(inp.value); inp.value = v; ST.X[+inp.dataset.g][+inp.dataset.i] = v; renderStepper(); renderBitmaps(); }));
+  $$('#wEdit input').forEach(inp => inp.addEventListener('change', () => { const v = clampS8(inp.value); inp.value = v; ST.W[+inp.dataset.i][+inp.dataset.j] = v; renderStepper(); renderBitmaps(); }));
 }
 $('#copyTv').addEventListener('click', () => {
-  const R = macFor(ST.j, ST.g);
-  const lines = [`# CCU test vector  j=${ST.j} g=${ST.g}  x_signed=${+ST.xS} w_signed=${+ST.wS}  B=8 K=16  C=${R.C}`,
-    '# ws_addr  wl_w[15:0]  ccu_in[127:0]{row15..row0}            first sub      S        A'];
-  R.steps.forEach(s => {
-    const wl = s.wb.reduce((a, v, i) => a | (v << i), 0);
-    const ci = s.dout.slice().reverse().map(d => hex(d, 2)).join('');
-    lines.push(`  ${String(ST.j * 8 + s.b).padStart(2)}      ${hex(wl, 4)}       ${ci}  ${+s.first}     ${+s.sub}  ${String(s.S).padStart(6)}  ${String(s.A).padStart(8)}`);
+  const R = macFor(ST.j, ST.g), s = 4 * ST.g + ST.j;
+  const lines = [`# CCU test vector  j=${ST.j} g=${ST.g} slot=${s}  (A: U8, W: S8, 16 terms; order q 0..7, p 0..7)`,
+    '# step  q p  ws_addr da_col  weight_lines prod   count shift sub        acc'];
+  R.steps.forEach((x, i) => {
+    lines.push(`  ${String(i + 1).padStart(3)}   ${x.q} ${x.p}  ${String(8 * ST.j + x.q).padStart(5)}   ${String(8 * ST.g + x.p).padStart(4)}   ${bitsToHex(x.wq)}         ${bitsToHex(x.prod)}   ${String(x.count).padStart(4)}  ${String(x.shift).padStart(4)}   ${+x.sub}  ${String(x.acc).padStart(9)}`);
   });
-  lines.push(`# fin: y = A + C = ${R.y}   ref = ${R.ref}   domem rows ${(ST.g * 4 + ST.j) * 2} (lo=0x${hex((R.y >>> 0) & 0xffff, 4)}) ${(ST.g * 4 + ST.j) * 2 + 1} (hi=0x${hex((R.y >>> 16) & 0xffff, 4)})`);
+  lines.push(`# result = ${R.y}   ref = ${R.ref}   domem row ${2 * s} = 0x${hex((R.y >>> 0) & 0xffff, 4)}   row ${2 * s + 1} = 0x${hex((R.y >>> 16) & 0xffff, 4)}`);
   const txt = lines.join('\n');
   const btn = $('#copyTv');
   const done = ok => { btn.innerHTML = ok ? B('已複製', 'Copied') : B('請手動複製下方文字', 'Copy the text below'); setTimeout(() => { btn.innerHTML = B('複製測試向量', 'Copy test vector'); }, 1800); };
@@ -634,29 +765,27 @@ $('#copyTv').addEventListener('click', () => {
 });
 
 // =====================================================================
-// FSM
+// FSM (03 Controller, 25 states)
 // =====================================================================
-let selSt = 'MAC';
+let selSt = 'MAC_WAIT';
 const CTX = {};
-function cycText(key) {
-  const ph = CTX.ph, G = CTX.G || 2;
-  if (!key || !ph) return null;
-  const n = { pufEval: ph.pufEval, keyRecon: ph.helper + ph.eccKdf, wload: ph.wload, xin: ph.xin(G), mac: CTX.mac, post: ph.post(G), out: ph.out(G), zeroize: 32 }[key];
-  return n === undefined ? null : n;
-}
-function buildFsm() {
-  const svg = $('#fsmSvg');
+function drawFsm(svg, F, withDefs) {
   svg.innerHTML = '';
-  const F = D.fsm;
-  if (!F) return;
-  const defs = S('defs');
-  const m = S('marker', { id: 'arw2', viewBox: '0 0 10 10', refX: 9, refY: 5, markerWidth: 7, markerHeight: 7, orient: 'auto-start-reverse' });
-  m.appendChild(S('path', { d: 'M0 0 L10 5 L0 10 Z', class: 'mk-m' }));
-  defs.appendChild(m);
-  svg.appendChild(defs);
-  svgT(svg, { x: 20, y: 488, class: 't-mut', 'font-size': 11.5 }, { zh: '上排：開機一次　·　右邊：每批權重　·　左邊：每筆輸入', en: 'Top: once at power-up · Right: per weight batch · Left: per input' });
-  F.edges.forEach(e => svg.appendChild(S('polyline', { points: e.p.map(p => p.join(',')).join(' '), class: 'edge' + (e.err ? ' err' : '') })));
+  const W = F.w || 1000, H = F.h || 500, bw = (D.fsm.box && D.fsm.box.w) || 150, bh = (D.fsm.box && D.fsm.box.h) || 46;
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  if (withDefs) {
+    const defs = S('defs');
+    [['arw2', 'mk-m'], ['arw2e', 'mk-e']].forEach(([id, cls]) => {
+      const m = S('marker', { id, viewBox: '0 0 10 10', refX: 9, refY: 5, markerWidth: 7, markerHeight: 7, orient: 'auto-start-reverse' });
+      m.appendChild(S('path', { d: 'M0 0 L10 5 L0 10 Z', class: cls }));
+      defs.appendChild(m);
+    });
+    svg.appendChild(defs);
+  }
+  if (F.legend) svgT(svg, { x: 20, y: H - 10, class: 't-mut', 'font-size': 11.5 }, F.legend);
+  F.edges.forEach(e => svg.appendChild(S('polyline', { points: e.p.map(p => p.join(',')).join(' '), class: 'edge' + (e.err ? ' err' : '') + (e.nomark ? ' nomark' : '') })));
   F.edges.forEach(e => {
+    if (!e.l) return;
     const variants = typeof e.l === 'string' ? [[null, e.l]] : [['zh-Hant', e.l.zh], ['en', enOf(e.l)]];
     variants.forEach(([lang, txt]) => {
       const g = S('g', { lang });
@@ -667,37 +796,49 @@ function buildFsm() {
     });
   });
   F.states.forEach(s => {
-    const g = S('g', { class: 'st' + (s.err ? ' err' : ''), 'data-s': s.id, tabindex: 0, role: 'button', 'aria-label': s.id });
-    g.appendChild(S('rect', { x: s.x - 75, y: s.y - 23, width: 150, height: 46, rx: 8 }));
-    g.appendChild(S('text', { x: s.x, y: s.y - 4, 'text-anchor': 'middle', class: 's1' }, s.id));
-    svgT(g, { x: s.x, y: s.y + 13, 'text-anchor': 'middle', class: 's2' }, s.s2);
+    const main = s.ghost ? D.fsm.states.find(x => x.id === s.id) || {} : s;
+    const g = S('g', { class: 'st' + (s.err || main.err ? ' err' : '') + (s.ghost ? ' ghost' : '') + (F !== D.fsm && !s.ghost ? ' secst' : ''), 'data-s': s.id, tabindex: 0, role: 'button', 'aria-label': s.id });
+    g.appendChild(S('rect', { x: s.x - bw / 2, y: s.y - bh / 2, width: bw, height: bh, rx: 7 }));
+    g.appendChild(S('text', { x: s.x, y: s.y - 3, 'text-anchor': 'middle', class: 's1' }, s.id));
+    if (main.code !== undefined) g.appendChild(S('text', { x: s.x - bw / 2 + 5, y: s.y - bh / 2 + 10, class: 's0' }, String(main.code)));
+    svgT(g, { x: s.x, y: s.y + 12, 'text-anchor': 'middle', class: 's2' }, main.s2);
     g.addEventListener('click', () => selectState(s.id));
     g.addEventListener('keydown', ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); selectState(s.id); } });
     svg.appendChild(g);
   });
+}
+function buildFsm() {
+  const F = D.fsm;
+  if (!F) return;
+  drawFsm($('#fsmSvg'), F, true);
+  if (F.sec && SEC === 'with') { drawFsm($('#fsmSecSvg'), F.sec, false); $('#fsmSecTitle').innerHTML = L(F.sec.title); }
+  else $('#fsmSecSvg').innerHTML = '';
+  if (SEC !== 'with' && !F.states.some(x => x.id === selSt)) selSt = 'MAC_WAIT';
   selectState(selSt);
 }
 function selectState(id) {
   const F = D.fsm;
   if (!F) return;
   selSt = id;
-  $$('#fsmSvg .st').forEach(g => g.classList.toggle('sel', g.dataset.s === id));
-  const s = F.states.find(x => x.id === id);
+  $$('#fsmSvg .st, #fsmSecSvg .st').forEach(g => g.classList.toggle('sel', g.dataset.s === id));
+  const s = F.states.find(x => x.id === id) || ((F.sec && F.sec.states) || []).find(x => x.id === id && !x.ghost);
   if (!s) return;
-  const n = cycText(s.cyc);
-  const tag = n === null ? '' : `<span class="tag">${B(`約 ${fmt(n)} 拍`, `about ${fmt(n)} cycles`)}${s.cyc === 'mac' ? B('（依時序設定）', ' (from the timing settings)') : ''}</span>`;
-  $('#stDetail').innerHTML = `<div class="row" style="margin-bottom:10px"><h3 class="mono">${esc(s.id)}</h3>${L(s.s2)}${tag}</div>
+  const isSec = !F.states.includes(s);
+  const n = CTX.job && s.cyc ? (CTX.job.stateCycles[s.id] || 0) : null;
+  const tag = isSec ? `<span class="tag sectag">${B('有安全才有（提案）', 'security only (proposal)')}</span>`
+    : n === null ? '' : `<span class="tag">${B(`整個 job 約 ${fmt(n)} 拍（${pct(n, CTX.job.total)}%）`, `about ${fmt(n)} clocks per job (${pct(n, CTX.job.total)}%)`)}</span>`;
+  $('#stDetail').innerHTML = `<div class="row" style="margin-bottom:10px"><h3 class="mono">${esc(s.id)}</h3>${s.code !== undefined ? `<span class="tag">code ${esc(s.code)}</span>` : ''}${L(s.s2)}${tag}</div>
     <div class="grid2"><div class="stack"><p>${L(s.does)}</p><p class="small"><b>${B('離開條件：', 'Leaves when: ')}</b>${L(s.exit)}</p></div>
     <div><div class="dl-h">${B('會動到的訊號', 'Signals it drives')}</div><div class="row" style="gap:6px">${(s.sig || []).map(x => `<code>${esc(x)}</code>`).join('')}</div></div></div>`;
 }
 
 // =====================================================================
-// Signal table (gathered from every block file)
+// Signal table (gathered from every baseline block file)
 // =====================================================================
 let sigOwner = 'all';
 function allSignals() {
   const out = [];
-  (cfg.blocks || []).forEach(id => { const b = D.blocks[id]; if (b) (b.signals || []).forEach(s => out.push({ s, id, o: ownerKey(b), owners: b.owner || [] })); });
+  [...(cfg.blocks || []), ...(SEC === 'with' ? OPTIONAL : [])].forEach(id => { const b = D.blocks[id]; if (b) (b.signals || []).forEach(s => out.push({ s, id, o: ownerKey(b), owners: b.owner || [] })); });
   return out;
 }
 function renderSigChips() {
@@ -712,242 +853,239 @@ function renderSigTable() {
   const all = allSignals();
   const rows = all.filter(r => (sigOwner === 'all' || r.owners.includes(sigOwner)) && (!q || [r.s.name, r.s.zh, r.s.en, r.id].join(' ').toLowerCase().includes(q)));
   $('#sigTbl').innerHTML = `<thead><tr><th>${B('訊號', 'Signal')}</th><th>${B('寬度', 'Width')}</th><th>${B('從 → 到', 'From → to')}</th><th>${B('說明', 'Meaning')}</th><th>${B('檔案', 'File')}</th></tr></thead><tbody>` +
-    rows.map(r => `<tr><td class="nw"><span class="dot" data-o="${r.o}"></span> <code>${esc(r.s.name)}</code>${r.s.imp ? ` <span class="tag imp">${B('改善', 'improvement')}</span>` : ''}</td><td class="mono nw">${esc(r.s.w)}</td><td class="nw">${ep(r.s.from)} → ${ep(r.s.to)}</td><td>${L({ zh: r.s.zh, en: r.s.en })}</td><td class="nw"><a href="#blocks" data-goto="${esc(r.id)}" class="mono small">${esc(r.id)}.js</a></td></tr>`).join('') + '</tbody>';
+    rows.map(r => `<tr><td class="signame"><span class="dot" data-o="${r.o}"></span> ${sigName(r.s.name)}</td><td class="mono nw">${esc(r.s.w)}</td><td class="nw">${ep(r.s.from)} → ${ep(r.s.to)}</td><td>${L({ zh: r.s.zh, en: r.s.en })}</td><td class="nw"><a href="#blocks" data-goto="${esc(r.id)}" class="mono small">${esc(r.id)}.js</a></td></tr>`).join('') + '</tbody>';
   $('#sigCount').innerHTML = B(`顯示 ${rows.length} / ${all.length} 條。`, `Showing ${rows.length} of ${all.length}.`);
-  $$('#sigTbl [data-goto]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); selectBlock(a.dataset.goto, false); jump('#blocks'); }));
+  $('#sigN').textContent = String(all.length);
+  $('#sigFrom').innerHTML = SEC === 'with' ? B('從每個區塊檔收集（含 PUF、ASCON）。', 'From every block file (incl. PUF, ASCON).') : B('從每個區塊檔收集（不含安全選項）。', 'From every block file (no security option).');
 }
 $('#sigSearch').addEventListener('input', renderSigTable);
 
 // =====================================================================
-// Timing simulator
+// Timing simulator — controller-level job trace from site/model.js
 // =====================================================================
-const SIM = { mode: 'base', G: 2 };
-function simParams() {
-  return { mode: SIM.mode, G: SIM.G, B: +$('#bw').value, twr: +$('#twr').value, tcim: +$('#tcim').value, ttree: +$('#ttree').value, tdw: +$('#tdw').value,
-    fold: $('#fold').checked, hold: $('#hold').checked, wSigned: true };
-}
-function bindSeg(sel, key, cast) {
-  $$(sel + ' button').forEach(b => b.addEventListener('click', () => {
-    SIM[key] = cast(b.dataset.v);
-    $$(sel + ' button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
-    runSim();
-  }));
-}
-bindSeg('#modeSeg', 'mode', String);
-bindSeg('#gnSeg', 'G', Number);
-['twr', 'tcim', 'ttree', 'tdw', 'bw'].forEach(id => $('#' + id).addEventListener('input', () => { $('#' + id + 'O').textContent = $('#' + id).value; runSim(); }));
-['fold', 'hold'].forEach(id => $('#' + id).addEventListener('change', runSim));
+const SIM = { mode: 'base', win: 'load', start: 0 };
+const PKEYS = ['prep', 'gap', 'access', 'sense', 'release', 'recover', 'post', 'publish'];
+const WN = 120;
+function simParams() { const o = { reuse: SIM.mode === 'reuse' }; PKEYS.forEach(k => { o[k] = +$('#' + k).value; }); return o; }
+$$('#modeSeg button').forEach(b => b.addEventListener('click', () => {
+  SIM.mode = b.dataset.v;
+  $$('#modeSeg button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+  runSim();
+}));
+PKEYS.forEach(id => $('#' + id).addEventListener('input', () => { $('#' + id + 'O').textContent = $('#' + id).value; runSim(); }));
 function setSim(o) {
-  if (o.mode) { SIM.mode = o.mode; $$('#modeSeg button').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.v === o.mode))); }
-  if (o.G) { SIM.G = o.G; $$('#gnSeg button').forEach(x => x.setAttribute('aria-pressed', String(+x.dataset.v === o.G))); }
-  ['twr', 'tcim', 'ttree', 'tdw', 'bw'].forEach(k => { if (o[k] !== undefined) { $('#' + k).value = o[k]; $('#' + k + 'O').textContent = o[k]; } });
-  ['fold', 'hold'].forEach(k => { if (o[k] !== undefined) $('#' + k).checked = o[k]; });
+  if (o.mode || o.reuse !== undefined) {
+    SIM.mode = o.mode || (o.reuse ? 'reuse' : 'base');
+    $$('#modeSeg button').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.v === SIM.mode)));
+  }
+  PKEYS.forEach(k => { if (o[k] !== undefined) { $('#' + k).value = o[k]; $('#' + k + 'O').textContent = o[k]; } });
   runSim();
 }
+$('#simReset').addEventListener('click', () => setSim({ prep: 1, gap: 1, access: 1, sense: 1, release: 1, recover: 1, post: 1, publish: 1 }));
 function initSimDefaults() {
   const set = (id, v) => { const el = $('#' + id); el.value = v; const o = $('#' + id + 'O'); if (o) o.textContent = el.value; };
-  set('twr', param('weight-sram', 'twr', 1));
-  set('tcim', param('damem', 'tcim', 1));
-  set('ttree', param('ccu', 'ttree', 1));
-  set('tdw', param('domem', 'tdw', 1));
-  set('spiR', param('spi', 'spiRatio', 4));
-  set('spiL', param('spi', 'lanes', 1));
-  set('tmvE', param('puf', 'tmvE', 7));
-  set('cpr', param('ascon', 'cpr', 1));
-  $('#paramSrc').innerHTML = B('滑桿預設值來自區塊檔：t_wr ← weight-sram.js、t_cim ← damem.js、t_tree ← ccu.js、t_dw ← domem.js。', 'Slider defaults come from the block files: t_wr ← weight-sram.js, t_cim ← damem.js, t_tree ← ccu.js, t_dw ← domem.js.');
+  ['prep', 'gap', 'access', 'sense', 'release', 'recover'].forEach(k => set(k, param('wl-driver', k, 1)));
+  set('post', param('postproc', 'post', 1));
+  set('publish', param('output-buffer', 'publish', 1));
+  $('#paramSrc').innerHTML = B('滑桿預設值來自區塊檔：PREP…RECOVER ← wl-driver.js、後處理 ← postproc.js、PUBLISH ← output-buffer.js。CAPTURE 固定 1 拍；寫入沒有 SENSE／CAPTURE。', 'Slider defaults come from the block files: PREP…RECOVER ← wl-driver.js, post ← postproc.js, PUBLISH ← output-buffer.js. CAPTURE is always 1 clock; writes have no SENSE/CAPTURE.');
 }
-const MODE_N = { base: ['原版', 'Original'], reuse: ['權重重用', 'Weight reuse'], buf: ['重用＋緩衝', 'Reuse + buffer'] };
+const CAT = [['load', ['DAMEM 載入（16 row）', 'DAMEM load (16 rows)'], 'irene'], ['wread', ['權重讀取', 'weight reads'], 'alex'], ['prod', ['乘積＋MAC', 'products + MAC'], 'ana'],
+  ['wb', ['DOMEM 寫回', 'DOMEM write-back'], 'hans'], ['rd', ['DOMEM 讀回', 'DOMEM readback'], 'hans'], ['post', ['後處理＋發布', 'post + publish'], 'jiawei'], ['ctl', ['init／advance', 'init / advance'], 'mix']];
 function runSim() {
   const p = simParams();
-  const sch = M.schedule(p);
-  const all = ['base', 'reuse', 'buf'].map(m => ({ m, s: M.schedule({ ...p, mode: m }) }));
-  const base = all[0].s, d = sch.total - base.total;
+  const job = M.job(p);
+  const base = M.job({ ...p, reuse: false }), reu = M.job({ ...p, reuse: true });
+  CTX.job = job;
+  const d = job.total - base.total;
   $('#simMetrics').innerHTML = [
-    [fmt(sch.total), B('MAC 總拍數', 'MAC cycles'), p.mode === 'base' ? '' : `<em class="${d < 0 ? 'down' : d > 0 ? 'up' : ''}">${d === 0 ? B('與原版相同', 'same as original') : B(`${d > 0 ? '+' : ''}${d} 拍 vs 原版`, `${d > 0 ? '+' : ''}${d} vs original`)}</em>`],
-    [sch.cnt.reads, B('權重 SRAM 讀取', 'weight SRAM reads'), ''],
-    [sch.cnt.evals, B('DAMEM 評估', 'DAMEM evaluations'), ''],
-    [sch.cnt.trees, B('加法樹運算', 'adder-tree ops'), ''],
-    [sch.cnt.writes, B('DOMEM 寫入', 'DOMEM writes'), ''],
-    [Math.round(100 * sch.busy.TR / sch.total) + '%', B('加法樹忙碌', 'adder tree busy'), '']
+    [fmt(job.total), B('CYCLE_COUNT（START → FINISH）', 'CYCLE_COUNT (START → FINISH)'), SIM.mode === 'base' ? '' : `<em class="${d < 0 ? 'down' : d > 0 ? 'up' : ''}">${B(`${d > 0 ? '+' : ''}${fmt(d)} 拍 vs 基準`, `${d > 0 ? '+' : ''}${fmt(d)} vs baseline`)}</em>`],
+    [fmt(job.cnt.mac), B('bit-plane 更新（mac_fire）', 'bit-plane updates (mac_fire)'), ''],
+    [fmt(job.cnt.commit * 16), 'MAC_COUNT', ''],
+    [fmt(job.cnt.stall), 'STALL_COUNT', `<em>${pct(job.cnt.stall, job.total)}%</em>`],
+    [fmt(job.cnt.wsRead), B('權重 SRAM 讀取', 'weight SRAM reads'), ''],
+    [pct(job.cat.prod, job.total) + '%', B('花在乘積＋MAC', 'spent on products + MAC'), '']
   ].map(([v, l, e]) => `<div><b>${v}</b><span>${l}</span>${e}</div>`).join('');
-  const maxT = Math.max(...all.map(a => a.s.total)), maxR = Math.max(...all.map(a => a.s.cnt.reads));
-  const nm = m => B(MODE_N[m][0], MODE_N[m][1]);
-  $('#cmpCycles').innerHTML = all.map(a => `<div class="cmpbar"><span>${nm(a.m)}</span><div><div class="bar ${a.m === p.mode ? 'cur' : ''}" style="width:${100 * a.s.total / maxT}%"></div></div><span class="v">${a.s.total}</span></div>`).join('');
-  $('#cmpReads').innerHTML = all.map(a => `<div class="cmpbar"><span>${nm(a.m)}</span><div><div class="bar ${a.m === p.mode ? 'cur' : ''}" style="width:${100 * a.s.cnt.reads / maxR}%;${a.m === p.mode ? '' : 'background:var(--alex)'}"></div></div><span class="v">${a.s.cnt.reads}</span></div>`).join('');
-  let zh, en;
-  if (p.G === 1) { zh = '只有一組輸入時沒有東西可以重用，差別只剩結果緩衝。'; en = 'With one input set there is nothing to reuse; only the result buffer makes a difference.'; }
-  else {
-    const [b, r, f] = all.map(a => a.s);
-    zh = `原版 ${b.total} 拍、重用 ${r.total} 拍、重用＋緩衝 ${f.total} 拍；權重讀取 ${b.cnt.reads} → ${r.cnt.reads} 次。`;
-    en = `Original ${b.total} cycles, reuse ${r.total}, reuse + buffer ${f.total}. Weight reads ${b.cnt.reads} → ${r.cnt.reads}.`;
-    if (p.twr === 1) { zh += 't_wr = 1 時加法樹幾乎一直在忙，重用主要省的是讀取能量。把 t_wr 調到 2 看看。'; en += ' At t_wr = 1 the adder tree is almost always busy, so reuse mostly saves read energy. Try t_wr = 2.'; }
-    else { const pct = Math.round(100 * b.busy.WS / b.total); zh += `t_wr = ${p.twr} 時，原版卡在權重 SRAM（忙 ${pct}%），重用後讀取減半。`; en += ` At t_wr = ${p.twr} the original waits on the weight SRAM (busy ${pct}%); reuse halves the reads.`; }
-    if (p.tcim > 1 && p.mode !== 'base' && !p.hold) { zh += '評估超過 1 拍時，打開「第二組用 DOUT 暫存器」看看差別。'; en += ' With evaluate above 1 cycle, try the DOUT register option.'; }
-  }
-  zh += '拍數少不等於比較快，還要乘上時脈週期。'; en += ' Fewer cycles is not always faster; multiply by the clock period.';
+  const maxC = Math.max(...CAT.map(c => job.cat[c[0]]));
+  $('#cmpCycles').innerHTML = CAT.map(([k, n, o]) => `<div class="cmpbar"><span>${B(n[0], n[1])}</span><div><div class="bar" data-o="${o}" style="width:${100 * job.cat[k] / maxC}%"></div></div><span class="v">${fmt(job.cat[k])}</span></div>`).join('');
+  const ops = [[['DAMEM 寫入', 'DAMEM write'], job.cnt.daWrite, job.opLen.W - 1 + 3, 'irene'], [['權重讀取', 'weight read'], job.cnt.wsRead, job.opLen.R, 'alex'], [['DAMEM 運算', 'DAMEM compute'], job.cnt.daCompute, job.opLen.C, 'irene'],
+    [['DOMEM 寫入', 'DOMEM write'], job.cnt.dmWrite, job.opLen.W, 'hans'], [['DOMEM 讀取', 'DOMEM read'], job.cnt.dmRead, job.opLen.R, 'hans']];
+  const maxO = Math.max(...ops.map(o => o[1] * o[2]));
+  $('#cmpReads').innerHTML = ops.map(([n, c, l, o]) => `<div class="cmpbar"><span>${B(n[0], n[1])}</span><div><div class="bar" data-o="${o}" style="width:${100 * c * l / maxO}%"></div></div><span class="v">${c} × ${l}</span></div>`).join('');
+  const nAll = job.cnt.daWrite + job.cnt.wsRead + job.cnt.daCompute + job.cnt.dmWrite + job.cnt.dmRead;
+  const nRd = job.cnt.wsRead + job.cnt.daCompute + job.cnt.dmRead;
+  let zh = `每個讀取／運算是 ${job.opLen.R} 拍、寫入 ${job.opLen.W} 拍（REQ＋ISSUE＋phase＋兩拍回應）。512 次 DAMEM 運算佔了 ${pct(job.cat.prod, job.total)}%：job 的長度幾乎由記憶體 phase 決定，CCU 本身不是瓶頸。ACCESS 每多 1 拍，job 多 ${fmt(nAll)} 拍；SENSE 每多 1 拍多 ${fmt(nRd)} 拍。`;
+  let en = `Each read/compute takes ${job.opLen.R} clocks and each write ${job.opLen.W} (REQ + ISSUE + phases + two response clocks). The 512 DAMEM computes take ${pct(job.cat.prod, job.total)}%: the job length is set almost entirely by memory phases; the CCU is not the bottleneck. One more ACCESS clock adds ${fmt(nAll)} clocks per job; one more SENSE clock adds ${fmt(nRd)}.`;
+  if (SIM.mode === 'reuse') { zh += `延伸排程（不在 MVP）：權重讀取 ${base.cnt.wsRead} → ${reu.cnt.wsRead} 次，job ${fmt(base.total)} → ${fmt(reu.total)} 拍，但要多一個 ACC32。`; en += ` Extension schedule (not in the MVP): weight reads ${base.cnt.wsRead} → ${reu.cnt.wsRead}, job ${fmt(base.total)} → ${fmt(reu.total)} clocks, at the cost of a second ACC32.`; }
+  zh += '拍數少不等於比較快：還要乘上 Tclk，而 Tclk 受記憶體最小／最大視窗限制。'; en += ' Fewer clocks is not faster by itself: multiply by Tclk, which the memories’ min/max windows also limit.';
   $('#simInsight').innerHTML = B(zh, en);
-  renderTimeline(sch);
-  renderCycTable(sch);
-  CTX.mac = sch.total; CTX.G = p.G;
-  CTX.mac1 = M.schedule({ ...p, G: 1 }).total;
-  CTX.mac2 = M.schedule({ ...p, G: 2 }).total;
+  const sl = $('#winStart');
+  sl.max = Math.max(0, job.total - WN);
+  setWindow(SIM.win, true);
   runPhases();
   selectState(selSt);
 }
-function renderTimeline(sch) {
-  const T = sch.total, cw = 18, top = 24, gh = 32, wh = 22, sepH = 24;
-  const G_ROWS = [['J', { zh: '輸出通道', en: 'output' }, 'j'], ['WS', { zh: '權重 SRAM', en: 'weight SRAM' }, { zh: '讀 row', en: 'read row' }, 'alex'], ['DA', 'DAMEM', { zh: '評估＋MUX', en: 'eval + MUX' }, 'irene'],
-    ['TR', { zh: '加法樹', en: 'adder tree' }, 'CCU', 'ana'], ['AC', { zh: '累加器', en: 'accumulator' }, 'CCU', 'ana'], ['DM', 'DOMEM', { zh: '寫回', en: 'write back' }, 'hans']];
-  if (sch.useBuf) G_ROWS.push(['RB', { zh: '結果緩衝', en: 'result buffer' }, { zh: '筆數', en: 'entries' }, 'hans']);
-  const sig = M.signals(sch);
-  const W_ROWS = [['clk', 'clk', 'clk'], ['ws_rd_en', 'ws_rd_en', 'b'], ['ws_addr', 'ws_addr', 'bus'], ['wdrv_load', 'wdrv_load', 'b'], ['da_en', 'da_en', 'b'], ['grp_sel', 'grp_sel', 'bus'],
-    ['ccu_en', 'ccu_en', 'b'], ['acc_we', 'acc_we', 'b'], ['acc_sel', 'acc_sel', 'bus'], ['ccu_first', 'ccu_first', 'b'], ['ccu_sub', 'ccu_sub', 'b'], ['ccu_fin', 'ccu_fin', 'b'], ['dm_we', 'dm_we', 'b'], ['dm_addr', 'dm_waddr', 'bus']];
-  if (sch.reuse && sch.p.hold) W_ROWS.splice(6, 0, ['hold_sel', 'hold_sel', 'b']);
-  if (sch.useBuf) W_ROWS.push(['rb_cnt', 'rb_count', 'bus']);
-  const H = top + G_ROWS.length * gh + sepH + W_ROWS.length * wh + 6, W = T * cw + 8;
+function setWindow(w, keep) {
+  const job = CTX.job; if (!job) return;
+  const m = job.marks;
+  if (w) {
+    SIM.win = w;
+    $$('#winSeg button').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.w === w)));
+    const at = { load: 0, wread: m.dot, wb: m.wb - 26, post: m.post, end: job.total - 40 }[w] || 0;
+    SIM.start = Math.max(0, Math.min(job.total - WN, at));
+  } else if (!keep) SIM.start = +$('#winStart').value;
+  SIM.start = Math.max(0, Math.min(Math.max(0, job.total - WN), SIM.start));
+  $('#winStart').value = SIM.start;
+  $('#winO').textContent = fmt(SIM.start);
+  renderTimeline(job, SIM.start);
+  renderCycTable(job, SIM.start);
+}
+$$('#winSeg button').forEach(b => b.addEventListener('click', () => setWindow(b.dataset.w)));
+$('#winStart').addEventListener('input', () => { $$('#winSeg button').forEach(x => x.setAttribute('aria-pressed', 'false')); SIM.win = null; SIM.start = +$('#winStart').value; setWindow(null, true); });
+const CAT_O = Object.fromEntries(CAT.map(c => [c[0], c[2]]));
+const TGT_O = { WS: 'alex', DA: 'irene', DM: 'hans' };
+const idxText = r => (r.k !== null && r.k !== undefined ? `k${r.k}` : r.slot !== null && r.slot !== undefined ? `s${r.slot}${r.q !== null && r.q !== undefined ? ` q${r.q}` : ''}${r.p !== null && r.p !== undefined ? ` p${r.p}` : ''}` : '');
+function renderTimeline(job, start) {
+  const end = Math.min(job.total, start + WN), T = end - start, cw = 18, top = 22, gh = 30, wh = 21, sepH = 22;
+  const cyc = job.cyc.slice(start, end);
+  const LANES = [['st', { zh: '控制器狀態', en: 'controller' }, 'state'], ['ci', 'CI', 'state'], ['ph', { zh: 'B08 phase', en: 'B08 phase' }, { zh: '目標：WS／DA／DM', en: 'target: WS/DA/DM' }], ['ix', { zh: '索引', en: 'indices' }, 'k / s q p']];
+  const WROWS = [['clk', 'clk', 'clk'], ['ci_req_valid', 'ci_req_valid', 'b'], ['ci_req_fire', 'ci_req_fire (A)', 'b'], ['m_req_fire', 'm_req_fire (B)', 'b'], ['m_rsp_fire', 'm_rsp_fire (C)', 'b'],
+    ['ci_rsp_valid', 'ci_rsp_valid', 'b'], ['ci_rsp_fire', 'ci_rsp_fire (D)', 'b'], ['mac_fire', 'mac_fire', 'b'], ['acc_clear', 'acc_clear', 'b'], ['half_sel', 'half_sel', 'bus'], ['dot_commit', 'dot_commit', 'b'], ['wait_tick', 'wait_tick', 'b'],
+    ['PRE', 'CTRL_Q.PRE', 'q'], ['WDRV', 'CTRL_Q.WDRV', 'q'], ['WWL', 'CTRL_Q.WWL', 'q'], ['RWL', 'CTRL_Q.RWL', 'q'], ['SAE', 'CTRL_Q.SAE', 'q'], ['EVAL', 'CTRL_Q.EVAL', 'q'], ['CAP', 'CTRL_Q.CAP', 'q'], ['addr', 'target:addr', 'bus']];
+  const H = top + LANES.length * gh + sepH + WROWS.length * wh + 6, W = T * cw + 8, LW = 132;
   const lab = $('#tLab'), svg = $('#tSvg');
   lab.innerHTML = ''; svg.innerHTML = '';
-  lab.setAttribute('width', 118); lab.setAttribute('height', H); lab.setAttribute('viewBox', `0 0 118 ${H}`);
+  lab.setAttribute('width', LW); lab.setAttribute('height', H); lab.setAttribute('viewBox', `0 0 ${LW} ${H}`);
   svg.setAttribute('width', W); svg.setAttribute('height', H); svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
-  svgT(lab, { x: 10, y: 16, class: 'g-lab2' }, { zh: '拍 →', en: 'cycle →' });
-  G_ROWS.forEach((r, i) => {
+  svgT(lab, { x: 10, y: 15, class: 'g-lab2' }, { zh: '拍 →', en: 'clock →' });
+  LANES.forEach((r, i) => {
     const y = top + i * gh;
     svg.appendChild(S('rect', { x: 0, y, width: W, height: gh, class: 'g-row' + (i % 2 ? ' alt' : '') }));
-    lab.appendChild(S('rect', { x: 0, y, width: 118, height: gh, class: 'g-row' + (i % 2 ? ' alt' : '') }));
-    if (r[3]) lab.appendChild(S('circle', { cx: 12, cy: y + gh / 2, r: 4, fill: `var(--${r[3]})` }));
-    svgT(lab, { x: 22, y: y + 14, class: 'g-lab' }, r[1]);
-    svgT(lab, { x: 22, y: y + 27, class: 'g-lab2', 'font-size': 10 }, r[2]);
+    lab.appendChild(S('rect', { x: 0, y, width: LW, height: gh, class: 'g-row' + (i % 2 ? ' alt' : '') }));
+    svgT(lab, { x: 10, y: y + 13, class: 'g-lab' }, r[1]);
+    svgT(lab, { x: 10, y: y + 25, class: 'g-lab2', 'font-size': 9.5 }, r[2]);
   });
-  const wy0 = top + G_ROWS.length * gh + sepH;
+  const wy0 = top + LANES.length * gh + sepH;
   svgT(lab, { x: 10, y: wy0 - 7, class: 'g-lab2' }, { zh: '控制訊號', en: 'control signals' });
   svg.appendChild(S('line', { x1: 0, y1: wy0 - 2, x2: W, y2: wy0 - 2, class: 'g-grid' }));
-  W_ROWS.forEach((r, i) => {
+  WROWS.forEach((r, i) => {
     const y = wy0 + i * wh;
-    if (i % 2) { svg.appendChild(S('rect', { x: 0, y, width: W, height: wh, class: 'g-row alt' })); lab.appendChild(S('rect', { x: 0, y, width: 118, height: wh, class: 'g-row alt' })); }
-    lab.appendChild(S('text', { x: 10, y: y + 15, class: 'g-lab2', fill: 'var(--ink)' }, r[1]));
+    if (i % 2) { svg.appendChild(S('rect', { x: 0, y, width: W, height: wh, class: 'g-row alt' })); lab.appendChild(S('rect', { x: 0, y, width: LW, height: wh, class: 'g-row alt' })); }
+    lab.appendChild(S('text', { x: 10, y: y + 14, class: 'g-lab2', fill: 'var(--ink)' }, r[1]));
   });
   for (let c = 0; c <= T; c++) {
-    const x = c * cw;
-    if (c % 4 === 0) svg.appendChild(S('line', { x1: x, y1: top - 4, x2: x, y2: H, class: 'g-grid' }));
-    if (c % 8 === 0 && c < T) svg.appendChild(S('text', { x: x + 2, y: 14, class: 'g-tick' }, c));
+    const x = c * cw, abs = start + c;
+    if (abs % 4 === 0) svg.appendChild(S('line', { x1: x, y1: top - 4, x2: x, y2: H, class: 'g-grid' }));
+    if (abs % 8 === 0 && c < T) svg.appendChild(S('text', { x: x + 2, y: 13, class: 'g-tick' }, abs));
   }
-  const rowY = k => top + G_ROWS.findIndex(r => r[0] === k) * gh;
-  const ownOf = { WS: 'alex', DA: 'irene', TR: 'ana', AC: 'ana', DM: 'hans', RB: 'hans' };
-  function box(k, s, e, label, title, g1, oddj) {
-    const y = rowY(k);
-    const r = S('rect', { x: s * cw + 1, y: y + 5, width: Math.max(2, (e - s) * cw - 2), height: gh - 10, rx: 3, class: 'op' + (g1 ? ' g1' : ''), 'data-o': ownOf[k] });
-    if (oddj && !g1) r.setAttribute('style', 'fill:var(--surface)');
-    r.appendChild(S('title', null, title));
-    svg.appendChild(r);
-    if (label) svg.appendChild(S('text', { x: (s + e) / 2 * cw, y: y + gh / 2 + 3.5, 'text-anchor': 'middle', class: 'op-t' }, label));
-  }
-  const c_ = tl('拍', 'cycle');
-  for (const o of sch.ops) {
-    if (o.k === 'R') box('WS', o.s, o.e, String(o.b), tl(`讀權重 row ${o.addr}（j = ${o.j}, b = ${o.b}）· ${c_} ${o.s}–${o.e - 1}`, `read weight row ${o.addr} (j = ${o.j}, b = ${o.b}) · ${c_} ${o.s}–${o.e - 1}`), false, o.j % 2);
-    else if (o.k === 'CT') {
-      if (o.daE > o.daS) box('DA', o.daS, o.daE, 'g' + o.g, tl(`DAMEM 評估，MUX 選 group ${o.g}（j = ${o.j}, b = ${o.b}）`, `DAMEM evaluates, MUX picks group ${o.g} (j = ${o.j}, b = ${o.b})`), o.g === 1);
-      box('TR', o.trS, o.trS + 1, String(o.b), tl(`加法樹：S（j = ${o.j}, g = ${o.g}, b = ${o.b}）${o.hold ? '，來自 DOUT 暫存器' : ''}`, `adder tree: S (j = ${o.j}, g = ${o.g}, b = ${o.b})${o.hold ? ', from the DOUT register' : ''}`), o.g === 1);
-      box('AC', o.acS, o.acS + 1, o.first ? '=' : (o.sub ? '−' : '+'), `acc${o.a} ${o.first ? '= ' + (o.sub ? '−S' : '+S') : '= 2A ' + (o.sub ? '− S' : '+ S')}${o.fin ? ' + C' : ''} (j = ${o.j}, g = ${o.g}, b = ${o.b})`, o.g === 1);
-    } else if (o.k === 'F') box('AC', o.s, o.e, 'C', tl(`最後：acc${o.a} + C → Y[${o.g}][${o.j}]`, `final: acc${o.a} + C → Y[${o.g}][${o.j}]`), o.g === 1);
-    else if (o.k === 'W') box('DM', o.s, o.e, o.half === 'lo' ? 'L' : 'H', tl(`寫 DOMEM row ${o.addr}：Y[${o.g}][${o.j}] ${o.half === 'lo' ? '低' : '高'} 16 bit`, `write DOMEM row ${o.addr}: ${o.half === 'lo' ? 'low' : 'high'} 16 bits of Y[${o.g}][${o.j}]`), o.g === 1);
-  }
-  const trj = Array(T).fill(null);
-  sch.ops.forEach(o => { if (o.k === 'CT') trj[o.trS] = o.j; });
-  let c0 = 0;
-  for (let c = 1; c <= T; c++) {
-    if (c === T || trj[c] !== trj[c0]) {
-      if (trj[c0] !== null) {
-        const y = rowY('J');
-        svg.appendChild(S('rect', { x: c0 * cw + 1, y: y + 6, width: (c - c0) * cw - 2, height: gh - 12, rx: 3, class: 'jband' }));
-        svg.appendChild(S('text', { x: (c0 + c) / 2 * cw, y: y + gh / 2 + 4, 'text-anchor': 'middle', class: 'op-t' }, 'j = ' + trj[c0]));
+  // lanes: merged segments
+  const lane = (li, keyFn, labelFn, oFn, titleFn) => {
+    const y = top + li * gh;
+    let s0 = 0;
+    for (let c = 1; c <= T; c++) {
+      if (c === T || keyFn(cyc[c]) !== keyFn(cyc[s0])) {
+        const r = cyc[s0], k = keyFn(r);
+        if (k !== null) {
+          const rect = S('rect', { x: s0 * cw + 1, y: y + 4, width: Math.max(2, (c - s0) * cw - 2), height: gh - 8, rx: 3, class: 'op', 'data-o': oFn(r) });
+          rect.appendChild(S('title', null, titleFn(r, start + s0, start + c - 1)));
+          svg.appendChild(rect);
+          const lbl = labelFn(r), room = (c - s0) * cw;
+          if (lbl && room >= lbl.length * 5.6 + 4) svg.appendChild(S('text', { x: (s0 + c) / 2 * cw, y: y + gh / 2 + 3.5, 'text-anchor': 'middle', class: 'op-t' }, lbl));
+        }
+        s0 = c;
       }
-      c0 = c;
     }
-  }
-  if (sch.useBuf) {
-    const y = rowY('RB');
-    for (let c = 0; c < T; c++) { const n = sch.rb[c]; if (n > 0) svg.appendChild(S('rect', { x: c * cw + 2, y: y + gh - 5 - n * 9, width: cw - 4, height: n * 9, rx: 2, class: 'op', 'data-o': 'hans' })); }
-  }
-  W_ROWS.forEach((r, i) => {
+  };
+  const clkTxt = (a, b) => (a === b ? tl(`拍 ${a}`, `clock ${a}`) : tl(`拍 ${a}–${b}`, `clocks ${a}–${b}`));
+  lane(0, r => r.st, r => r.st, r => CAT_O[r.cat] || 'mix', (r, a, b) => `${r.st} · ${clkTxt(a, b)}`);
+  lane(1, r => r.ci, r => r.ci, () => 'mix', (r, a, b) => `CI ${r.ci} · ${clkTxt(a, b)}`);
+  lane(2, r => (r.ph === 'IDLE' ? null : r.ph + '|' + r.tgt + '|' + r.addr), r => r.ph, r => TGT_O[r.tgt] || 'mix', (r, a, b) => `${r.tgt} ${r.op === 'W' ? 'WRITE' : r.op === 'R' ? 'READ' : 'COMPUTE'} @${r.addr} · ${r.ph} · ${clkTxt(a, b)}`);
+  lane(3, r => idxText(r) || null, r => idxText(r), () => 'mix', (r, a, b) => `${idxText(r)} · ${clkTxt(a, b)}`);
+  // waves
+  const val = (r, key, kind) => {
+    if (kind === 'q') return r.ctrl && r.ctrl.includes(key) ? 1 : 0;
+    if (key === 'addr') return r.tgt && r.ci !== 'IDLE' ? `${r.tgt}:${r.addr}` : (r.ci_req_valid ? `${r.tgt}:${r.addr}` : null);
+    if (key === 'half_sel') return r.half_sel === undefined ? null : r.half_sel;
+    if (key === 'wait_tick') return r.wait ? 1 : 0;
+    return r[key] ? 1 : 0;
+  };
+  WROWS.forEach((wr, i) => {
     const y = wy0 + i * wh, hi = y + 5, lo = y + wh - 5;
-    if (r[2] === 'clk') {
+    if (wr[2] === 'clk') {
       let d = `M0 ${lo}`;
       for (let c = 0; c < T; c++) { const x = c * cw; d += ` L${x} ${hi} L${x + cw / 2} ${hi} L${x + cw / 2} ${lo} L${x + cw} ${lo}`; }
       svg.appendChild(S('path', { d, class: 'wv-clk' }));
-    } else if (r[2] === 'b') {
-      const a = sig[r[0]];
+    } else if (wr[2] === 'b' || wr[2] === 'q') {
       let d = '', prev = null;
-      for (let c = 0; c < T; c++) { const v = a[c] ? 1 : 0; const yy = v ? hi : lo; if (prev === null) d = `M0 ${yy}`; else if (v !== prev) d += ` L${c * cw} ${prev ? hi : lo} L${c * cw} ${yy}`; prev = v; }
+      for (let c = 0; c < T; c++) { const v = val(cyc[c], wr[0], wr[2]); const yy = v ? hi : lo; if (prev === null) d = `M0 ${yy}`; else if (v !== prev) d += ` L${c * cw} ${prev ? hi : lo} L${c * cw} ${yy}`; prev = v; }
       d += ` L${T * cw} ${prev ? hi : lo}`;
-      svg.appendChild(S('path', { d, class: 'wv' }));
+      svg.appendChild(S('path', { d, class: 'wv' + (wr[2] === 'q' ? ' q' : '') }));
     } else {
-      const a = sig[r[0]];
-      let s = 0;
+      let s0 = 0;
       for (let c = 1; c <= T; c++) {
-        if (c === T || a[c] !== a[s]) {
-          const x0 = s * cw, x1 = c * cw, v = a[s];
+        if (c === T || val(cyc[c], wr[0], wr[2]) !== val(cyc[s0], wr[0], wr[2])) {
+          const x0 = s0 * cw, x1 = c * cw, v = val(cyc[s0], wr[0], wr[2]);
           if (v === null || v === undefined) svg.appendChild(S('rect', { x: x0, y: hi + 3, width: x1 - x0, height: lo - hi - 6, class: 'wv-x' }));
           else {
             const mid = (hi + lo) / 2, kk = Math.min(3, (x1 - x0) / 3);
             svg.appendChild(S('polygon', { points: `${x0},${mid} ${x0 + kk},${hi} ${x1 - kk},${hi} ${x1},${mid} ${x1 - kk},${lo} ${x0 + kk},${lo}`, class: 'wv-bus' }));
-            if (x1 - x0 >= 14) svg.appendChild(S('text', { x: (x0 + x1) / 2, y: mid + 3.5, 'text-anchor': 'middle', class: 'wv-t' }, String(v)));
+            if (x1 - x0 >= String(v).length * 6 + 4) svg.appendChild(S('text', { x: (x0 + x1) / 2, y: mid + 3.5, 'text-anchor': 'middle', class: 'wv-t' }, String(v)));
           }
-          s = c;
+          s0 = c;
         }
       }
     }
   });
 }
-function renderCycTable(sch) {
-  const T = sch.total, o = sch.occ;
-  const cell = (k, c) => {
-    const op = o[k][c];
-    if (!op) return '';
-    if (k === 'WS') return `row ${op.addr} (j${op.j} b${op.b})`;
-    if (k === 'DA') return `${B('評估', 'eval')} · MUX→g${op.g}`;
-    if (k === 'TR') return `S (j${op.j} g${op.g} b${op.b})`;
-    if (k === 'AC') return op.k === 'F' ? `acc${op.a} + C → Y[${op.g}][${op.j}]` : `acc${op.a} ${op.first ? '=' : '= 2A'} ${op.sub ? '−' : '+'} S${op.fin ? ' + C' : ''}`;
-    if (k === 'DM') return `row ${op.addr} ← Y[${op.g}][${op.j}] ${op.half === 'lo' ? B('低', 'lo') : B('高', 'hi')}`;
-    return '';
-  };
-  let h = `<thead><tr><th>${B('拍', 'cycle')}</th><th>${B('權重 SRAM', 'weight SRAM')}</th><th>DAMEM</th><th>${B('加法樹', 'adder tree')}</th><th>${B('累加器', 'accumulator')}</th><th>DOMEM</th>${sch.useBuf ? `<th>${B('緩衝', 'buffer')}</th>` : ''}</tr></thead><tbody>`;
-  for (let c = 0; c < T; c++) h += `<tr><td>${c}</td><td>${cell('WS', c)}</td><td>${cell('DA', c)}</td><td>${cell('TR', c)}</td><td>${cell('AC', c)}</td><td>${cell('DM', c)}</td>${sch.useBuf ? `<td>${sch.rb[c] || ''}</td>` : ''}</tr>`;
+function renderCycTable(job, start) {
+  const end = Math.min(job.total, start + WN);
+  const EV = ['ci_req_fire', 'row_accept', 'm_req_fire', 'm_rsp_fire', 'ci_rsp_fire', 'mac_fire', 'acc_clear', 'dot_commit', 'post_req_fire', 'post_rsp_fire', 'publish_fire', 'job_done'];
+  let h = `<thead><tr><th>${B('拍', 'clock')}</th><th>${B('控制器', 'controller')}</th><th>CI</th><th>B08</th><th>${B('目標', 'target')}</th><th>${B('索引', 'indices')}</th><th>CTRL_Q</th><th>${B('事件', 'events')}</th></tr></thead><tbody>`;
+  for (let c = start; c < end; c++) {
+    const r = job.cyc[c];
+    h += `<tr><td>${c}</td><td>${r.st}${r.fmt ? ` · ${r.fmt}` : ''}</td><td>${r.ci}</td><td>${r.ph === 'IDLE' ? '' : r.ph}</td><td>${r.tgt ? `${r.tgt} ${r.op}@${r.addr}` : ''}</td><td>${idxText(r)}</td><td>${(r.ctrl || []).join(' ')}</td><td>${EV.filter(e => r[e]).join(' ')}${r.wait ? ' · wait_tick' : ''}</td></tr>`;
+  }
   $('#cycTbl').innerHTML = h + '</tbody>';
 }
 
 // =====================================================================
-// Chip phases
+// Whole chip: host serial transactions around one job
 // =====================================================================
-const PH = [['puf', ['PUF 金鑰', 'PUF key'], '--p-puf'], ['wload', ['權重載入＋檢查', 'weight load + check'], '--p-load'], ['xin', ['輸入傳輸', 'input transfer'], '--p-xin'],
-  ['mac', ['MAC＋寫回', 'MAC + write-back'], '--p-mac'], ['post', ['後處理', 'post-processing'], '--p-post'], ['out', ['輸出傳輸', 'output transfer'], '--p-out']];
+const PH = [['wload', ['權重載入（LOAD_W × 32）', 'weight load (LOAD_W × 32)'], '--p-load'], ['cfg', ['bias／shift 設定', 'bias / shift setup'], '--p-puf'], ['xload', ['輸入載入（LOAD_X × 32）', 'input load (LOAD_X × 32)'], '--p-xin'],
+  ['startRun', ['START＋job（含輪詢）', 'START + job (with polling)'], '--p-mac'], ['out', ['讀出（READ_OUT × 8）', 'readout (READ_OUT × 8)'], '--p-out']];
 function runPhases() {
-  const q = { spiRatio: +$('#spiR').value, lanes: +$('#spiL').value, tmvE: +$('#tmvE').value, eccKdf: Math.max(0, +$('#eccK').value || 0), helperBits: Math.max(0, +$('#hlpB').value || 0), cpr: +$('#cpr').value, outInt8: $('#outF').value === '1' };
-  const G = CTX.G || 2;
-  const ph = M.phases(q, CTX.mac, CTX.mac1);
-  CTX.ph = ph;
-  const v = { puf: ph.puf, wload: ph.wload, xin: ph.xin(G), mac: ph.mac, post: ph.post(G), out: ph.out(G) };
-  const bars = [[['首次推論（開機後第一次）', 'First inference after power-up'], ['puf', 'wload', 'xin', 'mac', 'post', 'out']],
-    [['每次都重載權重', 'Weights reloaded every time'], ['wload', 'xin', 'mac', 'post', 'out']],
-    [['權重已在晶片裡', 'Weights already on chip'], ['xin', 'mac', 'post', 'out']]];
-  const maxT = bars[0][1].reduce((a, k) => a + v[k], 0);
+  const job = CTX.job; if (!job) return;
+  const h = M.host({ idle: +$('#frGap').value, cfgWrites: +$('#cfgW').value }, job.total);
+  CTX.host = h;
+  const bars = [[['第一個 job（含載入權重）', 'First job (with weight load)'], ['wload', 'cfg', 'xload', 'startRun', 'out']],
+    [['權重已在晶片（只換輸入）', 'Weights already on chip (new inputs only)'], ['xload', 'startRun', 'out']]];
+  const tot = ks => ks.reduce((a, k) => a + h[k], 0);
+  const maxT = tot(bars[0][1]);
   const P = k => PH.find(p => p[0] === k);
   $('#phKey').innerHTML = PH.map(([, n, c]) => `<span><i class="sw" style="background:var(${c})"></i>${B(n[0], n[1])}</span>`).join('');
   $('#phBars').innerHTML = bars.map(([n, ks]) => {
-    const tot = ks.reduce((a, k) => a + v[k], 0);
-    return `<div class="pbar"><div class="hdr"><span>${B(n[0], n[1])}</span><span><b>${fmt(tot)}</b> ${B('拍', 'cycles')} · MAC ${(100 * v.mac / tot).toFixed(1)}%</span></div>
-      <div class="track" style="width:${100 * tot / maxT}%">${ks.map(k => `<span style="width:${100 * v[k] / tot}%;background:var(${P(k)[2]})" title="${esc(tl(P(k)[1][0], P(k)[1][1]))}: ${fmt(v[k])}"></span>`).join('')}</div>
-      <div class="small muted mono">${ks.map(k => `${B(P(k)[1][0], P(k)[1][1])} ${fmt(v[k])}`).join(' · ')}</div></div>`;
+    const t = tot(ks);
+    return `<div class="pbar"><div class="hdr"><span>${B(n[0], n[1])}</span><span><b>${fmt(t)}</b> ${B('拍', 'clocks')} · ${B('核心 job', 'core job')} ${(100 * job.total / t).toFixed(1)}%</span></div>
+      <div class="track" style="width:${100 * t / maxT}%">${ks.map(k => `<span style="width:${100 * h[k] / t}%;background:var(${P(k)[2]})" title="${esc(tl(P(k)[1][0], P(k)[1][1]))}: ${fmt(h[k])}"></span>`).join('')}</div>
+      <div class="small muted mono">${ks.map(k => `${B(P(k)[1][0], P(k)[1][1])} ${fmt(h[k])}`).join(' · ')}</div></div>`;
   }).join('');
-  renderAmort(v);
-  renderBatch(ph);
+  renderAmort(h, job);
+  $('#batchTbl').innerHTML = `<thead><tr><th>${B('命令', 'Command')}</th><th class="num">${B('次數', 'Count')}</th><th class="num">${B('拍數', 'Clocks')}</th><th>${B('什麼時候', 'When')}</th></tr></thead><tbody>
+    <tr><td>LOAD_W</td><td class="num">32</td><td class="num">${fmt(h.wload)}</td><td>${B('每批權重', 'per weight batch')}</td></tr>
+    <tr><td>WR_CSR (BIAS/SHIFT)</td><td class="num">${+$('#cfgW').value}</td><td class="num">${fmt(h.cfg)}</td><td>${B('每批權重（設定會保留）', 'per weight batch (settings persist)')}</td></tr>
+    <tr><td>LOAD_X</td><td class="num">32</td><td class="num">${fmt(h.xload)}</td><td>${B('每個 job', 'per job')}</td></tr>
+    <tr><td>WR_CSR (START)</td><td class="num">1</td><td class="num">${fmt(h.frame)}</td><td>${B('每個 job', 'per job')}</td></tr>
+    <tr><td>RD_CSR (STATUS)</td><td class="num">${h.polls}</td><td class="num">${fmt(h.polls * h.frame)}</td><td>${B('job 進行中輪詢', 'polling during the job')}</td></tr>
+    <tr><td>READ_OUT</td><td class="num">8</td><td class="num">${fmt(h.out)}</td><td>${B('每個 job', 'per job')}</td></tr></tbody>`;
+  const first = tot(bars[0][1]), io = h.wload + h.cfg + h.xload + h.frame + h.out;
+  $('#improveNote').innerHTML = B(`以目前設定（每筆交易 ${h.frame} 拍）：第一個 job 約 ${fmt(first)} 拍，其中序列埠傳輸（不含輪詢）約 ${pct(io, first)}%、核心 job ${pct(job.total, first)}%。要讓整體變快先看傳輸；要讓核心變快先看記憶體 phase 數。`, `With the current settings (${h.frame} clocks per frame): the first job takes about ${fmt(first)} clocks; serial transfers (without polling) are about ${pct(io, first)}% and the core job ${pct(job.total, first)}%. For overall speed look at transfers first; for the core, look at memory phase counts.`);
 }
-function renderAmort(v) {
+function renderAmort(h, job) {
   const svg = $('#amortSvg');
   svg.innerHTML = '';
-  const steady = v.xin + v.mac + v.post + v.out;
+  const steady = h.xload + h.startRun + h.out, setup = h.wload + h.cfg;
   const Ns = [1, 2, 4, 8, 16, 32, 64, 128, 256];
-  const res = Ns.map(n => (v.puf + v.wload) / n + steady);
-  const rel = Ns.map(n => v.puf / n + v.wload + steady);
+  const res = Ns.map(n => setup / n + steady);
+  const rel = Ns.map(() => setup + steady);
   const maxY = Math.max(res[0], rel[0]) * 1.08;
   const Lx = 58, Rx = 440, Tp = 18, Bt = 220;
   const xs = i => Lx + (Rx - Lx) * i / (Ns.length - 1), ys = y => Bt - (Bt - Tp) * y / maxY;
@@ -958,34 +1096,59 @@ function renderAmort(v) {
     svg.appendChild(S('text', { x: Lx - 6, y: ys(y) + 3.5, 'text-anchor': 'end', class: 'chart-t' }, fmt(y)));
   }
   Ns.forEach((n, i) => svg.appendChild(S('text', { x: xs(i), y: Bt + 16, 'text-anchor': 'middle', class: 'chart-t' }, n)));
-  svgT(svg, { x: (Lx + Rx) / 2, y: Bt + 34, 'text-anchor': 'middle', class: 'chart-t' }, { zh: '同一批權重用了幾次（N）', en: 'Times one weight batch is used (N)' });
+  svgT(svg, { x: (Lx + Rx) / 2, y: Bt + 34, 'text-anchor': 'middle', class: 'chart-t' }, { zh: '同一批權重跑了幾個 job（N）', en: 'Jobs run with one weight batch (N)' });
   svg.appendChild(S('line', { x1: Lx, y1: Bt, x2: Rx, y2: Bt, class: 'chart-ax' }));
   const line = (arr, color, dash) => svg.appendChild(S('polyline', { points: arr.map((y, i) => `${xs(i)},${ys(y)}`).join(' '), class: 'chart-ln', stroke: color, 'stroke-dasharray': dash || null }));
   line(rel, 'var(--p-load)');
   line(res, 'var(--accent)');
-  line(Ns.map(() => v.mac), 'var(--ana)', '5 4');
+  line(Ns.map(() => job.total), 'var(--ana)', '5 4');
   svg.appendChild(S('circle', { cx: xs(Ns.length - 1), cy: ys(res[Ns.length - 1]), r: 3.5, fill: 'var(--accent)' }));
-  svgT(svg, { x: xs(2), y: ys(rel[2]) - 8, class: 'chart-t', fill: 'var(--p-load)' }, { zh: '每次重載權重', en: 'reload every time' });
+  svgT(svg, { x: xs(1), y: ys(rel[1]) - 8, class: 'chart-t', fill: 'var(--p-load)' }, { zh: '每次重載權重', en: 'reload every time' });
   svgT(svg, { x: xs(4), y: ys(res[4]) - 8, class: 'chart-t', fill: 'var(--accent)' }, { zh: '權重留在晶片裡', en: 'weights stay on chip' });
-  svgT(svg, { x: xs(5), y: ys(v.mac) - 6, class: 'chart-t', fill: 'var(--ana)' }, { zh: '只算 MAC', en: 'MAC only' });
-  const a = fmt((v.puf + v.wload) / 256), io = fmt(v.xin + v.out), mc = fmt(v.mac);
-  $('#amortText').innerHTML = B(`用 256 次後，PUF 和權重載入平均每次只剩 ${a} 拍；但輸入、輸出的 SPI 每次還要 ${io} 拍，MAC 只有 ${mc} 拍。`, `After 256 uses, PUF and weight loading average only ${a} cycles each time. Input and output over SPI still take ${io} cycles every time, while MAC takes ${mc}.`);
+  svgT(svg, { x: xs(5), y: ys(job.total) + 14, class: 'chart-t', fill: 'var(--ana)' }, { zh: '只算核心 job', en: 'core job only' });
+  $('#amortText').innerHTML = B(`權重留在晶片時，載入權重和 bias／shift 平均下來越來越小；但每個 job 還要 ${fmt(h.xload + h.out)} 拍的輸入和讀出傳輸，加上 ${fmt(h.startRun)} 拍的 START＋運算＋輪詢。`, `With weights kept on chip the weight and bias/shift load amortizes away, but every job still needs ${fmt(h.xload + h.out)} clocks of input and readout transfers plus ${fmt(h.startRun)} clocks of START + compute + polling.`);
 }
-function renderBatch(ph) {
-  const tarr = +$('#tarr').value;
-  $('#tarrO').innerHTML = `${fmt(tarr)} ${B('拍', 'cycles')}`;
-  const X1 = ph.xin(1);
-  const L1 = X1 + CTX.mac1 + ph.post(1) + ph.out(1);
-  const first = Math.max(tarr, X1) + X1 + CTX.mac2 + ph.post(2) + ph.out(2);
-  const second = first - tarr;
-  const per = (2 * X1 + CTX.mac2 + ph.post(2) + ph.out(2)) / 2;
-  $('#batchTbl').innerHTML = `<thead><tr><th></th><th class="num">${B('第一筆延遲', '1st latency')}</th><th class="num">${B('第二筆延遲', '2nd latency')}</th><th class="num">${B('每筆拍數', 'cycles per input')}</th><th class="num">MAC</th></tr></thead><tbody>
-    <tr><td>${B('一次一筆', 'one at a time')}</td><td class="num">${fmt(L1)}</td><td class="num">${fmt(L1)}</td><td class="num">${fmt(L1)}</td><td class="num">${fmt(CTX.mac1)}</td></tr>
-    <tr><td>${B('兩筆一起', 'two together')}</td><td class="num">${fmt(first)}</td><td class="num">${fmt(second)}</td><td class="num">${fmt(per)}</td><td class="num">${fmt(CTX.mac2)}</td></tr></tbody>`;
+['frGap', 'cfgW'].forEach(id => $('#' + id).addEventListener('change', runPhases));
+
+// =====================================================================
+// 10/25 update section
+// =====================================================================
+function renderUpdate() {
+  const U = D.u1025;
+  const sec = cfg.security || {};
+  renderSecSpec();
+  if (!U) return;
+  const list = (el, arr) => { $(el).innerHTML = (arr || []).map(x => `<li>${L(x)}</li>`).join(''); };
+  const G = U.gonogo || {};
+  const stl = { pending: ['待定', 'pending', 'design'], go: ['GO', 'GO', 'done'], nogo: ['NO-GO', 'NO-GO', 'verify'] }[sec.status || 'pending'] || ['待定', 'pending', 'design'];
+  $('#ggTitle').innerHTML = L(G.title);
+  $('#ggMeta').innerHTML = `${sec.owner ? ownChip(sec.owner) : ''}<span class="tag">${B('期限', 'due')} ${esc(String(sec.due || '—').slice(5).replace('-', '/'))}</span><span class="stage ${stl[2]}">${B(stl[0], stl[1])}</span>`;
+  $('#ggWhat').innerHTML = L(G.what);
+  list('#ggMeasure', G.measure);
+  $('#ggCriteria').innerHTML = L(G.criteria);
+  $('#vsCards').innerHTML = ['without', 'with'].map(k => {
+    const v = G[k] || {};
+    return `<div class="vcard ${k}${SEC === k ? ' on' : ''}" data-sec="${k}" role="radio" tabindex="0" aria-checked="${SEC === k}">
+      <div class="vc-h"><span class="vc-dot" aria-hidden="true"></span><h4>${L(v.title)}</h4><span class="tag">${L(v.tag)}</span></div>
+      <ul class="small">${(v.points || []).map(x => `<li>${L(x)}</li>`).join('')}</ul>
+      <span class="vc-go"><span class="vc-on">${B('● 整頁正在顯示這個', '● The page shows this')}</span><span class="vc-off">${B('點一下切換 →', 'Tap to switch →')}</span></span></div>`;
+  }).join('');
+  $('#uCommits').innerHTML = (U.commits || []).map(c => `<div class="cmt"><code>${esc(c.hash)}</code><span class="mono small muted">${esc(c.time)}</span><span class="small">${L(c.what)}</span></div>`).join('');
+  list('#uSummary', U.summary);
+  $('#uSched').innerHTML = (U.schedule || []).map(s => `<li class="${s.key ? 'key' : ''}"><b>${esc(s.date)}</b><span>${L(s.what)}</span></li>`).join('');
+  $('#uSchedSrc').innerHTML = L(U.scheduleSrc);
+  $('#uDiffN').textContent = String((U.diff || []).length);
+  $('#uDiff').innerHTML = `<thead><tr><th>${B('項目', 'Item')}</th><th>${B('10/19 頁面', '10/19 page')}</th><th>${B('10/25 Irene', '10/25 Irene')}</th><th>${B('區塊', 'Blocks')}</th></tr></thead><tbody>` +
+    (U.diff || []).map(r => `<tr><td class="nw"><b>${cell(r.item)}</b></td><td class="old">${cell(r.old)}</td><td>${cell(r.now)}</td><td class="nw">${(r.blocks || []).map(blockBtn).join(' ')}</td></tr>`).join('') + '</tbody>';
+  $('#uMap').innerHTML = `<thead><tr><th>${B('舊檔案', 'Old file')}</th><th>${B('原負責', 'Was')}</th><th>${B('現在', 'Now')}</th></tr></thead><tbody>` +
+    (U.mapping || []).map(r => `<tr><td class="mono nw">${esc(r.old)}</td><td class="nw">${esc(r.oldOwner)}</td><td>${r.now.length ? r.now.map(id => `${blockBtn(id)} ${(D.blocks[id] && D.blocks[id].owner || []).map(ownChip).join('')}`).join('<br>') : ''}${r.note ? `<span class="small muted">${L(r.note)}</span>` : ''}</td></tr>`).join('') + '</tbody>';
+  $('#uMapNote').innerHTML = L(U.mappingNote);
+  list('#uDecisions', U.decisions);
+  list('#uOpen', U.open);
+  list('#uNotes', U.notes);
+  const figs = (cfg.blocks || []).filter(id => D.blocks[id] && D.blocks[id].ref && D.blocks[id].ref.diagram);
+  $('#uGallery').innerHTML = figs.map(id => { const b = D.blocks[id]; return `<button type="button" class="gfig" data-goto="${esc(id)}" data-o="${esc(ownerKey(b))}"><img src="${esc(imgSrc(b.ref.diagram))}" alt="${esc(cur(b.name))}" loading="lazy"><span>${L(b.short || b.name)}</span></button>`; }).join('');
 }
-['spiR', 'spiL', 'tmvE', 'cpr', 'outF'].forEach(id => $('#' + id).addEventListener('change', () => { runPhases(); selectState(selSt); }));
-['eccK', 'hlpB'].forEach(id => $('#' + id).addEventListener('input', () => { runPhases(); selectState(selSt); }));
-$('#tarr').addEventListener('input', () => renderBatch(CTX.ph));
 
 // =====================================================================
 // Improvements, experiments, extensions, team
@@ -994,12 +1157,14 @@ function renderImprove() {
   const I = D.improve;
   if (!I) return;
   $('#rqText').innerHTML = L(I.question);
-  $('#impCards').innerHTML = I.items.map((m, i) => `<div class="card"><span class="num">${B('改善', 'Improvement')} ${i + 1}</span><h4>${L(m.title)}</h4>
+  $('#impCards').innerHTML = I.items.map((m, i) => `<div class="card"><span class="num">${B('MVP 之後', 'After the MVP')} ${i + 1}</span><h4>${L(m.title)}</h4>
     <dl><dt>${B('改什麼', 'Change')}</dt><dd>${L(m.what)}</dd><dt>${B('代價', 'Cost')}</dt><dd>${L(m.cost)}</dd><dt>${B('好處', 'Gain')}</dt><dd>${L(m.gain)}</dd></dl>
     <div class="row"><button class="btn" type="button" data-imp="${i}">${L(m.btn)}</button></div></div>`).join('');
   $$('#impCards [data-imp]').forEach(b => b.addEventListener('click', () => {
     const m = I.items[+b.dataset.imp];
-    if (m.preset) { setSim(m.preset); jump('#timing'); } else jump('#phBars');
+    if (m.preset) { setSim(m.preset); jump('#timing'); }
+    else if (m.block) selectBlock(m.block, true, true);
+    else jump('#phBars');
   }));
   $('#expCards').innerHTML = I.experiments.map((e, i) => `<div class="card"><span class="num">${B('實驗', 'Experiment')} ${i + 1}</span><h4>${L(e.title)}</h4>
     <p class="small"><b>${B('要量：', 'Measure: ')}</b>${L(e.measure)}</p><p class="small"><b>${B('注意：', 'Note: ')}</b>${L(e.note)}</p>
@@ -1007,6 +1172,7 @@ function renderImprove() {
   $$('#expCards [data-e]').forEach(b => b.addEventListener('click', () => {
     const bt = I.experiments[+b.dataset.e].buttons[+b.dataset.k];
     if (bt.preset) setSim(bt.preset);
+    if (bt.jump === '#w-stepper') { howOpen = true; selectBlock('ccu', false, true); jump('#w-stepper'); return; }
     jump(bt.jump || '#timing');
   }));
 }
@@ -1020,16 +1186,8 @@ function renderExt() {
   $('#extTbl').innerHTML = `<thead><tr><th>${B('時機', 'When')}</th><th>${B('延伸', 'Extension')}</th><th>${B('好處', 'Gain')}</th><th>${B('代價', 'Cost')}</th></tr></thead><tbody>` +
     rows.map(r => `<tr><td class="nw"><span class="tag${r.when === 'v1' ? ' imp' : ''}">${WHEN[r.when] ? B(WHEN[r.when][0], WHEN[r.when][1]) : esc(r.when)}</span></td><td><b>${L(r.name)}</b></td><td>${L(r.gain)}</td><td>${L(r.cost)}</td></tr>`).join('') + '</tbody>';
 }
-function siteUrl() {
-  if (cfg.site) return cfg.site;
-  if (/\.github\.io$/i.test(location.hostname)) return location.origin + location.pathname.replace(/index\.html$/, '');
-  const parts = (cfg.repo || '').split('/');
-  return parts.length === 2 && parts[0] ? `https://${parts[0].toLowerCase()}.github.io/${parts[1]}/` : '';
-}
 function fillCfg() {
-  $('#courseLine').textContent = `${cfg.course ? cfg.course + ' · ' : ''}65 nm digital CIM`;
-  const url = siteUrl();
-  $$('.cfg-pages').forEach(a => { a.textContent = url || '—'; if (url) a.href = url; else a.removeAttribute('href'); });
+  $('#courseLine').textContent = `${cfg.course ? cfg.course + ' · ' : ''}65 nm digital CIM · ${cfg.baseline ? 'baseline ' + cfg.baseline.date : ''}`;
   $$('.cfg-path').forEach(el => { el.textContent = repoPath() || './'; });
   $$('.cfg-repo').forEach(el => {
     el.innerHTML = cfg.repo
@@ -1038,9 +1196,145 @@ function fillCfg() {
   });
 }
 
+// =====================================================================
+// Alex 的白板：乘法 = 移位 + 加法；加法用 ripple-carry adder ｜ Alex's whiteboard: multiply = shift + add, ripple-carry adder
+// 數字照白板：W 是 8 個權重（一欄一個，一列一個 bit），X 是 8 個輸入。白板把權重當無號數；晶片是 S8（bit 7 = −128）。
+// =====================================================================
+const BD = { W: [5, 170, 74, 55, 60, 170, 117, 162], X: [169, 110, 154, 89, 210, 42, 211, 0], i: 0, step: 7, signed: false };
+const SUP = '⁰¹²³⁴⁵⁶⁷⁸⁹', SUB = '₀₁₂₃₄₅₆₇₈₉';
+const sup = n => String(n).split('').map(c => SUP[+c] || c).join('');
+const sub = n => String(n).split('').map(c => SUB[+c] || c).join('');
+const bdW = w => (BD.signed && w >= 128 ? w - 256 : w);
+// 一對 X·W 的 8 步：每一步把 X 左移 q 加進累加（S8 的 q7 用減：反相＋cin 1）｜ 8 steps for one pair
+function bdSteps(i) {
+  const x = BD.X[i], w = BD.W[i], out = [];
+  let acc = 0;
+  for (let q = 0; q < 8; q++) {
+    const bit = (w >> q) & 1, sh = x << q, minus = BD.signed && q === 7 && bit === 1;
+    const a = acc & 0xFFFF, b = bit ? (minus ? (~sh) & 0xFFFF : sh) : 0, cin = minus ? 1 : 0;
+    const c = [cin]; let sum = 0;
+    for (let k = 0; k < 16; k++) { const ak = (a >> k) & 1, bk = (b >> k) & 1, ck = c[k]; sum |= (ak ^ bk ^ ck) << k; c.push((ak & bk) | (ak & ck) | (bk & ck)); }
+    const after = bit ? (minus ? acc - sh : acc + sh) : acc;
+    out.push({ q, bit, minus, sh, a, b, cin, sum, c, before: acc, after });
+    acc = after;
+  }
+  return out;
+}
+const bdProd = i => BD.X[i] * bdW(BD.W[i]) || 0;   // || 0：避免 −0 ｜ avoid −0
+// 晶片的做法：每個 (p, q) 數有幾項兩個 bit 都是 1，再左移 p+q ｜ the chip's way: popcount per (p, q), shifted by p+q
+function bdChip() {
+  let t = 0;
+  for (let q = 0; q < 8; q++) for (let p = 0; p < 8; p++) {
+    let n = 0;
+    for (let i = 0; i < 8; i++) n += ((BD.X[i] >> p) & 1) & ((BD.W[i] >> q) & 1);
+    t += (BD.signed && q === 7 ? -1 : 1) * (n << (p + q));
+  }
+  return t;
+}
+function buildBoardMatrix() {
+  const host = $('#bdMat');
+  if (!host) return;
+  let h = `<thead><tr><th></th>${BD.W.map((_, k) => `<th class="ch" data-k="${k}">W${sub(k + 1)}</th>`).join('')}</tr>
+    <tr class="vals"><th class="rl"></th>${BD.W.map((_, k) => `<td data-k="${k}"><input type="number" data-w="${k}" aria-label="W${k + 1}"></td>`).join('')}</tr></thead><tbody>`;
+  for (let q = 7; q >= 0; q--) h += `<tr data-q="${q}"><th class="rl"><span>2${sup(q)}</span><small data-rv="${q}"></small></th>${BD.W.map((_, k) => `<td class="bit" data-k="${k}" data-q="${q}"></td>`).join('')}</tr>`;
+  h += `</tbody><tfoot><tr><th class="rl">X</th>${BD.X.map((_, k) => `<td data-k="${k}"><input type="number" min="0" max="255" data-x="${k}" aria-label="X${k + 1}"></td>`).join('')}</tr></tfoot>`;
+  host.innerHTML = h;
+  host.addEventListener('click', e => {
+    if (e.target.closest('input')) return;
+    const c = e.target.closest('[data-k]');
+    if (c) { BD.i = +c.dataset.k; BD.step = 7; renderBoard(); }
+  });
+  host.addEventListener('change', e => {
+    const t = e.target;
+    if (t.dataset.w !== undefined) { const v = BD.signed ? Math.max(-128, Math.min(127, Math.round(+t.value || 0))) : clampU8(t.value); BD.W[+t.dataset.w] = v & 0xFF; BD.i = +t.dataset.w; }
+    if (t.dataset.x !== undefined) { BD.X[+t.dataset.x] = clampU8(t.value); BD.i = +t.dataset.x; }
+    renderBoard();
+  });
+}
+function bin16(st) {
+  // 右對齊 16 格：X 的 8 bit，後面補 q 個移位的 0 ｜ right-aligned: X's 8 bits plus q shifted-in zeros
+  if (!st.bit) return '<span class="z">—</span>';
+  const xb = BD.X[BD.i].toString(2).padStart(8, '0');
+  return `${'&nbsp;'.repeat(8 - st.q)}${xb}<span class="z">${'0'.repeat(st.q)}</span>`;
+}
+function renderFa(st) {
+  const svg = $('#bdFa');
+  if (!svg) return;
+  svg.innerHTML = '';
+  const defs = S('defs');
+  [['faA', 'fa-mk'], ['faA1', 'fa-mk1']].forEach(([id, cls]) => {
+    const m = S('marker', { id, viewBox: '0 0 10 10', refX: 9, refY: 5, markerWidth: 6, markerHeight: 6, orient: 'auto' });
+    m.appendChild(S('path', { d: 'M0 0 L10 5 L0 10 Z', class: cls }));
+    defs.appendChild(m);
+  });
+  svg.appendChild(defs);
+  const cx = k => 76 + (15 - k) * 40 + 20;
+  const lab = (y, t) => svg.appendChild(S('text', { x: 4, y, class: 'fa-l' }, t));
+  lab(20, 'acc');
+  lab(40, st.minus ? `+~(X·2${sup(7)})` : `+X·2${sup(st.q)}`);
+  lab(108, '=');
+  for (let k = 15; k >= 0; k--) {
+    const x = cx(k), ak = (st.a >> k) & 1, bk = (st.b >> k) & 1, sk = (st.sum >> k) & 1, cout = st.c[k + 1];
+    svg.appendChild(S('text', { x, y: 20, 'text-anchor': 'middle', class: 'fa-t' + (ak ? ' one' : '') }, ak));
+    svg.appendChild(S('text', { x, y: 40, 'text-anchor': 'middle', class: 'fa-t' + (bk ? ' one' : '') }, bk));
+    svg.appendChild(S('rect', { x: x - 14, y: 52, width: 28, height: 34, rx: 5, class: 'fa-box' + (ak || bk || st.c[k] ? ' act' : '') }));
+    svg.appendChild(S('text', { x, y: 73, 'text-anchor': 'middle', class: 'fa-in' }, 'FA'));
+    svg.appendChild(S('text', { x, y: 108, 'text-anchor': 'middle', class: 'fa-t fa-s' + (sk ? ' one' : '') }, sk));
+    svg.appendChild(S('text', { x, y: 126, 'text-anchor': 'middle', class: 'fa-k' }, k));
+    // carry out of bit k → into bit k+1 (to the left) ｜ cout(k) feeds cin(k+1)
+    const x2 = k === 15 ? 62 : cx(k + 1) + 14;
+    svg.appendChild(S('line', { x1: x - 14, y1: 76, x2: x2 + 2, y2: 76, class: 'fa-c' + (cout ? ' on' : ''), 'marker-end': `url(#${cout ? 'faA1' : 'faA'})` }));
+    if (k < 15) svg.appendChild(S('text', { x: x - 20, y: 66, 'text-anchor': 'middle', class: 'fa-cv' + (cout ? ' on' : '') }, cout));
+  }
+  const x0 = cx(0) + 14;
+  svg.appendChild(S('line', { x1: 750, y1: 76, x2: x0 + 2, y2: 76, class: 'fa-c' + (st.cin ? ' on' : ''), 'marker-end': `url(#${st.cin ? 'faA1' : 'faA'})` }));
+  svg.appendChild(S('text', { x: 742, y: 66, 'text-anchor': 'end', class: 'fa-cv' + (st.cin ? ' on' : '') }, `cin ${st.cin}`));
+}
+function renderBoard() {
+  const host = $('#bdMat');
+  if (!host) return;
+  const i = BD.i, steps = bdSteps(i), st = steps[BD.step];
+  $$('#bdSign button').forEach(b => b.setAttribute('aria-pressed', String((b.dataset.v === 's') === BD.signed)));
+  $$('[data-k]', host).forEach(c => c.classList.toggle('sel', +c.dataset.k === i));
+  $$('td.bit', host).forEach(c => { const b = (BD.W[+c.dataset.k] >> +c.dataset.q) & 1; c.textContent = b; c.classList.toggle('one', !!b); c.classList.toggle('cq', +c.dataset.q === st.q && +c.dataset.k === i); });
+  $$('tr[data-q]', host).forEach(r => r.classList.toggle('cq', +r.dataset.q === st.q));
+  $$('[data-rv]', host).forEach(e => { const q = +e.dataset.rv; e.textContent = BD.signed && q === 7 ? '−128' : String(1 << q); });
+  $$('input[data-w]', host).forEach(inp => { if (document.activeElement !== inp) inp.value = bdW(BD.W[+inp.dataset.w]); inp.min = BD.signed ? -128 : 0; inp.max = BD.signed ? 127 : 255; });
+  $$('input[data-x]', host).forEach(inp => { if (document.activeElement !== inp) inp.value = BD.X[+inp.dataset.x]; });
+  const x = BD.X[i], w = bdW(BD.W[i]), prod = bdProd(i);
+  $('#bdPairT').innerHTML = `X${sub(i + 1)} × W${sub(i + 1)} = ${x} × ${neg(w)}`;
+  $('#bdSteps').innerHTML = `<tbody>${steps.map(r => {
+    const cls = r.q === BD.step ? 'cur' : r.q > BD.step ? 'todo' : '';
+    const op = !r.bit ? '' : r.minus ? '−' : '+';
+    return `<tr class="${cls}" data-st="${r.q}"><th>2${sup(r.q)}</th><td class="wb${r.bit ? ' one' : ''}">${r.bit}</td><td class="op${r.minus ? ' neg' : ''}">${op}</td><td class="bn">${bin16(r)}</td><td class="num">${r.q <= BD.step ? neg(r.after) : ''}</td></tr>`;
+  }).join('')}</tbody><tfoot><tr><th></th><td></td><td>=</td><td class="bn"></td><td class="num"><b>${BD.step === 7 ? neg(prod) : '…'}</b></td></tr></tfoot>`;
+  const opTxt = st.minus ? B(`減 X·2${sup(7)} = 加反相再 +1（cin = 1）`, `subtract X·2${sup(7)} = add the inverse, cin = 1`) : '';
+  $('#bdFaT').innerHTML = !st.bit
+    ? B(`第 ${st.q + 1}/8 步 · W 的 bit ${st.q} 是 0，不加：${neg(st.before)} + 0`, `Step ${st.q + 1}/8 · bit ${st.q} of W is 0, add nothing: ${neg(st.before)} + 0`)
+    : B(`第 ${st.q + 1}/8 步 · ${neg(st.before)} ${st.minus ? '−' : '+'} ${x}·2${sup(st.q)} (${fmt(st.sh)}) = ${neg(st.after)}`, `Step ${st.q + 1}/8 · ${neg(st.before)} ${st.minus ? '−' : '+'} ${x}·2${sup(st.q)} (${fmt(st.sh)}) = ${neg(st.after)}`) + (opTxt ? ` · ${opTxt}` : '');
+  renderFa(st);
+  const prods = BD.X.map((_, k) => bdProd(k)), y = prods.reduce((a, v) => a + v, 0), chip = bdChip();
+  $('#bdSum').innerHTML = `<div class="row" style="gap:6px"><span class="mono">y${sub(1)} = Σ Xᵢ·Wᵢ =</span>${prods.map((v, k) => `${k ? '<span class="muted">+</span>' : ''}<button type="button" class="pchip${k === i ? ' on' : ''}" data-pi="${k}">${neg(v)}</button>`).join('')}<span class="mono">= <b>${neg(y)}</b></span></div>
+    <div class="row" style="gap:10px"><span class="small"><span class="${chip === y ? 'okmark' : 'badmark'}">${chip === y ? '✓' : '✗'}</span> ${B('晶片不一個一個乘：每個 (p, q) 數一次有幾個 1（popcount），再左移 p+q 加起來，答案一樣。', 'The chip does not multiply pair by pair: per (p, q) it counts the ones (popcount), shifts by p+q and adds, with the same answer.')}</span>
+    <button class="btn" type="button" id="bdCcu">${B('到 CCU 逐步看晶片怎麼算', 'Step through the chip’s way in the CCU')}</button></div>
+    ${BD.signed ? '' : `<p class="small muted">${B('白板把權重當 0–255；晶片的權重是 S8（切上面的「S8」看 bit 7 = −128 怎麼用減法做）。', 'The board treats weights as 0–255; the chip uses S8 (switch to “S8” above to see bit 7 = −128 done by subtraction).')}</p>`}`;
+  $$('#bdSum .pchip').forEach(b => b.addEventListener('click', () => { BD.i = +b.dataset.pi; BD.step = 7; renderBoard(); }));
+  $('#bdCcu').addEventListener('click', () => { howOpen = true; selectBlock('ccu', false, true); jump('#w-stepper'); });
+}
+function initBoard() {
+  if (!$('#bdMat')) return;
+  buildBoardMatrix();
+  $('#bdSteps').addEventListener('click', e => { const r = e.target.closest('[data-st]'); if (r) { BD.step = +r.dataset.st; renderBoard(); } });
+  $$('#bdSign button').forEach(b => b.addEventListener('click', () => { BD.signed = b.dataset.v === 's'; renderBoard(); }));
+  $('#bdFirst').addEventListener('click', () => { BD.step = 0; renderBoard(); });
+  $('#bdPrev').addEventListener('click', () => { BD.step = Math.max(0, BD.step - 1); renderBoard(); });
+  $('#bdNext').addEventListener('click', () => { BD.step = Math.min(7, BD.step + 1); renderBoard(); });
+  renderBoard();
+}
+
 // ---------------- boot ----------------
 function loadMissingBlocks() {
-  const missing = (cfg.blocks || []).filter(id => !D.blocks[id]);
+  const missing = ALL_IDS.filter(id => !D.blocks[id]);
   return Promise.all(missing.map(id => new Promise(res => {
     const s = document.createElement('script');
     s.src = fileOf(id);
@@ -1050,24 +1344,28 @@ function loadMissingBlocks() {
   })));
 }
 loadMissingBlocks().then(() => {
+  setSec(store.get('cim-sec', (cfg.security || {}).status === 'go' ? 'with' : 'without'), false);
   showErrors();
   initNav();
+  renderUpdate();
   buildArch();
   renderWho();
   renderBitmaps();
+  renderSerialFrame();
   renderPuf();
+  initBoard();
   renderStepper();
   renderEditors();
   selectBlock(selBlk, false);
   renderSigChips();
   renderSigTable();
-  buildFsm();
   initSimDefaults();
   renderImprove();
   renderExt();
   fillCfg();
   setLang(store.get('cim-lang', 'zh'), false);
   runSim();
+  buildFsm();
   const h = decodeURIComponent((location.hash || '').slice(1));
   if (h && D.blocks[h]) selectBlock(h, true);
   else if (h && document.getElementById(h)) jump(document.getElementById(h));

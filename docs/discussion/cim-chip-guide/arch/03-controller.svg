@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1850" height="1150" viewBox="0 0 1850 1150"><title>03 Accelerator controller: hardware v1</title><defs>
+<marker id="data" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#008000"/></marker>
+<marker id="address" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#004dff"/></marker>
+<marker id="control" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#d00000"/></marker>
+<marker id="status" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#111"/></marker>
+</defs><rect width="1850" height="1150" fill="white"/><rect x="135" y="95" width="1550" height="865" fill="#fff1f6" stroke="#ef4d83" stroke-width="2" stroke-dasharray="7 5"/>
+<text x="925" y="34" font-family="Arial,sans-serif" font-size="27" font-weight="700" text-anchor="middle" fill="#111"><tspan x="925" dy="0">03 · Accelerator Controller / Command Sequencer — hardware proposal v1</tspan></text>
+<text x="925" y="66" font-family="Arial,sans-serif" font-size="19" font-weight="400" text-anchor="middle" fill="#111"><tspan x="925" dy="0">Single-clock FSM · one outstanding memory operation · eight 16-term U8×S8 dot products · reset/reload after fault</tspan></text>
+<rect x="220" y="185" width="375" height="195" fill="#f8c5d6" stroke="#ef4d83" stroke-width="2"/>
+<text x="407.5" y="214" font-family="Arial,sans-serif" font-size="19" font-weight="700" text-anchor="middle" fill="#111"><tspan x="407.5" dy="0">IDLE / access guards</tspan><tspan x="407.5" dy="25">Accept START only when data ready</tspan><tspan x="407.5" dy="25">Host LOAD_W / LOAD_X only idle</tspan><tspan x="407.5" dy="25">Reject wrong sequential address</tspan><tspan x="407.5" dy="25">No command queue</tspan></text>
+<rect x="700" y="220" width="350" height="160" fill="#f8c5d6" stroke="#ef4d83" stroke-width="2"/>
+<text x="875" y="249" font-family="Arial,sans-serif" font-size="19" font-weight="700" text-anchor="middle" fill="#111"><tspan x="875" dy="0">Next-state logic</tspan><tspan x="875" dy="25">state_Q + accepted events</tspan><tspan x="875" dy="25">+ AGU last flags</tspan><tspan x="875" dy="25">→ state_D[4:0]</tspan></text>
+<rect x="700" y="465" width="350" height="110" fill="#f8c5d6" stroke="#ef4d83" stroke-width="2"/>
+<text x="875" y="494" font-family="Arial,sans-serif" font-size="19" font-weight="700" text-anchor="middle" fill="#111"><tspan x="875" dy="0">STATE_REG[4:0]</tspan><tspan x="875" dy="25">25 states; reset → IDLE</tspan></text>
+<path d="M725 575l10 -13l10 13" fill="white" stroke="#111" stroke-width="1.8"/>
+<rect x="1190" y="390" width="390" height="230" fill="#f8c5d6" stroke="#ef4d83" stroke-width="2"/>
+<text x="1385" y="419" font-family="Arial,sans-serif" font-size="19" font-weight="700" text-anchor="middle" fill="#111"><tspan x="1385" dy="0">Control-output decode</tspan><tspan x="1385" dy="25">Memory target / op / valid</tspan><tspan x="1385" dy="25">Response ready; CCU enable/clear</tspan><tspan x="1385" dy="25">AGU init / step; half select</tspan><tspan x="1385" dy="25">Formatter / post / publish controls</tspan><tspan x="1385" dy="25">Counter / status event outputs</tspan></text>
+<rect x="220" y="485" width="375" height="125" fill="#f8c5d6" stroke="#ef4d83" stroke-width="2"/>
+<text x="407.5" y="514" font-family="Arial,sans-serif" font-size="19" font-weight="700" text-anchor="middle" fill="#111"><tspan x="407.5" dy="0">Response / event qualification</tspan><tspan x="407.5" dy="25">req_fire = valid &amp; ready</tspan><tspan x="407.5" dy="25">rsp_fire = valid &amp; ready</tspan><tspan x="407.5" dy="25">Never advance twice on a stall</tspan></text>
+<polyline points="15,225 220,225" fill="none" stroke="#d00000" stroke-width="2.5" marker-end="url(#control)"/>
+<text x="20" y="208" font-family="Arial,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#d00000"><tspan x="20" dy="0">start_fire ← CSR</tspan></text>
+<polyline points="15,290 220,290" fill="none" stroke="#111" stroke-width="2.5" marker-end="url(#status)"/>
+<text x="20" y="253" font-family="Arial,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#111"><tspan x="20" dy="0">data/bank readiness</tspan><tspan x="20" dy="25">host requests</tspan></text>
+<polyline points="595,265 650,265 650,270 700,270" fill="none" stroke="#111" stroke-width="2.5" marker-end="url(#status)"/>
+<text x="600" y="251" font-family="Arial,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#111"><tspan x="600" dy="0">accepted command</tspan></text>
+<polyline points="15,525 220,525" fill="none" stroke="#111" stroke-width="2.5" marker-end="url(#status)"/>
+<text x="20" y="482" font-family="Arial,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#111"><tspan x="20" dy="0">CI ready / rsp_valid</tspan><tspan x="20" dy="25">rsp_error</tspan></text>
+<polyline points="15,590 220,590" fill="none" stroke="#111" stroke-width="2.5" marker-end="url(#status)"/>
+<text x="20" y="548" font-family="Arial,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#111"><tspan x="20" dy="0">fmt_row_valid / CCU</tspan><tspan x="20" dy="25">post / output handshakes</tspan></text>
+<polyline points="595,540 665,540 665,330 700,330" fill="none" stroke="#111" stroke-width="2.5" marker-end="url(#status)"/>
+<text x="465" y="425" font-family="Arial,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#111"><tspan x="465" dy="0">accepted completion</tspan></text>
+<polyline points="15,425 635,425 635,365 700,365" fill="none" stroke="#004dff" stroke-width="2.5" marker-end="url(#address)"/>
+<text x="20" y="407" font-family="Arial,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#004dff"><tspan x="20" dy="0">AGU flags: last_row / last_p / last_q / last_slot</tspan></text>
+<polyline points="875,380 875,465" fill="none" stroke="#008000" stroke-width="2.5" marker-end="url(#data)"/>
+<text x="887" y="422" font-family="Arial,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#008000"><tspan x="887" dy="0">D[4:0]</tspan></text>
+<polyline points="1050,520 1120,520 1190,520" fill="none" stroke="#008000" stroke-width="2.5" marker-end="url(#data)"/>
+<text x="1060" y="502" font-family="Arial,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#008000"><tspan x="1060" dy="0">Q[4:0]</tspan></text>
+<circle cx="1120" cy="520" r="3.5" fill="#111"/>
+<polyline points="1120,520 1120,160 875,160 875,220" fill="none" stroke="#008000" stroke-width="2.5" marker-end="url(#data)"/>
+<text x="900" y="145" font-family="Arial,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#008000"><tspan x="900" dy="0">state feedback</tspan></text>
+<polyline points="595,345 640,345 640,800 1640,800" fill="none" stroke="#111" stroke-width="2.5" marker-end="url(#status)"/>
+<text x="700" y="785" font-family="Arial,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#111"><tspan x="700" dy="0">start_ready / host_ready / host_error → CSR / serial</tspan></text>
+<polyline points="595,580 675,580 675,645 1350,645 1350,620" fill="none" stroke="#111" stroke-width="2.5" marker-end="url(#status)"/>
+<text x="750" y="630" font-family="Arial,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#111"><tspan x="750" dy="0">qualified events</tspan></text>
+<polyline points="1580,430 1820,430" fill="none" stroke="#d00000" stroke-width="2.5" marker-end="url(#control)"/>
+<text x="1585" y="390" font-family="Arial,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#d00000"><tspan x="1585" dy="0">CI:target2,op2,valid</tspan><tspan x="1585" dy="25">rsp_ready</tspan></text>
+<polyline points="1580,480 1820,480" fill="none" stroke="#d00000" stroke-width="2.5" marker-end="url(#control)"/>
+<text x="1585" y="465" font-family="Arial,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#d00000"><tspan x="1585" dy="0">CCU:acc_clear,mac_en,sub</tspan></text>
+<polyline points="1580,530 1820,530" fill="none" stroke="#d00000" stroke-width="2.5" marker-end="url(#control)"/>
+<text x="1585" y="515" font-family="Arial,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#d00000"><tspan x="1585" dy="0">AGU:init/step,half_sel</tspan></text>
+<polyline points="1580,580 1820,580" fill="none" stroke="#d00000" stroke-width="2.5" marker-end="url(#control)"/>
+<text x="1585" y="564" font-family="Arial,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#d00000"><tspan x="1585" dy="0">format/post/publish handshakes</tspan></text>
+<polyline points="1390,620 1390,710 1815,710" fill="none" stroke="#111" stroke-width="2.5" marker-end="url(#status)"/>
+<text x="1420" y="665" font-family="Arial,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#111"><tspan x="1420" dy="0">job_active / service_busy / job_done</tspan><tspan x="1420" dy="25">dot_commit / wait_tick / error_event → CSR</tspan></text>
+<polyline points="1120,520 1120,755 1640,755" fill="none" stroke="#111" stroke-width="2.5" marker-end="url(#status)"/>
+<text x="1170" y="740" font-family="Arial,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#111"><tspan x="1170" dy="0">state_code[7:0] = {000,Q[4:0]} → CSR</tspan></text>
+<polyline points="15,695 735,695 735,575" fill="none" stroke="#111" stroke-width="2.5" marker-end="url(#status)"/>
+<text x="20" y="677" font-family="Arial,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#111"><tspan x="20" dy="0">CLK (1), rising edge</tspan></text>
+<polyline points="15,750 935,750 935,575" fill="none" stroke="#d00000" stroke-width="2.5" marker-end="url(#control)"/>
+<text x="20" y="733" font-family="Arial,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#d00000"><tspan x="20" dy="0">RST_N (1), synchronous active-low</tspan></text>
+<rect x="1170" y="850" width="425" height="65" fill="#f8c5d6" stroke="#ef4d83" stroke-width="2"/>
+<text x="1382.5" y="879" font-family="Arial,sans-serif" font-size="19" font-weight="700" text-anchor="middle" fill="#111"><tspan x="1382.5" dy="0">DONE_IRQ = (done_flag | error_flag)</tspan><tspan x="1382.5" dy="25">and !TEST_SCAN</tspan></text>
+<polyline points="740,885 1170,885" fill="none" stroke="#111" stroke-width="2.5" marker-end="url(#status)"/>
+<text x="755" y="870" font-family="Arial,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#111"><tspan x="755" dy="0">sticky flags ← CSR</tspan></text>
+<polyline points="1595,885 1820,885" fill="none" stroke="#111" stroke-width="2.5" marker-end="url(#status)"/>
+<text x="1620" y="866" font-family="Arial,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#111"><tspan x="1620" dy="0">DONE/IRQ pad</tspan></text>
+<polyline points="15,835 1110,835 1110,660 1320,660 1320,620" fill="none" stroke="#d00000" stroke-width="2.5" marker-end="url(#control)"/>
+<text x="20" y="817" font-family="Arial,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#d00000"><tspan x="20" dy="0">TEST_SCAN (1)</tspan></text>
+<polyline points="1110,660 1110,205 1030,205 1030,220" fill="none" stroke="#d00000" stroke-width="2.5" marker-end="url(#control)"/>
+<circle cx="1110" cy="660" r="3.5" fill="#111"/>
+<polyline points="1110,835 1665,835 1665,935 1465,935 1465,915" fill="none" stroke="#d00000" stroke-width="2.5" marker-end="url(#control)"/>
+<circle cx="1110" cy="835" r="3.5" fill="#111"/>
+<text x="210" y="920" font-family="Arial,sans-serif" font-size="19" font-weight="400" text-anchor="start" fill="#111"><tspan x="210" dy="0">Loop counters / addresses stay in AGU. Data registers stay in buffers, SRAM/periphery, CCU and CIM Interface.</tspan></text>
+<rect x="25" y="990" width="1800" height="105" fill="#f8c5d6" stroke="#ef4d83" stroke-width="2"/>
+<text x="925" y="1019" font-family="Arial,sans-serif" font-size="19" font-weight="700" text-anchor="middle" fill="#111"><tspan x="925" dy="0">Operation order: load DAMEM → clear CCU → weight read → product/accumulate → two DOMEM writes → next dot product</tspan><tspan x="925" dy="25">After all 8 sums: read DOMEM low/high → postprocess → write 8 output bytes → publish → DONE</tspan><tspan x="925" dy="25">On reported service error: invalidate current job → FAULT; no new operation until RST_N + reload.</tspan></text>
+<text x="25" y="1132" font-family="Arial,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#111"><tspan x="25" dy="0">Source: without_security.docx §§2–8,10. Exact FSM/handshake schedule is our proposed design; no RTL or physical timing verification yet.</tspan></text>
+</svg>
