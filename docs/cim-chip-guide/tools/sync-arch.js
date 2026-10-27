@@ -8,7 +8,7 @@ const fs = require('fs');
 const path = require('path');
 
 const ROOT = path.join(__dirname, '..');
-const SRC = path.join(ROOT, '..', '..', 'architecture');
+const SRC = path.join(ROOT, '..', 'architecture');
 const DST = path.join(ROOT, 'arch');
 if (!fs.existsSync(SRC)) { console.error(`✗ 找不到 ${SRC} / not found`); process.exit(1); }
 fs.mkdirSync(DST, { recursive: true });

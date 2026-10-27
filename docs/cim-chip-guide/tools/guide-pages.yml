@@ -13,7 +13,7 @@ name: guide-pages
 on:
   push:
     paths:
-      - 'docs/discussion/cim-chip-guide/**'
+      - 'docs/cim-chip-guide/**'
   workflow_dispatch:
 
 permissions:
@@ -34,7 +34,7 @@ jobs:
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v4
         with:
-          path: docs/discussion/cim-chip-guide
+          path: docs/cim-chip-guide
   deploy:
     needs: build
     runs-on: ubuntu-latest

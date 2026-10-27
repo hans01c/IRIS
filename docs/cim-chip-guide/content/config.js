@@ -3,7 +3,7 @@ CIM.set("config",{
   "course": "ECE1388",
   "repo": "hans01c/sram-cim-accelerator",
   "branch": "main",
-  "path": "docs/discussion/cim-chip-guide",
+  "path": "docs/cim-chip-guide",
   "baseline": {
     "date": "2026-10-26",
     "by": "Irene",
