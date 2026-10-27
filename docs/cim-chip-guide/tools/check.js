@@ -7,7 +7,7 @@ const path = require('path');
 const vm = require('vm');
 
 const ROOT = path.join(__dirname, '..');
-const ARCH_SRC = path.join(ROOT, '..', '..', 'architecture');   // docs/architecture (Irene)
+const ARCH_SRC = path.join(ROOT, '..', 'architecture');   // docs/architecture (Irene)
 const errors = [];
 const warnings = [];
 const err = (file, msg) => errors.push(`${file}: ${msg}`);
