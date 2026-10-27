@@ -41,3 +41,6 @@ command.log
 __pycache__/
 *.pyc
 .venv/
+
+# Local diagram-rendering dependencies
+node_modules/
