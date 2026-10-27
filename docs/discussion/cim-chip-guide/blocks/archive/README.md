@@ -1,3 +1,5 @@
+> **10/26 revision:** Group MUX has been restored as the active `blocks/group-mux.js` (128×2:1). The table below documents the superseded 10/25 merge, not the current compute interface.
+
 # blocks/archive — 10/19 版本的舊區塊檔（10/25 合併）｜ Old 10/19 block files (merged on 10/25)
 
 這些檔案已經不會被頁面載入。10/25 起架構以 Irene 的 `docs/architecture/`（without_security 版本）為準，

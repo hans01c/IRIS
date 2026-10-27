@@ -1,0 +1,268 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2500" height="2370" viewBox="0 0 2500 2370" role="img" aria-labelledby="title desc">
+<title id="title">13 — Website-based CIM complex block diagram and interface template</title><desc id="desc">CIM-only integration template following the team index.html. All block ports, widths, control bundles, clock and reset recipients are shown. Optional and proposed interfaces are labelled. This is not a verified circuit.</desc><defs>
+<marker id="m21805a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#21805a"/></marker>
+<marker id="m2a60aa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#2a60aa"/></marker>
+<marker id="m8358b4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#8358b4"/></marker>
+<marker id="m172b3a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#172b3a"/></marker>
+<marker id="m8993a3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#8993a3"/></marker>
+</defs><rect width="2500" height="2370" fill="white"/>
+<text x="65" y="53" font-family="Arial,Helvetica,sans-serif" font-size="37" font-weight="700" fill="#172b3a" text-anchor="start">CIM complex reference — historical wrapper</text>
+<text x="65" y="91" font-family="Arial,Helvetica,sans-serif" font-size="25" font-weight="400" fill="#172b3a" text-anchor="start">Workload: X[2][16] × W[16][4] → eight INT32 results · U8 activations / S8 weights · K = 16</text>
+<text x="65" y="124" font-family="Arial,Helvetica,sans-serif" font-size="20" font-weight="400" fill="#526777" text-anchor="start">Historical wrapper only. Current shared-clock serial / widened CI integration is shown in cim-block-diagram.</text>
+<rect x="35" y="150" width="2390" height="1870" rx="15" fill="#fff" stroke="#64748b" stroke-width="2"/>
+<text x="60" y="181" font-family="Arial,Helvetica,sans-serif" font-size="18" font-weight="700" fill="#172b3a" text-anchor="start">PADFRAME / CHIP BOUNDARY · Hans</text>
+<text x="750" y="181" font-family="Arial,Helvetica,sans-serif" font-size="20" font-weight="400" fill="#172b3a" text-anchor="start">Shared nets: CLK → SPI, sequencer, weight driver, CCU, phase generator; RST_N → control / state, not SRAM contents.</text>
+<text x="750" y="210" font-family="Arial,Helvetica,sans-serif" font-size="19" font-weight="400" fill="#172b3a" text-anchor="start">Power: VDD/VSS_CIM → custom macros; VDD/VSS_DIG → logic; VDDIO/VSSIO → I/O. Supply compatibility remains TBD.</text>
+<text x="110" y="225" font-family="Arial,Helvetica,sans-serif" font-size="19" font-weight="700" fill="#6e4b25" text-anchor="start">CIM DATA PATH · website placement</text>
+<text x="1810" y="328" font-family="Arial,Helvetica,sans-serif" font-size="19" font-weight="700" fill="#2a60aa" text-anchor="start">DIGITAL CONTROL / HOST INTERFACE</text>
+<polyline points="480,545 590,545" fill="none" stroke="#21805a" stroke-width="3.5" stroke-linejoin="round" marker-end="url(#m21805a)"/>
+<polyline points="870,545 980,545" fill="none" stroke="#21805a" stroke-width="3.5" stroke-linejoin="round" marker-end="url(#m21805a)"/>
+<polyline points="1280,740 1280,835" fill="none" stroke="#21805a" stroke-width="3.5" stroke-linejoin="round" marker-end="url(#m21805a)"/>
+<polyline points="1280,1015 1280,1110" fill="none" stroke="#21805a" stroke-width="3.5" stroke-linejoin="round" marker-end="url(#m21805a)"/>
+<polyline points="1280,1480 1280,1510" fill="none" stroke="#21805a" stroke-width="3.5" stroke-linejoin="round" marker-end="url(#m21805a)"/>
+<polyline points="1280,1625 1280,1660" fill="none" stroke="#21805a" stroke-width="3.5" stroke-linejoin="round" marker-end="url(#m21805a)"/>
+<polyline points="1580,1850 1740,1850 1740,525 1810,525" fill="none" stroke="#21805a" stroke-width="3.5" stroke-linejoin="round" marker-end="url(#m21805a)"/>
+<polyline points="1580,1385 1700,1385 1700,500 1810,500" fill="none" stroke="#2a60aa" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#m2a60aa)"/>
+<polyline points="2130,1370 2130,1245 2130,1125" fill="none" stroke="#2a60aa" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#m2a60aa)"/>
+<polyline points="1940,1125 1940,1280 1940,1370" fill="none" stroke="#21805a" stroke-width="3.5" stroke-linejoin="round" marker-end="url(#m21805a)"/>
+<polyline points="2390,1555 2460,1555 2460,255 300,255" fill="none" stroke="#21805a" stroke-width="3.5" stroke-linejoin="round" marker-end="url(#m21805a)"/>
+<polyline points="300,255 300,350" fill="none" stroke="#21805a" stroke-width="3.5" stroke-linejoin="round" marker-end="url(#m21805a)"/>
+<polyline points="1200,255 1200,350" fill="none" stroke="#21805a" stroke-width="3.5" stroke-linejoin="round" marker-end="url(#m21805a)"/>
+<polyline points="110,1360 70,1360 70,625 110,625" fill="none" stroke="#8358b4" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#m8358b4)"/>
+<polyline points="650,1180 650,795 1135,795 1135,740" fill="none" stroke="#8358b4" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#m8358b4)"/>
+<polyline points="710,1500 825,1500 825,2010 1100,2010 1100,1990" fill="none" stroke="#8358b4" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#m8358b4)"/>
+<polyline points="2040,2055 2040,1810" fill="none" stroke="#172b3a" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#m172b3a)"/>
+<polyline points="2230,1810 2230,2055" fill="none" stroke="#172b3a" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#m172b3a)"/>
+<polyline points="980,1415 790,1415 790,1735 710,1735" fill="none" stroke="#8993a3" stroke-width="2.4" stroke-linejoin="round" stroke-dasharray="8 6" marker-end="url(#m8993a3)"/>
+<polyline points="710,1875 890,1875 890,1765 980,1765" fill="none" stroke="#8993a3" stroke-width="2.4" stroke-linejoin="round" stroke-dasharray="8 6" marker-end="url(#m8993a3)"/>
+<rect x="110" y="350" width="370" height="340" rx="7" fill="#f8edcb" stroke="#946b08" stroke-width="2"/>
+<text x="128" y="383" font-family="Arial,Helvetica,sans-serif" font-size="27" font-weight="700" fill="#946b08" text-anchor="start">Weight SRAM</text>
+<text x="128" y="408" font-family="Arial,Helvetica,sans-serif" font-size="18" font-weight="400" fill="#946b08" text-anchor="start">32 × 16 bits · 8T · Alex</text>
+<text x="128" y="437" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="700" fill="#946b08" text-anchor="start">INPUTS</text>
+<text x="128" y="462" font-family="Arial,Helvetica,sans-serif" font-size="19" font-weight="400" fill="#172b3a" text-anchor="start">ws_wdata[15:0]  ← LOAD</text>
+<text x="128" y="487" font-family="Arial,Helvetica,sans-serif" font-size="19" font-weight="400" fill="#172b3a" text-anchor="start">ws_addr[4:0]  ← WS</text>
+<text x="128" y="512" font-family="Arial,Helvetica,sans-serif" font-size="19" font-weight="400" fill="#172b3a" text-anchor="start">ws_rd_en / ws_wr_en (1 each)</text>
+<text x="128" y="537" font-family="Arial,Helvetica,sans-serif" font-size="19" font-weight="400" fill="#172b3a" text-anchor="start">WS_TIMING*  ← pulse generator</text>
+<text x="128" y="574" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="700" fill="#946b08" text-anchor="start">OUTPUT</text>
+<text x="128" y="599" font-family="Arial,Helvetica,sans-serif" font-size="19" font-weight="400" fill="#172b3a" text-anchor="start">ws_rdata[15:0] → weight driver</text>
+<text x="128" y="636" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="700" fill="#946b08" text-anchor="start">STORAGE</text>
+<text x="128" y="661" font-family="Arial,Helvetica,sans-serif" font-size="19" font-weight="400" fill="#172b3a" text-anchor="start">row = 8·j + q; normal SRAM mode</text>
+<rect x="590" y="350" width="280" height="380" rx="7" fill="#f8e0cf" stroke="#b85418" stroke-width="2"/>
+<text x="608" y="383" font-family="Arial,Helvetica,sans-serif" font-size="27" font-weight="700" fill="#b85418" text-anchor="start">Weight driver</text>
+<text x="608" y="408" font-family="Arial,Helvetica,sans-serif" font-size="18" font-weight="400" fill="#b85418" text-anchor="start">16-bit hold + drive · Irene</text>
+<text x="608" y="437" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="700" fill="#b85418" text-anchor="start">INPUTS</text>
+<text x="608" y="462" font-family="Arial,Helvetica,sans-serif" font-size="19" font-weight="400" fill="#172b3a" text-anchor="start">ws_rdata[15:0]</text>
+<text x="608" y="487" font-family="Arial,Helvetica,sans-serif" font-size="19" font-weight="400" fill="#172b3a" text-anchor="start">wdrv_load (1)  ← WD</text>
+<text x="608" y="512" font-family="Arial,Helvetica,sans-serif" font-size="19" font-weight="400" fill="#172b3a" text-anchor="start">CLK (1)</text>
+<text x="608" y="549" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="700" fill="#b85418" text-anchor="start">OUTPUT</text>
+<text x="608" y="574" font-family="Arial,Helvetica,sans-serif" font-size="19" font-weight="400" fill="#172b3a" text-anchor="start">wl_w[15:0] → DAMEM</text>
+<text x="608" y="611" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="700" fill="#b85418" text-anchor="start">OPERATION</text>
+<text x="608" y="636" font-family="Arial,Helvetica,sans-serif" font-size="19" font-weight="400" fill="#172b3a" text-anchor="start">Rising CLK + enable:</text>
+<text x="608" y="661" font-family="Arial,Helvetica,sans-serif" font-size="19" font-weight="400" fill="#172b3a" text-anchor="start">capture; otherwise hold.</text>
+<text x="608" y="686" font-family="Arial,Helvetica,sans-serif" font-size="19" font-weight="400" fill="#172b3a" text-anchor="start">Each line drives 16 cells.</text>
+<rect x="980" y="350" width="600" height="390" rx="7" fill="#f8e0cf" stroke="#b85418" stroke-width="2"/>
+<text x="998" y="383" font-family="Arial,Helvetica,sans-serif" font-size="27" font-weight="700" fill="#b85418" text-anchor="start">DAMEM 16 × 16</text>
+<text x="998" y="408" font-family="Arial,Helvetica,sans-serif" font-size="18" font-weight="400" fill="#b85418" text-anchor="start">256 × 9T cells: 6T store + 3T NAND · Irene</text>
+<text x="998" y="437" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="700" fill="#b85418" text-anchor="start">INPUTS</text>
+<text x="998" y="462" font-family="Arial,Helvetica,sans-serif" font-size="19" font-weight="400" fill="#172b3a" text-anchor="start">da_wdata[15:0] ← LOAD; wl_w[15:0]</text>
+<text x="998" y="487" font-family="Arial,Helvetica,sans-serif" font-size="19" font-weight="400" fill="#172b3a" text-anchor="start">DA: da_addr[3:0], da_be[1:0],</text>
+<text x="998" y="512" font-family="Arial,Helvetica,sans-serif" font-size="19" font-weight="400" fill="#172b3a" text-anchor="start">da_wr_en (1), da_en (1)</text>
+<text x="998" y="537" font-family="Arial,Helvetica,sans-serif" font-size="19" font-weight="400" fill="#172b3a" text-anchor="start">DA_TIMING*; da_pre / da_eval* only if needed</text>
+<text x="998" y="574" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="700" fill="#b85418" text-anchor="start">OUTPUT</text>
+<text x="998" y="599" font-family="Arial,Helvetica,sans-serif" font-size="19" font-weight="400" fill="#172b3a" text-anchor="start">dout[255:0] → Group MUX; raw NAND polarity</text>
+<text x="998" y="636" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="700" fill="#b85418" text-anchor="start">INSIDE THIS MACRO</text>
+<text x="998" y="661" font-family="Arial,Helvetica,sans-serif" font-size="19" font-weight="400" fill="#172b3a" text-anchor="start">Write decoder + BL/BLB drivers + 9T array.</text>
+<text x="998" y="686" font-family="Arial,Helvetica,sans-serif" font-size="19" font-weight="400" fill="#172b3a" text-anchor="start">Row k = {x[1][k], x[0][k]}; all rows compute.</text>
+<text x="998" y="711" font-family="Arial,Helvetica,sans-serif" font-size="19" font-weight="400" fill="#172b3a" text-anchor="start">No direct free-running clock or SRAM reset.</text>
+<rect x="980" y="835" width="600" height="180" rx="7" fill="#eeeeee" stroke="#64748b" stroke-width="2"/>
+<text x="998" y="868" font-family="Arial,Helvetica,sans-serif" font-size="27" font-weight="700" fill="#64748b" text-anchor="start">Group MUX</text>
+<text x="998" y="893" font-family="Arial,Helvetica,sans-serif" font-size="18" font-weight="400" fill="#64748b" text-anchor="start">128 × MUX2 · Irene + Ana</text>
+<text x="998" y="922" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="700" fill="#64748b" text-anchor="start">INPUTS → OUTPUT</text>
+<text x="998" y="947" font-family="Arial,Helvetica,sans-serif" font-size="19" font-weight="400" fill="#172b3a" text-anchor="start">dout[255:0], grp_sel (1) ← MX</text>
+<text x="998" y="972" font-family="Arial,Helvetica,sans-serif" font-size="19" font-weight="400" fill="#172b3a" text-anchor="start">→ ccu_in[127:0] = sixteen 8-bit NAND words</text>
+<rect x="980" y="1110" width="600" height="370" rx="7" fill="#d6ede0" stroke="#1f7a54" stroke-width="2"/>
+<text x="998" y="1143" font-family="Arial,Helvetica,sans-serif" font-size="27" font-weight="700" fill="#1f7a54" text-anchor="start">CCU</text>
+<text x="998" y="1168" font-family="Arial,Helvetica,sans-serif" font-size="18" font-weight="400" fill="#1f7a54" text-anchor="start">One adder tree + one 32-bit accumulator · Ana</text>
+<text x="998" y="1197" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="700" fill="#1f7a54" text-anchor="start">INPUTS</text>
+<text x="998" y="1222" font-family="Arial,Helvetica,sans-serif" font-size="19" font-weight="400" fill="#172b3a" text-anchor="start">ccu_in[127:0]; CLK (1), RST_N (1)</text>
+<text x="998" y="1247" font-family="Arial,Helvetica,sans-serif" font-size="19" font-weight="400" fill="#172b3a" text-anchor="start">CC: ccu_en / ccu_first / ccu_sub / ccu_fin (1 each)</text>
+<text x="998" y="1272" font-family="Arial,Helvetica,sans-serif" font-size="19" font-weight="400" fill="#172b3a" text-anchor="start">x_signed (1), fin_const[31:0] ← configuration</text>
+<text x="998" y="1297" font-family="Arial,Helvetica,sans-serif" font-size="19" font-weight="400" fill="#172b3a" text-anchor="start">psum_en=0; psum_in[31:0]=0 for K=16</text>
+<text x="998" y="1334" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="700" fill="#1f7a54" text-anchor="start">OUTPUTS</text>
+<text x="998" y="1359" font-family="Arial,Helvetica,sans-serif" font-size="19" font-weight="400" fill="#172b3a" text-anchor="start">result[31:0] → writeback; ccu_valid (1) → sequencer</text>
+<text x="998" y="1396" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="700" fill="#1f7a54" text-anchor="start">ARITHMETIC</text>
+<text x="998" y="1421" font-family="Arial,Helvetica,sans-serif" font-size="19" font-weight="400" fill="#172b3a" text-anchor="start">16 words → 13-bit sum → A = 2A ± S → A + C</text>
+<text x="998" y="1446" font-family="Arial,Helvetica,sans-serif" font-size="19" font-weight="400" fill="#172b3a" text-anchor="start">U8/S8 baseline: x_signed=0; C=−4080.</text>
+<rect x="980" y="1660" width="600" height="330" rx="7" fill="#e7e0f6" stroke="#6a4db3" stroke-width="2"/>
+<text x="998" y="1693" font-family="Arial,Helvetica,sans-serif" font-size="27" font-weight="700" fill="#6a4db3" text-anchor="start">DOMEM 16 × 16</text>
+<text x="998" y="1718" font-family="Arial,Helvetica,sans-serif" font-size="18" font-weight="400" fill="#6a4db3" text-anchor="start">8T dual-port result storage · Hans</text>
+<text x="998" y="1747" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="700" fill="#6a4db3" text-anchor="start">INPUTS</text>
+<text x="998" y="1772" font-family="Arial,Helvetica,sans-serif" font-size="19" font-weight="400" fill="#172b3a" text-anchor="start">dm_wdata[15:0], dm_we (1), dm_waddr[3:0]</text>
+<text x="998" y="1797" font-family="Arial,Helvetica,sans-serif" font-size="19" font-weight="400" fill="#172b3a" text-anchor="start">dm_re (1), dm_raddr[3:0] ← DM; DM_TIMING*</text>
+<text x="998" y="1834" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="700" fill="#6a4db3" text-anchor="start">OUTPUT</text>
+<text x="998" y="1859" font-family="Arial,Helvetica,sans-serif" font-size="19" font-weight="400" fill="#172b3a" text-anchor="start">dm_rdata[15:0] → sequencer / post-processing</text>
+<text x="998" y="1896" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="700" fill="#6a4db3" text-anchor="start">PACKING</text>
+<text x="998" y="1921" font-family="Arial,Helvetica,sans-serif" font-size="19" font-weight="400" fill="#172b3a" text-anchor="start">row = 2·(4·g + j) + h; h=0: low half, h=1: high</text>
+<rect x="110" y="1180" width="600" height="390" rx="7" fill="#e7e0f6" stroke="#6a4db3" stroke-width="2"/>
+<text x="128" y="1213" font-family="Arial,Helvetica,sans-serif" font-size="27" font-weight="700" fill="#6a4db3" text-anchor="start">Pulse / phase generator</text>
+<text x="128" y="1238" font-family="Arial,Helvetica,sans-serif" font-size="18" font-weight="400" fill="#6a4db3" text-anchor="start">Memory timing support · Hans</text>
+<text x="128" y="1267" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="700" fill="#6a4db3" text-anchor="start">INPUTS</text>
+<text x="128" y="1292" font-family="Arial,Helvetica,sans-serif" font-size="19" font-weight="400" fill="#172b3a" text-anchor="start">CLK (1), RST_N (1)†</text>
+<text x="128" y="1317" font-family="Arial,Helvetica,sans-serif" font-size="19" font-weight="400" fill="#172b3a" text-anchor="start">PG: selected read / write / compute request*</text>
+<text x="128" y="1342" font-family="Arial,Helvetica,sans-serif" font-size="19" font-weight="400" fill="#172b3a" text-anchor="start">pg_trim[8:0]*: website delay-chain option</text>
+<text x="128" y="1379" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="700" fill="#6a4db3" text-anchor="start">OUTPUTS — TARGET-QUALIFIED*</text>
+<text x="128" y="1404" font-family="Arial,Helvetica,sans-serif" font-size="19" font-weight="400" fill="#172b3a" text-anchor="start">WS_TIMING: PRE / SAE / WE → Weight SRAM</text>
+<text x="128" y="1429" font-family="Arial,Helvetica,sans-serif" font-size="19" font-weight="400" fill="#172b3a" text-anchor="start">DA_TIMING: WE; optional PRE / EVAL → DAMEM</text>
+<text x="128" y="1454" font-family="Arial,Helvetica,sans-serif" font-size="19" font-weight="400" fill="#172b3a" text-anchor="start">DM_TIMING: PRE / SAE / WE → DOMEM</text>
+<text x="128" y="1491" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="700" fill="#6a4db3" text-anchor="start">MVP IMPLEMENTATION</text>
+<text x="128" y="1516" font-family="Arial,Helvetica,sans-serif" font-size="19" font-weight="400" fill="#172b3a" text-anchor="start">Clock-counted phases first; exact phases TBD.</text>
+<text x="128" y="1541" font-family="Arial,Helvetica,sans-serif" font-size="19" font-weight="400" fill="#172b3a" text-anchor="start">These are control strobes, not new clocks.</text>
+<rect x="110" y="1705" width="600" height="270" rx="7" fill="#faf8fd" stroke="#6a4db3" stroke-width="2" stroke-dasharray="9 6"/>
+<text x="128" y="1738" font-family="Arial,Helvetica,sans-serif" font-size="27" font-weight="700" fill="#6a4db3" text-anchor="start">Optional result buffer</text>
+<text x="128" y="1763" font-family="Arial,Helvetica,sans-serif" font-size="18" font-weight="400" fill="#6a4db3" text-anchor="start">Website improvement · 2 × 32 bits · Hans</text>
+<text x="128" y="1792" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="700" fill="#6a4db3" text-anchor="start">INPUTS → OUTPUTS</text>
+<text x="128" y="1817" font-family="Arial,Helvetica,sans-serif" font-size="19" font-weight="400" fill="#172b3a" text-anchor="start">result[31:0], ccu_valid (1), result_slot[3:0]</text>
+<text x="128" y="1842" font-family="Arial,Helvetica,sans-serif" font-size="19" font-weight="400" fill="#172b3a" text-anchor="start">CLK / RST_N† → dm_wdata[15:0], dm_waddr[3:0],</text>
+<text x="128" y="1867" font-family="Arial,Helvetica,sans-serif" font-size="19" font-weight="400" fill="#172b3a" text-anchor="start">dm_we (1); rb_full / rb_empty (1 each) → sequencer</text>
+<text x="128" y="1904" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="700" fill="#6a4db3" text-anchor="start">ALTERNATIVE BUILD</text>
+<text x="128" y="1929" font-family="Arial,Helvetica,sans-serif" font-size="19" font-weight="400" fill="#172b3a" text-anchor="start">Replaces direct writeback; not enabled in this MVP.</text>
+<rect x="1810" y="350" width="580" height="775" rx="7" fill="#d8e5f6" stroke="#2a60aa" stroke-width="2"/>
+<text x="1828" y="383" font-family="Arial,Helvetica,sans-serif" font-size="27" font-weight="700" fill="#2a60aa" text-anchor="start">Sequencer + post-processing</text>
+<text x="1828" y="408" font-family="Arial,Helvetica,sans-serif" font-size="18" font-weight="400" fill="#2a60aa" text-anchor="start">Existing website grouping · Jiawei</text>
+<text x="1828" y="437" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="700" fill="#2a60aa" text-anchor="start">INPUTS</text>
+<text x="1828" y="462" font-family="Arial,Helvetica,sans-serif" font-size="19" font-weight="400" fill="#172b3a" text-anchor="start">CLK / RST_N / TEST (1 each)</text>
+<text x="1828" y="487" font-family="Arial,Helvetica,sans-serif" font-size="19" font-weight="400" fill="#172b3a" text-anchor="start">cmd_* (1 each); configuration ← SPI / CSR</text>
+<text x="1828" y="512" font-family="Arial,Helvetica,sans-serif" font-size="19" font-weight="400" fill="#172b3a" text-anchor="start">ccu_valid (1); dm_rdata[15:0]</text>
+<text x="1828" y="537" font-family="Arial,Helvetica,sans-serif" font-size="19" font-weight="400" fill="#172b3a" text-anchor="start">Optional: rb_full / rb_empty (1 each)</text>
+<text x="1828" y="574" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="700" fill="#2a60aa" text-anchor="start">CONTROL OUTPUTS — SEPARATE NETS</text>
+<text x="1828" y="599" font-family="Arial,Helvetica,sans-serif" font-size="19" font-weight="400" fill="#172b3a" text-anchor="start">WS: ws_addr[4:0], ws_rd_en, ws_wr_en</text>
+<text x="1828" y="624" font-family="Arial,Helvetica,sans-serif" font-size="19" font-weight="400" fill="#172b3a" text-anchor="start">WD: wdrv_load (1)</text>
+<text x="1828" y="649" font-family="Arial,Helvetica,sans-serif" font-size="19" font-weight="400" fill="#172b3a" text-anchor="start">DA: da_addr[3:0], da_be[1:0], da_wr_en, da_en</text>
+<text x="1828" y="674" font-family="Arial,Helvetica,sans-serif" font-size="19" font-weight="400" fill="#172b3a" text-anchor="start">MX: grp_sel (1)</text>
+<text x="1828" y="699" font-family="Arial,Helvetica,sans-serif" font-size="19" font-weight="400" fill="#172b3a" text-anchor="start">CC: ccu_en, ccu_first, ccu_sub, ccu_fin</text>
+<text x="1828" y="724" font-family="Arial,Helvetica,sans-serif" font-size="19" font-weight="400" fill="#172b3a" text-anchor="start">DM: dm_we, dm_waddr[3:0], dm_re, dm_raddr[3:0]</text>
+<text x="1828" y="749" font-family="Arial,Helvetica,sans-serif" font-size="19" font-weight="400" fill="#172b3a" text-anchor="start">PG: selected memory operation / timing request*</text>
+<text x="1828" y="774" font-family="Arial,Helvetica,sans-serif" font-size="19" font-weight="400" fill="#172b3a" text-anchor="start">half_sel (1)† → direct writeback selection</text>
+<text x="1828" y="811" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="700" fill="#2a60aa" text-anchor="start">RESULT / STATUS OUTPUTS</text>
+<text x="1828" y="836" font-family="Arial,Helvetica,sans-serif" font-size="19" font-weight="400" fill="#172b3a" text-anchor="start">seq_busy / seq_done (1 each) → SPI status</text>
+<text x="1828" y="861" font-family="Arial,Helvetica,sans-serif" font-size="19" font-weight="400" fill="#172b3a" text-anchor="start">dout[15:0], dout_valid (1) → SPI output stream†</text>
+<text x="1828" y="898" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="700" fill="#2a60aa" text-anchor="start">INTERNAL WEBSITE FUNCTIONS</text>
+<text x="1828" y="923" font-family="Arial,Helvetica,sans-serif" font-size="19" font-weight="400" fill="#172b3a" text-anchor="start">j, q, g loops; ReLU / requant / output FIFO.</text>
+<text x="1828" y="948" font-family="Arial,Helvetica,sans-serif" font-size="19" font-weight="400" fill="#172b3a" text-anchor="start">compute_en (1) qualifies DA / CC enables†.</text>
+<text x="1828" y="973" font-family="Arial,Helvetica,sans-serif" font-size="19" font-weight="400" fill="#172b3a" text-anchor="start">weight_valid (1): load-complete metadata†.</text>
+<text x="1828" y="998" font-family="Arial,Helvetica,sans-serif" font-size="19" font-weight="400" fill="#172b3a" text-anchor="start">relu_en (1), rq_mult[15:0], rq_shift[4:0],</text>
+<text x="1828" y="1023" font-family="Arial,Helvetica,sans-serif" font-size="19" font-weight="400" fill="#172b3a" text-anchor="start">out_fmt (1); ofifo_push / ofifo_full (1 each).</text>
+<text x="1828" y="1048" font-family="Arial,Helvetica,sans-serif" font-size="19" font-weight="400" fill="#172b3a" text-anchor="start">Raw INT32 first; FIFO depth / backpressure TBD.</text>
+<rect x="1810" y="1370" width="580" height="440" rx="7" fill="#d8e5f6" stroke="#2a60aa" stroke-width="2"/>
+<text x="1828" y="1403" font-family="Arial,Helvetica,sans-serif" font-size="27" font-weight="700" fill="#2a60aa" text-anchor="start">SPI + configuration registers</text>
+<text x="1828" y="1428" font-family="Arial,Helvetica,sans-serif" font-size="18" font-weight="400" fill="#2a60aa" text-anchor="start">Off-chip testbench interface · Jiawei</text>
+<text x="1828" y="1457" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="700" fill="#2a60aa" text-anchor="start">EXTERNAL INPUTS / OUTPUTS</text>
+<text x="1828" y="1482" font-family="Arial,Helvetica,sans-serif" font-size="19" font-weight="400" fill="#172b3a" text-anchor="start">IN: SCLK / CS_N / MOSI (1 each)</text>
+<text x="1828" y="1507" font-family="Arial,Helvetica,sans-serif" font-size="19" font-weight="400" fill="#172b3a" text-anchor="start">IN: CLK / RST_N (1 each)</text>
+<text x="1828" y="1532" font-family="Arial,Helvetica,sans-serif" font-size="19" font-weight="400" fill="#172b3a" text-anchor="start">OUT: MISO / DONE (1 each)</text>
+<text x="1828" y="1569" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="700" fill="#2a60aa" text-anchor="start">CORE OUTPUTS</text>
+<text x="1828" y="1594" font-family="Arial,Helvetica,sans-serif" font-size="19" font-weight="400" fill="#172b3a" text-anchor="start">cmd_* (1 each) → sequencer</text>
+<text x="1828" y="1619" font-family="Arial,Helvetica,sans-serif" font-size="19" font-weight="400" fill="#172b3a" text-anchor="start">din[15:0], din_valid (1) → LOAD channel†</text>
+<text x="1828" y="1644" font-family="Arial,Helvetica,sans-serif" font-size="19" font-weight="400" fill="#172b3a" text-anchor="start">x_signed (1), fin_const[31:0] → CCU</text>
+<text x="1828" y="1669" font-family="Arial,Helvetica,sans-serif" font-size="19" font-weight="400" fill="#172b3a" text-anchor="start">relu_en, rq_mult[15:0], rq_shift[4:0], out_fmt</text>
+<text x="1828" y="1694" font-family="Arial,Helvetica,sans-serif" font-size="19" font-weight="400" fill="#172b3a" text-anchor="start">pg_trim[8:0]* → optional pulse trim</text>
+<text x="1828" y="1731" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="700" fill="#2a60aa" text-anchor="start">CORE INPUTS</text>
+<text x="1828" y="1756" font-family="Arial,Helvetica,sans-serif" font-size="19" font-weight="400" fill="#172b3a" text-anchor="start">seq_busy / seq_done (1 each); dout[15:0], dout_valid</text>
+<text x="1828" y="1781" font-family="Arial,Helvetica,sans-serif" font-size="19" font-weight="400" fill="#172b3a" text-anchor="start">Clock-domain crossing + read pacing: TBD.</text>
+<text x="528" y="529" font-family="Arial,Helvetica,sans-serif" font-size="19" font-weight="500" fill="#21805a" text-anchor="start">16</text>
+<text x="920" y="529" font-family="Arial,Helvetica,sans-serif" font-size="19" font-weight="500" fill="#21805a" text-anchor="start">16</text>
+<text x="1298" y="784" font-family="Arial,Helvetica,sans-serif" font-size="19" font-weight="500" fill="#21805a" text-anchor="start">dout[255:0]</text>
+<text x="1298" y="1057" font-family="Arial,Helvetica,sans-serif" font-size="19" font-weight="500" fill="#21805a" text-anchor="start">ccu_in[127:0]</text>
+<text x="1300" y="1500" font-family="Arial,Helvetica,sans-serif" font-size="19" font-weight="500" fill="#21805a" text-anchor="start">result[31:0]</text>
+<text x="1300" y="1650" font-family="Arial,Helvetica,sans-serif" font-size="19" font-weight="500" fill="#21805a" text-anchor="start">dm_wdata[15:0]</text>
+<text x="1595" y="1880" font-family="Arial,Helvetica,sans-serif" font-size="19" font-weight="500" fill="#21805a" text-anchor="start">dm_rdata[15:0]</text>
+<text x="1598" y="1415" font-family="Arial,Helvetica,sans-serif" font-size="19" font-weight="500" fill="#2a60aa" text-anchor="start">ccu_valid (1)</text>
+<text x="2148" y="1300" font-family="Arial,Helvetica,sans-serif" font-size="19" font-weight="500" fill="#2a60aa" text-anchor="start">cmd_* / configuration</text>
+<text x="1665" y="1245" font-family="Arial,Helvetica,sans-serif" font-size="19" font-weight="500" fill="#21805a" text-anchor="start">result stream† / status</text>
+<text x="1130" y="238" font-family="Arial,Helvetica,sans-serif" font-size="19" font-weight="500" fill="#21805a" text-anchor="start">LOAD: din[15:0] + din_valid (1)†; selected writes only</text>
+<text x="120" y="305" font-family="Arial,Helvetica,sans-serif" font-size="19" font-weight="500" fill="#21805a" text-anchor="start">ws_wdata[15:0]</text>
+<text x="1230" y="305" font-family="Arial,Helvetica,sans-serif" font-size="19" font-weight="500" fill="#21805a" text-anchor="start">da_wdata[15:0]</text>
+<text x="120" y="1128" font-family="Arial,Helvetica,sans-serif" font-size="19" font-weight="500" fill="#8358b4" text-anchor="start">WS_TIMING*</text>
+<text x="665" y="780" font-family="Arial,Helvetica,sans-serif" font-size="19" font-weight="500" fill="#8358b4" text-anchor="start">DA_TIMING* (pre/eval conditional)</text>
+<text x="110" y="2007" font-family="Arial,Helvetica,sans-serif" font-size="19" font-weight="500" fill="#8358b4" text-anchor="start">DM_TIMING*</text>
+<text x="1740" y="2020" font-family="Arial,Helvetica,sans-serif" font-size="19" font-weight="500" fill="#172b3a" text-anchor="start">SCLK / CS_N / MOSI (1 each)</text>
+<text x="2248" y="1960" font-family="Arial,Helvetica,sans-serif" font-size="19" font-weight="500" fill="#172b3a" text-anchor="start">MISO / DONE (1 each)</text>
+<text x="735" y="1905" font-family="Arial,Helvetica,sans-serif" font-size="19" font-weight="500" fill="#8993a3" text-anchor="start">alternative only</text>
+<rect x="390" y="313" width="40" height="26" rx="3" fill="white" stroke="#2a60aa" stroke-width="2"/>
+<text x="399" y="332" font-family="Arial,Helvetica,sans-serif" font-size="18" font-weight="700" fill="#2a60aa" text-anchor="start">WS</text>
+<polyline points="410,339 410,350" fill="none" stroke="#2a60aa" stroke-width="2.4" stroke-linejoin="round"/>
+<rect x="760" y="313" width="40" height="26" rx="3" fill="white" stroke="#2a60aa" stroke-width="2"/>
+<text x="769" y="332" font-family="Arial,Helvetica,sans-serif" font-size="18" font-weight="700" fill="#2a60aa" text-anchor="start">WD</text>
+<polyline points="780,339 780,350" fill="none" stroke="#2a60aa" stroke-width="2.4" stroke-linejoin="round"/>
+<rect x="1485" y="313" width="40" height="26" rx="3" fill="white" stroke="#2a60aa" stroke-width="2"/>
+<text x="1494" y="332" font-family="Arial,Helvetica,sans-serif" font-size="18" font-weight="700" fill="#2a60aa" text-anchor="start">DA</text>
+<polyline points="1505,339 1505,350" fill="none" stroke="#2a60aa" stroke-width="2.4" stroke-linejoin="round"/>
+<rect x="1485" y="798" width="40" height="26" rx="3" fill="white" stroke="#2a60aa" stroke-width="2"/>
+<text x="1494" y="817" font-family="Arial,Helvetica,sans-serif" font-size="18" font-weight="700" fill="#2a60aa" text-anchor="start">MX</text>
+<polyline points="1505,824 1505,835" fill="none" stroke="#2a60aa" stroke-width="2.4" stroke-linejoin="round"/>
+<rect x="1485" y="1073" width="40" height="26" rx="3" fill="white" stroke="#2a60aa" stroke-width="2"/>
+<text x="1494" y="1092" font-family="Arial,Helvetica,sans-serif" font-size="18" font-weight="700" fill="#2a60aa" text-anchor="start">CC</text>
+<polyline points="1505,1099 1505,1110" fill="none" stroke="#2a60aa" stroke-width="2.4" stroke-linejoin="round"/>
+<rect x="1485" y="1623" width="40" height="26" rx="3" fill="white" stroke="#2a60aa" stroke-width="2"/>
+<text x="1494" y="1642" font-family="Arial,Helvetica,sans-serif" font-size="18" font-weight="700" fill="#2a60aa" text-anchor="start">DM</text>
+<polyline points="1505,1649 1505,1660" fill="none" stroke="#2a60aa" stroke-width="2.4" stroke-linejoin="round"/>
+<rect x="600" y="1143" width="40" height="26" rx="3" fill="white" stroke="#2a60aa" stroke-width="2"/>
+<text x="609" y="1162" font-family="Arial,Helvetica,sans-serif" font-size="18" font-weight="700" fill="#2a60aa" text-anchor="start">PG</text>
+<polyline points="620,1169 620,1180" fill="none" stroke="#2a60aa" stroke-width="2.4" stroke-linejoin="round"/>
+<rect x="1750" y="581" width="40" height="27" rx="3" fill="white" stroke="#2a60aa" stroke-width="2"/>
+<text x="1759" y="601" font-family="Arial,Helvetica,sans-serif" font-size="18" font-weight="700" fill="#2a60aa" text-anchor="start">WS</text>
+<polyline points="1790,594 1808,594" fill="none" stroke="#2a60aa" stroke-width="2.4" stroke-linejoin="round"/>
+<rect x="1750" y="606" width="40" height="27" rx="3" fill="white" stroke="#2a60aa" stroke-width="2"/>
+<text x="1759" y="626" font-family="Arial,Helvetica,sans-serif" font-size="18" font-weight="700" fill="#2a60aa" text-anchor="start">WD</text>
+<polyline points="1790,619 1808,619" fill="none" stroke="#2a60aa" stroke-width="2.4" stroke-linejoin="round"/>
+<rect x="1750" y="631" width="40" height="27" rx="3" fill="white" stroke="#2a60aa" stroke-width="2"/>
+<text x="1759" y="651" font-family="Arial,Helvetica,sans-serif" font-size="18" font-weight="700" fill="#2a60aa" text-anchor="start">DA</text>
+<polyline points="1790,644 1808,644" fill="none" stroke="#2a60aa" stroke-width="2.4" stroke-linejoin="round"/>
+<rect x="1750" y="656" width="40" height="27" rx="3" fill="white" stroke="#2a60aa" stroke-width="2"/>
+<text x="1759" y="676" font-family="Arial,Helvetica,sans-serif" font-size="18" font-weight="700" fill="#2a60aa" text-anchor="start">MX</text>
+<polyline points="1790,669 1808,669" fill="none" stroke="#2a60aa" stroke-width="2.4" stroke-linejoin="round"/>
+<rect x="1750" y="681" width="40" height="27" rx="3" fill="white" stroke="#2a60aa" stroke-width="2"/>
+<text x="1759" y="701" font-family="Arial,Helvetica,sans-serif" font-size="18" font-weight="700" fill="#2a60aa" text-anchor="start">CC</text>
+<polyline points="1790,694 1808,694" fill="none" stroke="#2a60aa" stroke-width="2.4" stroke-linejoin="round"/>
+<rect x="1750" y="706" width="40" height="27" rx="3" fill="white" stroke="#2a60aa" stroke-width="2"/>
+<text x="1759" y="726" font-family="Arial,Helvetica,sans-serif" font-size="18" font-weight="700" fill="#2a60aa" text-anchor="start">DM</text>
+<polyline points="1790,719 1808,719" fill="none" stroke="#2a60aa" stroke-width="2.4" stroke-linejoin="round"/>
+<rect x="1750" y="731" width="40" height="27" rx="3" fill="white" stroke="#2a60aa" stroke-width="2"/>
+<text x="1759" y="751" font-family="Arial,Helvetica,sans-serif" font-size="18" font-weight="700" fill="#2a60aa" text-anchor="start">PG</text>
+<polyline points="1790,744 1808,744" fill="none" stroke="#2a60aa" stroke-width="2.4" stroke-linejoin="round"/>
+<text x="1810" y="1170" font-family="Arial,Helvetica,sans-serif" font-size="20" font-weight="700" fill="#2a60aa" text-anchor="start">[WS] [WD] [DA] [MX] [CC] [DM] [PG]</text>
+<text x="1810" y="1200" font-family="Arial,Helvetica,sans-serif" font-size="19" font-weight="400" fill="#2a60aa" text-anchor="start">Matching tags connect the listed separate control nets.</text>
+<rect x="1030" y="1510" width="500" height="115" rx="7" fill="#eeeeee" stroke="#64748b" stroke-width="2" stroke-dasharray="9 6"/>
+<text x="1280" y="1540" font-family="Arial,Helvetica,sans-serif" font-size="23" font-weight="700" fill="#172b3a" text-anchor="middle">Direct writeback †</text>
+<text x="1280" y="1567" font-family="Arial,Helvetica,sans-serif" font-size="19" font-weight="400" fill="#172b3a" text-anchor="middle">Inside sequencer: h-controlled half selection</text>
+<text x="1280" y="1595" font-family="Arial,Helvetica,sans-serif" font-size="20" font-weight="400" fill="#172b3a" text-anchor="middle">dm_wdata = result[16·h +: 16]; hold result</text>
+<rect x="1500" y="1517" width="117" height="27" rx="3" fill="white" stroke="#2a60aa" stroke-width="2"/>
+<text x="1509" y="1537" font-family="Arial,Helvetica,sans-serif" font-size="18" font-weight="700" fill="#2a60aa" text-anchor="start">half_sel†</text>
+<polyline points="1482,1530 1500,1530" fill="none" stroke="#2a60aa" stroke-width="2.4" stroke-linejoin="round"/>
+<rect x="755" y="1297" width="95" height="27" rx="3" fill="white" stroke="#2a60aa" stroke-width="2"/>
+<text x="764" y="1317" font-family="Arial,Helvetica,sans-serif" font-size="18" font-weight="700" fill="#2a60aa" text-anchor="start">CSR.CCU</text>
+<polyline points="850,1310 868,1310" fill="none" stroke="#2a60aa" stroke-width="2.4" stroke-linejoin="round"/>
+<polyline points="867,1310 980,1310" fill="none" stroke="#2a60aa" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#m2a60aa)"/>
+<text x="755" y="1351" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="400" fill="#2a60aa" text-anchor="start">x_signed / fin_const</text>
+<rect x="220" y="1143" width="95" height="26" rx="3" fill="white" stroke="#2a60aa" stroke-width="2"/>
+<text x="229" y="1162" font-family="Arial,Helvetica,sans-serif" font-size="18" font-weight="700" fill="#2a60aa" text-anchor="start">CSR.PG*</text>
+<polyline points="267.5,1169 267.5,1180" fill="none" stroke="#2a60aa" stroke-width="2.4" stroke-linejoin="round"/>
+<text x="1810" y="1932" font-family="Arial,Helvetica,sans-serif" font-size="19" font-weight="700" fill="#2a60aa" text-anchor="start">[CSR.CCU] x_signed / fin_const; [CSR.PG*] pg_trim</text>
+<text x="110" y="1605" font-family="Arial,Helvetica,sans-serif" font-size="19" font-weight="400" fill="#526777" text-anchor="start">Same-name nets are connected; crossings without a dot are not.</text>
+<text x="110" y="1635" font-family="Arial,Helvetica,sans-serif" font-size="19" font-weight="400" fill="#526777" text-anchor="start">Decoder / bitlines / sense and write circuitry stay inside each macro.</text>
+<text x="110" y="1665" font-family="Arial,Helvetica,sans-serif" font-size="19" font-weight="400" fill="#526777" text-anchor="start">Dashed buffer path replaces direct writeback; never two write drivers.</text>
+<text x="1810" y="1845" font-family="Arial,Helvetica,sans-serif" font-size="19" font-weight="400" fill="#172b3a" text-anchor="start">Post-processing and output FIFO remain inside the website’s</text>
+<text x="1810" y="1873" font-family="Arial,Helvetica,sans-serif" font-size="19" font-weight="400" fill="#172b3a" text-anchor="start">sequencer grouping; their internal handshakes still need definition.</text>
+<text x="1810" y="1901" font-family="Arial,Helvetica,sans-serif" font-size="19" font-weight="700" fill="#2a60aa" text-anchor="start">SCLK appears only at SPI. CDC implementation is not yet agreed.</text>
+<rect x="65" y="2055" width="2360" height="105" rx="7" fill="#f3f6fa" stroke="#64748b" stroke-width="2"/>
+<text x="90" y="2087" font-family="Arial,Helvetica,sans-serif" font-size="22" font-weight="700" fill="#172b3a" text-anchor="start">EXTERNAL PINS / TESTBENCH</text>
+<text x="90" y="2119" font-family="Arial,Helvetica,sans-serif" font-size="24" font-weight="400" fill="#172b3a" text-anchor="start">IN: CLK, RST_N, TEST; SCLK, CS_N, MOSI (all 1 bit)     OUT: MISO, DONE (1 bit each)</text>
+<text x="90" y="2147" font-family="Arial,Helvetica,sans-serif" font-size="19" font-weight="400" fill="#172b3a" text-anchor="start">Supply pins: VDD_CIM / VSS_CIM · VDD_DIG / VSS_DIG · VDDIO / VSSIO. A host is the simulation/test fixture, not an added on-chip CPU.</text>
+<polyline points="570,2055 570,2005" fill="none" stroke="#172b3a" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#m172b3a)"/>
+<text x="590" y="1997" font-family="Arial,Helvetica,sans-serif" font-size="19" font-weight="400" fill="#172b3a" text-anchor="start">CLK / RST_N / TEST → shared named nets above</text>
+<text x="65" y="2203" font-family="Arial,Helvetica,sans-serif" font-size="21" font-weight="700" fill="#172b3a" text-anchor="start">READING THE TEMPLATE</text>
+<text x="65" y="2237" font-family="Arial,Helvetica,sans-serif" font-size="21" font-weight="400" fill="#172b3a" text-anchor="start">Green = data   Blue = control / configuration   Purple = macro timing   Black = pins / shared nets   Gray = shared ownership / newly detailed wiring</text>
+<text x="65" y="2271" font-family="Arial,Helvetica,sans-serif" font-size="21" font-weight="400" fill="#172b3a" text-anchor="start">* Timing interface TBD. † Proposed integration detail. Dashed result buffer = optional build. Unindexed control signals are 1 bit unless marked TBD.</text>
+<text x="65" y="2305" font-family="Arial,Helvetica,sans-serif" font-size="20" font-weight="400" fill="#172b3a" text-anchor="start">Baseline ties: psum_en=0, psum_in=0, acc_sel=0 if retained. No PUF / ASCON. No optional DOUT register, second accumulator or performance counters.</text>
+<text x="65" y="2339" font-family="Arial,Helvetica,sans-serif" font-size="20" font-weight="400" fill="#172b3a" text-anchor="start">Eight accepted bit planes per result do not mean eight system clocks. DAMEM outputs are 256 independent raw NAND wires; CCU input is 16 × 8 bits.</text>
+</svg>

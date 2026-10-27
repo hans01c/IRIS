@@ -77,6 +77,6 @@
 <polyline points="550,1005 600,1005 600,1030 1690,1030" fill="none" stroke="#d00000" stroke-width="2.4" marker-end="url(#control)"/>
 <text x="1000" y="1018" font-family="Arial,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#d00000"><tspan x="1000" dy="0">fmt_rd_en (1) → input buffer</tspan></text>
 <rect x="25" y="1090" width="1650" height="50" fill="#b9e5fa" stroke="#004dff" stroke-width="2"/>
-<text x="850" y="1118" font-family="Arial,sans-serif" font-size="18" font-weight="700" text-anchor="middle" fill="#111"><tspan x="850" dy="0">CI captures the 16-bit row on row_accept; AGU advances k only after physical write completion. p/q serialization stays in AGU/compute.</tspan></text>
+<text x="850" y="1118" font-family="Arial,sans-serif" font-size="18" font-weight="700" text-anchor="middle" fill="#111"><tspan x="850" dy="0">CI captures the 16-bit row on row_accept; AGU advances k only after physical write completion. All eight activation bits compute in parallel; AGU steps q7 to q0.</tspan></text>
 <text x="25" y="1152" font-family="Arial,sans-serif" font-size="16" font-weight="400" text-anchor="start" fill="#111"><tspan x="25" dy="0">Sources: without_security.docx §4 formatter, §§5/8/10; blocks03–05 peer contracts. Fixed-width row packing and FSM are engineering proposals; no RTL/timing result.</tspan></text>
 </svg>

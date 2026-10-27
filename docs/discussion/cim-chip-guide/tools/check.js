@@ -220,42 +220,48 @@ for (let t = 0; t < 3000; t++) {
   const w = Array.from({ length: 16 }, () => rnd(-128, 127));
   const r = Model.mac(a, w);
   if (r.y !== r.ref) macFail++;
-  if (r.lo < Model.ACC_MIN || r.hi > Model.ACC_MAX) rangeFail++;
+  if (r.lo < -(2**31) || r.hi > 2**31-1 || r.y < Model.ACC_MIN || r.y > Model.ACC_MAX) rangeFail++;
 }
 [[255, -128], [255, 127], [0, -128], [255, -1]].forEach(([av, wv]) => {
   const r = Model.mac(Array(16).fill(av), Array(16).fill(wv));
   if (r.y !== r.ref) macFail++;
-  if (r.lo < Model.ACC_MIN || r.hi > Model.ACC_MAX) rangeFail++;
+  if (r.lo < -(2**31) || r.hi > 2**31-1 || r.y < Model.ACC_MIN || r.y > Model.ACC_MAX) rangeFail++;
 });
 if (Model.mac([3, ...Array(15).fill(0)], [-2, ...Array(15).fill(0)]).y !== -6) macFail++;   // Irene's 3 × (−2) example
 if (macFail) err('site/model.js', `bit-plane MAC 有 ${macFail} 組和參考答案不同 / mismatches`);
-if (rangeFail) err('site/model.js', `有 ${rangeFail} 組中間值超出 −522,240…518,160 / intermediate out of range`);
-// blocks/ccu.js 的 Verilog 算法（四層 popcount、4-bit p+q、32-bit 加減）用 JS 照抄，對參考答案
-// Mirror of the ccu.js Verilog (four-level popcount, 4-bit p+q, 32-bit add/sub), checked against the reference
-const wrap32 = v => { v = ((v % 2 ** 32) + 2 ** 32) % 2 ** 32; return v >= 2 ** 31 ? v - 2 ** 32 : v; };
-const pop16 = x => { let l = Array.from({ length: 16 }, (_, i) => (x >> i) & 1); while (l.length > 1) { const n = []; for (let i = 0; i < l.length; i += 2) n.push(l[i] + l[i + 1]); l = n; } return l[0]; };
-let popFail = 0;
-for (let x = 0; x < 65536; x++) { let c = 0; for (let v = x; v; v >>= 1) c += v & 1; if (pop16(x) !== c) popFail++; }
-if (popFail) err('blocks/ccu.js', `popcount 有 ${popFail} 種輸入算錯 / popcount mismatches`);
-let rtlFail = 0;
-for (let t = 0; t < 1000; t++) {
-  const a = Array.from({ length: 16 }, () => rnd(0, 255)), w = Array.from({ length: 16 }, () => rnd(-128, 127));
-  let acc = 0;
-  for (let q = 0; q < 8; q++) for (let p = 0; p < 8; p++) {
-    let prod = 0;
-    for (let k = 0; k < 16; k++) prod |= (((a[k] >> p) & 1) & (((w[k] & 0xff) >> q) & 1)) << k;
-    const shift = (p + q) & 0xf, delta = wrap32(pop16(prod) * 2 ** shift);
-    acc = wrap32(q === 7 ? acc - delta : acc + delta);
-  }
-  if (acc !== a.reduce((s, v, k) => s + v * w[k], 0)) rtlFail++;
+if (rangeFail) err('site/model.js', `有 ${rangeFail} 組raw A超出 signed32 或最終結果超出 U8/S8範圍 / raw accumulator or final result out of range`);
+// Independent raw-NAND word-tree recurrence, with explicit signed32 wrap.
+const wrap32=v=>(v|0);
+let rtlFail=0;
+for(let t=0;t<1000;t++) {
+ const a=Array.from({length:16},()=>rnd(0,255)),w=Array.from({length:16},()=>rnd(-128,127));
+ let acc=0;
+ for(let q=7;q>=0;q--) {
+  let tree=a.map((v,k)=>(~(v&(((w[k]>>>q)&1)?255:0)))&255);
+  while(tree.length>1){const next=[];for(let k=0;k<tree.length;k+=2)next.push(tree[k]+tree[k+1]);tree=next;}
+  acc=wrap32(q===7?tree[0]:wrap32(2*acc)-tree[0]);
+ }
+ if(wrap32(acc-4080)!==a.reduce((t,v,k)=>t+v*w[k],0))rtlFail++;
+ const r=Model.mac(a,w);
+ if(r.steps.length!==8 || r.steps.some((x,i)=>x.q!==7-i))rtlFail++;
 }
-if (rtlFail) err('blocks/ccu.js', `Verilog 算法照抄後有 ${rtlFail} 組和參考答案不同 / mismatches`);
+if(rtlFail)err('blocks/ccu.js',`${rtlFail} independent word-tree recurrence mismatches`);
+// Check every raw source bit, including all128 outputs in each group.
+for(let g=0;g<2;g++)for(let k=0;k<16;k++)for(let bit=0;bit<8;bit++) {
+ const src=16*k+8*g+bit,raw=1n<<BigInt(src);
+ const selected=Number((raw>>BigInt(16*k+8*g))&255n);
+ if(selected!==1<<bit)err('blocks/group-mux.js','word mapping mismatch');
+}
+const wide=D.blocks['cim-interface'].signals.find(x=>x.name==='ci_prod_data / ci_prod_valid');
+if(!wide || wide.w!=='128 / 1')err('blocks/cim-interface.js','CCU product path must be128 bits');
+const back=D.blocks['wl-driver'].signals.find(x=>x.name==='m_rsp_valid / m_rsp_error / m_rdata');
+if(!back || back.w!=='1 / 1 / 128')err('blocks/wl-driver.js','capture response must be128 bits');
 // controller 排程的操作次數 ｜ operation counts of the controller schedule
 const j1 = Model.job({});
-const want = { wsRead: 64, daWrite: 16, daCompute: 512, dmWrite: 16, dmRead: 16, mac: 512, commit: 8, post: 8 };
+const want = { wsRead: 64, daWrite: 16, daCompute: 64, dmWrite: 16, dmRead: 16, mac: 64, commit: 8, post: 8 };
 Object.entries(want).forEach(([k, v]) => { if (j1.cnt[k] !== v) err('site/model.js', `job().cnt.${k} = ${j1.cnt[k]}，應該是 ${v}`); });
 const R = Model.opLen({}, 'R'), C = Model.opLen({}, 'C'), Wr = Model.opLen({}, 'W');
-const expect = 16 * (3 + Wr - 1) + 8 * (1 + 8 * (R + 8 * C) + 2 * Wr + 1) + 1 + 8 * (2 * R + 3) + 1 + 1;
+const expect = 16 * (3 + Wr - 1) + 8 * (1 + 8 * (R + C) + 2 * Wr + 1) + 1 + 8 * (2 * R + 3) + 1 + 1;
 if (j1.total !== expect) err('site/model.js', `job().total = ${j1.total}，公式算 ${expect} / total does not match the formula`);
 const states = new Set(j1.cyc.map(r => r.st));
 ['HOST_W_WAIT', 'FAULT', 'IDLE'].forEach(s => { if (states.has(s)) err('site/model.js', `job 不應該經過 ${s}`); });

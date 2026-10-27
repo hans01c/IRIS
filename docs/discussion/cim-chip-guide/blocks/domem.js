@@ -76,15 +76,15 @@ CIM.block({
         [{ zh: 'A 寫入 bitline／驅動', en: 'A write bitlines / drivers' }, { zh: '16 對 BL_A/BLB_A，整個 row', en: '16 BL_A/BLB_A pairs, full row' }],
         [{ zh: 'B 讀取 bitline／conditioning', en: 'B read bitlines / conditioning' }, { zh: '16 對 BL_B/BLB_B＋precharge', en: '16 BL_B/BLB_B pairs + precharge' }],
         [{ zh: 'B sense', en: 'B sensing' }, { zh: '16 個差動讀取，拓樸未定', en: '16 differential channels, topology open' }],
-        [{ zh: '初始 capture', en: 'Initial capture' }, { zh: 'B08 RET_HOLD16（cleanup 前）', en: 'B08 RET_HOLD16 (before cleanup)' }],
-        [{ zh: '32-bit 組合', en: '32-bit assembly' }, { zh: 'CI 的 LO16＋共用 DATA16（高半字）', en: 'CI LO16 + shared DATA16 (high)' }]
+        [{ zh: '初始 capture', en: 'Initial capture' }, { zh: 'B08 RET_HOLD128[15:0]（cleanup 前）', en: 'B08 RET_HOLD128[15:0] (before cleanup)' }],
+        [{ zh: '32-bit 組合', en: '32-bit assembly' }, { zh: 'CI 的 LO16＋共用 DATA_REG[15:0]（高半字）', en: 'CI LO16 + shared DATA_REG[15:0] (high)' }]
       ],
       note: { zh: '用論文 8T 的話 cell 本身 256 × 8 = 2,048 顆電晶體，不含周邊。MVP 不需要 A 埠 sense 或 B 埠寫入驅動，但每個 cell 的兩對存取電晶體都要保留。', en: 'With the paper 8T: 256 × 8 = 2,048 cell transistors, excluding periphery. The MVP needs no port-A sense or port-B write drivers, but both access pairs stay in every cell.' } }
   ],
   about: [
     { zh: 'slot s = 4g + j（0…7）：row 2s = raw_sum[s][15:0]、row 2s+1 = raw_sum[s][31:16]；`dm_addr[3:0] = {slot, half_sel}`。例子：g = 1、j = 2 → slot 6 → row 12／13；−6 = 0xFFFFFFFA → row 12 = 0xFFFA、row 13 = 0xFFFF。組合時用 {高, 低}，不要先把低半字做 sign-extend。', en: 'Slot s = 4g + j (0…7): row 2s = raw_sum[s][15:0], row 2s+1 = raw_sum[s][31:16]; `dm_addr[3:0] = {slot, half_sel}`. Example: g = 1, j = 2 → slot 6 → rows 12/13; −6 = 0xFFFFFFFA → row 12 = 0xFFFA, row 13 = 0xFFFF. Combine as {high, low}; never sign-extend the low half first.' },
     { zh: '**一對不是原子的 32-bit 寫入**：低半字寫完、高半字還沒完成時，記憶體裡是新低＋舊高。靠 controller 的順序保證：8 對都 commit 之前不准讀；錯誤／reset 作廢 job，不會用到撕裂的一對。', en: '**A pair is not an atomic 32-bit write**: after the low write and before the high completes, memory holds new low + old high. Controller ordering protects it: no reads until all eight pairs commit; faults/resets invalidate the job.' },
-    { zh: '讀取：PREP precharge B 埠 → GAP → ACCESS 開 WL_B → SENSE → CAPTURE 進 RET_HOLD（在 RELEASE／RECOVER 之前）→ CI 存低半字到 LO16、高半字到 DATA16 → raw32 給後處理。', en: 'Read: PREP precharges port B → GAP → ACCESS raises WL_B → SENSE → CAPTURE into RET_HOLD (before RELEASE/RECOVER) → CI puts low in LO16, high in DATA16 → raw32 to post-processing.' },
+    { zh: '讀取：PREP precharge B 埠 → GAP → ACCESS 開 WL_B → SENSE → CAPTURE 進 RET_HOLD（在 RELEASE／RECOVER 之前）→ CI 存低半字到 LO16、高半字到 DATA_REG[15:0] → raw32 給後處理。', en: 'Read: PREP precharges port B → GAP → ACCESS raises WL_B → SENSE → CAPTURE into RET_HOLD (before RELEASE/RECOVER) → CI puts low in LO16, high in DATA_REG[15:0] → raw32 to post-processing.' },
     { zh: '每個成功的 job 會覆寫全部 16 個 row，所以不需要主機預載、清除掃描或額外的 serial 命令。', en: 'Every successful job overwrites all 16 rows, so no host preload, clear sweep or extra serial opcode is needed.' },
     { zh: '完成只代表計時序列執行完；沒有類比寫入成功偵測、ECC、read-verify。CLK 打的是 B08／CI 的暫存器，不直接打 cell；reset 不清 DOMEM。', en: 'Completion means the timed sequence ran; no analog write detector, ECC or read-verify. CLK clocks B08/CI registers, not the cells; reset does not erase DOMEM.' }
   ],

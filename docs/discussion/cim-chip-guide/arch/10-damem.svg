@@ -5,14 +5,14 @@
 <marker id="status" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#111"/></marker>
 </defs><rect width="1900" height="1450" fill="white"/><rect x="235" y="170" width="1270" height="1050" fill="#fff2df" stroke="#a25200" stroke-width="2" stroke-dasharray="7 5"/>
 <text x="950" y="35" font-family="Arial,sans-serif" font-size="27" font-weight="700" text-anchor="middle" fill="#111"><tspan x="950" dy="0">10 · DAMEM — 16 × 16 activation cells with existing 3T NAND multiplication</tspan></text>
-<text x="950" y="67" font-family="Arial,sans-serif" font-size="20" font-weight="400" text-anchor="middle" fill="#111"><tspan x="950" dy="0">LOAD: sixteen 16-bit rows. COMPUTE: select sixteen 1-bit products for one CCU. No new top-level block.</tspan></text>
+<text x="950" y="67" font-family="Arial,sans-serif" font-size="20" font-weight="400" text-anchor="middle" fill="#111"><tspan x="950" dy="0">LOAD: sixteen 16-bit rows. COMPUTE: select sixteen 8-bit NAND words for one CCU; preserve raw polarity.</tspan></text>
 <text x="25" y="108" font-family="Arial,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#111"><tspan x="25" dy="0">Green: data   Blue: address / selection   Red: control   Black: clock / status   Gray: newly detailed internal selection</tspan></text>
 <polyline points="20,142 1890,142 1890,1210 1605,1210 1605,1195" fill="none" stroke="#111" stroke-width="2.4" marker-end="url(#status)"/>
 <text x="25" y="132" font-family="Arial,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#111"><tspan x="25" dy="0">CLK → existing B08 capture / CI registers; SRAM cells have no direct clock/reset</tspan></text>
 <polyline points="1890,1105 1605,1105 1605,1080" fill="none" stroke="#111" stroke-width="2.4" marker-end="url(#status)"/>
 <text x="260" y="197" font-family="Arial,sans-serif" font-size="20" font-weight="700" text-anchor="start" fill="#111"><tspan x="260" dy="0">Original DAMEM + its existing local write periphery</tspan></text>
 <rect x="655" y="235" width="550" height="90" fill="#ffc06e" stroke="#a25200" stroke-width="2"/>
-<text x="930" y="263" font-family="Arial,sans-serif" font-size="18" font-weight="700" text-anchor="middle" fill="#111"><tspan x="930" dy="0">16 complementary BL / BLB write drivers</tspan><tspan x="930" dy="25">da_be = 11 if wrapper retains half-row enables</tspan></text>
+<text x="930" y="263" font-family="Arial,sans-serif" font-size="18" font-weight="700" text-anchor="middle" fill="#111"><tspan x="930" dy="0">16 complementary BL / BLB write drivers</tspan><tspan x="930" dy="25">Full-row writes: one captured 16-bit word</tspan></text>
 <polyline points="20,265 655,265" fill="none" stroke="#008000" stroke-width="2.4" marker-end="url(#data)"/>
 <text x="20" y="245" font-family="Arial,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#008000"><tspan x="20" dy="0">da_wdata[15:0] ← captured CI word</tspan></text>
 <polyline points="20,340 925,340 925,325" fill="none" stroke="#d00000" stroke-width="2.4" marker-end="url(#control)"/>
@@ -86,28 +86,24 @@
 <polyline points="930,735 930,820" fill="none" stroke="#008000" stroke-width="2.4" marker-end="url(#data)"/>
 <text x="975" y="792" font-family="Arial,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#008000"><tspan x="975" dy="0">256 independent NAND outputs</tspan><tspan x="975" dy="25">dout_n[k,c] = NOT(A[k,c] AND weight[k])</tspan></text>
 <rect x="655" y="820" width="550" height="115" fill="#dedede" stroke="#555" stroke-width="2"/>
-<text x="930" y="848" font-family="Arial,sans-serif" font-size="18" font-weight="700" text-anchor="middle" fill="#111"><tspan x="930" dy="0">16 parallel 16:1 selectors — one per row k</tspan><tspan x="930" dy="25">Common column {g,p}; preserve row order</tspan><tspan x="930" dy="25">Newly detailed internal logic, not a new top-level unit</tspan></text>
+<text x="930" y="848" font-family="Arial,sans-serif" font-size="18" font-weight="700" text-anchor="middle" fill="#111"><tspan x="930" dy="0">Group MUX: 128 parallel 2:1 selectors</tspan><tspan x="930" dy="25">Select A0 or A1: eight columns per row</tspan><tspan x="930" dy="25">OUT words[8*k +: 8] = dout[16*k + 8*g +: 8]</tspan></text>
 <polyline points="20,875 655,875" fill="none" stroke="#004dff" stroke-width="2.4" marker-end="url(#address)"/>
-<text x="20" y="852" font-family="Arial,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#004dff"><tspan x="20" dy="0">da_col_sel[3:0] = {g,p} ← captured CI address</tspan></text>
-<polyline points="930,935 930,990" fill="none" stroke="#008000" stroke-width="2.4" marker-end="url(#data)"/>
-<text x="965" y="970" font-family="Arial,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#008000"><tspan x="965" dy="0">selected_n[15:0]</tspan></text>
-<rect x="655" y="990" width="550" height="115" fill="#dedede" stroke="#555" stroke-width="2"/>
-<text x="930" y="1018" font-family="Arial,sans-serif" font-size="17" font-weight="700" text-anchor="middle" fill="#111"><tspan x="930" dy="0">Polarity / electrical restoration + output qualification</tspan><tspan x="930" dy="25">Logical product[k] = da_compute AND NOT selected_n[k]</tspan><tspan x="930" dy="25">Physical restoring circuit depends on measured DOUT levels</tspan></text>
-<polyline points="20,1040 655,1040" fill="none" stroke="#d00000" stroke-width="2.4" marker-end="url(#control)"/>
-<text x="20" y="1016" font-family="Arial,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#d00000"><tspan x="20" dy="0">da_compute ← B08; never enables storage-write WL</tspan></text>
-<polyline points="1205,1040 1570,1040" fill="none" stroke="#008000" stroke-width="2.4" marker-end="url(#data)"/>
-<text x="1220" y="1020" font-family="Arial,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#008000"><tspan x="1220" dy="0">da_product_selected[15:0]</tspan></text>
+<text x="20" y="852" font-family="Arial,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#004dff"><tspan x="20" dy="0">grp_sel = g ← held compute address bit 0</tspan></text>
+<polyline points="1205,875 1370,875 1370,1015 1570,1015" fill="none" stroke="#008000" stroke-width="2.4" marker-end="url(#data)"/>
+<text x="1220" y="960" font-family="Arial,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#008000"><tspan x="1220" dy="0">words[127:0] · raw NAND</tspan></text>
 <rect x="1570" y="950" width="305" height="130" fill="#ffc06e" stroke="#a25200" stroke-width="2"/>
-<text x="1722.5" y="978" font-family="Arial,sans-serif" font-size="18" font-weight="700" text-anchor="middle" fill="#111"><tspan x="1722.5" dy="0">Existing B08 RET_HOLD16</tspan><tspan x="1722.5" dy="25">Capture before cleanup</tspan><tspan x="1722.5" dy="25">Hold through recovery</tspan><tspan x="1722.5" dy="25">No new output register bank</tspan></text>
+<text x="1722.5" y="978" font-family="Arial,sans-serif" font-size="18" font-weight="700" text-anchor="middle" fill="#111"><tspan x="1722.5" dy="0">Existing B08 RET_HOLD128</tspan><tspan x="1722.5" dy="25">Capture before cleanup</tspan><tspan x="1722.5" dy="25">Hold through recovery</tspan><tspan x="1722.5" dy="25">Widen existing capture bank</tspan></text>
 <path d="M1595 1080l10 -13l10 13" fill="white" stroke="#111" stroke-width="1.8"/>
 <polyline points="1720,890 1720,950" fill="none" stroke="#d00000" stroke-width="2.4" marker-end="url(#control)"/>
-<text x="1530" y="867" font-family="Arial,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#d00000"><tspan x="1530" dy="0">CAP_PRODUCT ← B08</tspan></text>
+<text x="1530" y="867" font-family="Arial,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#d00000"><tspan x="1530" dy="0">Capture enable ← B08</tspan></text>
 <polyline points="1720,1080 1720,1130" fill="none" stroke="#008000" stroke-width="2.4" marker-end="url(#data)"/>
+<text x="1735" y="1110" font-family="Arial,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#008000"><tspan x="1735" dy="0">128</tspan></text>
 <rect x="1570" y="1130" width="305" height="65" fill="#d0b9f7" stroke="#7040dd" stroke-width="2"/>
-<text x="1722.5" y="1158" font-family="Arial,sans-serif" font-size="18" font-weight="700" text-anchor="middle" fill="#111"><tspan x="1722.5" dy="0">Existing CI DATA16</tspan></text>
+<text x="1722.5" y="1158" font-family="Arial,sans-serif" font-size="18" font-weight="700" text-anchor="middle" fill="#111"><tspan x="1722.5" dy="0">Existing CI DATA128</tspan></text>
 <path d="M1595 1195l10 -13l10 13" fill="white" stroke="#111" stroke-width="1.8"/>
 <polyline points="1720,1195 1720,1235" fill="none" stroke="#008000" stroke-width="2.4" marker-end="url(#data)"/>
-<text x="1720" y="1260" font-family="Arial,sans-serif" font-size="17" font-weight="400" text-anchor="middle" fill="#008000"><tspan x="1720" dy="0">ci_prod_data[15:0] → CCU</tspan><tspan x="1720" dy="25">Held until one accepted update</tspan></text>
+<text x="1720" y="1260" font-family="Arial,sans-serif" font-size="17" font-weight="400" text-anchor="middle" fill="#008000"><tspan x="1720" dy="0">ci_prod_data[127:0] → CCU</tspan><tspan x="1720" dy="25">Hold valid until accepted</tspan></text>
+<text x="680" y="1030" font-family="Arial,sans-serif" font-size="18" font-weight="400" text-anchor="start" fill="#111"><tspan x="680" dy="0">Group selection preserves all 8 bits of each selected row.</tspan><tspan x="680" dy="25">No per-row bit selector; no NAND-to-AND normalization.</tspan><tspan x="680" dy="25">Compute phases and capture are controlled by existing B08.</tspan></text>
 <rect x="1570" y="220" width="305" height="85" fill="#ffc06e" stroke="#a25200" stroke-width="2"/>
 <text x="1722.5" y="248" font-family="Arial,sans-serif" font-size="17" font-weight="700" text-anchor="middle" fill="#111"><tspan x="1722.5" dy="0">Cell[k,c]: functional view</tspan><tspan x="1722.5" dy="25">Actual circuit: paper Fig.4(a)</tspan></text>
 <rect x="1590" y="345" width="265" height="80" fill="#ffc06e" stroke="#a25200" stroke-width="2"/>
@@ -121,8 +117,7 @@
 <polyline points="1720,560 1720,635" fill="none" stroke="#008000" stroke-width="2.4" marker-end="url(#data)"/>
 <text x="1540" y="670" font-family="Arial,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#008000"><tspan x="1540" dy="0">Independent DOUT[k,c]</tspan></text>
 <text x="1530" y="715" font-family="Arial,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#111"><tspan x="1530" dy="0">No extra multiplier.</tspan><tspan x="1530" dy="25">No assumed precharge/eval pin</tspan><tspan x="1530" dy="25">inside the paper cell.</tspan><tspan x="1530" dy="25">Restoration / loading / timing</tspan><tspan x="1530" dy="25">remain circuit-validation work.</tspan></text>
-<text x="260" y="1164" font-family="Arial,sans-serif" font-size="18" font-weight="400" text-anchor="start" fill="#111"><tspan x="260" dy="0">Write decoder/drivers shown here are the same local B08 periphery; instantiate once.</tspan><tspan x="260" dy="25">Gray selection/restoration stays inside DAMEM. Raw 256-bit DOUT is internal, not 256 chip pads.</tspan></text>
+<text x="260" y="1164" font-family="Arial,sans-serif" font-size="18" font-weight="400" text-anchor="start" fill="#111"><tspan x="260" dy="0">Write decoder/drivers shown here are the same local B08 periphery; instantiate once.</tspan><tspan x="260" dy="25">Gray Group MUX follows the array; raw 256-bit DOUT stays on-chip. Clock only capture/control registers.</tspan></text>
 <rect x="235" y="1290" width="1270" height="90" fill="#ffc06e" stroke="#a25200" stroke-width="2"/>
-<text x="870" y="1318" font-family="Arial,sans-serif" font-size="18" font-weight="700" text-anchor="middle" fill="#111"><tspan x="870" dy="0">LOAD → complete all 16 rows → retain weight plane → select {g,p} → settle → capture → safe response → CCU</tspan><tspan x="870" dy="25">512 product-vector updates / job; 128 useful scalar MACs. Counts are not elapsed clock cycles.</tspan></text>
-<text x="25" y="1420" font-family="Arial,sans-serif" font-size="16" font-weight="400" text-anchor="start" fill="#111"><tspan x="25" dy="0">Sources: without_security.docx §§4–5,8; getPDF.jsp.pdf §II-A (journal1502/PDF3), Figs3–4(a) (journal1503/PDF4); team damem.js; blocks04/06/07/08. Hardware proposal, not verified circuitry.</tspan></text>
+<text x="870" y="1318" font-family="Arial,sans-serif" font-size="18" font-weight="700" text-anchor="middle" fill="#111"><tspan x="870" dy="0">LOAD → complete all 16 rows → retain weight plane → select group g → settle → capture 128 bits → safe response → CCU</tspan><tspan x="870" dy="25">8 accepted weight planes / result; 64 / job; 128 useful scalar MACs. Counts are not elapsed clock cycles.</tspan></text>
 </svg>

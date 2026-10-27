@@ -40,6 +40,6 @@ wire([[550,950],[1150,950],[1150,660],[1690,660]],'status',['fmt_row_valid (1) �
 dot(1150,660);wire([[1150,660],[1490,660],[1490,485]],'control');
 wire([[550,975],[1690,975]],'address',['fmt_group (1) → AGU: input-vector byte selection'],640,963);
 wire([[550,1005],[600,1005],[600,1030],[1690,1030]],'control',['fmt_rd_en (1) → input buffer'],1000,1018);
-box(25,1090,1650,50,['CI captures the 16-bit row on row_accept; AGU advances k only after physical write completion. p/q serialization stays in AGU/compute.'],false,18);
+box(25,1090,1650,50,['CI captures the 16-bit row on row_accept; AGU advances k only after physical write completion. All eight activation bits compute in parallel; AGU steps q7 to q0.'],false,18);
 txt(25,1152,['Sources: without_security.docx §4 formatter, §§5/8/10; blocks03–05 peer contracts. Fixed-width row packing and FSM are engineering proposals; no RTL/timing result.'],16);
 a.push('</svg>');const svg=a.join('\n');fs.writeFileSync(path.join(__dirname,'06-formatter.svg'),svg);sharp(Buffer.from(svg)).png().toFile(path.join(__dirname,'06-formatter.png')).then(()=>console.log('Rendered formatter SVG / PNG'));
