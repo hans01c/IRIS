@@ -38,7 +38,7 @@ CIM.block({
     { title: { zh: '已經定下的介面（來自 02、03、07）', en: 'Interfaces already fixed (from 02, 03, 07)' },
       head: [{ zh: '訊號', en: 'Signal' }, { zh: '來源', en: 'From' }, { zh: '意義', en: 'Meaning' }],
       rows: [
-        ['raw_data[31:0], raw_valid', 'CI (07)', { zh: '{DATA16, LO16}；後處理期間 controller 不發新 CI 請求，所以保持', en: '{DATA16, LO16}; held because the controller issues no CI request during post' }],
+        ['raw_data[31:0], raw_valid', 'CI (07)', { zh: '{DATA_REG[15:0], LO16}；後處理期間 controller 不發新 CI 請求，所以保持', en: '{DATA_REG[15:0], LO16}; held because the controller issues no CI request during post' }],
         ['bias[31:0], shift[4:0]', 'CSR (02)', { zh: '依 channel_sel = j 選的設定', en: 'Settings selected by channel_sel = j' }],
         ['post_req_valid / post_rsp_ready', 'controller (03)', { zh: 'POST_REQ 交出、POST_WAIT 等', en: 'Present in POST_REQ, wait in POST_WAIT' }],
         ['post_req_ready / post_rsp_valid / post_rsp_error', { zh: '本區塊', en: 'This block' }, { zh: '接受；byte 已存進輸出 bank；錯誤 → controller FAULT', en: 'Accept; byte stored in the output bank; error → controller FAULT' }]

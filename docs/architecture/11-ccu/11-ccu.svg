@@ -1,83 +1,46 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1900" height="1330" viewBox="0 0 1900 1330"><title>11 Single CCU: popcount, bit significance, signed accumulation and held DOMEM writeback</title><defs>
-<marker id="data" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#008000"/></marker>
-<marker id="address" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#004dff"/></marker>
-<marker id="control" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#d00000"/></marker>
-<marker id="status" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#111"/></marker>
-</defs><rect width="1900" height="1330" fill="white"/><rect x="255" y="175" width="1260" height="875" fill="#e9fff2" stroke="#008000" stroke-width="2" stroke-dasharray="7 5"/>
-<text x="950" y="36" font-family="Arial,sans-serif" font-size="27" font-weight="700" text-anchor="middle" fill="#111"><tspan x="950" dy="0">11 · CCU × 1 — sixteen bit products → count → significance → signed accumulation</tspan></text>
-<text x="950" y="70" font-family="Arial,sans-serif" font-size="20" font-weight="400" text-anchor="middle" fill="#111"><tspan x="950" dy="0">One signed32 accumulator. 64 accepted updates / dot product. Bias / ReLU / requantization remain downstream.</tspan></text>
-<text x="25" y="110" font-family="Arial,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#111"><tspan x="25" dy="0">Green: data   Blue: bit indices / selection   Red: control   Black: clock / events. Original CCU fill retained.</tspan></text>
-<text x="275" y="203" font-family="Arial,sans-serif" font-size="19" font-weight="700" text-anchor="start" fill="#111"><tspan x="275" dy="0">Original CCU boundary — all arithmetic combinational except ACC_REG32</tspan></text>
-<rect x="440" y="265" width="450" height="65" fill="#8bf2bc" stroke="#008000" stroke-width="2"/>
-<text x="665" y="293" font-family="Arial,sans-serif" font-size="18" font-weight="700" text-anchor="middle" fill="#111"><tspan x="665" dy="0">Level 1: 8 × 2-bit pair sums</tspan></text>
-<rect x="480" y="375" width="370" height="65" fill="#8bf2bc" stroke="#008000" stroke-width="2"/>
-<text x="665" y="403" font-family="Arial,sans-serif" font-size="18" font-weight="700" text-anchor="middle" fill="#111"><tspan x="665" dy="0">Level 2: 4 × 3-bit sums</tspan></text>
-<rect x="520" y="485" width="290" height="65" fill="#8bf2bc" stroke="#008000" stroke-width="2"/>
-<text x="665" y="513" font-family="Arial,sans-serif" font-size="18" font-weight="700" text-anchor="middle" fill="#111"><tspan x="665" dy="0">Level 3: 2 × 4-bit sums</tspan></text>
-<rect x="555" y="595" width="220" height="65" fill="#8bf2bc" stroke="#008000" stroke-width="2"/>
-<text x="665" y="623" font-family="Arial,sans-serif" font-size="18" font-weight="700" text-anchor="middle" fill="#111"><tspan x="665" dy="0">Level 4: count[4:0]</tspan></text>
-<polyline points="20,285 440,285" fill="none" stroke="#008000" stroke-width="2.4" marker-end="url(#data)"/>
-<text x="20" y="239" font-family="Arial,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#008000"><tspan x="20" dy="0">ci_prod_data[15:0] ← held CI DATA</tspan><tspan x="20" dy="25">Already normalized AND products</tspan></text>
-<polyline points="665,330 665,375" fill="none" stroke="#008000" stroke-width="2.4" marker-end="url(#data)"/>
-<text x="700" y="361" font-family="Arial,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#008000"><tspan x="700" dy="0">8 × 2</tspan></text>
-<polyline points="665,440 665,485" fill="none" stroke="#008000" stroke-width="2.4" marker-end="url(#data)"/>
-<text x="700" y="470" font-family="Arial,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#008000"><tspan x="700" dy="0">4 × 3</tspan></text>
-<polyline points="665,550 665,595" fill="none" stroke="#008000" stroke-width="2.4" marker-end="url(#data)"/>
-<text x="700" y="579" font-family="Arial,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#008000"><tspan x="700" dy="0">2 × 4</tspan></text>
-<rect x="1020" y="265" width="270" height="85" fill="#8bf2bc" stroke="#008000" stroke-width="2"/>
-<text x="1155" y="293" font-family="Arial,sans-serif" font-size="18" font-weight="700" text-anchor="middle" fill="#111"><tspan x="1155" dy="0">4-bit p + q</tspan><tspan x="1155" dy="25">shift_amt = 0…14</tspan></text>
-<polyline points="970,210 1100,210 1100,265" fill="none" stroke="#004dff" stroke-width="2.4" marker-end="url(#address)"/>
-<text x="970" y="135" font-family="Arial,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#004dff"><tspan x="970" dy="0">p[2:0], q[2:0] ← AGU</tspan><tspan x="970" dy="25">Hold until mac_fire</tspan></text>
-<rect x="485" y="725" width="360" height="95" fill="#8bf2bc" stroke="#008000" stroke-width="2"/>
-<text x="665" y="753" font-family="Arial,sans-serif" font-size="18" font-weight="700" text-anchor="middle" fill="#111"><tspan x="665" dy="0">Zero-extend count to32 bits</tspan><tspan x="665" dy="25">Left shift by shift_amt</tspan><tspan x="665" dy="25">delta = count × 2^(p+q)</tspan></text>
-<polyline points="665,660 665,725" fill="none" stroke="#008000" stroke-width="2.4" marker-end="url(#data)"/>
-<text x="790" y="613" font-family="Arial,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#008000"><tspan x="790" dy="0">count0…16 (needs5 bits)</tspan></text>
-<polyline points="1155,350 1155,680 800,680 800,725" fill="none" stroke="#004dff" stroke-width="2.4" marker-end="url(#address)"/>
-<text x="1040" y="640" font-family="Arial,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#004dff"><tspan x="1040" dy="0">shift_amt[3:0]</tspan></text>
-<path d="M940 720L1000 720L1095 780L1000 840L940 840L965 780Z" fill="#8bf2bc" stroke="#008000" stroke-width="2"/>
-<text x="1015" y="785" font-family="Arial,sans-serif" font-size="26" font-weight="700" text-anchor="middle" fill="#111"><tspan x="1015" dy="0">+ / −</tspan></text>
-<polyline points="845,770 940,750" fill="none" stroke="#008000" stroke-width="2.4" marker-end="url(#data)"/>
-<text x="860" y="730" font-family="Arial,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#008000"><tspan x="860" dy="0">delta32</tspan></text>
-<polyline points="1400,550 1015,550 1015,720" fill="none" stroke="#d00000" stroke-width="2.4" marker-end="url(#control)"/>
-<text x="1025" y="526" font-family="Arial,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#d00000"><tspan x="1025" dy="0">ccu_sub ← controller via CI; 1 only for q7</tspan></text>
-<path d="M1170 710L1260 735L1260 895L1170 920Z" fill="#8bf2bc" stroke="#008000" stroke-width="2"/>
-<text x="1215" y="798" font-family="Arial,sans-serif" font-size="19" font-weight="700" text-anchor="middle" fill="#111"><tspan x="1215" dy="0">D</tspan><tspan x="1215" dy="25">MUX</tspan></text>
-<polyline points="1095,780 1170,780" fill="none" stroke="#008000" stroke-width="2.4" marker-end="url(#data)"/>
-<polyline points="1100,720 1170,735" fill="none" stroke="#008000" stroke-width="2.4" marker-end="url(#data)"/>
-<text x="1075" y="713" font-family="Arial,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#008000"><tspan x="1075" dy="0">ZERO32</tspan></text>
-<rect x="1320" y="745" width="140" height="125" fill="#8bf2bc" stroke="#008000" stroke-width="2"/>
-<text x="1390" y="773" font-family="Arial,sans-serif" font-size="18" font-weight="700" text-anchor="middle" fill="#111"><tspan x="1390" dy="0">ACC_REG</tspan><tspan x="1390" dy="25">signed32</tspan><tspan x="1390" dy="25">D → Q</tspan></text>
-<path d="M1345 870l10 -13l10 13" fill="white" stroke="#111" stroke-width="1.8"/>
-<polyline points="1260,780 1320,780" fill="none" stroke="#008000" stroke-width="2.4" marker-end="url(#data)"/>
-<polyline points="1460,795 1495,795 1495,970 910,970 910,815 940,815" fill="none" stroke="#008000" stroke-width="2.4" marker-end="url(#data)"/>
-<text x="960" y="956" font-family="Arial,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#008000"><tspan x="960" dy="0">ACC feedback32</tspan></text>
-<circle cx="1495" cy="795" r="4" fill="#008000"/>
-<circle cx="1495" cy="970" r="4" fill="#008000"/>
-<polyline points="1495,970 1495,1010 1120,1010 1120,880 1170,880" fill="none" stroke="#008000" stroke-width="2.4" marker-end="url(#data)"/>
-<text x="1150" y="998" font-family="Arial,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#008000"><tspan x="1150" dy="0">Hold Q32</tspan></text>
-<rect x="270" y="400" width="200" height="155" fill="#8bf2bc" stroke="#008000" stroke-width="2"/>
-<text x="370" y="428" font-family="Arial,sans-serif" font-size="15" font-weight="700" text-anchor="middle" fill="#111"><tspan x="370" dy="0">Acceptance / D control</tspan><tspan x="370" dy="25">ready = run &amp; mac_en</tspan><tspan x="370" dy="25">                 &amp; !acc_clear</tspan><tspan x="370" dy="25">fire = valid &amp; ready</tspan><tspan x="370" dy="25">clear &gt; fire &gt; hold</tspan></text>
-<polyline points="20,445 270,445" fill="none" stroke="#d00000" stroke-width="2.4" marker-end="url(#control)"/>
-<text x="20" y="392" font-family="Arial,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#d00000"><tspan x="20" dy="0">ci_prod_valid, mac_en</tspan><tspan x="20" dy="25">acc_clear, TEST_SCAN, RST_N</tspan></text>
-<polyline points="370,555 370,695 1215,695 1215,722" fill="none" stroke="#d00000" stroke-width="2.4" marker-end="url(#control)"/>
-<text x="285" y="675" font-family="Arial,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#d00000"><tspan x="285" dy="0">D select ← clear / mac_fire / hold</tspan></text>
-<polyline points="270,500 240,500 240,610 20,610" fill="none" stroke="#111" stroke-width="2.4" marker-end="url(#status)"/>
-<text x="20" y="644" font-family="Arial,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#111"><tspan x="20" dy="0">ccu_prod_ready → CI / controller</tspan><tspan x="20" dy="25">mac_fire → controller / AGU</tspan></text>
-<polyline points="20,1140 1360,1140 1360,870" fill="none" stroke="#111" stroke-width="2.4" marker-end="url(#status)"/>
-<text x="20" y="1125" font-family="Arial,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#111"><tspan x="20" dy="0">CLK → ACC register; no generated clock</tspan></text>
-<polyline points="1495,795 1570,795" fill="none" stroke="#008000" stroke-width="2.4" marker-end="url(#data)"/>
-<text x="1500" y="680" font-family="Arial,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#008000"><tspan x="1500" dy="0">ccu_acc[31:0]</tspan></text>
-<rect x="1570" y="705" width="305" height="160" fill="#d0b9f7" stroke="#7040dd" stroke-width="2"/>
-<text x="1722.5" y="733" font-family="Arial,sans-serif" font-size="18" font-weight="700" text-anchor="middle" fill="#111"><tspan x="1722.5" dy="0">Existing CI half select</tspan><tspan x="1722.5" dy="25">half_sel0: ACC[15:0]</tspan><tspan x="1722.5" dy="25">half_sel1: ACC[31:16]</tspan><tspan x="1722.5" dy="25">Capture → DATA16</tspan><tspan x="1722.5" dy="25">→ B08 → DOMEM write</tspan></text>
-<polyline points="1720,600 1720,705" fill="none" stroke="#d00000" stroke-width="2.4" marker-end="url(#control)"/>
-<text x="1525" y="580" font-family="Arial,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#d00000"><tspan x="1525" dy="0">half_sel ← controller</tspan></text>
-<polyline points="1720,865 1720,935" fill="none" stroke="#008000" stroke-width="2.4" marker-end="url(#data)"/>
-<text x="1740" y="908" font-family="Arial,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#008000"><tspan x="1740" dy="0">write_word16</tspan></text>
-<rect x="1570" y="935" width="305" height="75" fill="#d0b9f7" stroke="#7040dd" stroke-width="2"/>
-<text x="1722.5" y="963" font-family="Arial,sans-serif" font-size="18" font-weight="700" text-anchor="middle" fill="#111"><tspan x="1722.5" dy="0">Existing DOMEM16 × 16</tspan><tspan x="1722.5" dy="25">rows2s / 2s+1</tspan></text>
-<text x="1520" y="265" font-family="Arial,sans-serif" font-size="18" font-weight="400" text-anchor="start" fill="#111"><tspan x="1520" dy="0">Hold ACC through both writes.</tspan><tspan x="1520" dy="25">Low capture: earliest E+1,</tspan><tspan x="1520" dy="25">after last update at edgeE.</tspan><tspan x="1520" dy="25">Commit only after successful</tspan><tspan x="1520" dy="25">physical high-word completion.</tspan></text>
-<text x="1520" y="1060" font-family="Arial,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#111"><tspan x="1520" dy="0">Final readback: DOMEM → CI → postprocess.</tspan><tspan x="1520" dy="25">Old-sum → CCU continuation is deferred.</tspan><tspan x="1520" dy="25">No duplicate result / product register.</tspan></text>
-<rect x="255" y="1180" width="1225" height="75" fill="#8bf2bc" stroke="#008000" stroke-width="2"/>
-<text x="867.5" y="1208" font-family="Arial,sans-serif" font-size="17" font-weight="700" text-anchor="middle" fill="#111"><tspan x="867.5" dy="0">One dot: clear → 64 accepted updates → hold → low write → high write → commit</tspan><tspan x="867.5" dy="25">User-confirmed implementation: synthesized Verilog CCU. Custom16T full-adder layout is deferred.</tspan></text>
-<text x="25" y="1305" font-family="Arial,sans-serif" font-size="16" font-weight="400" text-anchor="start" fill="#111"><tspan x="25" dy="0">Sources: without_security.docx §§5–6,8; getPDF.jsp.pdf §III-B/Figs8–9 (journal1503–1504/PDF4–5); team ccu.js (older128-bit plan); blocks03/04/07/10. No RTL/EDA results claimed.</tspan></text>
+<svg xmlns="http://www.w3.org/2000/svg" width="1680" height="960" viewBox="0 0 1680 960"><title>11 · CCU — sixteen NAND bytes → word sum → 32-bit accumulation</title><defs>
+<marker id="data" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#21805a"/></marker>
+<marker id="ctrl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#2a60aa"/></marker>
+<marker id="timing" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#8358b4"/></marker>
+<marker id="clock" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#243746"/></marker>
+</defs><rect width="1680" height="960" fill="white"/>
+<text x="45" y="46" font-family="Arial,Helvetica,sans-serif" font-size="31" font-weight="700" fill="#243746" text-anchor="start">11 · CCU — sixteen NAND bytes → word sum → 32-bit accumulation</text>
+<text x="45" y="85" font-family="Arial,Helvetica,sans-serif" font-size="22" font-weight="400" fill="#243746" text-anchor="start">Fixed U8 activations / S8 weights · eight accepted weight planes q7→q0 per result</text>
+<rect x="80" y="230" width="300" height="180" rx="6" fill="#eee" stroke="#64748b" stroke-width="2"/>
+<text x="96" y="261" font-family="Arial,Helvetica,sans-serif" font-size="25" font-weight="700" fill="#64748b" text-anchor="start">CI DATA128</text>
+<text x="96" y="295" font-family="Arial,Helvetica,sans-serif" font-size="20" font-weight="400" fill="#243746" text-anchor="start">16 raw NAND bytes</text>
+<text x="96" y="322" font-family="Arial,Helvetica,sans-serif" font-size="20" font-weight="400" fill="#243746" text-anchor="start">ci_prod_valid / ready</text>
+<text x="96" y="349" font-family="Arial,Helvetica,sans-serif" font-size="20" font-weight="400" fill="#243746" text-anchor="start">Hold through stalls</text>
+<rect x="480" y="230" width="340" height="180" rx="6" fill="#d6ede0" stroke="#1f7a54" stroke-width="2"/>
+<text x="496" y="261" font-family="Arial,Helvetica,sans-serif" font-size="25" font-weight="700" fill="#1f7a54" text-anchor="start">Word adder tree</text>
+<text x="496" y="295" font-family="Arial,Helvetica,sans-serif" font-size="20" font-weight="400" fill="#243746" text-anchor="start">16 × zero-extended8-bit words</text>
+<text x="496" y="322" font-family="Arial,Helvetica,sans-serif" font-size="20" font-weight="400" fill="#243746" text-anchor="start">9 → 10 → 11 → 12 → 13 bits</text>
+<text x="496" y="349" font-family="Arial,Helvetica,sans-serif" font-size="20" font-weight="400" fill="#243746" text-anchor="start">OUT S[12:0]</text>
+<rect x="930" y="230" width="340" height="220" rx="6" fill="#d6ede0" stroke="#1f7a54" stroke-width="2"/>
+<text x="946" y="261" font-family="Arial,Helvetica,sans-serif" font-size="25" font-weight="700" fill="#1f7a54" text-anchor="start">ACC32</text>
+<text x="946" y="295" font-family="Arial,Helvetica,sans-serif" font-size="20" font-weight="400" fill="#243746" text-anchor="start">q7: A ← S</text>
+<text x="946" y="322" font-family="Arial,Helvetica,sans-serif" font-size="20" font-weight="400" fill="#243746" text-anchor="start">q6..0: A ← 2A − S</text>
+<text x="946" y="349" font-family="Arial,Helvetica,sans-serif" font-size="20" font-weight="400" fill="#243746" text-anchor="start">Update only on mac_fire</text>
+<text x="946" y="376" font-family="Arial,Helvetica,sans-serif" font-size="20" font-weight="400" fill="#243746" text-anchor="start">Hold through both DOMEM writes</text>
+<rect x="1390" y="230" width="240" height="180" rx="6" fill="#d6ede0" stroke="#1f7a54" stroke-width="2"/>
+<text x="1406" y="261" font-family="Arial,Helvetica,sans-serif" font-size="25" font-weight="700" fill="#1f7a54" text-anchor="start">Correction</text>
+<text x="1406" y="295" font-family="Arial,Helvetica,sans-serif" font-size="20" font-weight="400" fill="#243746" text-anchor="start">result = A − 4080</text>
+<text x="1406" y="322" font-family="Arial,Helvetica,sans-serif" font-size="20" font-weight="400" fill="#243746" text-anchor="start">signed32 output</text>
+<polyline points="380,320 480,320" fill="none" stroke="#21805a" stroke-width="3.2" stroke-linejoin="round" marker-end="url(#data)"/>
+<text x="403" y="300" font-family="Arial,Helvetica,sans-serif" font-size="20" font-weight="400" fill="#21805a" text-anchor="start">128</text>
+<polyline points="820,320 930,320" fill="none" stroke="#21805a" stroke-width="3.2" stroke-linejoin="round" marker-end="url(#data)"/>
+<text x="835" y="300" font-family="Arial,Helvetica,sans-serif" font-size="20" font-weight="400" fill="#21805a" text-anchor="start">13 → 32</text>
+<polyline points="1270,320 1390,320" fill="none" stroke="#21805a" stroke-width="3.2" stroke-linejoin="round" marker-end="url(#data)"/>
+<text x="1310" y="300" font-family="Arial,Helvetica,sans-serif" font-size="20" font-weight="400" fill="#21805a" text-anchor="start">32</text>
+<polyline points="1510,410 1510,530 1090,530" fill="none" stroke="#21805a" stroke-width="3.2" stroke-linejoin="round" marker-end="url(#data)"/>
+<text x="930" y="570" font-family="Arial,Helvetica,sans-serif" font-size="20" font-weight="400" fill="#21805a" text-anchor="start">ccu_acc[31:0] → CI → two16-bit DOMEM writes</text>
+<rect x="80" y="650" width="740" height="170" rx="6" fill="#d8e5f6" stroke="#2a60aa" stroke-width="2"/>
+<text x="96" y="681" font-family="Arial,Helvetica,sans-serif" font-size="25" font-weight="700" fill="#2a60aa" text-anchor="start">Controller handshake / metadata</text>
+<text x="96" y="715" font-family="Arial,Helvetica,sans-serif" font-size="20" font-weight="400" fill="#243746" text-anchor="start">IN CLK, RST_N, TEST_SCAN, acc_clear, mac_en</text>
+<text x="96" y="742" font-family="Arial,Helvetica,sans-serif" font-size="20" font-weight="400" fill="#243746" text-anchor="start">ccu_first=(q==7); ccu_sub=(q!=7)</text>
+<text x="96" y="769" font-family="Arial,Helvetica,sans-serif" font-size="20" font-weight="400" fill="#243746" text-anchor="start">mac_fire = ci_prod_valid &amp;&amp; ccu_prod_ready</text>
+<polyline points="650,650 650,500 1090,500 1090,450" fill="none" stroke="#2a60aa" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#ctrl)"/>
+<text x="820" y="140" font-family="Arial,Helvetica,sans-serif" font-size="20" font-weight="400" fill="#243746" text-anchor="start">Corrected output is valid for writeback only after q0 acceptance</text>
+<text x="45" y="875" font-family="Arial,Helvetica,sans-serif" font-size="22" font-weight="400" fill="#243746" text-anchor="start">The correction is combinational; it is not an extra accepted plane or an asserted one-clock timing result.</text>
+<text x="45" y="915" font-family="Arial,Helvetica,sans-serif" font-size="22" font-weight="400" fill="#243746" text-anchor="start">One accumulator · synthesized Verilog · no partial-sum loop or duplicate result bank in the baseline.</text>
 </svg>

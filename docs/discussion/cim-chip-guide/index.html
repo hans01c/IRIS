@@ -29,7 +29,7 @@
     <button type="button" data-sec="without" aria-pressed="true" data-en="No security">無安全</button>
     <button type="button" data-sec="with" aria-pressed="false" data-en="Security">有安全</button>
   </div>
-  <a href="#u1025" data-en="10/25 update">10/25 更新</a>
+  <a href="#u1025" data-en="10/26 datapath update">10/26 資料路徑更新</a>
   <a href="#what" data-en="Overview">在幹嘛</a>
   <a href="#arch" data-en="Block diagram">架構圖</a>
   <a href="#blocks" data-en="Block tasks">區塊工作</a>
@@ -50,7 +50,7 @@
   <div class="modebar">
     <span class="mb-l" data-en="Security">安全功能</span>
     <div class="seg secseg" role="group" aria-label="Security">
-      <button type="button" data-sec="without" aria-pressed="true" data-en="Without (10/25 baseline)">無（10/25 基準）</button>
+      <button type="button" data-sec="without" aria-pressed="true" data-en="Without (current baseline)">無（目前基準）</button>
       <button type="button" data-sec="with" aria-pressed="false" data-en="With (if go)">有（若 go）</button>
     </div>
     <span class="small muted" id="mbNote"></span>
@@ -62,7 +62,7 @@
     <div><dt data-en="DAMEM (inputs)">DAMEM（輸入）</dt><dd>16×16 · 9T</dd></div>
     <div><dt data-en="Weight SRAM">權重 SRAM</dt><dd><span class="only-without" data-en="32×16 · 8T FBC, normal">32×16 · 8T FBC 一般模式</span><span class="only-with" data-en="32×16 · 8T FBC, PUF at boot">32×16 · 8T FBC，開機當 PUF</span></dd></div>
     <div><dt data-en="DOMEM (results)">DOMEM（結果）</dt><dd data-en="16×16 · 8T (cell open)">16×16 · 8T（cell 未定）</dd></div>
-    <div><dt>CCU</dt><dd data-en="1 · popcount16 · Verilog">1 個 · popcount16 · Verilog</dd></div>
+    <div><dt>CCU</dt><dd data-en="1 · 16×8-bit sum · Verilog">1 個 · 16×8-bit sum · Verilog</dd></div>
     <div><dt data-en="Interface">介面</dt><dd data-en="serial on CLK · 96 clk/frame">單 CLK serial · 96 拍／筆</dd></div>
     <div class="secdd"><dt data-en="Security">安全功能</dt><dd id="secSpec">—</dd></div>
   </dl>
@@ -70,7 +70,7 @@
 
 <!-- ============ 10/25 UPDATE ============ -->
 <details class="sec" id="u1025" open>
-  <summary><div class="sec-h"><span class="eyebrow" data-en="What did Irene push on 10/25?">Irene 10/25 推了什麼？</span><h2 data-en="10/25 update">10/25 更新</h2><p class="lede" data-en="The architecture is now Irene’s; the whole page follows it.">架構換成 Irene 的版本，整頁都已照她的更新。</p></div><span class="tg"><span class="tg-open" data-en="Hide">收起</span><span class="tg-closed" data-en="Show">展開</span></span></summary>
+  <summary><div class="sec-h"><span class="eyebrow" data-en="Architecture revisions and decisions">架構版本與決定</span><h2 data-en="10/26 datapath update">10/26 資料路徑更新</h2><p class="lede" data-en="The architecture is now Irene’s; the whole page follows it.">10/26：恢復128-bit word資料路徑；其餘新版控制介面保留。</p></div><span class="tg"><span class="tg-open" data-en="Hide">收起</span><span class="tg-closed" data-en="Show">展開</span></span></summary>
   <div class="sec-body">
     <div class="gonogo stack" id="gonogo">
       <div class="row" style="justify-content:space-between;align-items:center">
@@ -116,13 +116,13 @@
     </div>
 
     <div class="stack">
-      <h3 data-en="Irene’s 12 drawings">Irene 的 12 張圖</h3>
+      <h3 data-en="Current reviewed drawings">目前可用的區塊圖</h3>
       <div class="gallery" id="uGallery"></div>
     </div>
 
     <div class="stack" style="gap:0">
       <details class="more">
-        <summary><span data-en="10/19 page → Irene 10/25, item by item">10/19 頁面 → Irene 10/25，逐項比較</span> <span class="tag" id="uDiffN"></span></summary>
+        <summary><span data-en="10/25 bit-serial →10/26 word-parallel">10/25 bit-serial → 10/26 word-parallel</span> <span class="tag" id="uDiffN"></span></summary>
         <div class="scroll"><table class="tbl" id="uDiff"></table></div>
       </details>
       <details class="more">
@@ -153,7 +153,7 @@
         <p class="only-without" data-en="32 LOAD_W → weight SRAM; reusable.">32 筆 LOAD_W → 權重 SRAM，可重用。</p>
         <p class="only-with sectext" data-en="Boot: PUF key. LOAD_W sends ciphertext; ASCON decrypts and checks the tag.">開機先做 PUF 金鑰；LOAD_W 送密文，ASCON 解密＋檢查 tag。</p></div>
       <div><b data-en="2 · per job">2 · 每個 job</b><h4 data-en="Inputs, START">輸入、START</h4><p data-en="32 LOAD_X bytes → input buffer; CONTROL write = START.">32 個 LOAD_X byte → 輸入 buffer；寫 CONTROL = START。</p></div>
-      <div><b data-en="3 · inside the chip">3 · 晶片內</b><h4 data-en="Multiply in memory">記憶體內乘加</h4><p data-en="Per result: 8 weight bits × 8 input bits = 64 popcount adds.">每個結果：8 個權重 bit × 8 個輸入 bit = 64 次 popcount 累加。</p></div>
+      <div><b data-en="3 · inside the chip">3 · 晶片內</b><h4 data-en="Multiply in memory">記憶體內乘加</h4><p data-en="Per result:8 weight planes, all8 activation bits in parallel;8 accepted word updates.">每個結果：8 個權重 plane，8 個 activation bit 平行；8 次 word update。</p></div>
       <div><b data-en="4 · per job">4 · 每個 job</b><h4 data-en="Store, read out">存起來、讀出</h4><p data-en="S32 → DOMEM → bias/ReLU/shift → 8 bytes → READ_OUT.">S32 → DOMEM → bias／ReLU／shift → 8 個 byte → READ_OUT。</p></div>
     </div>
 
@@ -208,7 +208,11 @@
 
 <!-- ============ DIAGRAM ============ -->
 <details class="sec" id="arch" open>
-  <summary><div class="sec-h"><span class="eyebrow" data-en="What's inside?">裡面長怎樣？</span><h2 data-en="Block diagram">架構圖</h2><p class="lede" data-en="Irene’s 15 blocks. Click one for its tasks; colour = owner.">Irene 的 15 個區塊。點一塊看它的工作；顏色 = 負責人。</p></div><span class="tg"><span class="tg-open" data-en="Hide">收起</span><span class="tg-closed" data-en="Show">展開</span></span></summary>
+  <summary><div class="sec-h"><span class="eyebrow" data-en="What's inside?">裡面長怎樣？</span><h2 data-en="Block diagram">架構圖</h2><p class="lede" data-en="16 blocks including Group MUX. Click one for its tasks; colour = owner.">16 個區塊（含 Group MUX）。點一塊看它的工作；顏色 = 負責人。</p></div><span class="tg"><span class="tg-open" data-en="Hide">收起</span><span class="tg-closed" data-en="Show">展開</span></span></summary>
+  <details class="more"><summary data-en="CIM-only final diagram — inputs, outputs and widths">CIM 核心整合圖：輸入、輸出與寬度</summary>
+    <a href="arch/cim-block-diagram.svg" target="_blank" rel="noopener"><img src="arch/cim-block-diagram.svg" alt="CIM-only word-parallel block diagram" style="display:block;width:100%;height:auto"></a>
+  </details>
+
   <div class="sec-body">
     <div class="row" style="justify-content:space-between">
       <div class="seg" id="flowSeg" role="group" aria-label="Paths">
@@ -226,10 +230,10 @@
     <details class="more">
       <summary data-en="How the architecture moved: 10/18 sketch → 10/19 page → 10/25 Irene">架構怎麼變的：10/18 草圖 → 10/19 頁面 → 10/25 Irene</summary>
       <div class="scroll"><table class="tbl">
-        <thead><tr><th></th><th data-en="10/18 sketch">10/18 草圖</th><th data-en="10/19 page">10/19 頁面</th><th data-en="10/25 Irene (now)">10/25 Irene（現在）</th></tr></thead>
+        <thead><tr><th></th><th data-en="10/18 sketch">10/18 草圖</th><th data-en="10/19 page">10/19 頁面</th><th data-en="10/26 current revision">10/26目前修訂</th></tr></thead>
         <tbody>
-          <tr><td>DAMEM</td><td class="mono">32×32</td><td class="mono">16×16</td><td data-en="16×16; one 16:1 selector per row">16×16；每 row 一個 16:1 選擇器</td></tr>
-          <tr><td>CCU</td><td data-en="4">4 個</td><td data-en="1 + group MUX, 2A ± S, +C">1 個＋group MUX、2A ± S、+C</td><td data-en="1; popcount16 → <<(p+q) → ACC32; synthesized">1 個；popcount16 → <<(p+q) → ACC32；合成</td></tr>
+          <tr><td>DAMEM</td><td class="mono">32×32</td><td class="mono">16×16</td><td data-en="16×16; raw256 → Group MUX128">16×16；raw256 → Group MUX128</td></tr>
+          <tr><td>CCU</td><td data-en="4">4 個</td><td data-en="1 + group MUX, 2A ± S, +C">1 個＋group MUX、2A ± S、+C</td><td data-en="1;16×8-bit tree → 2A−S → A−4080; synthesized">1 個；16×8-bit tree → 2A−S → A−4080；合成</td></tr>
           <tr><td data-en="Weight SRAM">權重 SRAM</td><td class="mono">64×32</td><td data-en="32×16, also the PUF">32×16，兼 PUF</td><td data-en="32×16 8T FBC, normal mode only">32×16 8T FBC，只用一般模式</td></tr>
           <tr><td>DOMEM</td><td class="mono">32×32b</td><td data-en="16×16, INT32 = 2 writes">16×16，INT32 寫兩次</td><td data-en="16×16, A write / B read, cell open">16×16，A 寫／B 讀，cell 未定</td></tr>
           <tr><td data-en="Security">安全</td><td>—</td><td>PUF + ASCON</td><td data-en="none; go/no-go this week">無；本週 go/no-go</td></tr>
@@ -286,7 +290,7 @@
       <div class="row" style="justify-content:space-between;align-items:flex-start">
         <div class="ctl"><span data-en="Schedule">排程</span>
           <div class="seg" id="modeSeg" role="group" aria-label="Schedule">
-            <button type="button" data-v="base" aria-pressed="true" data-en="10/25 baseline">10/25 基準</button>
+            <button type="button" data-v="base" aria-pressed="true" data-en="10/26 baseline">10/26 基準</button>
             <button type="button" data-v="reuse" aria-pressed="false" data-en="Extension: weight-plane reuse">延伸：權重 plane 重用</button>
           </div>
         </div>
@@ -432,7 +436,7 @@ tools/build.js          <span data-en="single-file build">打包成單一檔案<
 
 <footer>
   <ol>
-    <li data-en-html="Irene, <code>docs/architecture/</code> (commits 85a5565, f4a08a8, 0328052, 10/25) — current architecture, built on <code>without_security.docx</code> (course directory, not in the repo)">Irene，<code>docs/architecture/</code>（commit 85a5565、f4a08a8、0328052，10/25）— 目前的架構，依據 <code>without_security.docx</code>（課程資料夾，不在 repo 裡）</li>
+    <li data-en-html="Irene, <code>docs/architecture/</code> (commits 85a5565, f4a08a8, 0328052, 10/25) — historical baseline; the current10/26 word-parallel revision supersedes its compute interface, built on <code>without_security.docx</code> (course directory, not in the repo)">Irene，<code>docs/architecture/</code>（commit 85a5565、f4a08a8、0328052，10/25）— 歷史基準，運算介面以10/26 word-parallel修訂優先；依據 <code>without_security.docx</code>（課程資料夾，不在 repo 裡）</li>
     <li><a href="https://doi.org/10.1109/JSSC.2024.3453114" target="_blank" rel="noopener">A 65 nm General-Purpose Compute-in-Memory Processor…</a> (JSSC) — <span data-en="9T DAMEM, CCU and 8T DOMEM (Figs. 3, 4, 8)">9T DAMEM、CCU、8T DOMEM（Fig. 3、4、8）</span></li>
     <li><a href="https://doi.org/10.1109/JSSC.2025.3534753" target="_blank" rel="noopener">Digital In-Memory Compute … With Input and Model Security</a> (JSSC 2025) — <span data-en="feedback-cut SRAM-PUF and ASCON (security option)">feedback-cut SRAM-PUF 與 ASCON（安全選項）</span></li>
     <li><a href="https://csrc.nist.gov/pubs/sp/800/232/final" target="_blank" rel="noopener">NIST SP 800-232</a> — Ascon-AEAD128 <span data-en="(security option)">（安全選項）</span></li>
@@ -447,31 +451,11 @@ tools/build.js          <span data-en="single-file build">打包成單一檔案<
 
   <div class="widget stack" id="w-ccu-math">
     <div class="grid3">
-      <div class="card idea"><b>1</b><h4 data-en="DAMEM gives 16 product bits">DAMEM 給 16 個乘積 bit</h4><p class="small" data-en="For one activation bit p (column 8g+p) and one weight bit q (the weight lines), row k outputs bit p of A[g,k] AND bit q of W[j,k]. The NAND is already inverted at the DAMEM edge.">對一個 activation bit p（column 8g+p）和一個權重 bit q（權重線），第 k 個 row 輸出 A[g,k] 的 bit p AND W[j,k] 的 bit q。NAND 已在 DAMEM 邊緣反過來。</p></div>
-      <div class="card idea"><b>2</b><h4 data-en="Count, then shift">先數，再位移</h4><p class="small" data-en="The CCU counts the ones (popcount, 0…16) and shifts the count left by p + q: that is how much this (p, q) pair is worth.">CCU 數有幾個 1（popcount，0…16），再左移 p + q：就是這組 (p, q) 值多少。</p></div>
-      <div class="card idea"><b>3</b><h4 data-en="Add, except q7">加，q7 減</h4><p class="small" data-en="Weights are signed, so bit 7 is worth −128: q7 subtracts. Activations are unsigned, so there is no constant to fix up. 64 updates make one result.">權重有號，bit 7 值 −128，所以 q7 用減的。activation 無號，不需要補常數。64 次更新得到一個結果。</p></div>
+      <div class="card idea"><b>1</b><h4 data-en="Select sixteen NAND bytes">選16個 NAND byte</h4><p data-en="DAMEM raw256 → Group MUX128. Select group g, retaining all8 bits per row. No NAND-to-AND normalization.">DAMEM raw256 → Group MUX128；選 group g，每個 row 保留全部8位元，不反轉成 AND。</p></div>
+      <div class="card idea"><b>2</b><h4 data-en="Sum words, MSB first">加 word，MSB先</h4><p data-en="S[q]=sum of16 NAND bytes. At q7 load A=S7; at q6..0 update A=2A−S[q].">S[q]是16個 NAND byte 的和；q7：A=S7；q6..0：A=2A−S[q]。</p></div>
+      <div class="card idea"><b>3</b><h4 data-en="Correct once">修正一次</h4><p data-en="For16 U8 activations and S8 weights, final result=A−4080. Eight accepted updates per result; clock count includes memory phases.">16項 U8×S8 的結果=A−4080；每個結果8次接受更新，clock數還包含記憶體phase。</p></div>
     </div>
-    <details class="more">
-      <summary data-en="Show the math">看公式</summary>
-      <div class="grid2">
-        <div class="stack">
-          <p class="eq">S = Σ<sub>k</sub> A<sub>k</sub>·W<sub>k</sub> = Σ<sub>q</sub> σ<sub>q</sub> Σ<sub>p</sub> 2<sup>p+q</sup> · count(p, q)</p>
-          <p class="small" data-en-html="count(p, q) = Σ<sub>k</sub> A<sub>k</sub>[p] · W<sub>k</sub>[q] is the popcount of the 16 product bits. σ<sub>q</sub> = +1 for q = 0…6 and −1 for q = 7 (two’s complement).">count(p, q) = Σ<sub>k</sub> A<sub>k</sub>[p] · W<sub>k</sub>[q] 是 16 個乘積 bit 的 popcount。σ<sub>q</sub> 在 q = 0…6 是 +1，q = 7 是 −1（二補數）。</p>
-          <p class="eq">delta = zext32(count) &lt;&lt; (p + q)　·　ACC ← q = 7 ? ACC − delta : ACC + delta</p>
-        </div>
-        <div class="stack">
-          <div class="scroll"><table class="tbl small">
-            <thead><tr><th data-en="Quantity">量</th><th class="num" data-en="Value">值</th></tr></thead>
-            <tbody>
-              <tr><td data-en="Minimum (16 · 255 · −128)">最小（16 · 255 · −128）</td><td class="num">−522,240</td></tr>
-              <tr><td data-en="Maximum (16 · 255 · 127)">最大（16 · 255 · 127）</td><td class="num">518,160</td></tr>
-              <tr><td data-en="Largest single delta (16 · 2^14)">單次最大 delta（16 · 2^14）</td><td class="num">262,144</td></tr>
-              <tr><td data-en="Bits needed">需要的位元</td><td class="num">signed 20 (ACC32)</td></tr>
-            </tbody></table></div>
-          <p class="small muted" data-en="tools/check.js checks the model against direct multiplication with thousands of random U8 × S8 vectors, and the CCU Verilog arithmetic mirrored in JS.">tools/check.js 用上千組隨機 U8 × S8 對直接相乘檢查模型，也照抄 CCU Verilog 的算法檢查。</p>
-        </div>
-      </div>
-    </details>
+    <details class="more"><summary data-en="Show the math">看公式</summary><p class="eq">D[k,q] = 255 − A[k]·W[k][q]; S[q] = Σ D[k,q]</p><p class="eq">Y = 128·S[7] − Σ(q=0..6) 2^q·S[q] − 4080</p><p data-en="Only the final corrected result has the dot-product range −522240…518160. Raw intermediate A is a different quantity. No RTL or circuit signoff is implied.">只有最後修正的結果適用內積範圍−522240…518160；中間 raw A 是不同的量。不是 RTL 或電路驗證結果。</p></details>
   </div>
 
   <div class="widget panel stack" id="w-stepper">
@@ -499,12 +483,12 @@ tools/build.js          <span data-en="single-file build">打包成單一檔案<
     <p id="stExplain"></p>
     <div class="grid2" style="align-items:start">
       <div class="stack">
-        <div class="dl-h" data-en="DAMEM row k: 16 cells, weight line, selected column, product">DAMEM 第 k 個 row：16 個 cell、權重線、選到的 column、乘積</div>
+        <div class="dl-h" data-en="DAMEM row k:16 cells, weight line, selected group and raw NAND byte">DAMEM 第k個row：16個cell、權重線、group、raw NAND byte</div>
         <div class="scroll"><table class="bt" id="bitTbl"></table></div>
-        <p class="small muted" data-en="Gold: weight lines that are 1 (bit q). Blue/orange: stored A0/A1 bits that are 1; outlined: the selected column 8g+p. NAND 0 = product 1.">金色：這一步為 1 的權重線（bit q）。藍／橘底：存著的 A0／A1 為 1 的 bit；框起來的是選到的 column 8g+p。NAND 0 = 乘積 1。</p>
+        <p class="small muted" data-en="The selected group contains8 columns per row. The output is a raw8-bit NAND word; correction is in the CCU.">選中的group包含每row的8個column；輸出為raw8-bit NAND word，由CCU做修正。</p>
       </div>
       <div class="stack">
-        <div class="dl-h" data-en="Popcount (16 → count[4:0])">Popcount（16 → count[4:0]）</div>
+        <div class="dl-h" data-en="Word adder tree (16×8-bit →13-bit sum)">Word加法樹（16×8-bit→13-bit sum）</div>
         <div class="scroll"><svg id="treeSvg" viewBox="0 0 430 300" width="430" style="max-width:100%;height:auto;display:block"></svg></div>
         <div class="dl-h" data-en="Accumulator">累加器</div>
         <div class="trace-wrap"><table class="tbl trace" id="traceTbl"></table></div>
@@ -554,7 +538,7 @@ tools/build.js          <span data-en="single-file build">打包成單一檔案<
       <path d="M316 118 L340 118 A21 21 0 0 1 340 160 L316 160 Z" fill="var(--irene-bg)" stroke="var(--irene)" stroke-width="1.4"/><circle cx="364" cy="139" r="3.5" fill="var(--surface)" stroke="var(--irene)"/>
       <line x1="368" y1="139" x2="410" y2="139" stroke="var(--irene)" stroke-width="1.6"/><text x="372" y="132" class="t-mono" fill="var(--irene)" font-size="11">DOUT</text>
     </svg></div>
-    <p class="small" data-en="The 6T part stores one activation bit like a normal SRAM. The 3T part outputs Q NAND weight_lines[k] on this cell’s own DOUT: 256 independent outputs, never shorted; one 16:1 selector per row picks column 8g+p and inverts it into the product.">6T 照一般 SRAM 存一個 activation bit；3T 把 Q 和 weight_lines[k] 做 NAND，從這個 cell 自己的 DOUT 出去：256 條獨立、不能短接；每個 row 一個 16:1 選擇器選 column 8g+p，反相後就是乘積。</p>
+    <p class="small" data-en="The 6T part stores one activation bit like a normal SRAM. The 3T part outputs Q NAND weight_lines[k] on this cell’s own DOUT: 256 independent outputs, never shorted; a Group MUX selects eight columns per row and preserves NAND polarity.">6T 照一般 SRAM 存一個 activation bit；3T 把 Q 和 weight_lines[k] 做 NAND，從這個 cell 自己的 DOUT 出去：256 條獨立、不能短接；Group MUX選每row的8個column，保留NAND極性。</p>
   </div>
 
   <div class="widget stack" id="w-cell-fbc">

@@ -17,7 +17,7 @@ wire([[20,140],[1890,140],[1890,1250],[1605,1250],[1605,1235]],'status',['CLK �
 wire([[1890,1100],[1605,1100],[1605,1075]],'status');
 txt(220,200,['Original DOMEM and its existing local memory periphery — instantiate once'],19,true);
 box(655,235,540,80,['Port A: 16 complementary write drivers','Write low16 OR high16 captured by CI'],false,18);
-wire([[20,270],[655,270]],'data',['dm_wdata[15:0] ← existing CI DATA16'],20,247);
+wire([[20,270],[655,270]],'data',['dm_wdata[15:0] ← existing CI DATA128[15:0]'],20,247);
 wire([[20,350],[670,350],[670,315]],'control',['dm_wdrv_en ← B08; data held after write WL falls'],20,336);
 wire([[925,315],[925,395]],'data',['A: 16 BL / BLB pairs'],965,365);
 // One shared address decode, separately gated physical wordline banks.
@@ -55,13 +55,13 @@ wire([[1195,1040],[1570,1040]],'data',['dm_sensed[15:0]'],1370,1020);
 box(1570,955,305,120,['Existing B08 RET_HOLD16','Capture before cleanup','Hold through recovery','This register is not duplicated'],true,17,'#ffc06e','#a25200');
 wire([[1720,900],[1720,955]],'control',['CAP_DM ← B08'],1580,880);
 wire([[1720,1075],[1720,1135]],'data');
-box(1570,1135,305,100,['Existing CI LO16 + DATA16','Low first, then high','RAW_VALID only for complete pair'],true,17);
+box(1570,1135,305,100,['Existing CI LO16 + DATA128[15:0]','Low first, then high','RAW_VALID only for complete pair'],true,17);
 wire([[1720,1235],[1720,1300]],'data');txt(1720,1325,['raw_data[31:0] → postprocess','Hold until its output byte is stored'],16,false,'middle',C.data);
 // Source/topology clarification inset has no invented transistor-level netlist.
 box(1570,220,305,85,['Proposed paper 8T cell','4T latch + two 2T access pairs'],false,17);
 txt(1570,440,['Port A: restricted to WRITE','Port B: restricted to READ','Never enable both together.','Neither is assumed read-isolated.','','No A sense / B write periphery','is required for this MVP.','Both access pairs stay in the cell.'],17);
 txt(1570,720,['Team domem.js describes','one write / one read port;','its actual cell netlist is unverified.','Cell selection is still a proposal.'],17);
-box(200,1175,1325,100,['Write: low → physical completion → high → physical completion → dot_commit','Read: low → CI LO16 → high → CI DATA16 → signed32 raw word → final postprocess','No new macro FSM / pair-valid bitmap / 32-bit result bank. No direct DAMEM-to-DOMEM arithmetic path.'],false,18);
+box(200,1175,1325,100,['Write: low → physical completion → high → physical completion → dot_commit','Read: low → CI LO16 → high → CI DATA128[15:0] → signed32 raw word → final postprocess','No new macro FSM / pair-valid bitmap / 32-bit result bank. No direct DAMEM-to-DOMEM arithmetic path.'],false,18);
 txt(220,1330,['Example: slot6, sum −6 = 0xFFFFFFFA → row12 = 0xFFFA, row13 = 0xFFFF.','All 16 rows are used. A pair is visible only after completion; it is not an atomic 32-bit SRAM write.'],18);
 txt(20,1430,['Sources: without_security.docx §§4–6,8; getPDF.jsp.pdf §II-A (journal1502/PDF3), Figs3/4(b) (journal1503/PDF4); team domem.js; blocks03/04/07/08/11. No RTL/circuit/timing verification claimed.'],16);
 a.push('</svg>');const svg=a.join('\n');fs.writeFileSync(path.join(__dirname,'12-domem.svg'),svg);sharp(Buffer.from(svg)).png().toFile(path.join(__dirname,'12-domem.png')).then(()=>console.log('Rendered DOMEM SVG / PNG'));

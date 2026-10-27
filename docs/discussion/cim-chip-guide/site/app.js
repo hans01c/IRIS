@@ -124,7 +124,7 @@ function renderSecSpec() {
   const sec = cfg.security || {};
   const owner = TEAM[sec.owner] ? TEAM[sec.owner].name : (sec.owner || '');
   const due = String(sec.due || '').slice(5).replace('-', '/');
-  $('#secSpec').innerHTML = SEC === 'with' ? B('PUF 金鑰＋ASCON（提案）', 'PUF key + ASCON (proposal)') : B('無（10/25 基準）', 'none (10/25 baseline)');
+  $('#secSpec').innerHTML = SEC === 'with' ? B('PUF 金鑰＋ASCON（提案）', 'PUF key + ASCON (proposal)') : B('無（目前基準）', 'none (current baseline)');
   $('#mbNote').innerHTML = sec.status === 'go' ? B('go/no-go：GO', 'go/no-go: GO') : sec.status === 'nogo' ? B('go/no-go：NO-GO', 'go/no-go: NO-GO')
     : B(`${esc(owner)} ${esc(due)} 前決定 · 整頁跟著切換`, `${esc(owner)} decides by ${esc(due)} · the whole page follows`);
 }
@@ -203,24 +203,25 @@ const GEO = [
   // 有安全才畫 ｜ drawn only with security
   { id: 'puf', sec: 'with', x: 150, y: 160, w: 82, h: 30, one: true, t: { zh: 'PUF → 金鑰', en: 'PUF → key' } },
   { id: 'ascon', sec: 'with', x: 548, y: 54, w: 150, h: 34, one: true, t: { zh: 'ASCON 解密＋tag', en: 'ASCON decrypt + tag' } },
-  { id: 'damem', x: 40, y: 226, w: 200, h: 160, t: '10 DAMEM 16 × 16', l: [{ zh: '9T：6T 存值 ＋ 3T NAND', en: '9T: 6T store + 3T NAND' }],
+  { id: 'damem', x: 40, y: 226, w: 200, h: 132, t: '10 DAMEM 16 × 16', l: [{ zh: '9T：6T 存值 ＋ 3T NAND', en: '9T: 6T store + 3T NAND' }],
     subs: [{ x: 52, y: 274, w: 86, h: 48, t: 'A1', l: 'col 15..8' }, { x: 144, y: 274, w: 86, h: 48, t: 'A0', l: 'col 7..0' }],
-    foot: { zh: '16 × 16:1 選擇 → 16-bit 乘積', en: '16 × 16:1 select → 16-bit product' } },
-  { id: 'domem', x: 40, y: 400, w: 200, h: 96, t: '12 DOMEM 16 × 16', l: [{ zh: '8T · A 寫 / B 讀（cell 未定）', en: '8T · A write / B read (cell open)' }, { zh: 'row 2s 低 · 2s+1 高', en: 'row 2s low · 2s+1 high' }] },
+    foot: { zh: '256 個獨立 raw NAND 輸出', en: '256 independent raw NAND outputs' } },
+  { id:'group-mux', x:40,y:370,w:200,h:34,one:true,t:'Group MUX · 256 → 128' },
+  { id: 'domem', x: 40, y: 420, w: 200, h: 76, t: '12 DOMEM 16 × 16', l: [{ zh: '8T · A 寫 / B 讀（cell 未定）', en: '8T · A write / B read (cell open)' }, { zh: 'row 2s 低 · 2s+1 高', en: 'row 2s low · 2s+1 high' }] },
   { id: 'wl-driver', x: 254, y: 96, w: 120, h: 400, t: { zh: '08 WL／周邊', en: '08 WL / periph' }, l: [{ zh: 'phase FSM', en: 'phase FSM' }, 'CTRL_Q[6:0]', { zh: '解碼 · 驅動', en: 'decode · drive' }, 'pre · sense'],
-    subs: [{ x: 264, y: 200, w: 100, h: 44, t: 'W_HOLD16', l: { zh: '→ 權重線', en: '→ weight lines' } }, { x: 264, y: 330, w: 100, h: 44, t: 'RET_HOLD16', l: { zh: '讀值／乘積', en: 'read / product' } }],
+    subs: [{ x: 264, y: 200, w: 100, h: 44, t: 'W_HOLD16', l: { zh: '→ 權重線', en: '→ weight lines' } }, { x: 264, y: 330, w: 100, h: 44, t: 'RET_HOLD128', l: { zh: '讀值／NAND words', en: 'read / NAND words' } }],
     foot: { zh: 'clock 計數', en: 'clock-counted' } },
-  { id: 'cim-interface', x: 400, y: 96, w: 120, h: 400, t: '07 CI', l: [{ zh: '合成 · 47 bit', en: 'synth. · 47 bits' }, 'CMD9 · DATA16', 'LO16', { zh: '一次一筆', en: 'one op at a time' }], foot: 'IDLE→ISSUE→WAIT→RESP', footSmall: true },
+  { id: 'cim-interface', x: 400, y: 96, w: 120, h: 400, t: '07 CI', l: [{ zh: '合成 · 159 bit', en: 'synth. · 159 bits' }, 'CMD9 · DATA128', 'LO16', { zh: '一次一筆', en: 'one op at a time' }], foot: 'IDLE→ISSUE→WAIT→RESP', footSmall: true },
   { id: 'input-buffer', x: 536, y: 96, w: 144, h: 70, t: { zh: '05 輸入 buffer', en: '05 Input buffer' }, l: [{ zh: '2 × 32 B ping-pong', en: '2 × 32 B ping-pong' }] },
   { id: 'formatter', x: 536, y: 180, w: 144, h: 60, t: '06 Formatter', l: ['{A1[k], A0[k]}'] },
   { id: 'ccu', x: 536, y: 254, w: 144, h: 120, t: '11 CCU × 1',
-    subs: [{ x: 546, y: 280, w: 124, h: 38, t: 'popcount16', l: 'count[4:0]' }, { x: 546, y: 324, w: 124, h: 40, t: '≪(p+q) · ACC32', l: { zh: 'q7 用減', en: 'q7 subtracts' } }] },
+    subs: [{ x: 546, y: 280, w: 124, h: 38, t: '16 × 8b sum', l: '9 → 13b' }, { x: 546, y: 324, w: 124, h: 40, t: '2A − S · ACC32', l: 'result = A − 4080' }] },
   { id: 'postproc', x: 536, y: 388, w: 144, h: 60, t: { zh: '13 後處理', en: '13 Post' }, l: ['bias · ReLU · ≫shift'] },
   { id: 'output-buffer', x: 536, y: 462, w: 144, h: 46, t: { zh: '14 輸出 buffer', en: '14 Output buf' }, l: ['8 × U8'] },
   { id: 'serial', x: 712, y: 96, w: 248, h: 76, t: { zh: '01 序列主機介面', en: '01 Serial host I/F' }, l: ['CLK · CS_N · MOSI · MISO', { zh: '96 拍／筆 · 5 個 opcode', en: '96 clk/frame · 5 opcodes' }] },
   { id: 'config-status', x: 712, y: 186, w: 248, h: 70, t: '02 Config / status', l: ['CONTROL · STATUS · BIAS / SHIFT', 'CYCLE · MAC · STALL'] },
   { id: 'controller', x: 712, y: 270, w: 248, h: 110, t: '03 Controller', l: [{ zh: '25 狀態 FSM', en: '25-state FSM' }, { zh: '何時做什麼 · valid/ready', en: 'when · valid/ready' }, 'DONE_IRQ'] },
-  { id: 'agu', x: 712, y: 394, w: 248, h: 114, t: '04 AGU', l: ['K · P · Q · SLOT · W_COUNT', 'ws {j,q} · da {g,p}', 'dm {slot, half}', { zh: '19 bit', en: '19 bits' }] },
+  { id: 'agu', x: 712, y: 394, w: 248, h: 114, t: '04 AGU', l: ['K · Q · SLOT · W_COUNT', 'ws {j,q} · group g', 'dm {slot, half}', { zh: '16 bit · q7→0', en: '16 bits · q7→0' }] },
   { id: 'padframe', x: 40, y: 574, w: 920, h: 44, t: '15 Padframe', single: true, padtxt: true }
 ];
 const WIRES = [
@@ -236,7 +237,7 @@ const WIRES = [
   { id: 'key', sec: 'with', c: 'secw', d: 'M232 175 H247 V42 H623 V54', lbl: [{ zh: '128-bit 金鑰', en: '128-bit key' }, 435, 37, 'middle'] },
   { id: 'inb_fmt', d: 'M608 166 V180' },
   { id: 'fmt_ci', d: 'M536 214 H520', lbl: ['row16', 514, 209, 'end'] },
-  { id: 'ci_ccu', d: 'M520 292 H536', lbl: ['prod16', 514, 287, 'end'] },
+  { id: 'ci_ccu', d: 'M520 292 H536', lbl: ['NAND128', 514, 287, 'end'] },
   { id: 'ccu_ci', d: 'M536 352 H520', lbl: ['acc32', 514, 347, 'end'] },
   { id: 'ci_post', d: 'M520 418 H536', lbl: ['raw32', 514, 413, 'end'] },
   { id: 'csr_post', d: 'M712 236 H690 V418 H680' },
@@ -244,7 +245,9 @@ const WIRES = [
   { id: 'out_ser', d: 'M608 508 V546 H970 V156 H960', lbl: ['READ_OUT', 880, 541] },
   { id: 'ci_per', d: 'M400 296 H374', c: 'bi', lbl: ['m_*', 387, 288, 'middle'] },
   { id: 'per_ws', d: 'M254 154 H240', c: 'bi' },
-  { id: 'per_da', d: 'M254 300 H240', c: 'bi' },
+  { id:'da_mux',d:'M140 358 V370',lbl:['256',146,368] },
+  { id:'mux_per',d:'M240 386 H248 V350 H254',lbl:['128',246,382] },
+  { id: 'per_da', d: 'M254 254 H240', c: 'bi' },
   { id: 'per_dm', d: 'M254 448 H240', c: 'bi' },
   { id: 'ctrl', d: 'M712 300 H702 V131 H680', c: 'ctrl' },
   { id: 'ctrl', d: 'M702 210 H680', c: 'ctrl' },
@@ -262,8 +265,8 @@ const FLOWS = {
     t: B('LOAD_X → 輸入 buffer；WR_CSR 設 bias／shift；寫 CONTROL = START。', 'LOAD_X → input buffer; WR_CSR sets bias/shift; CONTROL write = START.') },
   fill: { b: ['input-buffer', 'formatter', 'controller', 'agu', 'cim-interface', 'wl-driver', 'damem'], w: ['inb_fmt', 'fmt_ci', 'ctrl', 'ctrl_ci', 'agu_ci', 'ci_per', 'per_da'],
     t: B('START 後：formatter 組 row → CI → DAMEM，寫 16 個 row。', 'After START: the formatter builds rows → CI → DAMEM, 16 rows.') },
-  mac: { b: ['weight-sram', 'wl-driver', 'damem', 'cim-interface', 'ccu', 'controller', 'agu', 'domem'], w: ['per_ws', 'per_da', 'ci_per', 'ci_ccu', 'ccu_ci', 'per_dm', 'ctrl', 'ctrl_ci', 'agu_ci'],
-    t: B('每個結果：讀權重 row → 8 次 DAMEM 運算 → CCU popcount ≪(p+q) 累加 → 寫 DOMEM。', 'Per result: read a weight row → 8 DAMEM computes → CCU popcount ≪(p+q) accumulate → DOMEM.') },
+  mac: { b: ['weight-sram', 'wl-driver', 'damem', 'group-mux', 'cim-interface', 'ccu', 'controller', 'agu', 'domem'], w: ['per_ws', 'per_da', 'da_mux', 'mux_per', 'ci_per', 'ci_ccu', 'ccu_ci', 'per_dm', 'ctrl', 'ctrl_ci', 'agu_ci'],
+    t: B('每個結果：q7→0，各讀一次權重 → Group MUX128 → word sum → A=2A−S；修正 A−4080 後寫 DOMEM。', 'Per result: q7→0, one weight read per plane → Group MUX128 → word sum → A=2A−S; write corrected A−4080 to DOMEM.') },
   out: { b: ['domem', 'wl-driver', 'cim-interface', 'postproc', 'config-status', 'output-buffer', 'controller', 'serial'], w: ['per_dm', 'ci_per', 'ci_post', 'csr_post', 'post_out', 'out_ser', 'irq', 'pad_ser', 'ctrl'],
     t: B('讀回 DOMEM → bias／ReLU／shift → 輸出 bank → DONE_IRQ → READ_OUT。', 'Read DOMEM → bias/ReLU/shift → output bank → DONE_IRQ → READ_OUT.') }
 };
@@ -622,86 +625,54 @@ function renderSerialFrame() {
 }
 
 // =====================================================================
-// Stepper — Irene's B11 arithmetic: 64 updates per slot (q outer, p inner)
+// Stepper — word-parallel raw NAND arithmetic, q7..0
 // =====================================================================
-const LAST = 66;   // 0 clear, 1…64 updates, 65 low write, 66 high write + commit
+const LAST = 11;   // 0 clear,1..8 word planes,9 correction view,10/11 low/high writes
 function segButtons(host, vals, curV, fn, lbl) {
   host.innerHTML = vals.map(v => `<button type="button" data-v="${v}" aria-pressed="${v === curV}">${lbl(v)}</button>`).join('');
   $$('button', host).forEach(b => b.addEventListener('click', () => fn(+b.dataset.v)));
 }
 function renderStepper() {
-  segButtons($('#jSeg'), [0, 1, 2, 3], ST.j, v => { ST.j = v; renderStepper(); }, v => String(v));
-  segButtons($('#gSeg'), [0, 1], ST.g, v => { ST.g = v; renderStepper(); }, v => String(v));
-  const R = macFor(ST.j, ST.g);
-  const k = ST.step, s = 4 * ST.g + ST.j;
-  const st = k >= 1 && k <= 64 ? R.steps[k - 1] : null;
-  $('#slotLine').innerHTML = B(`slot s = 4g + j = ${s}　·　DOMEM row ${2 * s}／${2 * s + 1}`, `slot s = 4g + j = ${s} · DOMEM rows ${2 * s}/${2 * s + 1}`);
-  // q × p grid of steps
-  let gh = `<button type="button" data-i="0" class="wide ${k === 0 ? 'cur' : 'done'}">${B('清除 ACC', 'clear ACC')}</button>`;
-  for (let q = 0; q < 8; q++) {
-    gh += `<span class="qlab">q${q}${q === 7 ? ' −' : ''}</span>`;
-    for (let p = 0; p < 8; p++) {
-      const i = q * 8 + p + 1, done = i < k, c = R.steps[i - 1].count;
-      gh += `<button type="button" data-i="${i}" class="${i === k ? 'cur' : done ? 'done' : ''}" title="q${q} p${p} · count ${c}">${done || i === k ? c : 'p' + p}</button>`;
-    }
-  }
-  gh += `<button type="button" data-i="65" class="wlo ${k === 65 ? 'cur' : k > 65 ? 'done' : ''}">${B('寫低 16', 'write low 16')}</button><button type="button" data-i="66" class="whi ${k === 66 ? 'cur' : ''}">${B('寫高 16＋commit', 'write high 16 + commit')}</button>`;
-  $('#stChips').innerHTML = gh;
-  $$('#stChips button').forEach(b => b.addEventListener('click', () => { stopPlay(); ST.step = +b.dataset.i; renderStepper(); }));
-  const lo = (R.y >>> 0) & 0xffff, hi = (R.y >>> 16) & 0xffff;
+  segButtons($('#jSeg'),[0,1,2,3],ST.j,v=>{ST.j=v;renderStepper();},String);
+  segButtons($('#gSeg'),[0,1],ST.g,v=>{ST.g=v;renderStepper();},String);
+  const R=macFor(ST.j,ST.g),k=ST.step,slot=4*ST.g+ST.j;
+  const st=k>=1 && k<=8 ? R.steps[k-1]:null;
+  $('#slotLine').innerHTML=`slot ${slot} · DOMEM ${2*slot}/${2*slot+1} · 8 word updates`;
+  const choices=[[0,B('清 A','Clear A')],...R.steps.map((x,i)=>[i+1,`q${x.q}: S=${x.S}`]),[9,B('修正 −4080','Correct −4080')],[10,B('寫低16','Write low16')],[11,B('寫高16＋commit','Write high16 + commit')]];
+  $('#stChips').innerHTML=choices.map(([i,t])=>`<button type="button" data-i="${i}" class="${i===k?'cur':i<k?'done':''}">${t}</button>`).join('');
+  $$('#stChips button').forEach(b=>b.addEventListener('click',()=>{stopPlay();ST.step=+b.dataset.i;renderStepper();}));
+  const low=R.y&65535,high=(R.y>>>16)&65535;
   let ex;
-  if (k === 0) ex = B(`清除（DOT_INIT）：ACC = 0、p = q = 0。接下來 q 0…7，每個 q 讀一次權重 row 8j+q；p 0…7 選 DAMEM column 8g+p。共 64 次更新。`, `Clear (DOT_INIT): ACC = 0, p = q = 0. Then q 0…7, one weight-row read 8j+q per q; p 0…7 selects DAMEM column 8g+p. 64 updates in all.`);
-  else if (st) {
-    const row = 8 * ST.j + st.q, col = 8 * ST.g + st.p;
-    const rd = st.p === 0 ? B(`讀權重 row ${row} 進 W_HOLD（新的 plane）`, `read weight row ${row} into W_HOLD (new plane)`) : B(`權重 row ${row} 還在 W_HOLD`, `weight row ${row} still in W_HOLD`);
-    ex = B(`q = ${st.q}、p = ${st.p}：${rd}，選 column ${col}。16 個乘積有 <b>${st.count}</b> 個 1 → delta = ${st.count} ≪ ${st.shift} = ${fmt(st.delta)}；ACC = ${neg(st.prev)} ${st.sub ? '−' : '+'} ${fmt(st.delta)} = <b>${neg(st.acc)}</b>${st.sub ? '（q7：權重 bit 7 值 −128，所以用減的）' : ''}。`,
-      `q = ${st.q}, p = ${st.p}: ${rd}, select column ${col}. The 16 products have <b>${st.count}</b> ones → delta = ${st.count} ≪ ${st.shift} = ${fmt(st.delta)}; ACC = ${neg(st.prev)} ${st.sub ? '−' : '+'} ${fmt(st.delta)} = <b>${neg(st.acc)}</b>${st.sub ? ' (q7: weight bit 7 is worth −128, so subtract)' : ''}.`);
-  } else if (k === 65) ex = B(`最後一次更新在邊緣 E；最早 E+1 CI 才收低半字。ACC = ${neg(R.y)} = 0x${hex(R.y, 8)} → 低 16 = 0x${hex(lo, 4)} 寫進 DOMEM row ${2 * s}。ACC 保持不變。`, `The last update is edge E; CI takes the low word at E+1 at the earliest. ACC = ${neg(R.y)} = 0x${hex(R.y, 8)} → low 16 = 0x${hex(lo, 4)} into DOMEM row ${2 * s}. ACC stays held.`);
-  else ex = B(`高 16 = 0x${hex(hi, 4)} 寫進 row ${2 * s + 1}；實體寫入成功才發 dot_commit（MAC_COUNT +16），下一個 slot 才能清 ACC。讀回時 {高, 低} = 0x${hex(R.y, 8)} = ${neg(R.y)}。`, `High 16 = 0x${hex(hi, 4)} into row ${2 * s + 1}; dot_commit (MAC_COUNT +16) only after the physical write succeeds, and only then may the next slot clear ACC. Read back {high, low} = 0x${hex(R.y, 8)} = ${neg(R.y)}.`);
-  $('#stExplain').innerHTML = ex;
-  // DAMEM row table
-  const sel = st ? 8 * ST.g + st.p : -1;
-  let h = `<thead><tr><th>k</th><th>${st ? 'wl' : ''}</th><th></th>` + Array.from({ length: 16 }, (_, i) => `<th class="${15 - i === sel ? 'selh' : ''}">${15 - i}</th>`).join('') + `<th></th><th>NAND</th><th>${B('乘積', 'prod')}</th></tr></thead><tbody>`;
-  for (let r = 0; r < 16; r++) {
-    h += `<tr><td class="idx">${r}</td>` + (st ? `<td class="${st.wq[r] ? 'w1' : 'w0'}">${st.wq[r]}</td>` : '<td class="w0"></td>') + '<td class="gap"></td>';
-    for (let c = 15; c >= 0; c--) {
-      const g = c >= 8 ? 1 : 0, v = (ST.X[g][r] >> (c % 8)) & 1;
-      h += `<td class="${v ? (g ? 'b1 g1' : 'b1') : ''}${c === sel ? ' sel' : ''}">${v}</td>`;
-    }
-    h += '<td class="gap"></td>';
-    if (st) h += `<td class="${st.doutN[r] ? 'd1' : 'd0'}">${st.doutN[r]}</td><td class="${st.prod[r] ? 'pr1' : 'd1'}">${st.prod[r]}</td>`;
-    else h += '<td class="d1"></td><td class="d1"></td>';
-    h += '</tr>';
+  if(k===0) ex=B('DOT_INIT：A=0，q=7。每次選完整 group 的16個 NAND byte，沒有 p 迴圈。','DOT_INIT: A=0,q=7. Each compute selects sixteen complete NAND bytes; no p loop.');
+  else if(st) ex=B(`q${st.q}：讀權重 row ${8*ST.j+st.q}，選 g=${ST.g} 的16個 NAND byte。S=${st.S}；${st.first?'A=S':`A=2×(${st.prev})−S`}=${st.acc}。`, `q${st.q}: read weight row ${8*ST.j+st.q}, select group ${ST.g}'s sixteen NAND bytes. S=${st.S}; ${st.first?'A=S':`A=2×(${st.prev})−S`}=${st.acc}.`);
+  else if(k===9) ex=B(`8次更新後 A=${R.A}；結果=A−4080=${R.y}。這是組合輸出修正，這個教學步驟不是額外 clock。`,`After8 updates A=${R.A}; result=A−4080=${R.y}. Correction is combinational; this teaching view is not an extra clock.`);
+  else ex=B(`保持修正後的結果 ${R.y}；${k===10?'低':'高'}16 bit=0x${hex(k===10?low:high,4)} → row ${2*slot+(k===11?1:0)}。兩次寫入都完成才 commit。`,`Hold corrected result ${R.y}; ${k===10?'low':'high'}16=0x${hex(k===10?low:high,4)} → row ${2*slot+(k===11?1:0)}. Commit only after both writes complete.`);
+  $('#stExplain').innerHTML=ex;
+  let h='<thead><tr><th>k</th><th>wl</th>';
+  for(let c=15;c>=0;c--)h+=`<th class="${(c>>3)===ST.g?'selh':''}">${c}</th>`;
+  h+='<th>NAND byte</th></tr></thead><tbody>';
+  for(let r=0;r<16;r++) {
+    h+=`<tr><td>${r}</td><td>${st?st.wq[r]:'—'}</td>`;
+    for(let c=15;c>=0;c--){const g=c>>3,v=(ST.X[g][r]>>(c%8))&1;h+=`<td class="${v?'b1':''} ${(c>>3)===ST.g?'sel':''}">${v}</td>`;}
+    h+=`<td>${st?'0x'+hex(st.dout[r],2):'—'}</td></tr>`;
   }
-  $('#bitTbl').innerHTML = h + '</tbody>';
-  renderTree(st);
-  // accumulator trace
-  let t = `<thead><tr><th>#</th><th>q</th><th>p</th><th>WS row</th><th>DA col</th><th>prod</th><th class="num">count</th><th>≪</th><th class="num">± delta</th><th class="num">ACC</th></tr></thead><tbody>`;
-  if (k === 0) t += `<tr class="cur"><td>0</td><td colspan="8">DOT_INIT · acc_clear</td><td class="num">0</td></tr>`;
-  R.steps.forEach((x, i) => {
-    if (i + 1 > Math.min(k, 64)) return;
-    t += `<tr class="${i + 1 === k ? 'cur' : ''}${x.sub ? ' subr' : ''}"><td>${i + 1}</td><td>${x.q}</td><td>${x.p}</td><td>${8 * ST.j + x.q}</td><td>${8 * ST.g + x.p}</td><td>0x${bitsToHex(x.prod)}</td><td class="num">${x.count}</td><td>${x.shift}</td><td class="num">${x.sub ? '−' : '+'}${fmt(x.delta)}</td><td class="num">${neg(x.acc)}</td></tr>`;
-  });
-  if (k >= 65) t += `<tr class="${k === 65 ? 'cur' : ''}"><td>LO</td><td colspan="8">DOMEM row ${2 * s} ← 0x${hex(lo, 4)}</td><td class="num">${neg(R.y)}</td></tr>`;
-  if (k === 66) t += `<tr class="cur"><td>HI</td><td colspan="8">DOMEM row ${2 * s + 1} ← 0x${hex(hi, 4)} · dot_commit</td><td class="num">${neg(R.y)}</td></tr>`;
-  $('#traceTbl').innerHTML = t + '</tbody>';
-  const curRow = $('#traceTbl tr.cur'); if (curRow) { const wrap = curRow.closest('.trace-wrap'); if (wrap) wrap.scrollTop = Math.max(0, curRow.offsetTop - wrap.clientHeight + 40); }
-  $('#finalEq').innerHTML = k >= 64
-    ? `ACC = <b>${neg(R.y)}</b>　${B('參考', 'reference')} Σ A·W = ${neg(R.ref)}　<span class="${R.y === R.ref ? 'okmark' : 'badmark'}">${R.y === R.ref ? B('✓ 一致', '✓ match') : B('✗ 不一致', '✗ mismatch')}</span>　· row ${2 * s} = 0x${hex(lo, 4)}, row ${2 * s + 1} = 0x${hex(hi, 4)}`
-    : `${B('64 次更新後 ACC 就是結果', 'After 64 updates ACC is the result')}　·　${B('參考答案', 'reference')} Σ A·W = ${neg(R.ref)}`;
-  let y = '<thead><tr><th></th>' + [0, 1, 2, 3].map(j => `<th class="num">j = ${j}</th>`).join('') + '</tr></thead><tbody>';
-  for (let g = 0; g < 2; g++) {
-    y += `<tr><th>g = ${g}</th>`;
-    for (let j = 0; j < 4; j++) { const r = macFor(j, g); y += `<td class="${j === ST.j && g === ST.g ? 'sel' : ''}" data-j="${j}" data-g="${g}">${neg(r.y)} <span class="${r.y === r.ref ? 'okmark' : 'badmark'}">${r.y === r.ref ? '✓' : '✗'}</span></td>`; }
-    y += '</tr>';
-  }
-  $('#yTbl').innerHTML = y + '</tbody>';
-  $$('#yTbl td').forEach(td => td.addEventListener('click', () => { ST.j = +td.dataset.j; ST.g = +td.dataset.g; renderStepper(); }));
+  $('#bitTbl').innerHTML=h+'</tbody>';renderTree(st);
+  let t='<thead><tr><th>q</th><th>WS row</th><th>S (NAND sum)</th><th>raw A</th></tr></thead><tbody>';
+  R.steps.slice(0,Math.min(k,8)).forEach((x,i)=>{t+=`<tr class="${i+1===k?'cur':''}"><td>${x.q}</td><td>${8*ST.j+x.q}</td><td>${x.S}</td><td>${x.acc}</td></tr>`;});
+  if(k>=9)t+=`<tr><td>+C</td><td>C=−4080</td><td>${R.A}−4080</td><td>${R.y}</td></tr>`;
+  if(k>=10)t+=`<tr><td>LO</td><td>${2*slot}</td><td>0x${hex(low,4)}</td><td>${R.y}</td></tr>`;
+  if(k===11)t+=`<tr><td>HI</td><td>${2*slot+1}</td><td>0x${hex(high,4)}</td><td>commit</td></tr>`;
+  $('#traceTbl').innerHTML=t+'</tbody>';
+  $('#finalEq').innerHTML=`${k>=9?`result=${R.A}−4080=<b>${R.y}</b>`:B('8次 word update 後做修正','Correct after8 word updates')} · reference Σ A·W=${R.ref} <span class="${R.y===R.ref?'okmark':'badmark'}">${R.y===R.ref?'✓':'✗'}</span>`;
+  let y='<thead><tr><th></th>'+[0,1,2,3].map(j=>`<th>j=${j}</th>`).join('')+'</tr></thead><tbody>';
+  for(let g=0;g<2;g++){y+=`<tr><th>g=${g}</th>`;for(let j=0;j<4;j++){const r=macFor(j,g);y+=`<td data-j="${j}" data-g="${g}" class="${g===ST.g&&j===ST.j?'sel':''}">${r.y} ${r.y===r.ref?'✓':'✗'}</td>`;}y+='</tr>';}
+  $('#yTbl').innerHTML=y+'</tbody>';
+  $$('#yTbl td').forEach(td=>td.addEventListener('click',()=>{ST.j=+td.dataset.j;ST.g=+td.dataset.g;renderStepper();}));
 }
 function renderTree(st) {
   const svg = $('#treeSvg');
   svg.innerHTML = '';
-  const xs = [4, 96, 184, 268, 350], bw = [48, 56, 60, 64, 74], wid = ['1b', '2b', '3b', '4b', '5b'];
+  const xs = [4, 96, 184, 268, 350], bw = [48, 56, 60, 64, 74], wid = ['9b', '10b', '11b', '12b', '13b'];
   const lv = st ? st.lv : [Array(16).fill(null), Array(8).fill(null), Array(4).fill(null), Array(2).fill(null), [null]];
   const all = [Array.from({ length: 16 }, (_, i) => 12 + i * 16.6)];
   for (let l = 1; l < 5; l++) { const p = all[l - 1], q = []; for (let i = 0; i < p.length; i += 2) q.push((p[i] + p[i + 1]) / 2); all.push(q); }
@@ -714,8 +685,8 @@ function renderTree(st) {
     svg.appendChild(S('text', { x: xs[l] + bw[l] - 5, y: y + 4, 'text-anchor': 'end', class: 't-ink t-mono', 'font-size': 10.5 }, v === null ? '—' : String(v)));
   });
   wid.forEach((w, l) => svg.appendChild(S('text', { x: xs[l] + bw[l] / 2, y: 296, 'text-anchor': 'middle', class: 't-mut t-mono', 'font-size': 10.5 }, w)));
-  svg.appendChild(S('text', { x: xs[4] + bw[4] / 2, y: all[4][0] - 14, 'text-anchor': 'middle', class: 't-acc t-mono', 'font-size': 11 }, 'count'));
-  if (st) svg.appendChild(S('text', { x: xs[4] + bw[4] / 2, y: all[4][0] + 24, 'text-anchor': 'middle', class: 't-acc t-mono', 'font-size': 10.5 }, `≪ ${st.shift} = ${fmt(st.delta)}`));
+  svg.appendChild(S('text', { x: xs[4] + bw[4] / 2, y: all[4][0] - 14, 'text-anchor': 'middle', class: 't-acc t-mono', 'font-size': 11 }, 'S'));
+  if (st) svg.appendChild(S('text', { x: xs[4] + bw[4] / 2, y: all[4][0] + 24, 'text-anchor': 'middle', class: 't-acc t-mono', 'font-size': 10.5 }, `sum = ${st.S}`));
 }
 let playT = null;
 function stopPlay() { if (playT) { clearInterval(playT); playT = null; $('#stPlay').innerHTML = B('自動播放', 'Play'); } }
@@ -747,11 +718,10 @@ function renderEditors() {
 }
 $('#copyTv').addEventListener('click', () => {
   const R = macFor(ST.j, ST.g), s = 4 * ST.g + ST.j;
-  const lines = [`# CCU test vector  j=${ST.j} g=${ST.g} slot=${s}  (A: U8, W: S8, 16 terms; order q 0..7, p 0..7)`,
-    '# step  q p  ws_addr da_col  weight_lines prod   count shift sub        acc'];
-  R.steps.forEach((x, i) => {
-    lines.push(`  ${String(i + 1).padStart(3)}   ${x.q} ${x.p}  ${String(8 * ST.j + x.q).padStart(5)}   ${String(8 * ST.g + x.p).padStart(4)}   ${bitsToHex(x.wq)}         ${bitsToHex(x.prod)}   ${String(x.count).padStart(4)}  ${String(x.shift).padStart(4)}   ${+x.sub}  ${String(x.acc).padStart(9)}`);
-  });
+  const lines = [`# CCU test vector  j=${ST.j} g=${ST.g} slot=${s}  (A: U8, W: S8,16 terms; q7..0, raw NAND bytes)`,
+    '# step q ws_addr grp_sel weight_lines raw_NAND_bytes sum raw_A'];
+  R.steps.forEach((x,i)=>lines.push(`${i+1} ${x.q} ${8*ST.j+x.q} ${ST.g} ${bitsToHex(x.wq)} ${x.dout.map(v=>hex(v,2)).join(',')} ${x.S} ${x.acc}`));
+  lines.push(`# correction C=-4080, final raw A=${R.A}`);
   lines.push(`# result = ${R.y}   ref = ${R.ref}   domem row ${2 * s} = 0x${hex((R.y >>> 0) & 0xffff, 4)}   row ${2 * s + 1} = 0x${hex((R.y >>> 16) & 0xffff, 4)}`);
   const txt = lines.join('\n');
   const btn = $('#copyTv');
@@ -899,7 +869,7 @@ function runSim() {
   const d = job.total - base.total;
   $('#simMetrics').innerHTML = [
     [fmt(job.total), B('CYCLE_COUNT（START → FINISH）', 'CYCLE_COUNT (START → FINISH)'), SIM.mode === 'base' ? '' : `<em class="${d < 0 ? 'down' : d > 0 ? 'up' : ''}">${B(`${d > 0 ? '+' : ''}${fmt(d)} 拍 vs 基準`, `${d > 0 ? '+' : ''}${fmt(d)} vs baseline`)}</em>`],
-    [fmt(job.cnt.mac), B('bit-plane 更新（mac_fire）', 'bit-plane updates (mac_fire)'), ''],
+    [fmt(job.cnt.mac), B('word-plane 更新（mac_fire）', 'word-plane updates (mac_fire)'), ''],
     [fmt(job.cnt.commit * 16), 'MAC_COUNT', ''],
     [fmt(job.cnt.stall), 'STALL_COUNT', `<em>${pct(job.cnt.stall, job.total)}%</em>`],
     [fmt(job.cnt.wsRead), B('權重 SRAM 讀取', 'weight SRAM reads'), ''],
@@ -913,8 +883,8 @@ function runSim() {
   $('#cmpReads').innerHTML = ops.map(([n, c, l, o]) => `<div class="cmpbar"><span>${B(n[0], n[1])}</span><div><div class="bar" data-o="${o}" style="width:${100 * c * l / maxO}%"></div></div><span class="v">${c} × ${l}</span></div>`).join('');
   const nAll = job.cnt.daWrite + job.cnt.wsRead + job.cnt.daCompute + job.cnt.dmWrite + job.cnt.dmRead;
   const nRd = job.cnt.wsRead + job.cnt.daCompute + job.cnt.dmRead;
-  let zh = `每個讀取／運算是 ${job.opLen.R} 拍、寫入 ${job.opLen.W} 拍（REQ＋ISSUE＋phase＋兩拍回應）。512 次 DAMEM 運算佔了 ${pct(job.cat.prod, job.total)}%：job 的長度幾乎由記憶體 phase 決定，CCU 本身不是瓶頸。ACCESS 每多 1 拍，job 多 ${fmt(nAll)} 拍；SENSE 每多 1 拍多 ${fmt(nRd)} 拍。`;
-  let en = `Each read/compute takes ${job.opLen.R} clocks and each write ${job.opLen.W} (REQ + ISSUE + phases + two response clocks). The 512 DAMEM computes take ${pct(job.cat.prod, job.total)}%: the job length is set almost entirely by memory phases; the CCU is not the bottleneck. One more ACCESS clock adds ${fmt(nAll)} clocks per job; one more SENSE clock adds ${fmt(nRd)}.`;
+  let zh = `每個讀取／運算是 ${job.opLen.R} 拍、寫入 ${job.opLen.W} 拍（REQ＋ISSUE＋phase＋兩拍回應）。64 次 DAMEM 運算佔了 ${pct(job.cat.prod, job.total)}%：此模型假設加法樹和修正路徑符合 clock，實際瓶頸要量測。ACCESS 每多 1 拍，job 多 ${fmt(nAll)} 拍；SENSE 每多 1 拍多 ${fmt(nRd)} 拍。`;
+  let en = `Each read/compute takes ${job.opLen.R} clocks and each write ${job.opLen.W} (REQ + ISSUE + phases + two response clocks). The 64 DAMEM computes take ${pct(job.cat.prod, job.total)}%: the model assumes the word tree and correction path meet timing; the real bottleneck requires measurement. One more ACCESS clock adds ${fmt(nAll)} clocks per job; one more SENSE clock adds ${fmt(nRd)}.`;
   if (SIM.mode === 'reuse') { zh += `延伸排程（不在 MVP）：權重讀取 ${base.cnt.wsRead} → ${reu.cnt.wsRead} 次，job ${fmt(base.total)} → ${fmt(reu.total)} 拍，但要多一個 ACC32。`; en += ` Extension schedule (not in the MVP): weight reads ${base.cnt.wsRead} → ${reu.cnt.wsRead}, job ${fmt(base.total)} → ${fmt(reu.total)} clocks, at the cost of a second ACC32.`; }
   zh += '拍數少不等於比較快：還要乘上 Tclk，而 Tclk 受記憶體最小／最大視窗限制。'; en += ' Fewer clocks is not faster by itself: multiply by Tclk, which the memories’ min/max windows also limit.';
   $('#simInsight').innerHTML = B(zh, en);
@@ -1221,15 +1191,15 @@ function bdSteps(i) {
   return out;
 }
 const bdProd = i => BD.X[i] * bdW(BD.W[i]) || 0;   // || 0：避免 −0 ｜ avoid −0
-// 晶片的做法：每個 (p, q) 數有幾項兩個 bit 都是 1，再左移 p+q ｜ the chip's way: popcount per (p, q), shifted by p+q
+// Independent word-parallel NAND reconstruction for the eight-element teaching board.
 function bdChip() {
-  let t = 0;
-  for (let q = 0; q < 8; q++) for (let p = 0; p < 8; p++) {
-    let n = 0;
-    for (let i = 0; i < 8; i++) n += ((BD.X[i] >> p) & 1) & ((BD.W[i] >> q) & 1);
-    t += (BD.signed && q === 7 ? -1 : 1) * (n << (p + q));
+  let a=0;
+  for(let q=7;q>=0;q--) {
+    let sum=0;for(let i=0;i<8;i++)sum+=255-(BD.X[i]*((BD.W[i]>>q)&1));
+    const sign=BD.signed && q===7?1:-1;
+    a=(q===7?0:2*a)+sign*sum;
   }
-  return t;
+  return a+(BD.signed?-8*255:8*255*255);
 }
 function buildBoardMatrix() {
   const host = $('#bdMat');
@@ -1315,7 +1285,7 @@ function renderBoard() {
   renderFa(st);
   const prods = BD.X.map((_, k) => bdProd(k)), y = prods.reduce((a, v) => a + v, 0), chip = bdChip();
   $('#bdSum').innerHTML = `<div class="row" style="gap:6px"><span class="mono">y${sub(1)} = Σ Xᵢ·Wᵢ =</span>${prods.map((v, k) => `${k ? '<span class="muted">+</span>' : ''}<button type="button" class="pchip${k === i ? ' on' : ''}" data-pi="${k}">${neg(v)}</button>`).join('')}<span class="mono">= <b>${neg(y)}</b></span></div>
-    <div class="row" style="gap:10px"><span class="small"><span class="${chip === y ? 'okmark' : 'badmark'}">${chip === y ? '✓' : '✗'}</span> ${B('晶片不一個一個乘：每個 (p, q) 數一次有幾個 1（popcount），再左移 p+q 加起來，答案一樣。', 'The chip does not multiply pair by pair: per (p, q) it counts the ones (popcount), shifts by p+q and adds, with the same answer.')}</span>
+    <div class="row" style="gap:10px"><span class="small"><span class="${chip === y ? 'okmark' : 'badmark'}">${chip === y ? '✓' : '✗'}</span> ${B('晶片每個 q 平行處理8個 activation bit：加 NAND bytes、shift/sub，最後做 NAND 修正。', 'The chip handles all8 activation bits per q: sum NAND bytes, shift/sub, then apply the matching NAND correction.')}</span>
     <button class="btn" type="button" id="bdCcu">${B('到 CCU 逐步看晶片怎麼算', 'Step through the chip’s way in the CCU')}</button></div>
     ${BD.signed ? '' : `<p class="small muted">${B('白板把權重當 0–255；晶片的權重是 S8（切上面的「S8」看 bit 7 = −128 怎麼用減法做）。', 'The board treats weights as 0–255; the chip uses S8 (switch to “S8” above to see bit 7 = −128 done by subtraction).')}</p>`}`;
   $$('#bdSum .pchip').forEach(b => b.addEventListener('click', () => { BD.i = +b.dataset.pi; BD.step = 7; renderBoard(); }));

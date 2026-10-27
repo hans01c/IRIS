@@ -1,45 +1,42 @@
-// ===== CIM model (10/25 baseline): arithmetic, controller-level job trace, host serial time =====
-// 算法與排程照 Irene 10/25 的 docs/architecture：B10 DAMEM 選出 16 個 AND 乘積、B11 CCU popcount → << (p+q) → ACC32（q7 減），
-// 控制器 25 個狀態、CI 一次一筆、B08 以「時脈計數」產生記憶體 phase。拍數全部是可調參數的估算，不是電路結果。
-// Arithmetic and schedule follow Irene's 10/25 docs/architecture: B10 DAMEM gives 16 AND products, B11 CCU does
-// popcount → << (p+q) → ACC32 (q7 subtracts); 25-state controller; CI keeps one operation outstanding; B08 counts
-// memory phases in clocks. Every cycle count here is an estimate from adjustable parameters, not a circuit result.
+// ===== CIM model (10/26 word-parallel revision): arithmetic + handshake schedule =====
+// Raw256 -> Group MUX128 -> sixteen NAND bytes -> word adder tree -> ACC32.
+// One outstanding CI transaction; clock-counted phases remain estimates, not measured timing.
 const CIMModel = (() => {
   const bit = (v, b) => (v >> b) & 1;
   const toPat = (v, n) => ((v % (1 << n)) + (1 << n)) % (1 << n);
   const ACC_MIN = 16 * 255 * -128;   // −522,240
   const ACC_MAX = 16 * 255 * 127;    //  518,160
 
-  // ---- One dot product S[g,j] = Σ_k A[g,k]·W[j,k]; A: 16 × U8, W: 16 × S8 ----
-  // Order inside one result slot: q = 0…7 (weight plane, one Weight-SRAM read each), p = 0…7 (activation bit / DAMEM column).
-  function mac(a, w) {
-    const A = a.map(v => toPat(v, 8)), Wp = w.map(v => toPat(v, 8));
-    const steps = [];
-    let acc = 0, lo = 0, hi = 0;
-    for (let q = 0; q < 8; q++) {
-      const wq = Wp.map(v => bit(v, q));                  // weight_lines[k] = bit q of W[j,k]
-      for (let p = 0; p < 8; p++) {
-        const ap = A.map(v => bit(v, p));                 // selected cell: column 8g+p of row k
-        const doutN = ap.map((x, k) => (x & wq[k]) ? 0 : 1); // raw 9T NAND output
-        const prod = doutN.map(d => 1 - d);               // normalized product inside the DAMEM edge
-        const lv = [prod];
-        while (lv[lv.length - 1].length > 1) {
-          const pr = lv[lv.length - 1], nx = [];
-          for (let i = 0; i < pr.length; i += 2) nx.push(pr[i] + pr[i + 1]);
-          lv.push(nx);
-        }
-        const count = lv[lv.length - 1][0];               // 0…16, needs 5 bits
-        const shift = p + q;                              // 4-bit p+q, 0…14
-        const delta = count * (1 << shift);
-        const sub = q === 7;                              // signed weight: bit 7 has weight −2^7
-        const prev = acc;
-        acc = sub ? acc - delta : acc + delta;
-        lo = Math.min(lo, acc); hi = Math.max(hi, acc);
-        steps.push({ q, p, wq, ap, doutN, prod, lv, count, shift, delta, sub, prev, acc });
+  // Raw NAND word-parallel contract: 16 independent 8-bit words per weight plane.
+  // MSB first; fixed U8/S8 uses A=S7, then A=2A-Sq; corrected result=A-4080.
+  // Optional signed-mode arguments are reference-model support, not configurable MVP hardware.
+  function constC(n, B, xS, wS) {
+    let coeff=0;
+    for(let q=0;q<B;q++) coeff+=(wS && q===B-1 ? -1:1)*2**q;
+    return (xS ? -n:255*n)*coeff;
+  }
+  function mac(a,w,o={}) {
+    const xS=!!o.xSigned,wS=o.wSigned!==false,B=o.B||8;
+    const steps=[];let acc=0,lo=0,hi=0;
+    for(let q=B-1;q>=0;q--) {
+      const wq=w.map(v=>bit(toPat(v,B),q));
+      const dout=a.map((v,k)=>(~((v&255)&(wq[k]?255:0)))&255);
+      const dval=dout.map(v=>xS && v>=128 ? v-256:v);
+      const lv=[dval];
+      while(lv[lv.length-1].length>1) {
+        const prev=lv[lv.length-1],next=[];
+        for(let k=0;k<prev.length;k+=2)next.push(prev[k]+prev[k+1]);
+        lv.push(next);
       }
+      const S=lv[lv.length-1][0],first=q===B-1;
+      const sub=!(wS && q===B-1),prev=acc;
+      acc=(first?0:2*acc)+(sub?-S:S);
+      lo=Math.min(lo,acc);hi=Math.max(hi,acc);
+      steps.push({q,b:q,wq,wb:wq,dout,dval,lv,S,prev,Aprev:prev,acc,A:acc,first,sub});
     }
-    const ref = a.reduce((s, av, k) => s + av * w[k], 0);
-    return { steps, y: acc, ref, lo, hi };
+    const C=constC(a.length,B,xS,wS),y=acc+C;
+    const ref=a.reduce((t,v,k)=>t+v*w[k],0);
+    return {steps,A:acc,C,y,ref,lo,hi,B,xS,wS};
   }
 
   // ---- Memory-phase sequences (B08 §6) and registered CTRL_Q qualifiers {PRE,WDRV,WWL,RWL,SAE,EVAL,CAP} ----
@@ -59,7 +56,7 @@ const CIMModel = (() => {
 
   // ---- Whole job, cycle by cycle (controller codes 2…23, i.e. START edge → FINISH) ----
   // P: { prep, gap, access, sense, release, recover, post, publish, reuse }
-  //   reuse = extension only (not in the 10/25 MVP): one weight read per (j,q) feeds both g, two accumulators.
+  //   reuse = optional extension: one weight read per (j,q), two accumulators; not baseline.
   function job(P) {
     const cyc = [];
     const cnt = { wsRead: 0, daWrite: 0, daCompute: 0, dmWrite: 0, dmRead: 0, post: 0, mac: 0, commit: 0, stall: 0 };
@@ -114,40 +111,38 @@ const CIMModel = (() => {
     };
     marks.dot = cyc.length;
     if (!P.reuse) {
-      for (let s = 0; s < 8; s++) {
-        Object.assign(ctx, { slot: s, g: s >> 2, j: s & 3, q: null, p: null });
-        push({ st: 'DOT_INIT', acc_clear: 1, plane_init: 1 }, 'ctl');
-        for (let q = 0; q < 8; q++) {
-          ctx.q = q; ctx.p = null;
-          if (s === 0 && q === 0) marks.wread = cyc.length;
-          memOp('W_REQ', 'W_WAIT', 'WS', 'R', 8 * ctx.j + q, 'wread');
-          for (let p = 0; p < 8; p++) {
-            ctx.p = p;
-            if (s === 0 && q === 0 && p === 0) marks.prod = cyc.length;
-            memOp('P_REQ', 'MAC_WAIT', 'DA', 'C', 8 * ctx.g + p, 'prod', {}, { mac_fire: 1, ccu_sub: q === 7 ? 1 : 0, p_step: p < 7 ? 1 : 0, q_step: p === 7 && q < 7 ? 1 : 0 });
-            cnt.mac++;
-          }
+      for(let s=0;s<8;s++) {
+        Object.assign(ctx,{slot:s,g:s>>2,j:s&3,q:null,p:null});
+        push({st:'DOT_INIT',acc_clear:1,plane_init:1},'ctl');
+        for(let q=7;q>=0;q--) {
+          ctx.q=q;
+          if(s===0 && q===7)marks.wread=cyc.length;
+          memOp('W_REQ','W_WAIT','WS','R',8*ctx.j+q,'wread');
+          if(s===0 && q===7)marks.prod=cyc.length;
+          memOp('P_REQ','MAC_WAIT','DA','C',ctx.g,'prod',{},
+            {mac_fire:1,ccu_first:q===7?1:0,ccu_sub:q===7?0:1,q_step:q>0?1:0});
+          cnt.mac++;
         }
-        writeBack(s);
-        push({ st: 'DOT_NEXT', slot_step: s < 7 ? 1 : 0 }, 'ctl');
+        // ccu_acc is the held combinational A-4080 output; no extra finish clock.
+        writeBack(s);push({st:'DOT_NEXT',slot_step:s<7?1:0},'ctl');
       }
     } else {
-      for (let j = 0; j < 4; j++) {
-        Object.assign(ctx, { slot: j, g: 0, j, q: null, p: null });
-        push({ st: 'DOT_INIT', acc_clear: 1, plane_init: 1 }, 'ctl');
-        for (let q = 0; q < 8; q++) {
-          Object.assign(ctx, { q, p: null, g: 0, slot: j });
-          if (j === 0 && q === 0) marks.wread = cyc.length;
-          memOp('W_REQ', 'W_WAIT', 'WS', 'R', 8 * j + q, 'wread');
-          for (let g = 0; g < 2; g++) for (let p = 0; p < 8; p++) {
-            Object.assign(ctx, { g, p, slot: 4 * g + j });
-            if (j === 0 && q === 0 && g === 0 && p === 0) marks.prod = cyc.length;
-            memOp('P_REQ', 'MAC_WAIT', 'DA', 'C', 8 * g + p, 'prod', { acc_sel: g }, { mac_fire: 1, ccu_sub: q === 7 ? 1 : 0 });
-            cnt.mac++;
+      // Optional two-accumulator extension, not the baseline RTL.
+      for(let j=0;j<4;j++) {
+        Object.assign(ctx,{slot:j,g:0,j,q:null,p:null});
+        push({st:'DOT_INIT',acc_clear:1,plane_init:1},'ctl');
+        for(let q=7;q>=0;q--) {
+          Object.assign(ctx,{q,g:0,slot:j});
+          if(j===0 && q===7)marks.wread=cyc.length;
+          memOp('W_REQ','W_WAIT','WS','R',8*j+q,'wread');
+          for(let g=0;g<2;g++) {
+            Object.assign(ctx,{g,slot:4*g+j});
+            if(j===0 && q===7 && g===0)marks.prod=cyc.length;
+            memOp('P_REQ','MAC_WAIT','DA','C',g,'prod',{acc_sel:g},
+              {mac_fire:1,ccu_first:q===7?1:0,ccu_sub:q===7?0:1});cnt.mac++;
           }
         }
-        writeBack(j); writeBack(4 + j);
-        push({ st: 'DOT_NEXT', slot_step: j < 3 ? 1 : 0 }, 'ctl');
+        writeBack(j);writeBack(4+j);push({st:'DOT_NEXT',slot_step:j<3?1:0},'ctl');
       }
     }
     // 3) final readback + bias/ReLU/shift, one output byte per slot
@@ -188,7 +183,7 @@ const CIMModel = (() => {
     return { frame, wload, cfg, xload, polls, startRun, job: jobCycles, out };
   }
 
-  return { toPat, bit, mac, job, host, opLen, PH, CTRL, ACC_MIN, ACC_MAX };
+  return { toPat, bit, mac, constC, job, host, opLen, PH, CTRL, ACC_MIN, ACC_MAX };
 })();
 if (typeof module !== "undefined") module.exports = CIMModel;
 if (typeof window !== "undefined") window.CIMModel = CIMModel;

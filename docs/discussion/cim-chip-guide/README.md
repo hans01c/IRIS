@@ -1,12 +1,14 @@
+> **2026-10-26:** Current compute contract is raw256 → Group MUX128 → sixteen-byte CCU, q7→0, result=A−4080. Newer shared-clock serial/controller/CI infrastructure remains. Current final overview: `arch/cim-block-diagram.svg`. Historical 10/25 references do not override this revision.
+
 # 65nm SRAM CIM 晶片導覽（ECE1388）｜ 65nm SRAM CIM Chip Guide (ECE1388)
 
 一頁網頁，列出每個區塊要做什麼：Irene 的區塊圖、layout 草圖、要寫的程式、要交出的檔案。每個區塊一個檔案，負責人自己改，push 就更新，不用 PR。
 
 One page that lists what each block needs: Irene's block drawing, a layout sketch, code to write, and files to hand in. Each block has its own file; owners edit and push, no pull requests.
 
-架構以 Irene 10/25 的 `docs/architecture/`（without security）為準，共 15 個區塊。PUF 和 ASCON 是「安全選項」，等本週 go/no-go（Alex）決定要不要加回來。
+架構以 Irene 10/25 的 `docs/architecture/`（without security）為準，共16個區塊（含 Group MUX）。PUF 和 ASCON 是「安全選項」，等本週 go/no-go（Alex）決定要不要加回來。
 
-The architecture follows Irene's 10/25 `docs/architecture/` (without security): 15 blocks. PUF and ASCON are a security option, waiting on this week's go/no-go (Alex).
+The architecture follows Irene's 10/25 `docs/architecture/` (without security): 16 blocks including Group MUX. PUF and ASCON are a security option, waiting on this week's go/no-go (Alex).
 
 ## 怎麼看 ｜ How to view
 
