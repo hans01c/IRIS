@@ -18,8 +18,12 @@ CIM.block({
   },
   "changed": [
     {
-      "zh": "10/29：RTL 完成並通過 RTL／合成後模擬；reset 是同步（照團隊規格）；加法樹 12 bit（11-ccu 圖已一起更新）；input min delay 0.05 ns；CIM 總圖補上 `TEST_SCAN`；網頁的加法樹元件改成 12 bit。",
-      "en": "10/29: RTL done; RTL and post-synthesis simulation pass; synchronous reset (team spec); 12-bit adder tree (11-ccu drawing updated to match); input min delay 0.05 ns; `TEST_SCAN` added to the full CIM diagram; the site's adder-tree widget now shows 12 bits."
+      "zh": "10/29（Ana）：RTL 驗證完成：同步 reset（照團隊規格）、加法樹 12 bit、input min delay 0.05 ns；RTL 和合成後模擬 PASS，反向測試抓得到錯，5 ns 合成沒有違規。",
+      "en": "10/29 (Ana): RTL verified: synchronous reset (team spec), 12-bit adder tree, input min delay 0.05 ns; RTL and post-synthesis simulation PASS, negative tests catch errors, no violations at 5 ns."
+    },
+    {
+      "zh": "10/29（Ana）：11-ccu 圖的加法樹改成 8 → 12 bit、S[11:0]、12 → 32；CIM 總圖的 CCU 補上 `TEST_SCAN`；網頁的加法樹元件改成 12 bit。",
+      "en": "10/29 (Ana): 11-ccu drawing: adder tree 8 → 12 bits, S[11:0], 12 → 32; full CIM diagram: `TEST_SCAN` added at the CCU; site adder-tree widget: 12 bits."
     },
     {
       "zh": "10/26：恢復 raw256 → Group MUX128 → 16×8-bit CCU；其他新介面保留。",
@@ -172,6 +176,177 @@ CIM.block({
       "note": {
         "zh": "細節見 `reports/ccu/summary.md`。5 ns 是工作點，不是頻率宣稱。",
         "en": "Details in `reports/ccu/summary.md`. 5 ns is a working point, not a frequency claim."
+      }
+    },
+    {
+      "title": {
+        "zh": "對應論文：GPCIM 的 CCU（DNN 模式）",
+        "en": "Paper: the GPCIM CCU (DNN mode)"
+      },
+      "head": [
+        {
+          "zh": "項目",
+          "en": "Item"
+        },
+        {
+          "zh": "論文",
+          "en": "Paper"
+        },
+        "ccu.v"
+      ],
+      "rows": [
+        [
+          {
+            "zh": "對應的圖",
+            "en": "Figure"
+          },
+          {
+            "zh": "JSSC 2025 [1] Fig. 8 上半「CCU in DNN Mode: Adder Trees」；同一個電路在 VLSI 2023 [2] Fig. 4 左半有標位寬",
+            "en": "JSSC 2025 [1] Fig. 8, top: \"CCU in DNN Mode: Adder Trees\"; the same circuit with bit widths in VLSI 2023 [2] Fig. 4, left"
+          },
+          {
+            "zh": "11-ccu 圖、`rtl/ccu.v`",
+            "en": "11-ccu drawing, `rtl/ccu.v`"
+          }
+        ],
+        [
+          {
+            "zh": "CCU 數量",
+            "en": "Number of CCUs"
+          },
+          {
+            "zh": "4 個（圖上 4X）",
+            "en": "4 (4X in the figure)"
+          },
+          "1"
+        ],
+        [
+          {
+            "zh": "每次輸入",
+            "en": "Input per plane"
+          },
+          "32 × 8b",
+          {
+            "zh": "16 × 8b（128 b）",
+            "en": "16 × 8b (128 b)"
+          }
+        ],
+        [
+          {
+            "zh": "加法樹",
+            "en": "Adder tree"
+          },
+          {
+            "zh": "5 層（8b～12b 加法器），和最大 13 bit",
+            "en": "5 levels (8b to 12b adders); sum up to 13 bits"
+          },
+          {
+            "zh": "4 層（8b～11b 加法器），和 12 bit（S[11:0]）",
+            "en": "4 levels (8b to 11b adders); 12-bit sum S[11:0]"
+          }
+        ],
+        [
+          {
+            "zh": "累加",
+            "en": "Accumulate"
+          },
+          {
+            "zh": "Shifter + 32b 加法器 + 32b 暫存器",
+            "en": "Shifter + 32b adder + 32b register"
+          },
+          {
+            "zh": "同樣結構：q7 A = S；q6～q0 A = 2A − S",
+            "en": "Same parts: q7 A = S; q6..q0 A = 2A − S"
+          }
+        ],
+        [
+          {
+            "zh": "論文沒寫的",
+            "en": "Not in the paper"
+          },
+          {
+            "zh": "位元順序、正負號處理、修正值、握手、reset、測試模式",
+            "en": "Bit order, sign handling, correction, handshake, reset, test mode"
+          },
+          {
+            "zh": "MSB-first；結果 = A − 4080；ready/valid 握手；同步 reset；`TEST_SCAN`",
+            "en": "MSB-first; result = A − 4080; ready/valid handshake; synchronous reset; `TEST_SCAN`"
+          }
+        ],
+        [
+          {
+            "zh": "CPU 模式",
+            "en": "CPU mode"
+          },
+          {
+            "zh": "有：加法器重用成 VMul、VBoolean、VShift（多 8.8% 面積）",
+            "en": "Yes: adders reused for VMul, VBoolean, VShift (+8.8% area)"
+          },
+          {
+            "zh": "沒有",
+            "en": "No"
+          }
+        ],
+        [
+          {
+            "zh": "全加器",
+            "en": "Full adder"
+          },
+          {
+            "zh": "自訂 16T（Fig. 9，比 28T 省 28% 功耗）",
+            "en": "Custom 16T (Fig. 9; 28% less power than 28T)"
+          },
+          {
+            "zh": "標準元件合成",
+            "en": "Synthesized standard cells"
+          }
+        ],
+        [
+          {
+            "zh": "不用的邏輯",
+            "en": "Unused logic"
+          },
+          {
+            "zh": "Input／clock gating（圖上 Gated Unused Logic）",
+            "en": "Input/clock gating (\"Gated Unused Logic\")"
+          },
+          {
+            "zh": "沒有 gating（之後可對 A 暫存器做）",
+            "en": "No gating (possible later on the A register)"
+          }
+        ],
+        [
+          {
+            "zh": "部分和",
+            "en": "Partial sums"
+          },
+          {
+            "zh": "可從 DOMEM 讀回再累加",
+            "en": "Can be read back from DOMEM and accumulated"
+          },
+          {
+            "zh": "不需要：16 項一次做完",
+            "en": "Not needed: 16 terms in one pass"
+          }
+        ],
+        [
+          {
+            "zh": "時脈",
+            "en": "Clock"
+          },
+          {
+            "zh": "量測：DNN 200 MHz，最高 245 MHz",
+            "en": "Measured: DNN 200 MHz, max 245 MHz"
+          },
+          {
+            "zh": "合成 5 ns 沒有違規（不是量測）",
+            "en": "No violations at 5 ns in synthesis (not measured)"
+          }
+        ]
+      ],
+      "note": {
+        "zh": "[1] Y. Ju, Y. Wei, J. Gu, IEEE JSSC, vol. 60, no. 4, 2025。[2] Y. Ju et al., VLSI Symp. 2023。兩篇都在 `docs/paper/`。",
+        "en": "[1] Y. Ju, Y. Wei, J. Gu, IEEE JSSC, vol. 60, no. 4, 2025. [2] Y. Ju et al., VLSI Symp. 2023. Both are in `docs/paper/`."
       }
     }
   ],
