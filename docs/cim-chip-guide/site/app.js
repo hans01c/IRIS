@@ -215,7 +215,7 @@ const GEO = [
   { id: 'input-buffer', x: 536, y: 96, w: 144, h: 70, t: { zh: '05 輸入 buffer', en: '05 Input buffer' }, l: [{ zh: '2 × 32 B ping-pong', en: '2 × 32 B ping-pong' }] },
   { id: 'formatter', x: 536, y: 180, w: 144, h: 60, t: '06 Formatter', l: ['{A1[k], A0[k]}'] },
   { id: 'ccu', x: 536, y: 254, w: 144, h: 120, t: '11 CCU × 1',
-    subs: [{ x: 546, y: 280, w: 124, h: 38, t: '16 × 8b sum', l: '9 → 13b' }, { x: 546, y: 324, w: 124, h: 40, t: '2A − S · ACC32', l: 'result = A − 4080' }] },
+    subs: [{ x: 546, y: 280, w: 124, h: 38, t: '16 × 8b sum', l: '8 → 12b' }, { x: 546, y: 324, w: 124, h: 40, t: '2A − S · ACC32', l: 'result = A − 4080' }] },
   { id: 'postproc', x: 536, y: 388, w: 144, h: 60, t: { zh: '13 後處理', en: '13 Post' }, l: ['bias · ReLU · ≫shift'] },
   { id: 'output-buffer', x: 536, y: 462, w: 144, h: 46, t: { zh: '14 輸出 buffer', en: '14 Output buf' }, l: ['8 × U8'] },
   { id: 'serial', x: 712, y: 96, w: 248, h: 76, t: { zh: '01 序列主機介面', en: '01 Serial host I/F' }, l: ['CLK · CS_N · MOSI · MISO', { zh: '96 拍／筆 · 5 個 opcode', en: '96 clk/frame · 5 opcodes' }] },
@@ -672,7 +672,7 @@ function renderStepper() {
 function renderTree(st) {
   const svg = $('#treeSvg');
   svg.innerHTML = '';
-  const xs = [4, 96, 184, 268, 350], bw = [48, 56, 60, 64, 74], wid = ['9b', '10b', '11b', '12b', '13b'];
+  const xs = [4, 96, 184, 268, 350], bw = [48, 56, 60, 64, 74], wid = ['8b', '9b', '10b', '11b', '12b'];
   const lv = st ? st.lv : [Array(16).fill(null), Array(8).fill(null), Array(4).fill(null), Array(2).fill(null), [null]];
   const all = [Array.from({ length: 16 }, (_, i) => 12 + i * 16.6)];
   for (let l = 1; l < 5; l++) { const p = all[l - 1], q = []; for (let i = 0; i < p.length; i += 2) q.push((p[i] + p[i + 1]) / 2); all.push(q); }
