@@ -67,41 +67,45 @@ CIM.block({
   ],
   "deliver": [
     {
-      "zh": "ccu.v、測試、合成/STA 報告。",
-      "en": "ccu.v, testbench, synthesis/STA reports."
+      "zh": "在 branch `ana`：`rtl/ccu.v`、`tb/ccu/`、`constraints/ccu.sdc`、`scripts/ccu/`、`reports/ccu/`。結果先看 `reports/ccu/summary.md`。",
+      "en": "On branch `ana`: `rtl/ccu.v`, `tb/ccu/`, `constraints/ccu.sdc`, `scripts/ccu/`, `reports/ccu/`. For results, start with `reports/ccu/summary.md`."
     },
     {
-      "zh": "repo 位置：`rtl/ccu.v`、`tb/ccu/`（testbench、參考模型）、`constraints/ccu.sdc`、`scripts/ccu/`（流程腳本與步驟）、`reports/ccu/`（精選報告）。",
-      "en": "In the repo: `rtl/ccu.v`, `tb/ccu/` (testbench, reference model), `constraints/ccu.sdc`, `scripts/ccu/` (flow scripts and steps), `reports/ccu/` (selected reports)."
+      "zh": "介面和範本相同：12 個訊號，名稱、寬度、握手都沒有改。",
+      "en": "Ports match the template: 12 signals, with no change to names, widths or handshake."
     }
   ],
   "questions": [
     {
-      "zh": "需要 pipeline 時要同時更新 metadata 和 handshake。",
-      "en": "If pipelining is necessary, revise metadata and handshake together; this skeleton is not simulated RTL evidence."
+      "zh": "**Jiawei（controller）**：每個 dot 先送 1 個 q7 plane（`ccu_first`=1），再送 7 個 q6～q0 plane（`ccu_sub`=1），兩條永遠相反。送錯時模擬會印 `ERROR ccu`。要不要把兩條合成一條？",
+      "en": "**Jiawei (controller)**: each dot is one q7 plane (`ccu_first`=1), then seven q6..q0 planes (`ccu_sub`=1); the two are always opposite. A wrong order prints `ERROR ccu` in simulation. Merge the two into one signal?"
     },
     {
-      "zh": "`ccu_first` 和 `ccu_sub` 永遠相反，要不要合成一條？不合的話，controller 的 testbench 要檢查兩條不會同時為 1。（Jiawei）",
-      "en": "`ccu_first` and `ccu_sub` are always opposite. Merge them? If not, the controller testbench should check they are never both 1. (Jiawei)"
+      "zh": "**Jiawei（controller）**：最後一次 `mac_fire` 之後，到 `dot_commit`（最快 E+18）之前，不要拉 `acc_clear` 或 `mac_en`，`ccu_acc` 才會保持不變。`model.js` 目前已經是這樣。",
+      "en": "**Jiawei (controller)**: after the last `mac_fire`, keep `acc_clear` and `mac_en` low until `dot_commit` (E+18 at the earliest), so `ccu_acc` stays stable. `model.js` already does this."
     },
     {
-      "zh": "`RST_N` 直接從 pad 進來：誰在 top 加 reset 同步器（2 顆正反器），讓所有區塊在同一個 clock 離開 reset？（Hans）",
-      "en": "`RST_N` comes straight from the pad: who adds one reset synchronizer (2 flip-flops) at the top, so all blocks leave reset on the same clock? (Hans)"
+      "zh": "**CI（負責人未定）**：(1) `ci_prod_data` 在 clock 之後多久穩定（取代目前暫定的 30%）；(2) 先寫 `ccu_acc[15:0]`、再寫 `ccu_acc[31:16]`；(3) 輸出正反器最快的 clock-to-Q 不要小於 0.05 ns。",
+      "en": "**CI (owner TBD)**: (1) how long after the clock `ci_prod_data` is stable (to replace the 30% placeholder); (2) write `ccu_acc[15:0]` first, then `ccu_acc[31:16]`; (3) the fastest clock-to-Q of the output flops should not be below 0.05 ns."
     },
     {
-      "zh": "時脈目標？CCU 目前用 5 ns；決定時脈的多半是記憶體 phase，不是 CCU。（全隊）",
-      "en": "Clock target? The CCU uses 5 ns for now; the memory phases, not the CCU, will likely set it. (All)"
+      "zh": "**Hans（top／padframe）**：在 top 放一個 reset 同步器（2 顆正反器），`RST_N` 從那裡出來再給各區塊。",
+      "en": "**Hans (top/padframe)**: put one reset synchronizer (2 flip-flops) at the top and feed `RST_N` to the blocks from it."
     },
     {
-      "zh": "CI（負責人未定）：`ci_prod_data` 的實際輸出時間（取代 30% 預算）；`ccu_acc` 寫 DOMEM 時的高低半字選擇；CI 輸出正反器的 BC clock-to-Q 如果小於 0.05 ns 請告訴 Ana。",
-      "en": "CI (owner TBD): real output timing of `ci_prod_data` (to replace the 30% budget); half select for the DOMEM writes of `ccu_acc`; tell Ana if the CI output flop has a BC clock-to-Q below 0.05 ns."
+      "zh": "**Irene**：10/29 我改了你的 11-ccu 圖（12 bit）和 CIM 總圖（加上 `TEST_SCAN`），請看一下。",
+      "en": "**Irene**: on 10/29 I updated your 11-ccu drawing (12 bits) and the full CIM diagram (added `TEST_SCAN`). Please take a look."
+    },
+    {
+      "zh": "**全隊**：時脈目標？CCU 在 5 ns 沒有違規；更短的時脈等掃頻後再回報。",
+      "en": "**All**: clock target? The CCU has no violations at 5 ns; shorter clocks will be reported after the period sweep."
     }
   ],
   "tables": [
     {
       "title": {
-        "zh": "驗證與合成結果（2026-10-29）",
-        "en": "Verification and synthesis results (2026-10-29)"
+        "zh": "結果（2026-10-29）",
+        "en": "Results (2026-10-29)"
       },
       "head": [
         {
@@ -115,57 +119,33 @@ CIM.block({
       ],
       "rows": [
         [
-          "Golden model",
           {
-            "zh": "10,025 個 dot（25 個指定＋10,000 個隨機），0 個不符",
-            "en": "10,025 dots (25 directed + 10,000 random), 0 mismatches"
+            "zh": "模擬",
+            "en": "Simulation"
+          },
+          {
+            "zh": "RTL 和合成後模擬都 PASS（10,025 個 dot，0 個錯）",
+            "en": "RTL and post-synthesis simulation PASS (10,025 dots, 0 errors)"
           }
         ],
         [
           {
-            "zh": "RTL 模擬（Questa 10.7c）",
-            "en": "RTL simulation (Questa 10.7c)"
-          },
-          "PASS: 10025 dots, 80231 accepted planes, 0 errors; 0 warnings"
-        ],
-        [
-          {
-            "zh": "反向測試：控制訊號錯（+ccu_bad_ctrl）",
-            "en": "Negative test: bad control signals (+ccu_bad_ctrl)"
+            "zh": "反向測試",
+            "en": "Negative tests"
           },
           {
-            "zh": "照預期印出 2 行 `ERROR ccu`（first/sub 同時為 1；q6～q0 前沒有 q7）",
-            "en": "Two `ERROR ccu` lines as expected (first and sub both 1; q6..q0 plane without q7)"
+            "zh": "故意送錯控制訊號、截短向量檔，兩個都被抓到",
+            "en": "Wrong control order and a cut vector file are both caught"
           }
         ],
         [
           {
-            "zh": "反向測試：向量檔截短",
-            "en": "Negative test: truncated vector file"
+            "zh": "合成（5 ns）",
+            "en": "Synthesis (5 ns)"
           },
           {
-            "zh": "照預期 FAIL（少 25 個 dot、200 個 plane 都被抓到）",
-            "en": "FAIL as expected (the 25 missing dots and 200 missing planes are both caught)"
-          }
-        ],
-        [
-          {
-            "zh": "合成後模擬",
-            "en": "Post-synthesis simulation"
-          },
-          {
-            "zh": "PASS: 10025 dots, 80231 accepted planes, 0 errors; 0 warnings（只檢查功能：零延遲、沒有 SDF）",
-            "en": "PASS: 10025 dots, 80231 accepted planes, 0 errors; 0 warnings (function only: zero delay, no SDF)"
-          }
-        ],
-        [
-          {
-            "zh": "合成（DC，5 ns）",
-            "en": "Synthesis (DC, 5 ns)"
-          },
-          {
-            "zh": "沒有違規；setup 0.00 ns（MET）、hold +0.01 ns、從輸入出發的 hold +0.03 ns",
-            "en": "No violations; setup 0.00 ns (MET), hold +0.01 ns, hold from inputs +0.03 ns"
+            "zh": "沒有違規；setup 0.00 ns、hold +0.01 ns",
+            "en": "No violations; setup 0.00 ns, hold +0.01 ns"
           }
         ],
         [
@@ -174,125 +154,24 @@ CIM.block({
             "en": "Area"
           },
           {
-            "zh": "633 cells，3,122.64 µm²（32 個 DFKCNQD1 同步 clear 正反器）",
-            "en": "633 cells, 3,122.64 µm² (32 × DFKCNQD1 sync-clear flops)"
+            "zh": "3,123 µm²（633 個 cell）",
+            "en": "3,123 µm² (633 cells)"
           }
         ],
         [
           {
-            "zh": "關鍵路徑",
-            "en": "Critical path"
+            "zh": "還沒做",
+            "en": "Not done yet"
           },
           {
-            "zh": "ci_prod_data → 加法樹 → 27 級 ripple carry → acc_q[31]；區塊內約 3.3 ns",
-            "en": "ci_prod_data → adder tree → 27-stage ripple carry → acc_q[31]; about 3.3 ns inside the block"
-          }
-        ],
-        [
-          {
-            "zh": "功耗",
-            "en": "Power"
-          },
-          {
-            "zh": "0.281 mW（200 MHz、WC、DC 預設切換率，只能參考）",
-            "en": "0.281 mW (200 MHz, WC, DC default activity; rough only)"
-          }
-        ],
-        [
-          {
-            "zh": "SDC 假設",
-            "en": "SDC assumptions"
-          },
-          {
-            "zh": "I/O max delay = 週期 30%（暫定）；input min delay 0.05 ns（DFKCNQD1 的 BC clock-to-Q）",
-            "en": "I/O max delay = 30% of the period (placeholder); input min delay 0.05 ns (DFKCNQD1 BC clock-to-Q)"
+            "zh": "APR（Innovus）",
+            "en": "APR (Innovus)"
           }
         ]
       ],
       "note": {
         "zh": "細節見 `reports/ccu/summary.md`。5 ns 是工作點，不是頻率宣稱。",
         "en": "Details in `reports/ccu/summary.md`. 5 ns is a working point, not a frequency claim."
-      }
-    },
-    {
-      "title": {
-        "zh": "和本頁範本程式的差異",
-        "en": "Differences from the template code on this page"
-      },
-      "head": [
-        {
-          "zh": "項目",
-          "en": "Item"
-        },
-        {
-          "zh": "範本",
-          "en": "Template"
-        },
-        "ccu.v"
-      ],
-      "rows": [
-        [
-          {
-            "zh": "加法樹輸出",
-            "en": "Adder-tree output"
-          },
-          "13 bit, sum[12:0]",
-          "12 bit, sum_s[11:0]"
-        ],
-        [
-          {
-            "zh": "累加器寬度",
-            "en": "Accumulator width"
-          },
-          {
-            "zh": "固定 32",
-            "en": "Fixed 32"
-          },
-          {
-            "zh": "參數 ACC_W，預設 32（最少 20）",
-            "en": "Parameter ACC_W, default 32 (minimum 20)"
-          }
-        ],
-        [
-          {
-            "zh": "DC 指令",
-            "en": "DC directive"
-          },
-          {
-            "zh": "無",
-            "en": "None"
-          },
-          "// synopsys sync_set_reset \"RST_N\""
-        ],
-        [
-          {
-            "zh": "編譯檢查",
-            "en": "Compile check"
-          },
-          {
-            "zh": "無",
-            "en": "None"
-          },
-          "default_nettype none"
-        ],
-        [
-          {
-            "zh": "模擬時的檢查",
-            "en": "Simulation checks"
-          },
-          {
-            "zh": "無",
-            "en": "None"
-          },
-          {
-            "zh": "控制訊號順序檢查（translate_off，DC 不讀）",
-            "en": "Control-order checks (translate_off; DC ignores them)"
-          }
-        ]
-      ],
-      "note": {
-        "zh": "介面、握手、同步 reset、算法都和範本相同。",
-        "en": "Ports, handshake, synchronous reset and math are the same as the template."
       }
     }
   ],
