@@ -6,7 +6,7 @@ CIM.block({
   ],
   "kind": "rtl",
   "stage": "design",
-  "updated": "2026-10-26",
+  "updated": "2026-10-29",
   "ref": {
     "no": "11",
     "diagram": "arch/11-ccu.svg",
@@ -17,6 +17,10 @@ CIM.block({
     }
   },
   "changed": [
+    {
+      "zh": "10/29（Ana）：11-ccu 圖的加法樹改成 8 → 12 bit、S[11:0]、12 → 32；CIM 總圖的 CCU 補上 `TEST_SCAN`；網頁的加法樹元件改成 12 bit。",
+      "en": "10/29 (Ana): 11-ccu drawing: adder tree 8 → 12 bits, S[11:0], 12 → 32; full CIM diagram: `TEST_SCAN` added at the CCU; site adder-tree widget: 12 bits."
+    },
     {
       "zh": "10/26：恢復 raw256 → Group MUX128 → 16×8-bit CCU；其他新介面保留。",
       "en": "10/26: restore raw256 → Group MUX128 → 16×8-bit CCU; preserve compatible newer interfaces."
