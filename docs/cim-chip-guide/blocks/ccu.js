@@ -339,8 +339,8 @@ CIM.block({
             "en": "Measured: DNN 200 MHz, max 245 MHz"
           },
           {
-            "zh": "合成 5 ns 沒有違規（不是量測）",
-            "en": "No violations at 5 ns in synthesis (not measured)"
+            "zh": "200 MHz（5 ns）合成通過；是估計，不是量測，也不是上限",
+            "en": "200 MHz (5 ns) passes synthesis; an estimate, not a measurement and not the limit"
           }
         ]
       ],
