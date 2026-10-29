@@ -49,7 +49,7 @@
 <text x="1238" y="1470" font-family="Arial,Helvetica,sans-serif" font-size="25" font-weight="700" fill="#243746" text-anchor="start">Input:</text>
 <text x="1242" y="1504" font-family="Arial,Helvetica,sans-serif" font-size="24" font-weight="400" fill="#243746" text-anchor="start">• ci_prod_data[128] (captured words)</text>
 <text x="1242" y="1538" font-family="Arial,Helvetica,sans-serif" font-size="24" font-weight="400" fill="#243746" text-anchor="start">• ci_prod_valid[1]</text>
-<text x="1242" y="1572" font-family="Arial,Helvetica,sans-serif" font-size="24" font-weight="400" fill="#243746" text-anchor="start">• CLK[1], RST_N[1]</text>
+<text x="1242" y="1572" font-family="Arial,Helvetica,sans-serif" font-size="24" font-weight="400" fill="#243746" text-anchor="start">• CLK[1], RST_N[1], TEST_SCAN[1]</text>
 <text x="1242" y="1606" font-family="Arial,Helvetica,sans-serif" font-size="24" font-weight="400" fill="#243746" text-anchor="start">• acc_clear[1], mac_en[1]</text>
 <text x="1242" y="1640" font-family="Arial,Helvetica,sans-serif" font-size="24" font-weight="400" fill="#243746" text-anchor="start">• ccu_first[1], ccu_sub[1]</text>
 <text x="1238" y="1686" font-family="Arial,Helvetica,sans-serif" font-size="25" font-weight="700" fill="#243746" text-anchor="start">Output:</text>

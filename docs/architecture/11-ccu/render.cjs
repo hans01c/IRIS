@@ -1,4 +1,5 @@
 // Editable logical hardware diagram. Circuit/RTL signoff is not implied.
+// 2026-10-29 (Ana): adder-tree widths match the verified ccu.v (8 -> 12 bits, S[11:0]).
 const fs=require('node:fs'),path=require('node:path');
 const sharp=require(process.env.CIM_NODE_MODULES?path.join(process.env.CIM_NODE_MODULES,'sharp'):'sharp');
 const a=[];const C={data:'#21805a',ctrl:'#2a60aa',timing:'#8358b4',clock:'#243746'};
@@ -16,13 +17,13 @@ function finish(name){a.push('</svg>');const svg=a.join('\n');fs.writeFileSync(p
 start(1680,960,'11 · CCU — sixteen NAND bytes → word sum → 32-bit accumulation');
 txt(45,85,'Fixed U8 activations / S8 weights · eight accepted weight planes q7→q0 per result',22);
 box(80,230,300,180,'CI DATA128',['16 raw NAND bytes','ci_prod_valid / ready','Hold through stalls'],'mix');
-box(480,230,340,180,'Word adder tree',['16 × zero-extended8-bit words','9 → 10 → 11 → 12 → 13 bits','OUT S[12:0]'],'ana');
+box(480,230,340,180,'Word adder tree',['16 × 8-bit words (unsigned)','8 → 9 → 10 → 11 → 12 bits','OUT S[11:0]'],'ana');
 box(930,230,340,220,'ACC32',['q7: A ← S','q6..0: A ← 2A − S','Update only on mac_fire','Hold through both DOMEM writes'],'ana');
 box(1390,230,240,180,'Correction',['result = A − 4080','signed32 output'],'ana');
 line([[380,320],[480,320]],'data','128',403,300);
-line([[820,320],[930,320]],'data','13 → 32',835,300);
+line([[820,320],[930,320]],'data','12 → 32',835,300);
 line([[1270,320],[1390,320]],'data','32',1310,300);
-line([[1510,410],[1510,530],[1090,530]],'data','ccu_acc[31:0] → CI → two16-bit DOMEM writes',930,570);
+line([[1510,410],[1510,530],[1090,530]],'data','ccu_acc[31:0] → CI → two 16-bit DOMEM writes',930,570);
 box(80,650,740,170,'Controller handshake / metadata',['IN CLK, RST_N, TEST_SCAN, acc_clear, mac_en','ccu_first=(q==7); ccu_sub=(q!=7)','mac_fire = ci_prod_valid && ccu_prod_ready'],'jiawei');
 line([[650,650],[650,500],[1090,500],[1090,450]],'ctrl');
 txt(820,140,'Corrected output is valid for writeback only after q0 acceptance',20);

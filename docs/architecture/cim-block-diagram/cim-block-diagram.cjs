@@ -40,7 +40,7 @@ io(1220,930,710,265,'Group MUX','128 × 2:1 multiplexers',[
  'dout[256]','grp_sel[1]'],['words[128] (sixteen NAND bytes)'],'mix');
 io(1220,1360,710,440,'CCU','16 × 8-bit adder tree; 1 × ACC32',[
  'ci_prod_data[128] (captured words)','ci_prod_valid[1]',
- 'CLK[1], RST_N[1]','acc_clear[1], mac_en[1]',
+ 'CLK[1], RST_N[1], TEST_SCAN[1]','acc_clear[1], mac_en[1]',
  'ccu_first[1], ccu_sub[1]'],[
  'ccu_acc[32]','ccu_prod_ready[1], mac_fire[1]'],'ana');
 io(1220,2020,710,390,'DOMEM','16 × 16 bits · SRAM cell choice pending',[
