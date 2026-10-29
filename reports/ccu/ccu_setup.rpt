@@ -1,0 +1,661 @@
+Information: Updating design information... (UID-85)
+ 
+****************************************
+Report : timing
+        -path full
+        -delay max
+        -max_paths 10
+Design : ccu
+Version: N-2017.09
+Date   : Thu Oct 29 17:17:59 2026
+****************************************
+
+Operating Conditions: WCCOM   Library: tcbn65gpluswc
+Wire Load Model Mode: segmented
+
+  Startpoint: ci_prod_data[33]
+              (input port clocked by CLK)
+  Endpoint: acc_q_reg[31]
+            (rising edge-triggered flip-flop clocked by CLK)
+  Path Group: CLK
+  Path Type: max
+
+  Des/Clust/Port     Wire Load Model       Library
+  ------------------------------------------------
+  ccu                ZeroWireload          tcbn65gpluswc
+
+  Point                                    Incr       Path
+  -----------------------------------------------------------
+  clock CLK (rise edge)                    0.00       0.00
+  clock network delay (ideal)              0.00       0.00
+  input external delay                     1.50       1.50 r
+  ci_prod_data[33] (in)                    0.01       1.51 r
+  U181/ZN (INVD0)                          0.02       1.53 f
+  U75/CO (FA1D0)                           0.16       1.68 f
+  U74/S (FA1D0)                            0.16       1.84 f
+  U67/CO (FA1D0)                           0.16       2.00 f
+  U66/CO (FA1D0)                           0.17       2.17 f
+  U86/CO (FA1D1)                           0.13       2.30 f
+  U43/Z (MUX2D0)                           0.09       2.39 f
+  U62/S (FA1D0)                            0.16       2.55 f
+  U225/CO (FA1D0)                          0.16       2.71 f
+  U218/CO (FA1D0)                          0.08       2.79 f
+  U224/CO (FA1D0)                          0.08       2.88 f
+  U219/CO (FA1D0)                          0.08       2.96 f
+  U266/CO (FA1D0)                          0.08       3.05 f
+  U220/CO (FA1D0)                          0.08       3.13 f
+  U229/CO (FA1D0)                          0.08       3.22 f
+  U222/CO (FA1D0)                          0.08       3.30 f
+  U226/CO (FA1D0)                          0.08       3.39 f
+  U265/CO (FA1D0)                          0.08       3.47 f
+  U620/CO (FA1D0)                          0.08       3.56 f
+  U44/CO (FA1D0)                           0.09       3.65 f
+  U54/CO (FA1D1)                           0.07       3.72 f
+  U84/CO (FA1D1)                           0.07       3.78 f
+  U52/CO (FA1D1)                           0.07       3.85 f
+  U83/CO (FA1D1)                           0.06       3.91 f
+  U613/CO (FA1D0)                          0.08       3.99 f
+  U221/CO (FA1D0)                          0.08       4.08 f
+  U45/CO (FA1D0)                           0.09       4.17 f
+  U82/CO (FA1D1)                           0.07       4.24 f
+  U50/CO (FA1D1)                           0.07       4.31 f
+  U81/CO (FA1D1)                           0.07       4.37 f
+  U80/CO (FA1D1)                           0.06       4.43 f
+  U49/CO (FA1D0)                           0.08       4.52 f
+  U48/CO (FA1D0)                           0.08       4.60 f
+  U47/CO (FA1D0)                           0.09       4.69 f
+  U79/Z (XOR2D0)                           0.08       4.77 r
+  U233/Z (AO22D0)                          0.07       4.83 r
+  acc_q_reg[31]/D (DFKCNQD1)               0.00       4.83 r
+  data arrival time                                   4.83
+
+  clock CLK (rise edge)                    5.00       5.00
+  clock network delay (ideal)              0.00       5.00
+  clock uncertainty                       -0.05       4.95
+  acc_q_reg[31]/CP (DFKCNQD1)              0.00       4.95 r
+  library setup time                      -0.12       4.83
+  data required time                                  4.83
+  -----------------------------------------------------------
+  data required time                                  4.83
+  data arrival time                                  -4.83
+  -----------------------------------------------------------
+  slack (MET)                                         0.00
+
+
+  Startpoint: ci_prod_data[33]
+              (input port clocked by CLK)
+  Endpoint: acc_q_reg[30]
+            (rising edge-triggered flip-flop clocked by CLK)
+  Path Group: CLK
+  Path Type: max
+
+  Des/Clust/Port     Wire Load Model       Library
+  ------------------------------------------------
+  ccu                ZeroWireload          tcbn65gpluswc
+
+  Point                                    Incr       Path
+  -----------------------------------------------------------
+  clock CLK (rise edge)                    0.00       0.00
+  clock network delay (ideal)              0.00       0.00
+  input external delay                     1.50       1.50 r
+  ci_prod_data[33] (in)                    0.01       1.51 r
+  U181/ZN (INVD0)                          0.02       1.53 f
+  U75/CO (FA1D0)                           0.16       1.68 f
+  U74/S (FA1D0)                            0.16       1.84 f
+  U67/CO (FA1D0)                           0.16       2.00 f
+  U66/CO (FA1D0)                           0.17       2.17 f
+  U86/CO (FA1D1)                           0.13       2.30 f
+  U43/Z (MUX2D0)                           0.09       2.39 f
+  U62/S (FA1D0)                            0.16       2.55 f
+  U225/CO (FA1D0)                          0.16       2.71 f
+  U218/CO (FA1D0)                          0.08       2.79 f
+  U224/CO (FA1D0)                          0.08       2.88 f
+  U219/CO (FA1D0)                          0.08       2.96 f
+  U266/CO (FA1D0)                          0.08       3.05 f
+  U220/CO (FA1D0)                          0.08       3.13 f
+  U229/CO (FA1D0)                          0.08       3.22 f
+  U222/CO (FA1D0)                          0.08       3.30 f
+  U226/CO (FA1D0)                          0.08       3.39 f
+  U265/CO (FA1D0)                          0.08       3.47 f
+  U620/CO (FA1D0)                          0.08       3.56 f
+  U44/CO (FA1D0)                           0.09       3.65 f
+  U54/CO (FA1D1)                           0.07       3.72 f
+  U84/CO (FA1D1)                           0.07       3.78 f
+  U52/CO (FA1D1)                           0.07       3.85 f
+  U83/CO (FA1D1)                           0.06       3.91 f
+  U613/CO (FA1D0)                          0.08       3.99 f
+  U221/CO (FA1D0)                          0.08       4.08 f
+  U45/CO (FA1D0)                           0.09       4.17 f
+  U82/CO (FA1D1)                           0.07       4.24 f
+  U50/CO (FA1D1)                           0.07       4.31 f
+  U81/CO (FA1D1)                           0.07       4.37 f
+  U80/CO (FA1D1)                           0.06       4.43 f
+  U49/CO (FA1D0)                           0.08       4.52 f
+  U48/CO (FA1D0)                           0.08       4.60 f
+  U47/S (FA1D0)                            0.10       4.70 r
+  U232/Z (AO22D0)                          0.07       4.77 r
+  acc_q_reg[30]/D (DFKCNQD1)               0.00       4.77 r
+  data arrival time                                   4.77
+
+  clock CLK (rise edge)                    5.00       5.00
+  clock network delay (ideal)              0.00       5.00
+  clock uncertainty                       -0.05       4.95
+  acc_q_reg[30]/CP (DFKCNQD1)              0.00       4.95 r
+  library setup time                      -0.12       4.83
+  data required time                                  4.83
+  -----------------------------------------------------------
+  data required time                                  4.83
+  data arrival time                                  -4.77
+  -----------------------------------------------------------
+  slack (MET)                                         0.06
+
+
+  Startpoint: ci_prod_data[33]
+              (input port clocked by CLK)
+  Endpoint: acc_q_reg[29]
+            (rising edge-triggered flip-flop clocked by CLK)
+  Path Group: CLK
+  Path Type: max
+
+  Des/Clust/Port     Wire Load Model       Library
+  ------------------------------------------------
+  ccu                ZeroWireload          tcbn65gpluswc
+
+  Point                                    Incr       Path
+  -----------------------------------------------------------
+  clock CLK (rise edge)                    0.00       0.00
+  clock network delay (ideal)              0.00       0.00
+  input external delay                     1.50       1.50 r
+  ci_prod_data[33] (in)                    0.01       1.51 r
+  U181/ZN (INVD0)                          0.02       1.53 f
+  U75/CO (FA1D0)                           0.16       1.68 f
+  U74/S (FA1D0)                            0.16       1.84 f
+  U67/CO (FA1D0)                           0.16       2.00 f
+  U66/CO (FA1D0)                           0.17       2.17 f
+  U86/CO (FA1D1)                           0.13       2.30 f
+  U43/Z (MUX2D0)                           0.09       2.39 f
+  U62/S (FA1D0)                            0.16       2.55 f
+  U225/CO (FA1D0)                          0.16       2.71 f
+  U218/CO (FA1D0)                          0.08       2.79 f
+  U224/CO (FA1D0)                          0.08       2.88 f
+  U219/CO (FA1D0)                          0.08       2.96 f
+  U266/CO (FA1D0)                          0.08       3.05 f
+  U220/CO (FA1D0)                          0.08       3.13 f
+  U229/CO (FA1D0)                          0.08       3.22 f
+  U222/CO (FA1D0)                          0.08       3.30 f
+  U226/CO (FA1D0)                          0.08       3.39 f
+  U265/CO (FA1D0)                          0.08       3.47 f
+  U620/CO (FA1D0)                          0.08       3.56 f
+  U44/CO (FA1D0)                           0.09       3.65 f
+  U54/CO (FA1D1)                           0.07       3.72 f
+  U84/CO (FA1D1)                           0.07       3.78 f
+  U52/CO (FA1D1)                           0.07       3.85 f
+  U83/CO (FA1D1)                           0.06       3.91 f
+  U613/CO (FA1D0)                          0.08       3.99 f
+  U221/CO (FA1D0)                          0.08       4.08 f
+  U45/CO (FA1D0)                           0.09       4.17 f
+  U82/CO (FA1D1)                           0.07       4.24 f
+  U50/CO (FA1D1)                           0.07       4.31 f
+  U81/CO (FA1D1)                           0.07       4.37 f
+  U80/CO (FA1D1)                           0.06       4.43 f
+  U49/CO (FA1D0)                           0.08       4.52 f
+  U48/S (FA1D0)                            0.10       4.62 r
+  U271/Z (AO22D0)                          0.07       4.68 r
+  acc_q_reg[29]/D (DFKCNQD1)               0.00       4.68 r
+  data arrival time                                   4.68
+
+  clock CLK (rise edge)                    5.00       5.00
+  clock network delay (ideal)              0.00       5.00
+  clock uncertainty                       -0.05       4.95
+  acc_q_reg[29]/CP (DFKCNQD1)              0.00       4.95 r
+  library setup time                      -0.12       4.83
+  data required time                                  4.83
+  -----------------------------------------------------------
+  data required time                                  4.83
+  data arrival time                                  -4.68
+  -----------------------------------------------------------
+  slack (MET)                                         0.15
+
+
+  Startpoint: ci_prod_data[33]
+              (input port clocked by CLK)
+  Endpoint: acc_q_reg[28]
+            (rising edge-triggered flip-flop clocked by CLK)
+  Path Group: CLK
+  Path Type: max
+
+  Des/Clust/Port     Wire Load Model       Library
+  ------------------------------------------------
+  ccu                ZeroWireload          tcbn65gpluswc
+
+  Point                                    Incr       Path
+  -----------------------------------------------------------
+  clock CLK (rise edge)                    0.00       0.00
+  clock network delay (ideal)              0.00       0.00
+  input external delay                     1.50       1.50 r
+  ci_prod_data[33] (in)                    0.01       1.51 r
+  U181/ZN (INVD0)                          0.02       1.53 f
+  U75/CO (FA1D0)                           0.16       1.68 f
+  U74/S (FA1D0)                            0.16       1.84 f
+  U67/CO (FA1D0)                           0.16       2.00 f
+  U66/CO (FA1D0)                           0.17       2.17 f
+  U86/CO (FA1D1)                           0.13       2.30 f
+  U43/Z (MUX2D0)                           0.09       2.39 f
+  U62/S (FA1D0)                            0.16       2.55 f
+  U225/CO (FA1D0)                          0.16       2.71 f
+  U218/CO (FA1D0)                          0.08       2.79 f
+  U224/CO (FA1D0)                          0.08       2.88 f
+  U219/CO (FA1D0)                          0.08       2.96 f
+  U266/CO (FA1D0)                          0.08       3.05 f
+  U220/CO (FA1D0)                          0.08       3.13 f
+  U229/CO (FA1D0)                          0.08       3.22 f
+  U222/CO (FA1D0)                          0.08       3.30 f
+  U226/CO (FA1D0)                          0.08       3.39 f
+  U265/CO (FA1D0)                          0.08       3.47 f
+  U620/CO (FA1D0)                          0.08       3.56 f
+  U44/CO (FA1D0)                           0.09       3.65 f
+  U54/CO (FA1D1)                           0.07       3.72 f
+  U84/CO (FA1D1)                           0.07       3.78 f
+  U52/CO (FA1D1)                           0.07       3.85 f
+  U83/CO (FA1D1)                           0.06       3.91 f
+  U613/CO (FA1D0)                          0.08       3.99 f
+  U221/CO (FA1D0)                          0.08       4.08 f
+  U45/CO (FA1D0)                           0.09       4.17 f
+  U82/CO (FA1D1)                           0.07       4.24 f
+  U50/CO (FA1D1)                           0.07       4.31 f
+  U81/CO (FA1D1)                           0.07       4.37 f
+  U80/CO (FA1D1)                           0.06       4.43 f
+  U49/S (FA1D0)                            0.10       4.53 r
+  U231/Z (AO22D0)                          0.07       4.60 r
+  acc_q_reg[28]/D (DFKCNQD1)               0.00       4.60 r
+  data arrival time                                   4.60
+
+  clock CLK (rise edge)                    5.00       5.00
+  clock network delay (ideal)              0.00       5.00
+  clock uncertainty                       -0.05       4.95
+  acc_q_reg[28]/CP (DFKCNQD1)              0.00       4.95 r
+  library setup time                      -0.12       4.83
+  data required time                                  4.83
+  -----------------------------------------------------------
+  data required time                                  4.83
+  data arrival time                                  -4.60
+  -----------------------------------------------------------
+  slack (MET)                                         0.23
+
+
+  Startpoint: ci_prod_data[33]
+              (input port clocked by CLK)
+  Endpoint: acc_q_reg[27]
+            (rising edge-triggered flip-flop clocked by CLK)
+  Path Group: CLK
+  Path Type: max
+
+  Des/Clust/Port     Wire Load Model       Library
+  ------------------------------------------------
+  ccu                ZeroWireload          tcbn65gpluswc
+
+  Point                                    Incr       Path
+  -----------------------------------------------------------
+  clock CLK (rise edge)                    0.00       0.00
+  clock network delay (ideal)              0.00       0.00
+  input external delay                     1.50       1.50 r
+  ci_prod_data[33] (in)                    0.01       1.51 r
+  U181/ZN (INVD0)                          0.02       1.53 f
+  U75/CO (FA1D0)                           0.16       1.68 f
+  U74/S (FA1D0)                            0.16       1.84 f
+  U67/CO (FA1D0)                           0.16       2.00 f
+  U66/CO (FA1D0)                           0.17       2.17 f
+  U86/CO (FA1D1)                           0.13       2.30 f
+  U43/Z (MUX2D0)                           0.09       2.39 f
+  U62/S (FA1D0)                            0.16       2.55 f
+  U225/CO (FA1D0)                          0.16       2.71 f
+  U218/CO (FA1D0)                          0.08       2.79 f
+  U224/CO (FA1D0)                          0.08       2.88 f
+  U219/CO (FA1D0)                          0.08       2.96 f
+  U266/CO (FA1D0)                          0.08       3.05 f
+  U220/CO (FA1D0)                          0.08       3.13 f
+  U229/CO (FA1D0)                          0.08       3.22 f
+  U222/CO (FA1D0)                          0.08       3.30 f
+  U226/CO (FA1D0)                          0.08       3.39 f
+  U265/CO (FA1D0)                          0.08       3.47 f
+  U620/CO (FA1D0)                          0.08       3.56 f
+  U44/CO (FA1D0)                           0.09       3.65 f
+  U54/CO (FA1D1)                           0.07       3.72 f
+  U84/CO (FA1D1)                           0.07       3.78 f
+  U52/CO (FA1D1)                           0.07       3.85 f
+  U83/CO (FA1D1)                           0.06       3.91 f
+  U613/CO (FA1D0)                          0.08       3.99 f
+  U221/CO (FA1D0)                          0.08       4.08 f
+  U45/CO (FA1D0)                           0.09       4.17 f
+  U82/CO (FA1D1)                           0.07       4.24 f
+  U50/CO (FA1D1)                           0.07       4.31 f
+  U81/CO (FA1D1)                           0.07       4.37 f
+  U80/S (FA1D1)                            0.08       4.46 r
+  U234/Z (AO22D0)                          0.07       4.52 r
+  acc_q_reg[27]/D (DFKCNQD1)               0.00       4.52 r
+  data arrival time                                   4.52
+
+  clock CLK (rise edge)                    5.00       5.00
+  clock network delay (ideal)              0.00       5.00
+  clock uncertainty                       -0.05       4.95
+  acc_q_reg[27]/CP (DFKCNQD1)              0.00       4.95 r
+  library setup time                      -0.12       4.83
+  data required time                                  4.83
+  -----------------------------------------------------------
+  data required time                                  4.83
+  data arrival time                                  -4.52
+  -----------------------------------------------------------
+  slack (MET)                                         0.31
+
+
+  Startpoint: ci_prod_data[33]
+              (input port clocked by CLK)
+  Endpoint: acc_q_reg[26]
+            (rising edge-triggered flip-flop clocked by CLK)
+  Path Group: CLK
+  Path Type: max
+
+  Des/Clust/Port     Wire Load Model       Library
+  ------------------------------------------------
+  ccu                ZeroWireload          tcbn65gpluswc
+
+  Point                                    Incr       Path
+  -----------------------------------------------------------
+  clock CLK (rise edge)                    0.00       0.00
+  clock network delay (ideal)              0.00       0.00
+  input external delay                     1.50       1.50 r
+  ci_prod_data[33] (in)                    0.01       1.51 r
+  U181/ZN (INVD0)                          0.02       1.53 f
+  U75/CO (FA1D0)                           0.16       1.68 f
+  U74/S (FA1D0)                            0.16       1.84 f
+  U67/CO (FA1D0)                           0.16       2.00 f
+  U66/CO (FA1D0)                           0.17       2.17 f
+  U86/CO (FA1D1)                           0.13       2.30 f
+  U43/Z (MUX2D0)                           0.09       2.39 f
+  U62/S (FA1D0)                            0.16       2.55 f
+  U225/CO (FA1D0)                          0.16       2.71 f
+  U218/CO (FA1D0)                          0.08       2.79 f
+  U224/CO (FA1D0)                          0.08       2.88 f
+  U219/CO (FA1D0)                          0.08       2.96 f
+  U266/CO (FA1D0)                          0.08       3.05 f
+  U220/CO (FA1D0)                          0.08       3.13 f
+  U229/CO (FA1D0)                          0.08       3.22 f
+  U222/CO (FA1D0)                          0.08       3.30 f
+  U226/CO (FA1D0)                          0.08       3.39 f
+  U265/CO (FA1D0)                          0.08       3.47 f
+  U620/CO (FA1D0)                          0.08       3.56 f
+  U44/CO (FA1D0)                           0.09       3.65 f
+  U54/CO (FA1D1)                           0.07       3.72 f
+  U84/CO (FA1D1)                           0.07       3.78 f
+  U52/CO (FA1D1)                           0.07       3.85 f
+  U83/CO (FA1D1)                           0.06       3.91 f
+  U613/CO (FA1D0)                          0.08       3.99 f
+  U221/CO (FA1D0)                          0.08       4.08 f
+  U45/CO (FA1D0)                           0.09       4.17 f
+  U82/CO (FA1D1)                           0.07       4.24 f
+  U50/CO (FA1D1)                           0.07       4.31 f
+  U81/S (FA1D1)                            0.08       4.39 r
+  U270/Z (AO22D0)                          0.07       4.45 r
+  acc_q_reg[26]/D (DFKCNQD1)               0.00       4.45 r
+  data arrival time                                   4.45
+
+  clock CLK (rise edge)                    5.00       5.00
+  clock network delay (ideal)              0.00       5.00
+  clock uncertainty                       -0.05       4.95
+  acc_q_reg[26]/CP (DFKCNQD1)              0.00       4.95 r
+  library setup time                      -0.12       4.83
+  data required time                                  4.83
+  -----------------------------------------------------------
+  data required time                                  4.83
+  data arrival time                                  -4.45
+  -----------------------------------------------------------
+  slack (MET)                                         0.38
+
+
+  Startpoint: ci_prod_data[33]
+              (input port clocked by CLK)
+  Endpoint: acc_q_reg[25]
+            (rising edge-triggered flip-flop clocked by CLK)
+  Path Group: CLK
+  Path Type: max
+
+  Des/Clust/Port     Wire Load Model       Library
+  ------------------------------------------------
+  ccu                ZeroWireload          tcbn65gpluswc
+
+  Point                                    Incr       Path
+  -----------------------------------------------------------
+  clock CLK (rise edge)                    0.00       0.00
+  clock network delay (ideal)              0.00       0.00
+  input external delay                     1.50       1.50 r
+  ci_prod_data[33] (in)                    0.01       1.51 r
+  U181/ZN (INVD0)                          0.02       1.53 f
+  U75/CO (FA1D0)                           0.16       1.68 f
+  U74/S (FA1D0)                            0.16       1.84 f
+  U67/CO (FA1D0)                           0.16       2.00 f
+  U66/CO (FA1D0)                           0.17       2.17 f
+  U86/CO (FA1D1)                           0.13       2.30 f
+  U43/Z (MUX2D0)                           0.09       2.39 f
+  U62/S (FA1D0)                            0.16       2.55 f
+  U225/CO (FA1D0)                          0.16       2.71 f
+  U218/CO (FA1D0)                          0.08       2.79 f
+  U224/CO (FA1D0)                          0.08       2.88 f
+  U219/CO (FA1D0)                          0.08       2.96 f
+  U266/CO (FA1D0)                          0.08       3.05 f
+  U220/CO (FA1D0)                          0.08       3.13 f
+  U229/CO (FA1D0)                          0.08       3.22 f
+  U222/CO (FA1D0)                          0.08       3.30 f
+  U226/CO (FA1D0)                          0.08       3.39 f
+  U265/CO (FA1D0)                          0.08       3.47 f
+  U620/CO (FA1D0)                          0.08       3.56 f
+  U44/CO (FA1D0)                           0.09       3.65 f
+  U54/CO (FA1D1)                           0.07       3.72 f
+  U84/CO (FA1D1)                           0.07       3.78 f
+  U52/CO (FA1D1)                           0.07       3.85 f
+  U83/CO (FA1D1)                           0.06       3.91 f
+  U613/CO (FA1D0)                          0.08       3.99 f
+  U221/CO (FA1D0)                          0.08       4.08 f
+  U45/CO (FA1D0)                           0.09       4.17 f
+  U82/CO (FA1D1)                           0.07       4.24 f
+  U50/S (FA1D1)                            0.08       4.32 r
+  U235/Z (AO22D0)                          0.07       4.39 r
+  acc_q_reg[25]/D (DFKCNQD1)               0.00       4.39 r
+  data arrival time                                   4.39
+
+  clock CLK (rise edge)                    5.00       5.00
+  clock network delay (ideal)              0.00       5.00
+  clock uncertainty                       -0.05       4.95
+  acc_q_reg[25]/CP (DFKCNQD1)              0.00       4.95 r
+  library setup time                      -0.12       4.83
+  data required time                                  4.83
+  -----------------------------------------------------------
+  data required time                                  4.83
+  data arrival time                                  -4.39
+  -----------------------------------------------------------
+  slack (MET)                                         0.44
+
+
+  Startpoint: ci_prod_data[33]
+              (input port clocked by CLK)
+  Endpoint: acc_q_reg[24]
+            (rising edge-triggered flip-flop clocked by CLK)
+  Path Group: CLK
+  Path Type: max
+
+  Des/Clust/Port     Wire Load Model       Library
+  ------------------------------------------------
+  ccu                ZeroWireload          tcbn65gpluswc
+
+  Point                                    Incr       Path
+  -----------------------------------------------------------
+  clock CLK (rise edge)                    0.00       0.00
+  clock network delay (ideal)              0.00       0.00
+  input external delay                     1.50       1.50 r
+  ci_prod_data[33] (in)                    0.01       1.51 r
+  U181/ZN (INVD0)                          0.02       1.53 f
+  U75/CO (FA1D0)                           0.16       1.68 f
+  U74/S (FA1D0)                            0.16       1.84 f
+  U67/CO (FA1D0)                           0.16       2.00 f
+  U66/CO (FA1D0)                           0.17       2.17 f
+  U86/CO (FA1D1)                           0.13       2.30 f
+  U43/Z (MUX2D0)                           0.09       2.39 f
+  U62/S (FA1D0)                            0.16       2.55 f
+  U225/CO (FA1D0)                          0.16       2.71 f
+  U218/CO (FA1D0)                          0.08       2.79 f
+  U224/CO (FA1D0)                          0.08       2.88 f
+  U219/CO (FA1D0)                          0.08       2.96 f
+  U266/CO (FA1D0)                          0.08       3.05 f
+  U220/CO (FA1D0)                          0.08       3.13 f
+  U229/CO (FA1D0)                          0.08       3.22 f
+  U222/CO (FA1D0)                          0.08       3.30 f
+  U226/CO (FA1D0)                          0.08       3.39 f
+  U265/CO (FA1D0)                          0.08       3.47 f
+  U620/CO (FA1D0)                          0.08       3.56 f
+  U44/CO (FA1D0)                           0.09       3.65 f
+  U54/CO (FA1D1)                           0.07       3.72 f
+  U84/CO (FA1D1)                           0.07       3.78 f
+  U52/CO (FA1D1)                           0.07       3.85 f
+  U83/CO (FA1D1)                           0.06       3.91 f
+  U613/CO (FA1D0)                          0.08       3.99 f
+  U221/CO (FA1D0)                          0.08       4.08 f
+  U45/CO (FA1D0)                           0.09       4.17 f
+  U82/S (FA1D1)                            0.09       4.26 r
+  U567/Z (AO22D0)                          0.07       4.32 r
+  acc_q_reg[24]/D (DFKCNQD1)               0.00       4.32 r
+  data arrival time                                   4.32
+
+  clock CLK (rise edge)                    5.00       5.00
+  clock network delay (ideal)              0.00       5.00
+  clock uncertainty                       -0.05       4.95
+  acc_q_reg[24]/CP (DFKCNQD1)              0.00       4.95 r
+  library setup time                      -0.12       4.83
+  data required time                                  4.83
+  -----------------------------------------------------------
+  data required time                                  4.83
+  data arrival time                                  -4.32
+  -----------------------------------------------------------
+  slack (MET)                                         0.51
+
+
+  Startpoint: ci_prod_data[33]
+              (input port clocked by CLK)
+  Endpoint: acc_q_reg[23]
+            (rising edge-triggered flip-flop clocked by CLK)
+  Path Group: CLK
+  Path Type: max
+
+  Des/Clust/Port     Wire Load Model       Library
+  ------------------------------------------------
+  ccu                ZeroWireload          tcbn65gpluswc
+
+  Point                                    Incr       Path
+  -----------------------------------------------------------
+  clock CLK (rise edge)                    0.00       0.00
+  clock network delay (ideal)              0.00       0.00
+  input external delay                     1.50       1.50 r
+  ci_prod_data[33] (in)                    0.01       1.51 r
+  U181/ZN (INVD0)                          0.02       1.53 f
+  U75/CO (FA1D0)                           0.16       1.68 f
+  U74/S (FA1D0)                            0.16       1.84 f
+  U67/CO (FA1D0)                           0.16       2.00 f
+  U66/CO (FA1D0)                           0.17       2.17 f
+  U86/CO (FA1D1)                           0.13       2.30 f
+  U43/Z (MUX2D0)                           0.09       2.39 f
+  U62/S (FA1D0)                            0.16       2.55 f
+  U225/CO (FA1D0)                          0.16       2.71 f
+  U218/CO (FA1D0)                          0.08       2.79 f
+  U224/CO (FA1D0)                          0.08       2.88 f
+  U219/CO (FA1D0)                          0.08       2.96 f
+  U266/CO (FA1D0)                          0.08       3.05 f
+  U220/CO (FA1D0)                          0.08       3.13 f
+  U229/CO (FA1D0)                          0.08       3.22 f
+  U222/CO (FA1D0)                          0.08       3.30 f
+  U226/CO (FA1D0)                          0.08       3.39 f
+  U265/CO (FA1D0)                          0.08       3.47 f
+  U620/CO (FA1D0)                          0.08       3.56 f
+  U44/CO (FA1D0)                           0.09       3.65 f
+  U54/CO (FA1D1)                           0.07       3.72 f
+  U84/CO (FA1D1)                           0.07       3.78 f
+  U52/CO (FA1D1)                           0.07       3.85 f
+  U83/CO (FA1D1)                           0.06       3.91 f
+  U613/CO (FA1D0)                          0.08       3.99 f
+  U221/CO (FA1D0)                          0.08       4.08 f
+  U45/S (FA1D0)                            0.10       4.18 r
+  U568/Z (AO22D0)                          0.07       4.25 r
+  acc_q_reg[23]/D (DFKCNQD1)               0.00       4.25 r
+  data arrival time                                   4.25
+
+  clock CLK (rise edge)                    5.00       5.00
+  clock network delay (ideal)              0.00       5.00
+  clock uncertainty                       -0.05       4.95
+  acc_q_reg[23]/CP (DFKCNQD1)              0.00       4.95 r
+  library setup time                      -0.12       4.83
+  data required time                                  4.83
+  -----------------------------------------------------------
+  data required time                                  4.83
+  data arrival time                                  -4.25
+  -----------------------------------------------------------
+  slack (MET)                                         0.59
+
+
+  Startpoint: ci_prod_data[33]
+              (input port clocked by CLK)
+  Endpoint: acc_q_reg[22]
+            (rising edge-triggered flip-flop clocked by CLK)
+  Path Group: CLK
+  Path Type: max
+
+  Des/Clust/Port     Wire Load Model       Library
+  ------------------------------------------------
+  ccu                ZeroWireload          tcbn65gpluswc
+
+  Point                                    Incr       Path
+  -----------------------------------------------------------
+  clock CLK (rise edge)                    0.00       0.00
+  clock network delay (ideal)              0.00       0.00
+  input external delay                     1.50       1.50 r
+  ci_prod_data[33] (in)                    0.01       1.51 r
+  U181/ZN (INVD0)                          0.02       1.53 f
+  U75/CO (FA1D0)                           0.16       1.68 f
+  U74/S (FA1D0)                            0.16       1.84 f
+  U67/CO (FA1D0)                           0.16       2.00 f
+  U66/CO (FA1D0)                           0.17       2.17 f
+  U86/CO (FA1D1)                           0.13       2.30 f
+  U43/Z (MUX2D0)                           0.09       2.39 f
+  U62/S (FA1D0)                            0.16       2.55 f
+  U225/CO (FA1D0)                          0.16       2.71 f
+  U218/CO (FA1D0)                          0.08       2.79 f
+  U224/CO (FA1D0)                          0.08       2.88 f
+  U219/CO (FA1D0)                          0.08       2.96 f
+  U266/CO (FA1D0)                          0.08       3.05 f
+  U220/CO (FA1D0)                          0.08       3.13 f
+  U229/CO (FA1D0)                          0.08       3.22 f
+  U222/CO (FA1D0)                          0.08       3.30 f
+  U226/CO (FA1D0)                          0.08       3.39 f
+  U265/CO (FA1D0)                          0.08       3.47 f
+  U620/CO (FA1D0)                          0.08       3.56 f
+  U44/CO (FA1D0)                           0.09       3.65 f
+  U54/CO (FA1D1)                           0.07       3.72 f
+  U84/CO (FA1D1)                           0.07       3.78 f
+  U52/CO (FA1D1)                           0.07       3.85 f
+  U83/CO (FA1D1)                           0.06       3.91 f
+  U613/CO (FA1D0)                          0.08       3.99 f
+  U221/S (FA1D0)                           0.10       4.09 r
+  U612/Z (AO22D0)                          0.07       4.16 r
+  acc_q_reg[22]/D (DFKCNQD1)               0.00       4.16 r
+  data arrival time                                   4.16
+
+  clock CLK (rise edge)                    5.00       5.00
+  clock network delay (ideal)              0.00       5.00
+  clock uncertainty                       -0.05       4.95
+  acc_q_reg[22]/CP (DFKCNQD1)              0.00       4.95 r
+  library setup time                      -0.12       4.83
+  data required time                                  4.83
+  -----------------------------------------------------------
+  data required time                                  4.83
+  data arrival time                                  -4.16
+  -----------------------------------------------------------
+  slack (MET)                                         0.67
+
+
+1
