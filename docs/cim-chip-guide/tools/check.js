@@ -111,6 +111,11 @@ const sigNames = new Map();
     if (!Array.isArray(t.head) || !Array.isArray(t.rows)) { err(file, `tables[${i}] 要有 head 和 rows 陣列`); return; }
     t.rows.forEach((r, j) => { if (!Array.isArray(r) || r.length !== t.head.length) err(file, `tables[${i}].rows[${j}] 欄數要和 head 一樣（${t.head.length}）/ column count must match head`); });
     if (t.note) text(file, `tables[${i}].note`, t.note, true);
+    (t.figs || []).forEach((g, k) => {
+      if (!g || !g.src) { err(file, `tables[${i}].figs[${k}] 缺少 src / missing src`); return; }
+      if (!fs.existsSync(path.join(ROOT, g.src))) err(file, `tables[${i}].figs[${k}].src '${g.src}' 找不到 / not found`);
+      if (g.caption) text(file, `tables[${i}].figs[${k}].caption`, g.caption, true);
+    });
   });
   if ((b.kind === 'layout' || b.kind === 'both') && !b.floorplan) warn(file, '是 layout 區塊但沒有 floorplan / layout block without a floorplan');
   if ((b.kind === 'rtl' || b.kind === 'both') && !b.code) warn(file, '是 RTL 區塊但沒有 code / RTL block without code');

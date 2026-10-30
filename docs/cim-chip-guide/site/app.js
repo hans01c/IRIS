@@ -447,10 +447,13 @@ function floorplanSVG(fp, ok) {
   return svg.outerHTML;
 }
 const cell = c => (c == null ? '' : typeof c === 'string' || typeof c === 'number' ? md(String(c)) : L(c));
+// 細節表上方的圖（例如 layout、論文原圖）｜ figures shown above a detail table
+const figHTML = g => `<figure class="archfig tblfig"><a href="${esc(imgSrc(g.src))}" target="_blank" rel="noopener"><img src="${esc(imgSrc(g.src))}" alt="${esc(cur(g.alt || g.caption || ''))}" loading="lazy"${g.clear ? ' class="clear"' : ''}></a>${g.caption ? `<figcaption>${L(g.caption)}</figcaption>` : ''}</figure>`;
 function tableHTML(t) {
   const head = `<thead><tr>${(t.head || []).map(h => `<th>${cell(h)}</th>`).join('')}</tr></thead>`;
   const body = `<tbody>${(t.rows || []).map(r => `<tr>${r.map((c, i) => `<td${i === 0 ? ' class="nw"' : ''}>${cell(c)}</td>`).join('')}</tr>`).join('')}</tbody>`;
-  return `<div class="scroll"><table class="tbl small">${head}${body}</table></div>${t.note ? `<p class="small muted">${L(t.note)}</p>` : ''}`;
+  const figs = (t.figs || []).map(figHTML).join('');
+  return `${figs}<div class="scroll"><table class="tbl small">${head}${body}</table></div>${t.note ? `<p class="small muted">${L(t.note)}</p>` : ''}`;
 }
 
 function renderBlockPanel() {
