@@ -7,8 +7,8 @@ CIM.set("extensions",[
       "en": "Security (PUF key + ASCON decryption)"
     },
     "gain": {
-      "zh": "權重在晶片外一直是密文；被改過的權重不會被用。**本週 go/no-go 決定**要不要放回 v1。",
-      "en": "Weights stay encrypted off-chip; tampered weights are never used. **This week’s go/no-go decides** whether it returns to v1."
+      "zh": "權重在晶片外一直是密文；被改過的權重不會被用。**10/30 確認放回 v1**。",
+      "en": "Weights stay encrypted off-chip; tampered weights are never used. **Confirmed for v1 on 10/30.**"
     },
     "cost": {
       "zh": "PUF 模式、PUF 控制、ASCON、開機與解密狀態、serial／CSR 新命令與暫存器、TEST 要鎖。",
