@@ -1,11 +1,12 @@
 // Run: node docs/architecture/cim-workflow/cim-workflow.cjs
 // Block diagram of the whole chip as a data flow (security version): what goes where, in which step.
 // Not a floor plan: positions follow the flow, not the layout.
+// Transparent background: text outside the boxes uses mid-tone colours so it reads on light and dark pages.
 const fs = require('node:fs'), path = require('node:path');
 const sharp = require(process.env.CIM_NODE_MODULES ? path.join(process.env.CIM_NODE_MODULES, 'sharp') : 'sharp');
 
 const W = 1600, H = 980;
-const C = { data: '#21805a', ctrl: '#2a60aa', ink: '#243746', muted: '#5b6770' };
+const C = { data: '#22a05a', ctrl: '#3d7bd9', ink: '#243746', muted: '#5b6770', head: '#5f7183', out: '#7c8a98', chip: '#8b6fd6' };
 const OWN = {
   irene: ['#f8e0cf', '#b85418'], alex: ['#f8edcb', '#946b08'], ana: ['#d6ede0', '#1f7a54'],
   hans: ['#e7e0f6', '#6a4db3'], jiawei: ['#d8e5f6', '#2a60aa'], mix: ['#eeeeee', '#64748b'],
@@ -30,23 +31,23 @@ function arrow(pts, kind = 'data', label = '', lx = 0, ly = 0, anchor = 'middle'
   if (label) txt(lx, ly, label, 17, true, C[kind], anchor);
 }
 function step(x, y, n) {
-  a.push(`<circle cx="${x}" cy="${y}" r="15" fill="${C.ink}"/>`);
+  a.push(`<circle cx="${x}" cy="${y}" r="15" fill="${C.head}"/>`);
   txt(x, y + 6, String(n), 17, true, '#ffffff', 'middle');
 }
 
 a.push(`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><title>CIM accelerator block diagram (data flow)</title><defs>`);
 for (const k of ['data', 'ctrl']) a.push(`<marker id="${k}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10Z" fill="${C[k]}"/></marker>`);
-a.push(`</defs><rect width="${W}" height="${H}" fill="white"/>`);
-txt(30, 46, 'CIM accelerator — block diagram (data flow, with security)', 30, true);
-txt(30, 78, 'One job: A[2][16] · W[4][16] → 8 results · U8 activations × S8 weights → S32 · number on an arrow = bits', 18, false, C.muted);
+a.push('</defs>');
+txt(30, 46, 'CIM accelerator — block diagram (data flow, with security)', 30, true, C.head);
+txt(30, 78, 'One job: A[2][16] · W[4][16] → 8 results · U8 activations × S8 weights → S32 · number on an arrow = bits', 18, false, C.out);
 
 // off-chip host and the chip edge
 const host = { x: 20, y: 125, w: 170, h: 725 };
 a.push(`<rect x="${host.x}" y="${host.y}" width="${host.w}" height="${host.h}" rx="8" fill="#ffffff" stroke="${C.muted}" stroke-width="2.5"/>`);
 txt(host.x + host.w / 2, host.y + 34, 'Host', 22, true, C.ink, 'middle');
 txt(host.x + host.w / 2, host.y + 60, 'PC or FPGA', 17, false, C.muted, 'middle');
-a.push(`<rect x="215" y="100" width="1365" height="790" rx="14" fill="none" stroke="${OWN.hans[1]}" stroke-width="2.5" stroke-dasharray="12 7"/>`);
-txt(235, 880, 'Chip · 15 Padframe (Hans): pads, CLK, RST_N, TEST_SCAN', 17, true, OWN.hans[1]);
+a.push(`<rect x="215" y="100" width="1365" height="790" rx="14" fill="none" stroke="${C.chip}" stroke-width="2.5" stroke-dasharray="12 7"/>`);
+txt(235, 880, 'Chip · 15 Padframe (Hans): pads, CLK, RST_N, TEST_SCAN', 17, true, C.chip);
 
 // 01 serial: the only way in and out
 const ser = box(240, 125, 160, 725, '01 Serial', ['CLK, CS_N,', 'MOSI, MISO', '', '6-byte command', '5-byte reply', '96 clocks'], 'jiawei');
@@ -111,12 +112,12 @@ for (const [y, n, ls] of hs) {
 }
 
 // legends
-txt(30, 925, 'Steps: 0 key at power-up · 1 load encrypted weights · 2 load inputs + START · 3 compute (8 planes per result, 8 results per job) · 4 post-process + READ_OUT', 17);
+txt(30, 925, 'Steps: 0 key at power-up · 1 load encrypted weights · 2 load inputs + START · 3 compute (8 planes per result, 8 results per job) · 4 post-process + READ_OUT', 17, false, C.out);
 let lx = 30;
-txt(lx, 957, 'Solid = data · dashed = control · colour = owner:', 17, false, C.muted); lx += 395;
+txt(lx, 957, 'Solid = data · dashed = control · colour = owner:', 17, false, C.out); lx += 395;
 for (const [k, name] of [['alex', 'Alex'], ['irene', 'Irene'], ['ana', 'Ana'], ['hans', 'Hans'], ['jiawei', 'Jiawei'], ['mix', 'shared']]) {
   a.push(`<rect x="${lx}" y="942" width="22" height="18" rx="3" fill="${OWN[k][0]}" stroke="${OWN[k][1]}" stroke-width="2"/>`);
-  txt(lx + 30, 957, name, 17, true, OWN[k][1]); lx += 40 + name.length * 10 + 20;
+  txt(lx + 30, 957, name, 17, true, C.out); lx += 40 + name.length * 10 + 20;
 }
 
 a.push('</svg>');
