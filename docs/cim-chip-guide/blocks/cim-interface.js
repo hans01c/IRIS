@@ -2,11 +2,11 @@
 CIM.block({
   "id": "cim-interface",
   "owner": [
-    "tbd"
+    "jiawei"
   ],
   "ownerFrom": {
-    "zh": "10/25 新增區塊，舊頁面沒有對應檔案，待分配",
-    "en": "New on 10/25 with no predecessor file; to be assigned"
+    "zh": "10/25 新增區塊；10/30 分配給 Jiawei",
+    "en": "New on 10/25; assigned to Jiawei on 10/30"
   },
   "kind": "rtl",
   "stage": "design",

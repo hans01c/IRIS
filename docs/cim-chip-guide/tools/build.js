@@ -34,6 +34,12 @@ const img = {};
 if (fs.existsSync(archDir)) fs.readdirSync(archDir).filter(f => f.endsWith('.svg')).forEach(f => {
   img['arch/' + f] = 'data:image/svg+xml;base64,' + fs.readFileSync(path.join(archDir, f)).toString('base64');
 });
+// 區塊頁的圖（img/）也內嵌 ｜ also inline block-page figures in img/
+const figDir = path.join(ROOT, 'img');
+const MIME = { '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.svg': 'image/svg+xml' };
+if (fs.existsSync(figDir)) fs.readdirSync(figDir).filter(f => MIME[path.extname(f).toLowerCase()]).forEach(f => {
+  img['img/' + f] = `data:${MIME[path.extname(f).toLowerCase()]};base64,` + fs.readFileSync(path.join(figDir, f)).toString('base64');
+});
 const imgScript = `<script>\n/* arch drawings */\nCIM.set('img', ${JSON.stringify(img)});\n</script>`;
 
 const inline = s => s

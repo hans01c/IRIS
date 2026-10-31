@@ -1,13 +1,12 @@
-// 安全選項（go/no-go 待定）：10/25 基準（Irene，without_security）沒有這個區塊。本週 Alex 測簡化版 PUF weight SRAM 後決定要不要加回。
-// Security option (go/no-go pending): not in the 10/25 baseline (Irene, without_security). Decided after Alex's simplified PUF weight-SRAM test this week.
-// 內容保留 10/19 版本；訊號裡的 spi / sequencer 指的是舊區塊（現在是 serial / controller）。
+// 安全功能（10/30 確認要做）：網站只保留有安全的版本。內容沿用 10/19 版本；訊號端點已改成現在的區塊（serial、controller、config-status）。
+// Security feature (confirmed 10/30): the site shows only the security version. Content from 10/19; signal endpoints now use the current blocks (serial, controller, config-status).
 // PUF 控制與金鑰 ｜ PUF control and key — Alex
 CIM.block({
   id: 'puf',
   owner: ['alex'],
   kind: 'rtl',
   stage: 'plan',
-  updated: '2026-10-19',
+  updated: '2026-10-30',
   name:   { zh: 'PUF 控制與金鑰', en: 'PUF control and key' },
   short:  { zh: 'PUF 控制', en: 'PUF control' },
   oneLine: {
@@ -65,11 +64,11 @@ endmodule`,
   ],
   widgets: ['puf-est'],
   signals: [
-    { name: 'helper_valid / helper_data', w: '1 / 16', from: 'spi', to: 'puf', zh: 'helper data 進來。', en: 'Helper data in.' },
+    { name: 'helper_valid / helper_data', w: '1 / 16', from: 'serial', to: 'puf', zh: 'helper data 進來。', en: 'Helper data in.' },
     { name: 'puf_sample_valid', w: '1', from: 'weight-sram', to: 'puf', zh: '這拍讀到的是有效的 PUF 值。', en: 'This read is a valid PUF sample.' },
-    { name: 'ecc_fail', w: '1', from: 'puf', to: 'sequencer', zh: '錯誤修不好，金鑰不能用。', en: 'Errors could not be fixed; the key is unusable.' },
+    { name: 'ecc_fail', w: '1', from: 'puf', to: 'controller', zh: '錯誤修不好，金鑰不能用。', en: 'Errors could not be fixed; the key is unusable.' },
     { name: 'key', w: '128', from: 'puf', to: 'ascon', zh: '金鑰。只有這一條線。', en: 'The key. This is its only wire.' },
-    { name: 'key_valid', w: '1', from: 'puf', to: 'sequencer', zh: '金鑰做好了。', en: 'The key is ready.' }
+    { name: 'key_valid', w: '1', from: 'puf', to: 'controller', zh: '金鑰做好了。', en: 'The key is ready.' }
   ],
   params: {
     tmvE: { value: 7, zh: 'PUF 評估次數 E', en: 'PUF evaluations E' }
