@@ -10,7 +10,7 @@ CIM.block({
   },
   "kind": "rtl",
   "stage": "design",
-  "updated": "2026-10-26",
+  "updated": "2026-10-30",
   "ref": {
     "no": "03",
     "diagram": null,
@@ -22,22 +22,12 @@ CIM.block({
   },
   "changed": [
     {
+      "zh": "10/30：確認做安全功能；原本「有安全時要多做」的項目併進工作清單。",
+      "en": "10/30: security confirmed; the former “extra work with security” items are now regular tasks."
+    },
+    {
       "zh": "10/26：恢復 raw256 → Group MUX128 → 16×8-bit CCU；其他新介面保留。",
       "en": "10/26: restore raw256 → Group MUX128 → 16×8-bit CCU; preserve compatible newer interfaces."
-    }
-  ],
-  "secWith": [
-    {
-      "zh": "開機：`PUF_EVAL` → `KEY_RECON` → IDLE；做不出金鑰 → FAULT。",
-      "en": "Power-up: `PUF_EVAL` → `KEY_RECON` → IDLE; no key → FAULT."
-    },
-    {
-      "zh": "LOAD_W：先 ASCON 解密再寫；32 個 row 寫完做 `AUTH`，tag 不符 → `ZEROIZE`。",
-      "en": "LOAD_W: ASCON decrypts before each write; after 32 rows `AUTH` checks the tag, mismatch → `ZEROIZE`."
-    },
-    {
-      "zh": "權重通過 AUTH 才接受 START。",
-      "en": "START is accepted only after AUTH passes."
     }
   ],
   "name": {
@@ -96,6 +86,21 @@ CIM.block({
     {
       "zh": "10/26：檢查128-bit資料與 group/q metadata、沒有bit p迴圈，NAND極性和修正只做一次。",
       "en": "10/26: verify128-bit data with group/q metadata, no bit-p loop, raw NAND polarity and exactly one correction.",
+      "done": false
+    },
+    {
+      "zh": "安全：開機：`PUF_EVAL` → `KEY_RECON` → IDLE；做不出金鑰 → FAULT。",
+      "en": "Security: Power-up: `PUF_EVAL` → `KEY_RECON` → IDLE; no key → FAULT.",
+      "done": false
+    },
+    {
+      "zh": "安全：LOAD_W：先 ASCON 解密再寫；32 個 row 寫完做 `AUTH`，tag 不符 → `ZEROIZE`。",
+      "en": "Security: LOAD_W: ASCON decrypts before each write; after 32 rows `AUTH` checks the tag, mismatch → `ZEROIZE`.",
+      "done": false
+    },
+    {
+      "zh": "安全：權重通過 AUTH 才接受 START。",
+      "en": "Security: START is accepted only after AUTH passes.",
       "done": false
     }
   ],

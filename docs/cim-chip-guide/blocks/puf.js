@@ -35,7 +35,7 @@ module puf_ctrl #(
 )(
   input  wire         clk,
   input  wire         rst_n,
-  input  wire         start,          // one pulse from the sequencer after reset
+  input  wire         start,          // one pulse from the controller after reset
   // weight SRAM in PUF mode
   output reg          ws_mode,        // 1 = PUF mode
   output reg          puf_fbcut,
@@ -43,7 +43,7 @@ module puf_ctrl #(
   output reg          ws_rd_en,
   output reg  [4:0]   ws_addr,
   input  wire [15:0]  ws_rdata,
-  // helper data from SPI
+  // helper data from serial
   input  wire         helper_valid,
   input  wire [15:0]  helper_data,
   output wire         helper_ready,
@@ -58,7 +58,7 @@ module puf_ctrl #(
 endmodule`,
   about: [
     { zh: '重複讀 E 次取多數決，丟掉不穩的 bit；剩下的錯誤用 helper data 修正，再壓成金鑰。', en: 'Read E times, take a majority vote and drop unstable bits. Fix the remaining errors with helper data, then compress into the key.' },
-    { zh: 'helper data 可以公開，存在外部 Flash，開機時從 SPI 送進來。', en: 'Helper data can be public. It sits in external Flash and comes in over SPI at power-up.' },
+    { zh: 'helper data 可以公開，存在外部 Flash，開機時從 serial 送進來。', en: 'Helper data can be public. It sits in external Flash and comes in over serial at power-up.' },
     { zh: '金鑰只連到 ASCON，讀不出來；金鑰暫存器也不能接上掃描鏈。', en: 'The key goes only to ASCON and cannot be read out. Keep the key register off the scan chain.' },
     { zh: '參考論文把錯誤修正（BCH）放在片外；全部放片內的話，面積要另外估。', en: 'The reference paper does error correction (BCH) off-chip. Doing it all on-chip needs its own area estimate.' }
   ],

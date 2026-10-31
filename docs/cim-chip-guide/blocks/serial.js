@@ -6,20 +6,17 @@ CIM.block({
   ownerFrom: { zh: '沿用舊 spi.js 的負責人，待組內確認', en: 'Carried over from the old spi.js; team to confirm' },
   kind: 'rtl',
   stage: 'design',
-  updated: '2026-10-25',
+  updated: '2026-10-30',
   ref: {
     no: '01', diagram: 'arch/01-serial.svg', src: 'docs/architecture/01-serial/',
     status: { zh: 'Hardware v1 已定義；「8-bit byte、一筆交易一個命令」與「循序 load → compute → read＋輪詢」已由 Irene 確認；peer 合約等後面區塊。', en: 'Hardware v1 defined; “8-bit bytes, one command per transaction” and “sequential load → compute → read with polling” confirmed by Irene; peer contracts wait for later blocks.' }
   },
   changed: [
+    { zh: '10/30：確認做安全功能；原本「有安全時要多做」的項目併進工作清單。', en: '10/30: security confirmed; the former “extra work with security” items are now regular tasks.' },
     { zh: '取代舊的 SPI：**沒有 SCLK、沒有跨時脈**，整個介面用晶片的 CLK（DOCX §2）。', en: 'Replaces the old SPI: **no SCLK and no clock crossing**; the interface runs on the chip CLK (DOCX §2).' },
     { zh: '固定長度交易：6 byte 請求 → 1 byte 轉向 → 5 byte 回覆，共 96 個 CLK 邊緣。', en: 'Fixed transaction: 6-byte request → 1-byte turnaround → 5-byte reply, 96 CLK edges in total.' },
     { zh: 'opcode 改成 5 個：WR_CSR、RD_CSR、LOAD_W、LOAD_X、READ_OUT；拿掉 PUF_BOOT、密文、nonce、tag。', en: 'Five opcodes: WR_CSR, RD_CSR, LOAD_W, LOAD_X, READ_OUT. PUF_BOOT, ciphertext, nonce and tag are gone.' },
     { zh: '設定暫存器拆到 02 Config/Status；TEST/SCAN 用 MOSI/MISO 當 scan in/out。', en: 'Registers moved to 02 Config/Status; TEST/SCAN reuses MOSI/MISO as scan in/out.' }
-  ],
-  // 有安全（go）時要多做的事：只在頁面切到「有安全」時顯示 ｜ Extra work if security is a go (shown in "with security" mode)
-  secWith: [
-    { zh: 'LOAD_W 改送密文；加 helper data、nonce、tag 的命令。', en: 'LOAD_W carries ciphertext; add commands for helper data, nonce and tag.' }
   ],
   name:   { zh: '01 單時脈序列主機介面', en: '01 Single-clock serial host interface' },
   short:  { zh: '01 Serial', en: '01 Serial' },
@@ -35,7 +32,8 @@ CIM.block({
     { zh: 'TX：第 57 拍時 STATUS 的 MSB 已在 `TX_SHIFT[39]`，第 58–96 拍每拍移一位；第 96 拍後進 HOLD，最後一個 bit 保持到 CS_N 拉高。', en: 'TX: at edge 57 the STATUS MSB already sits in `TX_SHIFT[39]`; shift once per edge 58–96; after edge 96 enter HOLD and keep the last bit until CS_N rises.', done: false },
     { zh: '回覆選擇器（4 選 1）：{OK, rd_data}、{OK, 0}、{BUSY, 0}、{ERROR, 0}；normal/scan 2:1 MUX 選 `TX_SHIFT[39]` 或 `scan_out`。', en: 'Reply selector (4:1): {OK, rd_data}, {OK, 0}, {BUSY, 0}, {ERROR, 0}; a normal/scan 2:1 mux picks `TX_SHIFT[39]` or `scan_out`.', done: false },
     { zh: '同步低態 reset（至少兩個上升緣、在下降緣放開）；CS_N 在第 49 拍前拉高 = 放棄這筆、沒有副作用。', en: 'Synchronous active-low reset (at least two rising edges, release on a falling edge). CS_N high before edge 49 aborts the frame with no side effect.', done: false },
-    { zh: '測試平台：五個命令、讀值 0/1/2 和非平凡圖樣、bit/byte 順序、只接受一次、BUSY/ERROR 沒有副作用、第 49 拍前後放棄、第一個與最後一個回覆 bit、reset、多餘的 clock、normal/scan 切換。', en: 'Testbench: all five commands; read values 0/1/2 and nontrivial patterns; bit/byte order; exactly-once acceptance; no side effects on BUSY/ERROR; abort before/after edge 49; first/last reply bits; reset; extra clocks; normal/scan selection.', done: false }
+    { zh: '測試平台：五個命令、讀值 0/1/2 和非平凡圖樣、bit/byte 順序、只接受一次、BUSY/ERROR 沒有副作用、第 49 拍前後放棄、第一個與最後一個回覆 bit、reset、多餘的 clock、normal/scan 切換。', en: 'Testbench: all five commands; read values 0/1/2 and nontrivial patterns; bit/byte order; exactly-once acceptance; no side effects on BUSY/ERROR; abort before/after edge 49; first/last reply bits; reset; extra clocks; normal/scan selection.', done: false },
+    { zh: '安全：LOAD_W 改送密文；加 helper data、nonce、tag 的命令。', en: 'Security: LOAD_W carries ciphertext; add commands for helper data, nonce and tag.', done: false }
   ],
   deliver: [
     { zh: '`serial_if.v`、測試平台、上面各項測試結果。', en: '`serial_if.v`, its testbench and results for the cases above.' },
