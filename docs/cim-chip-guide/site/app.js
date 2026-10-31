@@ -100,11 +100,11 @@ function setLang(l, rerender) {
 }
 $$('#langSeg button').forEach(b => b.addEventListener('click', () => setLang(b.dataset.l, true)));
 
-// ---------------- with / without security ----------------
-// 整頁跟著切換：架構圖、區塊、狀態機、訊號、時序註記 ｜ the whole page follows: diagram, blocks, FSM, signals, timing note
-let SEC = 'without';
+// ---------------- security ----------------
+// 10/30 確認做安全功能：網站只顯示有安全的版本 ｜ security confirmed on 10/30: the site shows only the security version
+let SEC = 'with';
 function setSec(m, rerender) {
-  SEC = m === 'with' ? 'with' : 'without';
+  SEC = 'with';
   root.dataset.sec = SEC;
   $$('.secseg button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.sec === SEC)));
   $$('#vsCards .vcard').forEach(c => { c.classList.toggle('on', c.dataset.sec === SEC); c.setAttribute('aria-checked', String(c.dataset.sec === SEC)); });
@@ -124,8 +124,8 @@ function renderSecSpec() {
   const sec = cfg.security || {};
   const owner = TEAM[sec.owner] ? TEAM[sec.owner].name : (sec.owner || '');
   const due = String(sec.due || '').slice(5).replace('-', '/');
-  $('#secSpec').innerHTML = SEC === 'with' ? B('PUF 金鑰＋ASCON（提案）', 'PUF key + ASCON (proposal)') : B('無（目前基準）', 'none (current baseline)');
-  $('#mbNote').innerHTML = sec.status === 'go' ? B('go/no-go：GO', 'go/no-go: GO') : sec.status === 'nogo' ? B('go/no-go：NO-GO', 'go/no-go: NO-GO')
+  $('#secSpec').innerHTML = B('PUF 金鑰＋ASCON', 'PUF key + ASCON');
+  if ($('#mbNote')) $('#mbNote').innerHTML = sec.status === 'go' ? B('go/no-go：GO', 'go/no-go: GO') : sec.status === 'nogo' ? B('go/no-go：NO-GO', 'go/no-go: NO-GO')
     : B(`${esc(owner)} ${esc(due)} 前決定 · 整頁跟著切換`, `${esc(owner)} decides by ${esc(due)} · the whole page follows`);
 }
 
@@ -1099,12 +1099,13 @@ function renderUpdate() {
   $('#ggWhat').innerHTML = L(G.what);
   list('#ggMeasure', G.measure);
   $('#ggCriteria').innerHTML = L(G.criteria);
-  $('#vsCards').innerHTML = ['without', 'with'].map(k => {
+  $('#vsCards').style.gridTemplateColumns = '1fr';
+  $('#vsCards').innerHTML = ['with'].map(k => {
     const v = G[k] || {};
     return `<div class="vcard ${k}${SEC === k ? ' on' : ''}" data-sec="${k}" role="radio" tabindex="0" aria-checked="${SEC === k}">
       <div class="vc-h"><span class="vc-dot" aria-hidden="true"></span><h4>${L(v.title)}</h4><span class="tag">${L(v.tag)}</span></div>
       <ul class="small">${(v.points || []).map(x => `<li>${L(x)}</li>`).join('')}</ul>
-      <span class="vc-go"><span class="vc-on">${B('● 整頁正在顯示這個', '● The page shows this')}</span><span class="vc-off">${B('點一下切換 →', 'Tap to switch →')}</span></span></div>`;
+      <span class="vc-go"><span class="vc-on">${B('● 10/30 確認：網站只顯示這個版本', '● Confirmed 10/30: the site shows only this version')}</span></span></div>`;
   }).join('');
   $('#uCommits').innerHTML = (U.commits || []).map(c => `<div class="cmt"><code>${esc(c.hash)}</code><span class="mono small muted">${esc(c.time)}</span><span class="small">${L(c.what)}</span></div>`).join('');
   list('#uSummary', U.summary);
@@ -1317,6 +1318,7 @@ function loadMissingBlocks() {
   })));
 }
 loadMissingBlocks().then(() => {
+  $$('img[data-img]').forEach(im => { im.src = imgSrc(im.dataset.img); const a = im.closest('a'); if (a) a.href = im.src; });
   setSec(store.get('cim-sec', (cfg.security || {}).status === 'go' ? 'with' : 'without'), false);
   showErrors();
   initNav();
