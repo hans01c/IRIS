@@ -5,19 +5,16 @@ CIM.block({
   owner: ['hans'],
   kind: 'layout',
   stage: 'plan',
-  updated: '2026-10-25',
+  updated: '2026-10-30',
   ref: {
     no: '15', diagram: null, src: 'docs/architecture/ (Block 15 dedicated review pending)',
     status: { zh: '要專門 review 接線與實作；各訊號已經出現在每個用到的區塊上。pad 位置、實體尺寸、總面積都還沒定。', en: 'Dedicated connection/implementation review pending; the signals already appear on every block that uses them. Pad positions, dimensions and total area are TBD.' }
   },
   changed: [
+    { zh: '10/30：確認做安全功能；原本「有安全時要多做」的項目併進工作清單。', en: '10/30: security confirmed; the former “extra work with security” items are now regular tasks.' },
     { zh: '訊號腳位從 8 個（含 SCLK）變成 7 個：CLK、RST_N、CS_N、MOSI、MISO、DONE_IRQ、TEST_SCAN。**沒有 SCLK、PLL、振盪器或第二個 clock domain。**', en: 'Signal pins go from 8 (with SCLK) to 7: CLK, RST_N, CS_N, MOSI, MISO, DONE_IRQ, TEST_SCAN. **No SCLK, PLL, oscillator or second clock domain.**' },
     { zh: '在 10/25 基準裡 TEST 不用擔心讀出金鑰／PUF（沒有安全功能）；如果 go/no-go 決定加回安全，這條要回來。', en: 'In the 10/25 baseline TEST need not guard a key/PUF (no security); if the go/no-go brings security back, that requirement returns.' },
     { zh: 'RST_N 不會清 SRAM（舊頁面寫「會清掉金鑰」）。', en: 'RST_N does not erase SRAM (the old page said it clears the key).' }
-  ],
-  // 有安全（go）時要多做的事 ｜ Extra work if security is a go
-  secWith: [
-    { zh: 'TEST_SCAN 要鎖住：讀不到金鑰和 PUF 原始值；金鑰暫存器不上 scan chain。', en: 'Lock TEST_SCAN: no access to the key or raw PUF values; keep the key register off the scan chain.' }
   ],
   name:   { zh: '15 Padframe、時脈、重置、電源、測試', en: '15 Padframe, clock, reset, power and test' },
   short:  { zh: '15 Pads', en: '15 Pads' },
@@ -31,7 +28,8 @@ CIM.block({
     { zh: 'CLK 樹：一條外部 CLK 打所有數位暫存器（serial、CSR、controller、AGU、buffer、formatter、CI、CCU、後處理）和 B08 的 phase 暫存器。', en: 'Clock tree: one external CLK drives all digital registers (serial, CSR, controller, AGU, buffers, formatter, CI, CCU, post) and B08’s phase registers.', done: false },
     { zh: 'RST_N：回 IDLE、清旗標與有效位元、讓週邊回 BOOT；**不清 SRAM**。reset 的上升／放開時序還沒定。', en: 'RST_N: back to IDLE, clear flags and validity, periphery to BOOT; **does not erase SRAM**. Assertion/release timing is still open.', done: false },
     { zh: 'TEST_SCAN：serial 裡的頂層選擇；scan 模式用 MOSI／MISO 當 scan in/out，同一個 CLK 移位。只在 idle 或 reset 時進入；scan 覆蓋範圍待 review。', en: 'TEST_SCAN: a top-level select inside serial; scan mode uses MOSI/MISO for scan in/out with the same CLK. Enter only when idle or in reset; coverage review pending.', done: false },
-    { zh: '估核心面積（handout 約 4 mm² 含 padframe），拼 pad ring 和 seal ring，整顆晶片 DRC/LVS。', en: 'Estimate core area (the handout targets about 4 mm² including padframe), assemble pad and seal rings, run full-chip DRC/LVS.', done: false }
+    { zh: '估核心面積（handout 約 4 mm² 含 padframe），拼 pad ring 和 seal ring，整顆晶片 DRC/LVS。', en: 'Estimate core area (the handout targets about 4 mm² including padframe), assemble pad and seal rings, run full-chip DRC/LVS.', done: false },
+    { zh: '安全：TEST_SCAN 要鎖住：讀不到金鑰和 PUF 原始值；金鑰暫存器不上 scan chain。', en: 'Security: Lock TEST_SCAN: no access to the key or raw PUF values; keep the key register off the scan chain.', done: false }
   ],
   deliver: [
     { zh: '整顆晶片的 GDS、DRC／LVS 報告。', en: 'Full-chip GDS and DRC/LVS reports.' },

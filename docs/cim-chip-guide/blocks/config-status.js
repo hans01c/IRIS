@@ -6,20 +6,16 @@ CIM.block({
   ownerFrom: { zh: '沿用舊 spi.js（設定暫存器）的負責人，待組內確認', en: 'Carried over from the old spi.js (registers); team to confirm' },
   kind: 'rtl',
   stage: 'design',
-  updated: '2026-10-25',
+  updated: '2026-10-30',
   ref: {
     no: '02', diagram: 'arch/02-config-status.svg', src: 'docs/architecture/02-config-status/',
     status: { zh: 'Hardware v1 與 register map 已定義；16 項、兩組輸入 × 四個輸出、U8/S8/S32 已確認。bias 的 signed32 解讀和只用 shift 的後處理仍是提案。', en: 'Hardware v1 and register map defined; 16 terms, two inputs × four outputs and U8/S8/S32 confirmed. Signed32 bias and shift-only post-processing are still proposals.' }
   },
   changed: [
+    { zh: '10/30：確認做安全功能；原本「有安全時要多做」的項目併進工作清單。', en: '10/30: security confirmed; the former “extra work with security” items are now regular tasks.' },
     { zh: '新的獨立區塊（原本在 SPI 裡）。register map 全部換新：CONTROL、STATUS、FORMAT、三個計數器、SHAPE、BIAS0–3、SHIFT0–3。', en: 'New block (registers used to live in SPI). New register map: CONTROL, STATUS, FORMAT, three counters, SHAPE, BIAS0–3, SHIFT0–3.' },
     { zh: '拿掉 CFG（x_signed、w_bits、reuse…）、QUANT（rq_mult）、TILE、NONCE、TAG、TRIM、六個 PERF 計數器。格式固定 U8 × S8 → S32。', en: 'Removed CFG (x_signed, w_bits, reuse…), QUANT (rq_mult), TILE, NONCE, TAG, TRIM and the six PERF counters. Format is fixed U8 × S8 → S32.' },
     { zh: '效能計數器改成三個：CYCLE_COUNT、MAC_COUNT（每個 dot +16）、STALL_COUNT。', en: 'Counters are now three: CYCLE_COUNT, MAC_COUNT (+16 per dot) and STALL_COUNT.' }
-  ],
-  // 有安全（go）時要多做的事 ｜ Extra work if security is a go
-  secWith: [
-    { zh: '加 NONCE、TAG、helper data 暫存器。', en: 'Add NONCE, TAG and helper-data registers.' },
-    { zh: 'STATUS 加 `key_valid`、`auth_error`。', en: 'STATUS gains `key_valid` and `auth_error`.' }
   ],
   name:   { zh: '02 設定、狀態與計數器', en: '02 Configuration, status and counters' },
   short:  { zh: '02 Config/Status', en: '02 Config/Status' },
@@ -34,7 +30,9 @@ CIM.block({
     { zh: 'Sticky DONE_Q／ERROR_Q：硬體 set 蓋過軟體 clear（式子見「怎麼運作」）；讀取不會清除。', en: 'Sticky DONE_Q/ERROR_Q: hardware set beats software clear (equations under “How it works”); reads never clear.', done: false },
     { zh: '三個計數器：START 清 0 優先於加；CYCLE 在 `job_active` 時 +1、MAC 在 `dot_commit` 時 +16、STALL 在 `wait_tick` 時 +1；job 結束後保持。', en: 'Three counters: clear on START beats increment; CYCLE +1 while `job_active`, MAC +16 on `dot_commit`, STALL +1 on `wait_tick`; hold after the job.', done: false },
     { zh: '寫入只在 `!busy` 時 ready；含 START 的寫入還要 `start_ready`，不然回 BUSY、不排隊。讀取永遠 ready、沒有副作用。', en: 'Writes are ready only when `!busy`; a START write also needs `start_ready`, else BUSY and nothing is queued. Reads are always ready with no side effects.', done: false },
-    { zh: '測試平台：15 個位址、無效／唯讀、bias/shift 與通道選擇、忙碌時讀、被拒的 START、START 只清一次、set 蓋過 clear、讀不清除、8 次 commit = 128 MAC、stall 不重複計、reset/test。', en: 'Testbench: all 15 map entries, invalid/RO, bias/shift and channel select, reads while busy, rejected START, START clears once, set-over-clear, no clear-on-read, 8 commits = 128 MACs, stalls don’t double count, reset/test.', done: false }
+    { zh: '測試平台：15 個位址、無效／唯讀、bias/shift 與通道選擇、忙碌時讀、被拒的 START、START 只清一次、set 蓋過 clear、讀不清除、8 次 commit = 128 MAC、stall 不重複計、reset/test。', en: 'Testbench: all 15 map entries, invalid/RO, bias/shift and channel select, reads while busy, rejected START, START clears once, set-over-clear, no clear-on-read, 8 commits = 128 MACs, stalls don’t double count, reset/test.', done: false },
+    { zh: '安全：加 NONCE、TAG、helper data 暫存器。', en: 'Security: Add NONCE, TAG and helper-data registers.', done: false },
+    { zh: '安全：STATUS 加 `key_valid`、`auth_error`。', en: 'Security: STATUS gains `key_valid` and `auth_error`.', done: false }
   ],
   deliver: [
     { zh: '`csr.v`、測試平台、結果。', en: '`csr.v`, testbench, results.' },

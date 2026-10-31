@@ -97,8 +97,8 @@ CIM.block({
       "en": "**Jiawei (controller)**: after the last `mac_fire`, keep `acc_clear` and `mac_en` low until `dot_commit` (E+18 at the earliest), so `ccu_acc` stays stable. `model.js` already does this."
     },
     {
-      "zh": "**CI（負責人未定）**：(1) `ci_prod_data` 在 clock 之後多久穩定（取代目前暫定的 30%）；APR 後最緊的路徑就是從 `ci_prod_data` 進來的，CCU 內部還有約 1.9 ns 餘裕；(2) 先寫 `ccu_acc[15:0]`、再寫 `ccu_acc[31:16]`；(3) 輸出正反器最快的 clock-to-Q 不要小於 0.05 ns。",
-      "en": "**CI (owner TBD)**: (1) how long after the clock `ci_prod_data` is stable (to replace the 30% placeholder); after APR the tightest path starts at `ci_prod_data`, while paths inside the CCU have about 1.9 ns to spare; (2) write `ccu_acc[15:0]` first, then `ccu_acc[31:16]`; (3) the fastest clock-to-Q of the output flops should not be below 0.05 ns."
+      "zh": "**Jiawei（CI）**：(1) `ci_prod_data` 在 clock 之後多久穩定（取代目前暫定的 30%）；APR 後最緊的路徑就是從 `ci_prod_data` 進來的，CCU 內部還有約 1.9 ns 餘裕；(2) 先寫 `ccu_acc[15:0]`、再寫 `ccu_acc[31:16]`；(3) 輸出正反器最快的 clock-to-Q 不要小於 0.05 ns。",
+      "en": "**Jiawei (CI)**: (1) how long after the clock `ci_prod_data` is stable (to replace the 30% placeholder); after APR the tightest path starts at `ci_prod_data`, while paths inside the CCU have about 1.9 ns to spare; (2) write `ccu_acc[15:0]` first, then `ccu_acc[31:16]`; (3) the fastest clock-to-Q of the output flops should not be below 0.05 ns."
     },
     {
       "zh": "**Hans（top／padframe）**：在 top 放一個 reset 同步器（2 顆正反器），`RST_N` 從那裡出來再給各區塊。",
