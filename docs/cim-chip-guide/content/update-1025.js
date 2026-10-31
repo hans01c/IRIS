@@ -49,8 +49,8 @@ CIM.set("u1025",{
   ],
   "gonogo": {
     "title": {
-      "zh": "安全功能：本週二選一",
-      "en": "Security: pick one this week"
+      "zh": "安全功能：10/30 決定做（GO）",
+      "en": "Security: GO (decided 10/30)"
     },
     "what": {
       "zh": "Alex 畫一個簡化版 PUF 權重 SRAM，測跨電壓能不能穩定產生 128-bit 金鑰。",
@@ -104,8 +104,8 @@ CIM.set("u1025",{
         "en": "With security"
       },
       "tag": {
-        "zh": "若 go：提案",
-        "en": "If go: proposal"
+        "zh": "10/30 確認",
+        "en": "Confirmed 10/30"
       },
       "points": [
         {

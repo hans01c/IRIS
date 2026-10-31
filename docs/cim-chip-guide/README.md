@@ -1,4 +1,4 @@
-> **2026-10-26:** Current compute contract is raw256 → Group MUX128 → sixteen-byte CCU, q7→0, result=A−4080. Newer shared-clock serial/controller/CI infrastructure remains. Current final overview: `arch/cim-block-diagram.svg`. Historical 10/25 references do not override this revision.
+> **2026-10-26:** Current compute contract is raw256 → Group MUX128 → sixteen-byte CCU, q7→0, result=A−4080. Newer shared-clock serial/controller/CI infrastructure remains. Block diagram (data flow, with security): `arch/cim-workflow.svg`; port-level CIM diagram: `arch/cim-block-diagram.svg`. Historical 10/25 references do not override this revision.
 
 # 65nm SRAM CIM 晶片導覽（ECE1388）｜ 65nm SRAM CIM Chip Guide (ECE1388)
 
@@ -6,9 +6,9 @@
 
 One page that lists what each block needs: Irene's block drawing, a layout sketch, code to write, and files to hand in. Each block has its own file; owners edit and push, no pull requests.
 
-架構以 Irene 10/25 的 `docs/architecture/`（without security）為準，共16個區塊（含 Group MUX）。PUF 和 ASCON 是「安全選項」，等本週 go/no-go（Alex）決定要不要加回來。
+架構以 Irene 的 `docs/architecture/` 為準。10/30 確認做安全功能（PUF 金鑰＋ASCON），網站只顯示有安全的版本，共 18 個區塊（含 Group MUX、PUF、ASCON）。
 
-The architecture follows Irene's 10/25 `docs/architecture/` (without security): 16 blocks including Group MUX. PUF and ASCON are a security option, waiting on this week's go/no-go (Alex).
+The architecture follows Irene's `docs/architecture/`. Security (PUF key + ASCON) was confirmed on 10/30; the site shows only the security version: 18 blocks including Group MUX, PUF and ASCON.
 
 ## 怎麼看 ｜ How to view
 
@@ -24,12 +24,11 @@ The switch at the top (and in the side menu) toggles **without / with security**
 
 | 成員 Member | 檔案 Files |
 |---|---|
-| Alex | `blocks/weight-sram.js`；安全選項 go/no-go：`blocks/puf.js` ｜ security go/no-go: `blocks/puf.js` |
+| Alex | `blocks/weight-sram.js`, `blocks/puf.js`, `blocks/ascon.js` |
 | Irene | `blocks/damem.js`, `blocks/wl-driver.js`（和 Hans 共用 / shared with Hans） |
 | Ana | `blocks/ccu.js` |
 | Hans | `blocks/domem.js`, `blocks/padframe.js`, `blocks/wl-driver.js` |
-| Jiawei | `blocks/serial.js`, `blocks/config-status.js`, `blocks/controller.js`, `blocks/agu.js`, `blocks/postproc.js`, `blocks/output-buffer.js`, `content/fsm.js`；安全選項 / security option: `blocks/ascon.js` |
-| 待分配 TBD | `blocks/input-buffer.js`, `blocks/formatter.js`, `blocks/cim-interface.js` |
+| Jiawei | `blocks/serial.js`, `blocks/config-status.js`, `blocks/controller.js`, `blocks/agu.js`, `blocks/input-buffer.js`, `blocks/formatter.js`, `blocks/cim-interface.js`, `blocks/postproc.js`, `blocks/output-buffer.js`, `content/fsm.js` |
 
 負責人先沿用舊檔案的分工（每個區塊的 `ownerFrom` 寫了來源），組內確認後直接改 `owner`。
 Owners carry over from the old files (each block's `ownerFrom` says where from); change `owner` once the team agrees.

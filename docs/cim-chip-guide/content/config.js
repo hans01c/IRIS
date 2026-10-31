@@ -52,6 +52,8 @@ CIM.set("config",{
     "cim-interface",
     "wl-driver",
     "weight-sram",
+    "puf",
+    "ascon",
     "damem",
     "group-mux",
     "ccu",
@@ -61,14 +63,12 @@ CIM.set("config",{
     "padframe"
   ],
   "security": {
-    "status": "pending",
+    "status": "go",
+    "decided": "2026-10-30",
     "due": "2026-11-01",
     "owner": "alex"
   },
-  "optional": [
-    "puf",
-    "ascon"
-  ],
+  "optional": [],
   "retired": {
     "spi": [
       "serial",

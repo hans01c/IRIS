@@ -1,9 +1,9 @@
-// 05 輸入 ping-pong 暫存器 buffer ｜ 05 Input ping-pong register buffer — 待分配
+// 05 輸入 ping-pong 暫存器 buffer ｜ 05 Input ping-pong register buffer — Jiawei
 // 內容來源：Irene 10/25 docs/architecture/blocks/05-input-buffer.md（commit f4a08a8）
 CIM.block({
   id: 'input-buffer',
-  owner: ['tbd'],
-  ownerFrom: { zh: '10/25 新增區塊，舊頁面沒有對應檔案，待分配', en: 'New on 10/25 with no predecessor file; to be assigned' },
+  owner: ['jiawei'],
+  ownerFrom: { zh: '10/25 新增區塊；10/30 分配給 Jiawei', en: 'New on 10/25; assigned to Jiawei on 10/30' },
   kind: 'rtl',
   stage: 'design',
   updated: '2026-10-25',

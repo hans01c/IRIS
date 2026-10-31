@@ -1,13 +1,13 @@
-// 安全選項（go/no-go 待定）：10/25 基準（Irene，without_security）沒有這個區塊。本週 Alex 測簡化版 PUF weight SRAM 後決定要不要加回。
-// Security option (go/no-go pending): not in the 10/25 baseline (Irene, without_security). Decided after Alex's simplified PUF weight-SRAM test this week.
-// 內容保留 10/19 版本；訊號裡的 spi / sequencer 指的是舊區塊（現在是 serial / controller）。
-// ASCON 解密 ｜ ASCON decryption — Jiawei
+// 安全功能（10/30 確認要做）：網站只保留有安全的版本。內容沿用 10/19 版本；訊號端點已改成現在的區塊（serial、controller、config-status）。
+// Security feature (confirmed 10/30): the site shows only the security version. Content from 10/19; signal endpoints now use the current blocks (serial, controller, config-status).
+// ASCON 解密 ｜ ASCON decryption — Alex
 CIM.block({
   id: 'ascon',
-  owner: ['jiawei'],
+  owner: ['alex'],
+  ownerFrom: { zh: '10/30 由 Jiawei 改給 Alex', en: 'Moved from Jiawei to Alex on 10/30' },
   kind: 'rtl',
   stage: 'plan',
-  updated: '2026-10-19',
+  updated: '2026-10-30',
   name:   { zh: 'ASCON 解密與檢查', en: 'ASCON decrypt and check' },
   short:  { zh: 'ASCON', en: 'ASCON' },
   oneLine: {
@@ -60,14 +60,14 @@ endmodule`,
     { zh: '驗證前寫進 SRAM 的明文不能被拿去算，也讀不出來；失敗就整塊清除。', en: 'Plaintext written before the check cannot be used or read out; on failure the whole SRAM is erased.' }
   ],
   signals: [
-    { name: 'asc_start', w: '1', from: 'sequencer', to: 'ascon', zh: '載入金鑰與 nonce，開始。', en: 'Load key and nonce, then start.' },
-    { name: 'asc_nonce', w: '128', from: 'csr', to: 'ascon', zh: '每批權重唯一的 nonce。', en: 'A nonce unique to each weight batch.' },
-    { name: 'asc_ad_valid', w: '1', from: 'sequencer', to: 'ascon', zh: '送入 AD 區塊。', en: 'Send an AD block.' },
-    { name: 'asc_ct_valid / asc_ct_last', w: '1 / 1', from: 'sequencer', to: 'ascon', zh: '送入密文；last 是最後一塊。', en: 'Send ciphertext; last marks the final block.' },
-    { name: 'asc_din', w: '128', from: 'spi', to: 'ascon', zh: 'AD 或密文區塊。', en: 'An AD or ciphertext block.' },
+    { name: 'asc_start', w: '1', from: 'controller', to: 'ascon', zh: '載入金鑰與 nonce，開始。', en: 'Load key and nonce, then start.' },
+    { name: 'asc_nonce', w: '128', from: 'config-status', to: 'ascon', zh: '每批權重唯一的 nonce。', en: 'A nonce unique to each weight batch.' },
+    { name: 'asc_ad_valid', w: '1', from: 'controller', to: 'ascon', zh: '送入 AD 區塊。', en: 'Send an AD block.' },
+    { name: 'asc_ct_valid / asc_ct_last', w: '1 / 1', from: 'controller', to: 'ascon', zh: '送入密文；last 是最後一塊。', en: 'Send ciphertext; last marks the final block.' },
+    { name: 'asc_din', w: '128', from: 'serial', to: 'ascon', zh: 'AD 或密文區塊。', en: 'An AD or ciphertext block.' },
     { name: 'asc_pt_valid / asc_pt', w: '1 / 128', from: 'ascon', to: 'weight-sram', zh: '解出的明文，拆成 8 個 row 寫入。', en: 'Decrypted plaintext, written as 8 rows.' },
-    { name: 'asc_tag_in', w: '128', from: 'csr', to: 'ascon', zh: '主機給的標籤。', en: 'The tag from the host.' },
-    { name: 'tag_ok', w: '1', from: 'ascon', to: 'sequencer', zh: '標籤相符。', en: 'The tag matches.' }
+    { name: 'asc_tag_in', w: '128', from: 'config-status', to: 'ascon', zh: '主機給的標籤。', en: 'The tag from the host.' },
+    { name: 'tag_ok', w: '1', from: 'ascon', to: 'controller', zh: '標籤相符。', en: 'The tag matches.' }
   ],
   params: {
     cpr: { value: 1, zh: '每輪拍數', en: 'cycles per round' }
