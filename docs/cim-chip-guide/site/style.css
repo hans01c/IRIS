@@ -381,6 +381,9 @@ ol.steps li::marker{font-family:var(--font-mono);color:var(--accent)}
 .archfig{margin:0;display:flex;flex-direction:column;gap:6px}
 .archfig img{display:block;width:100%;height:auto;background:#fff;border:1px solid var(--line);border-radius:8px}
 .archfig figcaption{font-size:12.5px;color:var(--muted)}
+.tblfig{margin:6px 0 12px}
+.tblfig img{max-width:860px}
+.tblfig img.clear{background:none;border:0;border-radius:0}
 .refline{display:flex;gap:10px;align-items:baseline;font-size:13.5px;background:var(--surface-2);border-radius:8px;padding:8px 12px}
 .refno{font:600 12px var(--font-mono);color:var(--surface);background:var(--ink);border-radius:4px;padding:1px 6px;flex:none}
 .chg{border-left:3px solid var(--accent);padding:6px 12px;background:var(--surface);font-size:14px}

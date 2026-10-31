@@ -25,13 +25,10 @@
     <button type="button" data-l="zh" aria-pressed="true">中文</button>
     <button type="button" data-l="en" aria-pressed="false">EN</button>
   </div>
-  <div class="seg secseg railsec" role="group" aria-label="Security">
-    <button type="button" data-sec="without" aria-pressed="true" data-en="No security">無安全</button>
-    <button type="button" data-sec="with" aria-pressed="false" data-en="Security">有安全</button>
-  </div>
   <a href="#u1025" data-en="10/26 datapath update">10/26 資料路徑更新</a>
   <a href="#what" data-en="Overview">在幹嘛</a>
-  <a href="#arch" data-en="Block diagram">架構圖</a>
+  <a href="#arch" data-en="Block diagram">Block diagram</a>
+  <a href="#floor" data-en="Floor plan sketch">Floor plan 草圖</a>
   <a href="#blocks" data-en="Block tasks">區塊工作</a>
   <a href="#ctrl" data-en="Control">控制流程</a>
   <a href="#timing" data-en="Timing">時序</a>
@@ -49,18 +46,14 @@
   <p class="sub" data-en="A small chip for neural-network multiply-accumulate: SRAM cells make the bit products, one CCU adds them up.">做神經網路乘加的小晶片：SRAM cell 做 bit 乘法，一個 CCU 把它們加起來。</p>
   <div class="modebar">
     <span class="mb-l" data-en="Security">安全功能</span>
-    <div class="seg secseg" role="group" aria-label="Security">
-      <button type="button" data-sec="without" aria-pressed="true" data-en="Without (current baseline)">無（目前基準）</button>
-      <button type="button" data-sec="with" aria-pressed="false" data-en="With (if go)">有（若 go）</button>
-    </div>
-    <span class="small muted" id="mbNote"></span>
+    <span class="small" data-en="PUF key + ASCON weight decryption (confirmed 10/30)">PUF 金鑰＋ASCON 權重解密（10/30 確認）</span>
   </div>
   <dl class="specs">
     <div><dt data-en="Process">製程</dt><dd>65 nm CMOS</dd></div>
     <div><dt data-en="One job">一次運算</dt><dd>A[2][16] · W[4][16] → 8</dd></div>
     <div><dt data-en="Precision">精度</dt><dd>U8 × S8 → S32</dd></div>
     <div><dt data-en="DAMEM (inputs)">DAMEM（輸入）</dt><dd>16×16 · 9T</dd></div>
-    <div><dt data-en="Weight SRAM">權重 SRAM</dt><dd><span class="only-without" data-en="32×16 · 8T FBC, normal">32×16 · 8T FBC 一般模式</span><span class="only-with" data-en="32×16 · 8T FBC, PUF at boot">32×16 · 8T FBC，開機當 PUF</span></dd></div>
+    <div><dt data-en="Weight SRAM">權重 SRAM</dt><dd data-en="32×16 · 8T FBC, PUF at boot">32×16 · 8T FBC，開機當 PUF</dd></div>
     <div><dt data-en="DOMEM (results)">DOMEM（結果）</dt><dd data-en="16×16 · 8T (cell open)">16×16 · 8T（cell 未定）</dd></div>
     <div><dt>CCU</dt><dd data-en="1 · 16×8-bit sum · Verilog">1 個 · 16×8-bit sum · Verilog</dd></div>
     <div><dt data-en="Interface">介面</dt><dd data-en="serial on CLK · 96 clk/frame">單 CLK serial · 96 拍／筆</dd></div>
@@ -79,7 +72,6 @@
       </div>
       <p class="small muted" id="ggWhat"></p>
       <div class="vs" id="vsCards" role="radiogroup" aria-label="Security"></div>
-      <p class="small muted vs-hint" data-en="Pick one: the diagram, blocks, state machine and timing switch with it.">選一個：架構圖、區塊、狀態機和時序都會跟著換。</p>
       <details class="more">
         <summary data-en="What Alex measures · enough PUF bits?">Alex 要測什麼 · PUF 位元夠不夠？</summary>
         <div class="grid2">
@@ -150,8 +142,7 @@
   <div class="sec-body">
     <div class="ribbon">
       <div><b data-en="1 · per weight batch">1 · 每批權重</b><h4 data-en="Load weights">載入權重</h4>
-        <p class="only-without" data-en="32 LOAD_W → weight SRAM; reusable.">32 筆 LOAD_W → 權重 SRAM，可重用。</p>
-        <p class="only-with sectext" data-en="Boot: PUF key. LOAD_W sends ciphertext; ASCON decrypts and checks the tag.">開機先做 PUF 金鑰；LOAD_W 送密文，ASCON 解密＋檢查 tag。</p></div>
+        <p class="sectext" data-en="Boot: PUF key. LOAD_W sends ciphertext; ASCON decrypts and checks the tag.">開機先做 PUF 金鑰；LOAD_W 送密文，ASCON 解密＋檢查 tag。</p></div>
       <div><b data-en="2 · per job">2 · 每個 job</b><h4 data-en="Inputs, START">輸入、START</h4><p data-en="32 LOAD_X bytes → input buffer; CONTROL write = START.">32 個 LOAD_X byte → 輸入 buffer；寫 CONTROL = START。</p></div>
       <div><b data-en="3 · inside the chip">3 · 晶片內</b><h4 data-en="Multiply in memory">記憶體內乘加</h4><p data-en="Per result:8 weight planes, all8 activation bits in parallel;8 accepted word updates.">每個結果：8 個權重 plane，8 個 activation bit 平行；8 次 word update。</p></div>
       <div><b data-en="4 · per job">4 · 每個 job</b><h4 data-en="Store, read out">存起來、讀出</h4><p data-en="S32 → DOMEM → bias/ReLU/shift → 8 bytes → READ_OUT.">S32 → DOMEM → bias／ReLU／shift → 8 個 byte → READ_OUT。</p></div>
@@ -206,13 +197,36 @@
   </div>
 </details>
 
-<!-- ============ DIAGRAM ============ -->
+<!-- ============ BLOCK DIAGRAM (data flow) ============ -->
 <details class="sec" id="arch" open>
-  <summary><div class="sec-h"><span class="eyebrow" data-en="What's inside?">裡面長怎樣？</span><h2 data-en="Block diagram">架構圖</h2><p class="lede" data-en="16 blocks including Group MUX. Click one for its tasks; colour = owner.">16 個區塊（含 Group MUX）。點一塊看它的工作；顏色 = 負責人。</p></div><span class="tg"><span class="tg-open" data-en="Hide">收起</span><span class="tg-closed" data-en="Show">展開</span></span></summary>
+  <summary><div class="sec-h"><span class="eyebrow" data-en="What goes where?">資料怎麼走？</span><h2 data-en="Block diagram">Block diagram（方塊圖）</h2><p class="lede" data-en="The whole chip as a data flow: 0 key at power-up → 1 encrypted weights → 2 inputs + START → 3 compute → 4 read out. Positions follow the flow, not the layout.">整顆晶片的資料流程：0 開機做金鑰 → 1 載入加密權重 → 2 輸入＋START → 3 運算 → 4 讀出。位置照流程排，不是實際擺放。</p></div><span class="tg"><span class="tg-open" data-en="Hide">收起</span><span class="tg-closed" data-en="Show">展開</span></span></summary>
+  <div class="sec-body">
+    <figure class="archfig"><a href="arch/cim-workflow.svg" target="_blank" rel="noopener"><img src="arch/cim-workflow.svg" data-img="arch/cim-workflow.svg" alt="Block diagram: host, serial, PUF key, ASCON, weight SRAM, WL driver, DAMEM, Group MUX, CCU, DOMEM, post-processing, output buffer" loading="lazy"></a>
+      <figcaption data-en="Click to open full size. Source: docs/architecture/cim-workflow/ (node script). Numbers on arrows are bits; dashed = control.">點圖開新分頁看原尺寸。來源：<code>docs/architecture/cim-workflow/</code>（node 腳本產生）。箭頭上的數字是 bit 數；虛線 = 控制。</figcaption></figure>
   <details class="more"><summary data-en="CIM-only final diagram — inputs, outputs and widths">CIM 核心整合圖：輸入、輸出與寬度</summary>
-    <a href="arch/cim-block-diagram.svg" target="_blank" rel="noopener"><img src="arch/cim-block-diagram.svg" alt="CIM-only word-parallel block diagram" style="display:block;width:100%;height:auto"></a>
+    <a href="arch/cim-block-diagram.svg" target="_blank" rel="noopener"><img src="arch/cim-block-diagram.svg" data-img="arch/cim-block-diagram.svg" alt="CIM-only word-parallel block diagram" style="display:block;width:100%;height:auto"></a>
   </details>
 
+    <details class="more">
+      <summary data-en="How the architecture moved: 10/18 sketch → 10/19 page → 10/25 Irene">架構怎麼變的：10/18 草圖 → 10/19 頁面 → 10/25 Irene</summary>
+      <div class="scroll"><table class="tbl">
+        <thead><tr><th></th><th data-en="10/18 sketch">10/18 草圖</th><th data-en="10/19 page">10/19 頁面</th><th data-en="10/26 current revision">10/26目前修訂</th></tr></thead>
+        <tbody>
+          <tr><td>DAMEM</td><td class="mono">32×32</td><td class="mono">16×16</td><td data-en="16×16; raw256 → Group MUX128">16×16；raw256 → Group MUX128</td></tr>
+          <tr><td>CCU</td><td data-en="4">4 個</td><td data-en="1 + group MUX, 2A ± S, +C">1 個＋group MUX、2A ± S、+C</td><td data-en="1;16×8-bit tree → 2A−S → A−4080; synthesized">1 個；16×8-bit tree → 2A−S → A−4080；合成</td></tr>
+          <tr><td data-en="Weight SRAM">權重 SRAM</td><td class="mono">64×32</td><td data-en="32×16, also the PUF">32×16，兼 PUF</td><td data-en="32×16 8T FBC, normal mode only">32×16 8T FBC，只用一般模式</td></tr>
+          <tr><td>DOMEM</td><td class="mono">32×32b</td><td data-en="16×16, INT32 = 2 writes">16×16，INT32 寫兩次</td><td data-en="16×16, A write / B read, cell open">16×16，A 寫／B 讀，cell 未定</td></tr>
+          <tr><td data-en="Security">安全</td><td>—</td><td>PUF + ASCON</td><td data-en="10/30: PUF + ASCON (go)">10/30：PUF + ASCON（go）</td></tr>
+          <tr><td data-en="Interface">介面</td><td>—</td><td>SPI + SCLK</td><td data-en="single-CLK serial, 96 clocks">單 CLK serial，96 拍</td></tr>
+          <tr><td data-en="Cycles">拍數</td><td>21／168</td><td data-en="from the old model">舊模型算</td><td data-en="from the new controller-level model (Timing)">由新的 controller 層模型算（時序）</td></tr>
+        </tbody></table></div>
+    </details>
+  </div>
+</details>
+
+<!-- ============ FLOOR PLAN SKETCH ============ -->
+<details class="sec" id="floor" open>
+  <summary><div class="sec-h"><span class="eyebrow" data-en="Roughly where?">大概擺在哪？</span><h2 data-en="Floor plan sketch">Floor plan 草圖</h2><p class="lede" data-en="Not to scale: relative position, power domains (VDD_CIM / VDD_DIG) and the padframe only. Click a block for its tasks; colour = owner. Real sizes: Hans’s floor plan.">不按比例：只表示區塊的相對位置、電源區（VDD_CIM／VDD_DIG）和 padframe。點一塊看它的工作；顏色 = 負責人。實際尺寸看 Hans 的 floor plan。</p></div><span class="tg"><span class="tg-open" data-en="Hide">收起</span><span class="tg-closed" data-en="Show">展開</span></span></summary>
   <div class="sec-body">
     <div class="row" style="justify-content:space-between">
       <div class="seg" id="flowSeg" role="group" aria-label="Paths">
@@ -226,21 +240,7 @@
       <label class="chk"><input type="checkbox" id="impToggle" checked> <span data-en="Mark blocks new on 10/25">標出 10/25 新增的區塊</span></label>
     </div>
     <p class="small muted" id="flowText"></p>
-    <div class="svgwrap"><svg id="archSvg" viewBox="0 0 1000 640" width="1000" style="min-width:860px;width:100%;height:auto" role="img" aria-label="Block diagram"></svg></div>
-    <details class="more">
-      <summary data-en="How the architecture moved: 10/18 sketch → 10/19 page → 10/25 Irene">架構怎麼變的：10/18 草圖 → 10/19 頁面 → 10/25 Irene</summary>
-      <div class="scroll"><table class="tbl">
-        <thead><tr><th></th><th data-en="10/18 sketch">10/18 草圖</th><th data-en="10/19 page">10/19 頁面</th><th data-en="10/26 current revision">10/26目前修訂</th></tr></thead>
-        <tbody>
-          <tr><td>DAMEM</td><td class="mono">32×32</td><td class="mono">16×16</td><td data-en="16×16; raw256 → Group MUX128">16×16；raw256 → Group MUX128</td></tr>
-          <tr><td>CCU</td><td data-en="4">4 個</td><td data-en="1 + group MUX, 2A ± S, +C">1 個＋group MUX、2A ± S、+C</td><td data-en="1;16×8-bit tree → 2A−S → A−4080; synthesized">1 個；16×8-bit tree → 2A−S → A−4080；合成</td></tr>
-          <tr><td data-en="Weight SRAM">權重 SRAM</td><td class="mono">64×32</td><td data-en="32×16, also the PUF">32×16，兼 PUF</td><td data-en="32×16 8T FBC, normal mode only">32×16 8T FBC，只用一般模式</td></tr>
-          <tr><td>DOMEM</td><td class="mono">32×32b</td><td data-en="16×16, INT32 = 2 writes">16×16，INT32 寫兩次</td><td data-en="16×16, A write / B read, cell open">16×16，A 寫／B 讀，cell 未定</td></tr>
-          <tr><td data-en="Security">安全</td><td>—</td><td>PUF + ASCON</td><td data-en="none; go/no-go this week">無；本週 go/no-go</td></tr>
-          <tr><td data-en="Interface">介面</td><td>—</td><td>SPI + SCLK</td><td data-en="single-CLK serial, 96 clocks">單 CLK serial，96 拍</td></tr>
-          <tr><td data-en="Cycles">拍數</td><td>21／168</td><td data-en="from the old model">舊模型算</td><td data-en="from the new controller-level model (Timing)">由新的 controller 層模型算（時序）</td></tr>
-        </tbody></table></div>
-    </details>
+    <div class="svgwrap"><svg id="archSvg" viewBox="0 0 1000 640" width="1000" style="min-width:860px;width:100%;height:auto" role="img" aria-label="Floor plan sketch"></svg></div>
   </div>
 </details>
 
@@ -415,7 +415,7 @@
         <details class="more">
           <summary data-en="Which file is what">哪個檔案是什麼</summary>
 <pre class="code">blocks/&lt;id&gt;.js          <span data-en="one file per block (edit yours)">每個區塊一個檔案（改自己的）</span>
-blocks/puf.js, ascon.js <span data-en="security option (shown with “Security”)">安全選項（切到「有安全」才顯示）</span>
+blocks/puf.js, ascon.js <span data-en="security: PUF key, ASCON decryption">安全功能：PUF 金鑰、ASCON 解密</span>
 blocks/archive/         <span data-en="10/19 files merged on 10/25 (not loaded)">10/25 合併掉的 10/19 檔案（不載入）</span>
 blocks/_template.js     <span data-en="template for a new block">新區塊範本</span>
 content/config.js       <span data-en="team, block list, go/no-go status">成員、區塊清單、go/no-go 狀態</span>
@@ -438,8 +438,8 @@ tools/build.js          <span data-en="single-file build">打包成單一檔案<
   <ol>
     <li data-en-html="Irene, <code>docs/architecture/</code> (commits 85a5565, f4a08a8, 0328052, 10/25) — historical baseline; the current10/26 word-parallel revision supersedes its compute interface, built on <code>without_security.docx</code> (course directory, not in the repo)">Irene，<code>docs/architecture/</code>（commit 85a5565、f4a08a8、0328052，10/25）— 歷史基準，運算介面以10/26 word-parallel修訂優先；依據 <code>without_security.docx</code>（課程資料夾，不在 repo 裡）</li>
     <li><a href="https://doi.org/10.1109/JSSC.2024.3453114" target="_blank" rel="noopener">A 65 nm General-Purpose Compute-in-Memory Processor…</a> (JSSC) — <span data-en="9T DAMEM, CCU and 8T DOMEM (Figs. 3, 4, 8)">9T DAMEM、CCU、8T DOMEM（Fig. 3、4、8）</span></li>
-    <li><a href="https://doi.org/10.1109/JSSC.2025.3534753" target="_blank" rel="noopener">Digital In-Memory Compute … With Input and Model Security</a> (JSSC 2025) — <span data-en="feedback-cut SRAM-PUF and ASCON (security option)">feedback-cut SRAM-PUF 與 ASCON（安全選項）</span></li>
-    <li><a href="https://csrc.nist.gov/pubs/sp/800/232/final" target="_blank" rel="noopener">NIST SP 800-232</a> — Ascon-AEAD128 <span data-en="(security option)">（安全選項）</span></li>
+    <li><a href="https://doi.org/10.1109/JSSC.2025.3534753" target="_blank" rel="noopener">Digital In-Memory Compute … With Input and Model Security</a> (JSSC 2025) — <span data-en="feedback-cut SRAM-PUF and ASCON (security)">feedback-cut SRAM-PUF 與 ASCON（安全功能）</span></li>
+    <li><a href="https://csrc.nist.gov/pubs/sp/800/232/final" target="_blank" rel="noopener">NIST SP 800-232</a> — Ascon-AEAD128 <span data-en="(security)">（安全功能）</span></li>
   </ol>
   <span data-en="Area, clock speed, energy and pulse widths are not verified yet.">面積、頻率、能量與脈衝寬度都還沒驗證。</span>
 </footer>

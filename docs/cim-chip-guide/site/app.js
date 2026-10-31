@@ -100,11 +100,11 @@ function setLang(l, rerender) {
 }
 $$('#langSeg button').forEach(b => b.addEventListener('click', () => setLang(b.dataset.l, true)));
 
-// ---------------- with / without security ----------------
-// 整頁跟著切換：架構圖、區塊、狀態機、訊號、時序註記 ｜ the whole page follows: diagram, blocks, FSM, signals, timing note
-let SEC = 'without';
+// ---------------- security ----------------
+// 10/30 確認做安全功能：網站只顯示有安全的版本 ｜ security confirmed on 10/30: the site shows only the security version
+let SEC = 'with';
 function setSec(m, rerender) {
-  SEC = m === 'with' ? 'with' : 'without';
+  SEC = 'with';
   root.dataset.sec = SEC;
   $$('.secseg button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.sec === SEC)));
   $$('#vsCards .vcard').forEach(c => { c.classList.toggle('on', c.dataset.sec === SEC); c.setAttribute('aria-checked', String(c.dataset.sec === SEC)); });
@@ -124,8 +124,8 @@ function renderSecSpec() {
   const sec = cfg.security || {};
   const owner = TEAM[sec.owner] ? TEAM[sec.owner].name : (sec.owner || '');
   const due = String(sec.due || '').slice(5).replace('-', '/');
-  $('#secSpec').innerHTML = SEC === 'with' ? B('PUF 金鑰＋ASCON（提案）', 'PUF key + ASCON (proposal)') : B('無（目前基準）', 'none (current baseline)');
-  $('#mbNote').innerHTML = sec.status === 'go' ? B('go/no-go：GO', 'go/no-go: GO') : sec.status === 'nogo' ? B('go/no-go：NO-GO', 'go/no-go: NO-GO')
+  $('#secSpec').innerHTML = B('PUF 金鑰＋ASCON', 'PUF key + ASCON');
+  if ($('#mbNote')) $('#mbNote').innerHTML = sec.status === 'go' ? B('go/no-go：GO', 'go/no-go: GO') : sec.status === 'nogo' ? B('go/no-go：NO-GO', 'go/no-go: NO-GO')
     : B(`${esc(owner)} ${esc(due)} 前決定 · 整頁跟著切換`, `${esc(owner)} decides by ${esc(due)} · the whole page follows`);
 }
 
@@ -447,10 +447,13 @@ function floorplanSVG(fp, ok) {
   return svg.outerHTML;
 }
 const cell = c => (c == null ? '' : typeof c === 'string' || typeof c === 'number' ? md(String(c)) : L(c));
+// 細節表上方的圖（例如 layout、論文原圖）｜ figures shown above a detail table
+const figHTML = g => `<figure class="archfig tblfig"><a href="${esc(imgSrc(g.src))}" target="_blank" rel="noopener"><img src="${esc(imgSrc(g.src))}" alt="${esc(cur(g.alt || g.caption || ''))}" loading="lazy"${g.clear ? ' class="clear"' : ''}></a>${g.caption ? `<figcaption>${L(g.caption)}</figcaption>` : ''}</figure>`;
 function tableHTML(t) {
   const head = `<thead><tr>${(t.head || []).map(h => `<th>${cell(h)}</th>`).join('')}</tr></thead>`;
   const body = `<tbody>${(t.rows || []).map(r => `<tr>${r.map((c, i) => `<td${i === 0 ? ' class="nw"' : ''}>${cell(c)}</td>`).join('')}</tr>`).join('')}</tbody>`;
-  return `<div class="scroll"><table class="tbl small">${head}${body}</table></div>${t.note ? `<p class="small muted">${L(t.note)}</p>` : ''}`;
+  const figs = (t.figs || []).map(figHTML).join('');
+  return `${figs}<div class="scroll"><table class="tbl small">${head}${body}</table></div>${t.note ? `<p class="small muted">${L(t.note)}</p>` : ''}`;
 }
 
 function renderBlockPanel() {
@@ -498,7 +501,7 @@ function renderBlockPanel() {
     ${fig}
     ${tables ? `<div class="stack tblstack" style="gap:0"><div class="dl-h">${B('細節表（Irene 的文件）', 'Detail tables (Irene’s notes)')}</div>${tables}</div>` : ''}
     ${b.floorplan ? `<div class="stack"><h4>${B('Layout 大概長這樣', 'Rough layout')}</h4><div class="fpbox scroll">${floorplanSVG(b.floorplan, ownerKey(b))}</div><p class="small muted">${B('不按比例，只表示相對位置和接腳在哪一邊。改檔案裡的 <code>floorplan</code> 就能調整這張圖。', 'Not to scale: it shows relative position and which side each pin is on. Edit <code>floorplan</code> in the file to change it.')}</p></div>` : ''}
-    ${b.code ? `<details class="more" id="codeDet" ${codeOpen ? 'open' : ''}><summary>${B('要寫的程式', 'Code to write')} <span class="mono small muted">${b.code.split('\n').length} ${B('行', 'lines')}</span></summary><div class="stack codebox" style="gap:8px"><div class="row"><button class="btn" type="button" id="copyCode">${B('複製程式', 'Copy code')}</button></div><pre class="code" id="codePre">${esc(b.code)}</pre></div></details>` : ''}
+    ${b.code ? `<details class="more" id="codeDet" ${codeOpen ? 'open' : ''}><summary>${['verify', 'done'].includes(b.stage) ? B('程式', 'Code') : B('要寫的程式', 'Code to write')} <span class="mono small muted">${b.code.split('\n').length} ${B('行', 'lines')}</span></summary><div class="stack codebox" style="gap:8px"><div class="row"><button class="btn" type="button" id="copyCode">${B('複製程式', 'Copy code')}</button></div><pre class="code" id="codePre">${esc(b.code)}</pre></div></details>` : ''}
     ${sigRows ? `<details class="more" id="ifDet" ${ifOpen ? 'open' : ''}><summary>${B(`介面訊號（${sigs.length} 條）`, `Interface signals (${sigs.length})`)}</summary><div class="scroll"><table class="tbl"><thead><tr><th>${B('訊號', 'Signal')}</th><th>${B('寬度', 'Width')}</th><th>${B('從 → 到', 'From → to')}</th><th>${B('說明', 'Meaning')}</th></tr></thead><tbody>${sigRows}</tbody></table></div></details>` : ''}
     <details class="more" id="howDet" ${howOpen ? 'open' : ''}><summary>${B('怎麼運作', 'How it works')}</summary><div class="stack">${(b.about || []).length ? list(b.about) : ''}${(b.widgets || []).map(w => `<div data-wslot="${esc(w)}"></div>`).join('')}</div></details>`;
   $$('#blkPanel [data-wslot]').forEach(slot => {
@@ -1096,12 +1099,13 @@ function renderUpdate() {
   $('#ggWhat').innerHTML = L(G.what);
   list('#ggMeasure', G.measure);
   $('#ggCriteria').innerHTML = L(G.criteria);
-  $('#vsCards').innerHTML = ['without', 'with'].map(k => {
+  $('#vsCards').style.gridTemplateColumns = '1fr';
+  $('#vsCards').innerHTML = ['with'].map(k => {
     const v = G[k] || {};
     return `<div class="vcard ${k}${SEC === k ? ' on' : ''}" data-sec="${k}" role="radio" tabindex="0" aria-checked="${SEC === k}">
       <div class="vc-h"><span class="vc-dot" aria-hidden="true"></span><h4>${L(v.title)}</h4><span class="tag">${L(v.tag)}</span></div>
       <ul class="small">${(v.points || []).map(x => `<li>${L(x)}</li>`).join('')}</ul>
-      <span class="vc-go"><span class="vc-on">${B('● 整頁正在顯示這個', '● The page shows this')}</span><span class="vc-off">${B('點一下切換 →', 'Tap to switch →')}</span></span></div>`;
+      <span class="vc-go"><span class="vc-on">${B('● 10/30 確認：網站只顯示這個版本', '● Confirmed 10/30: the site shows only this version')}</span></span></div>`;
   }).join('');
   $('#uCommits').innerHTML = (U.commits || []).map(c => `<div class="cmt"><code>${esc(c.hash)}</code><span class="mono small muted">${esc(c.time)}</span><span class="small">${L(c.what)}</span></div>`).join('');
   list('#uSummary', U.summary);
@@ -1314,6 +1318,7 @@ function loadMissingBlocks() {
   })));
 }
 loadMissingBlocks().then(() => {
+  $$('img[data-img]').forEach(im => { im.src = imgSrc(im.dataset.img); const a = im.closest('a'); if (a) a.href = im.src; });
   setSec(store.get('cim-sec', (cfg.security || {}).status === 'go' ? 'with' : 'without'), false);
   showErrors();
   initNav();
