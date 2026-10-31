@@ -35,11 +35,6 @@ CIM.set("config",{
       "id": "jiawei",
       "name": "Jiawei",
       "github": ""
-    },
-    {
-      "id": "tbd",
-      "name": "待分配 TBD",
-      "github": ""
     }
   ],
   "blocks": [

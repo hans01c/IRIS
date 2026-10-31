@@ -72,21 +72,11 @@
       </div>
       <p class="small muted" id="ggWhat"></p>
       <div class="vs" id="vsCards" role="radiogroup" aria-label="Security"></div>
-      <details class="more">
-        <summary data-en="What Alex measures · enough PUF bits?">Alex 要測什麼 · PUF 位元夠不夠？</summary>
-        <div class="grid2">
-          <div class="stack"><ul class="small" id="ggMeasure"></ul><p class="small muted" id="ggCriteria"></p></div>
-          <div class="widget panel stack" id="w-puf-est" data-pin="#w-puf-est" data-pin-zh="這個工具在 10/25 更新的 go/no-go 裡" data-pin-en="This tool is in the 10/25 go/no-go">
-            <h4 data-en="Enough PUF bits for a 128-bit key?">PUF 位元夠做 128-bit 金鑰嗎？</h4>
-            <p class="small muted" data-en="Usable bits ≈ cells × (1 − masked) × code rate. Order of magnitude only.">可用位元 ≈ cell 數 ×（1 − 遮掉比例）× 碼率。只看數量級。</p>
-            <div class="grid2">
-              <div class="ctl"><span data-en="Cells">cell 數</span><select id="pufN"><option value="512" selected>512 (32×16)</option><option value="1024">1,024 (64×16)</option><option value="2048">2,048 (64×32)</option></select></div>
-              <div class="ctl"><span><span data-en="Masked share">遮掉的比例</span> <output id="pufMo">15%</output></span><input type="range" id="pufM" min="0" max="40" value="15"></div>
-              <div class="ctl"><span><span data-en="Code rate">碼率</span> <output id="pufRo">0.20</output></span><input type="range" id="pufR" min="5" max="60" value="20"></div>
-              <div class="ctl"><span data-en="Result">結果</span><output id="pufOut" style="font-size:15px"></output></div>
-            </div>
-          </div>
-        </div>
+      <details class="more" open>
+        <summary data-en="Meeting notes (10/30)">開會紀錄（10/30）</summary>
+        <ol class="small">
+          <li data-en-html="&lt;b&gt;What does the PUF test show?&lt;/b&gt; That the SRAM PUF can be reproduced in 65 nm. We check whether the two sides of each cell end up clearly apart at power-up: if too many bits flip, the PUF is unusable. Result: about 90% of the cells keep the same value, so masking the roughly 10% that flip leaves enough bits to make the key. The result is good and close to the paper’s 92% (checked with 1,000 Monte Carlo runs)."><b>PUF 在測什麼？</b>證明 SRAM PUF 能在 65 nm 重現。看開機時 cell 兩端的差距夠不夠明顯：會翻轉的 bit 太多就不能用。結果約 90% 的 cell 每次都保持同一個值，只要遮掉約 10% 會翻轉的 bit，其餘就能用來產生金鑰。目前結果良好，和論文的 92% 接近（蒙地卡羅 1000 次驗證）。</li>
+        </ol>
       </details>
     </div>
 
@@ -285,7 +275,7 @@
   <summary><div class="sec-h"><span class="eyebrow" data-en="What happens each clock?">每一拍發生什麼？</span><h2 data-en="Timing">時序</h2><p class="lede" data-en="One whole job, clock by clock: REQ → CI → B08 phases → response.">一整個 job 逐拍看：REQ → CI → B08 phase → 回應。</p></div><span class="tg"><span class="tg-open" data-en="Hide">收起</span><span class="tg-closed" data-en="Show">展開</span></span></summary>
   <div class="sec-body">
     <p class="note small" data-en="Estimates from adjustable phase counts, not circuit results. Default: 1 clock per phase.">拍數是用可調的 phase 數估的，不是電路結果。預設每個 phase 1 拍。</p>
-    <p class="note small only-with secnote" data-en="With security: the job itself takes the same clocks; the extra time is the PUF read at boot and ASCON during LOAD_W (not modelled yet).">有安全：job 本身拍數不變；多的是開機的 PUF 讀取和 LOAD_W 的 ASCON 解密（還沒建模）。</p>
+    <p class="note small only-with secnote" data-en="Security: the job itself takes the same clocks; the extra time is the PUF read at boot and ASCON during LOAD_W (not modelled yet).">安全功能：job 本身拍數不變；多的是開機的 PUF 讀取和 LOAD_W 的 ASCON 解密（還沒建模）。</p>
     <div class="panel stack">
       <div class="row" style="justify-content:space-between;align-items:flex-start">
         <div class="ctl"><span data-en="Schedule">排程</span>
@@ -418,8 +408,8 @@
 blocks/puf.js, ascon.js <span data-en="security: PUF key, ASCON decryption">安全功能：PUF 金鑰、ASCON 解密</span>
 blocks/archive/         <span data-en="10/19 files merged on 10/25 (not loaded)">10/25 合併掉的 10/19 檔案（不載入）</span>
 blocks/_template.js     <span data-en="template for a new block">新區塊範本</span>
-content/config.js       <span data-en="team, block list, go/no-go status">成員、區塊清單、go/no-go 狀態</span>
-content/update-1025.js  <span data-en="10/25 update and go/no-go">10/25 更新和 go/no-go</span>
+content/config.js       <span data-en="team, block list, security status">成員、區塊清單、安全功能狀態</span>
+content/update-1025.js  <span data-en="10/25 update and the security decision">10/25 更新和安全功能的決定</span>
 content/fsm.js          <span data-en="controller states (+ security add-on)">controller 狀態（＋安全版多的狀態）</span>
 content/improve.js      <span data-en="improvements, experiments">改善與實驗</span>
 content/extensions.js   <span data-en="extensions">延伸</span>
@@ -559,7 +549,7 @@ tools/build.js          <span data-en="single-file build">打包成單一檔案<
       <circle cx="130" cy="103" r="3" fill="var(--ink)"/><text x="112" y="94" class="t-ink t-mono" font-size="11">Q</text>
       <circle cx="310" cy="103" r="3" fill="var(--ink)"/><text x="316" y="94" class="t-ink t-mono" font-size="11">QB</text>
     </svg></div>
-    <p class="small" data-en="In the 10/25 baseline the FBC switch is always closed (FBC_RUN, fixed levels), so the cell is an ordinary SRAM storing weights. Opening and closing it is the PUF trick—that only returns if this week’s go/no-go is a go. The real transistor netlist is still to be verified.">10/25 基準裡 FBC 開關一直接著（FBC_RUN，固定電位），cell 就是一般存權重的 SRAM。把開關打開再接回是 PUF 的作法——只有本週 go/no-go 是 go 才會回來。實際電晶體 netlist 還要驗證。</p>
+    <p class="small" data-en="In the 10/25 baseline the FBC switch is always closed (FBC_RUN, fixed levels), so the cell is an ordinary SRAM storing weights. Opening and closing it is the PUF trick—security was confirmed on 10/30, so it is used at power-up to make the key. The real transistor netlist is still to be verified.">10/25 基準裡 FBC 開關一直接著（FBC_RUN，固定電位），cell 就是一般存權重的 SRAM。把開關打開再接回是 PUF 的作法——10/30 確認做安全功能，開機時就用這個方法產生金鑰。實際電晶體 netlist 還要驗證。</p>
   </div>
 
   <div class="widget row" id="w-link-ctrl"><button class="btn" type="button" data-open="#ctrl" data-en="Open the state machine (Control flow)">打開狀態機（控制流程）</button></div>

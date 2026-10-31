@@ -16,9 +16,9 @@ The architecture follows Irene's `docs/architecture/`. Security (PUF key + ASCON
 
 After `git pull`, double-click `index.html` in this folder; no server needed. To send it to someone: `node tools/build.js` writes one file, `dist/cim-guide.html`.
 
-頁面最上面（和左邊選單）可以切換 **無安全／有安全**：架構圖、區塊、狀態機、訊號和時序都會跟著換。
+10/30 起網站只顯示有安全的版本（PUF 金鑰＋ASCON），沒有切換。
 
-The switch at the top (and in the side menu) toggles **without / with security**: the diagram, blocks, state machine, signals and timing all follow.
+Since 10/30 the site shows only the security version (PUF key + ASCON); there is no switch.
 
 ## 誰負責哪個檔案 ｜ Who owns which file
 
@@ -59,12 +59,10 @@ node tools/sync-arch.js
 `node tools/check.js` 發現 `arch/` 和 `docs/architecture/` 不一樣時會提醒。
 `node tools/check.js` warns when `arch/` and `docs/architecture/` differ.
 
-## 安全選項和舊檔案 ｜ Security option and old files
+## 安全功能和舊檔案 ｜ Security and old files
 
-- `content/config.js` 的 `security` 記錄 go/no-go 的狀態（`pending`、`go`、`nogo`）、日期和負責人；`optional` 列出 `puf`、`ascon`，頁面上會標成「安全選項」。
-  `security` in `content/config.js` holds the go/no-go status (`pending`, `go`, `nogo`), date and owner; `optional` lists `puf` and `ascon`, shown as the security option.
-- 決定 go：把 `security.status` 改成 `go`，再把 `puf`、`ascon` 從 `optional` 移到 `blocks`。決定 no-go：改成 `nogo`，把兩個檔案移到 `blocks/archive/`。
-  On go: set `security.status` to `go` and move `puf` and `ascon` from `optional` into `blocks`. On no-go: set it to `nogo` and move both files into `blocks/archive/`.
+- `content/config.js` 的 `security` 記錄安全功能的決定：10/30 決定 `go`，`puf`、`ascon` 已列在 `blocks`。
+  `security` in `content/config.js` records the decision: `go` on 10/30; `puf` and `ascon` are listed in `blocks`.
 - `blocks/archive/` 放 10/25 被取代的舊區塊（spi、sequencer、group-mux、pulse-gen、result-buffer），頁面不再載入；對照表在 `blocks/archive/README.md` 和 `content/config.js` 的 `retired`。
   `blocks/archive/` keeps the blocks replaced on 10/25 (spi, sequencer, group-mux, pulse-gen, result-buffer); the page no longer loads them. The mapping is in `blocks/archive/README.md` and `retired` in `content/config.js`.
 - 「10/25 更新」那一節的內容在 `content/update-1025.js`。
@@ -83,7 +81,6 @@ node tools/sync-arch.js
 | `changed` | 10/25 改了什麼，顯示在區塊最上面 ｜ what changed on 10/25, shown at the top of the block |
 | `tables` | 暫存器、腳位、位址等表格 ｜ tables for registers, pins, addresses |
 | `ownerFrom` | 負責人是怎麼來的 ｜ where the owner assignment came from |
-| `secWith` | 有安全（go）時要多做的事，只在「有安全」顯示 ｜ extra work if security is a go, shown only with “Security” |
 | `floorplan` | layout 草圖：方塊和接腳位置 ｜ layout sketch: boxes and pins |
 | `code` | 程式骨架 ｜ code skeleton |
 | `about` | 怎麼運作（頁面上預設收起）｜ how it works (folded by default) |

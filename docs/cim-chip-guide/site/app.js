@@ -1,6 +1,6 @@
 // 頁面程式：讀 CIM.data（各內容檔登記的資料）並畫出整個頁面。
 // Page code: reads CIM.data (registered by the content files) and draws the page.
-// 10/25：架構、模擬器、狀態機都改成 Irene 的 docs/architecture（without_security 版本）。
+// 10/25：架構、模擬器、狀態機都改成 Irene 的 docs/architecture。10/30 起只顯示有安全的版本。
 (() => {
 'use strict';
 const $ = (s, r = document) => r.querySelector(s);
@@ -260,7 +260,7 @@ const onlyWith = t => `<span class="only-with sectext">${t}</span>`;
 const FLOWS = {
   all: { b: null, w: null, t: B('資料實線、控制虛線。選一步只看它的路徑。', 'Data solid, control dashed. Pick a step to see only its paths.') },
   loadw: { b: ['serial', 'controller', 'agu', 'cim-interface', 'wl-driver', 'weight-sram', 'ascon', 'puf'], w: ['pad_ser', 'ser_ci', 'ser_asc', 'asc_ci', 'key', 'ctrl_ci', 'agu_ci', 'ci_per', 'per_ws'],
-    t: B('LOAD_W：serial → CI → B08 → 權重 SRAM；寫成功 W_COUNT 才 +1。' + onlyWith('有安全：先經 ASCON 解密，金鑰來自 PUF。'), 'LOAD_W: serial → CI → B08 → weight SRAM; W_COUNT +1 only on success.' + onlyWith(' With security: ASCON decrypts first, keyed by the PUF.')) },
+    t: B('LOAD_W：serial → CI → B08 → 權重 SRAM；寫成功 W_COUNT 才 +1。' + onlyWith('先經 ASCON 解密，金鑰來自 PUF。'), 'LOAD_W: serial → CI → B08 → weight SRAM; W_COUNT +1 only on success.' + onlyWith(' ASCON decrypts first, keyed by the PUF.')) },
   loadx: { b: ['serial', 'input-buffer', 'config-status', 'controller'], w: ['pad_ser', 'ser_inb', 'ser_csr', 'csr_ctrl', 'ctrl'],
     t: B('LOAD_X → 輸入 buffer；WR_CSR 設 bias／shift；寫 CONTROL = START。', 'LOAD_X → input buffer; WR_CSR sets bias/shift; CONTROL write = START.') },
   fill: { b: ['input-buffer', 'formatter', 'controller', 'agu', 'cim-interface', 'wl-driver', 'damem'], w: ['inb_fmt', 'fmt_ci', 'ctrl', 'ctrl_ci', 'agu_ci', 'ci_per', 'per_da'],
@@ -379,7 +379,6 @@ function renderWho() {
   if (!withSec && opt.length) {
     html += `<div class="whorow opt"><span class="own" data-o="mix">${B('安全選項', 'Security option')}</span><div class="chips">${opt.map(id => chipFor(id, ownerKey(D.blocks[id]))).join('')}<button type="button" class="linkish" data-setsec="with">${B('切到「有安全」看', 'Switch to “Security”')}</button></div></div>`;
   }
-  if (withSec) html += `<p class="small muted"><i class="secdot"></i> ${B('= 有安全時要多做', '= extra work with security')}</p>`;
   const bad = ALL_IDS.filter(id => !D.blocks[id]);
   if (bad.length) html += `<div class="whorow"><span class="own" data-o="mix">?</span><div class="chips">${bad.map(id => `<button type="button" data-b="${esc(id)}" aria-pressed="${id === selBlk}">${esc(id)}.js</button>`).join('')}</div></div>`;
   host.innerHTML = html;
@@ -580,13 +579,14 @@ function mountBitmap(mode) {
 }
 function renderBitmaps() { Object.keys(BM).forEach(mountBitmap); }
 function renderPuf() {
+  if (!$('#pufN')) return;
   const N = +$('#pufN').value, m = +$('#pufM').value / 100, R = +$('#pufR').value / 100;
   $('#pufMo').textContent = Math.round(m * 100) + '%';
   $('#pufRo').textContent = R.toFixed(2);
   const k = N * (1 - m) * R, ok = k >= 128;
   $('#pufOut').innerHTML = `≈ ${fmt(k)} bit　<span class="${ok ? 'okmark' : 'badmark'}">${ok ? B(`夠（${(k / 128).toFixed(1)} 倍）`, `enough (${(k / 128).toFixed(1)}×)`) : B(`不夠，差約 ${(128 / k).toFixed(1)} 倍`, `not enough, about ${(128 / k).toFixed(1)}× short`)}</span>`;
 }
-['pufN', 'pufM', 'pufR'].forEach(id => $('#' + id).addEventListener('input', renderPuf));
+['pufN', 'pufM', 'pufR'].forEach(id => { const el = $('#' + id); if (el) el.addEventListener('input', renderPuf); });
 
 // =====================================================================
 // Serial frame widget (B01): 48 request + 8 turnaround + 40 reply clocks, then CS_N high
@@ -798,7 +798,7 @@ function selectState(id) {
   if (!s) return;
   const isSec = !F.states.includes(s);
   const n = CTX.job && s.cyc ? (CTX.job.stateCycles[s.id] || 0) : null;
-  const tag = isSec ? `<span class="tag sectag">${B('有安全才有（提案）', 'security only (proposal)')}</span>`
+  const tag = isSec ? `<span class="tag sectag">${B('安全功能', 'security')}</span>`
     : n === null ? '' : `<span class="tag">${B(`整個 job 約 ${fmt(n)} 拍（${pct(n, CTX.job.total)}%）`, `about ${fmt(n)} clocks per job (${pct(n, CTX.job.total)}%)`)}</span>`;
   $('#stDetail').innerHTML = `<div class="row" style="margin-bottom:10px"><h3 class="mono">${esc(s.id)}</h3>${s.code !== undefined ? `<span class="tag">code ${esc(s.code)}</span>` : ''}${L(s.s2)}${tag}</div>
     <div class="grid2"><div class="stack"><p>${L(s.does)}</p><p class="small"><b>${B('離開條件：', 'Leaves when: ')}</b>${L(s.exit)}</p></div>
@@ -1095,10 +1095,10 @@ function renderUpdate() {
   const G = U.gonogo || {};
   const stl = { pending: ['待定', 'pending', 'design'], go: ['GO', 'GO', 'done'], nogo: ['NO-GO', 'NO-GO', 'verify'] }[sec.status || 'pending'] || ['待定', 'pending', 'design'];
   $('#ggTitle').innerHTML = L(G.title);
-  $('#ggMeta').innerHTML = `${sec.owner ? ownChip(sec.owner) : ''}<span class="tag">${B('期限', 'due')} ${esc(String(sec.due || '—').slice(5).replace('-', '/'))}</span><span class="stage ${stl[2]}">${B(stl[0], stl[1])}</span>`;
+  $('#ggMeta').innerHTML = `${sec.owner ? ownChip(sec.owner) : ''}<span class="tag">${sec.decided ? B('決定', 'decided') : B('期限', 'due')} ${esc(String(sec.decided || sec.due || '—').slice(5).replace('-', '/'))}</span><span class="stage ${stl[2]}">${B(stl[0], stl[1])}</span>`;
   $('#ggWhat').innerHTML = L(G.what);
-  list('#ggMeasure', G.measure);
-  $('#ggCriteria').innerHTML = L(G.criteria);
+  if ($('#ggMeasure')) list('#ggMeasure', G.measure);
+  if ($('#ggCriteria')) $('#ggCriteria').innerHTML = L(G.criteria);
   $('#vsCards').style.gridTemplateColumns = '1fr';
   $('#vsCards').innerHTML = ['with'].map(k => {
     const v = G[k] || {};

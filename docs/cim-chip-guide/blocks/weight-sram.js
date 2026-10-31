@@ -1,47 +1,45 @@
 // 09 權重 SRAM 32×16（8T feedback-cut，一般 SRAM 模式）｜ 09 Weight SRAM 32×16 in normal 8T mode — Alex
 // 內容來源：Irene 10/25 docs/architecture/blocks/09-weight-sram.md（commit f4a08a8）
-// 安全功能 go/no-go（本週，Alex）：PUF 模式是否回來，見 content/update-1025.js 的 gonogo。
+// 安全功能 10/30 確認要做：PUF 模式要回來（開機時讀 PUF 值做金鑰）。
 CIM.block({
   id: 'weight-sram',
   owner: ['alex'],
   kind: 'layout',
   stage: 'design',
-  updated: '2026-10-25',
+  updated: '2026-10-30',
   ref: {
     no: '09', diagram: 'arch/09-weight-sram.svg', src: 'docs/architecture/09-weight-sram/',
-    status: { zh: 'Hardware v1：32×16 與「8T feedback-cut cell、只當一般 SRAM、feedback 一直開」已由 Irene 確認。實際電晶體 netlist、sense 與時序都還沒驗證。PUF 模式是否回來看本週 go/no-go。', en: 'Hardware v1: 32×16 and “8T feedback-cut cell in normal mode, feedback always on” confirmed by Irene. Transistor netlist, sensing and timing unverified. Whether PUF mode returns depends on this week’s go/no-go.' }
+    status: { zh: 'Hardware v1：32×16 與「8T feedback-cut cell、只當一般 SRAM、feedback 一直開」已由 Irene 確認。實際電晶體 netlist、sense 與時序都還沒驗證。10/30 確認做安全功能：PUF 模式要回來。', en: 'Hardware v1: 32×16 and “8T feedback-cut cell in normal mode, feedback always on” confirmed by Irene. Transistor netlist, sensing and timing unverified. Security confirmed on 10/30: PUF mode returns.' }
   },
   changed: [
+    { zh: '10/30：確認做安全功能；原本「有安全時要多做」的項目併進工作清單。', en: '10/30: security confirmed; the former “extra work with security” items are now regular tasks.' },
     { zh: '**10/25 基準不用 PUF 模式**：FBC 開關固定接著（`FBC_RUN` 常數），拿掉 `ws_mode`、`puf_fbcut`、`puf_eval`、`zeroize`。8T FBC cell 和 32×16 容量都沿用 Alex 原本的提案，由 Irene 確認。', en: '**The 10/25 baseline has no PUF mode**: the FBC switch stays closed (`FBC_RUN` constant); `ws_mode`, `puf_fbcut`, `puf_eval` and `zeroize` are gone. The 8T FBC cell and 32×16 capacity both come from Alex’s original proposal, confirmed by Irene.' },
     { zh: '權重是主機直接寫的明文（不經 ASCON）；讀取不再是「每拍一個 row」，而是由 B08 的 phase 計數完成，讀出存在 W_HOLD。', en: 'Weights are plaintext host writes (no ASCON); reads are B08 phase sequences, not one row per clock, and land in W_HOLD.' },
     { zh: '權重 bit 名稱改成 q：row = 8j + q（舊頁面寫 j·8 + b）。', en: 'The weight bit is now q: row = 8j + q (the old page said j·8 + b).' }
   ],
-  // 有安全（go）時要多做的事 ｜ Extra work if security is a go
-  secWith: [
-    { zh: '`FBC_RUN` 改成可控：開機切斷再接回，讀出 PUF 值。', en: '`FBC_RUN` becomes controllable: open and close it at power-up to read the PUF values.' },
-    { zh: '金鑰做好後鎖在一般模式，不能再進 PUF 模式。', en: 'After the key is made, lock normal mode; PUF mode cannot be re-entered.' }
-  ],
-  name:   { zh: '09 權重 SRAM 32 × 16（8T，一般模式）', en: '09 Weight SRAM 32 × 16 (8T, normal mode)' },
+  name:   { zh: '09 權重 SRAM 32 × 16（8T，開機當 PUF）', en: '09 Weight SRAM 32 × 16 (8T, PUF at power-up)' },
   short:  { zh: '09 Weight SRAM', en: '09 Weight SRAM' },
   oneLine: {
     zh: '存四個通道各 16 個 S8 權重 = 512 bit，按 bit plane 放：row 8j+q 的 bit k 是 W[j,k] 的 bit q。讀一個 row 就是 16 條權重線要的值。',
     en: 'Stores four channels × 16 S8 weights = 512 bits as bit planes: bit k of row 8j+q is bit q of W[j,k]. One row read is exactly what the 16 weight lines need.'
   },
   tasks: [
-    { zh: '**本週 go/no-go（Alex）**：畫簡化版 PUF weight SRAM（8T FBC cell＋最少周邊），跨電壓測能否穩定產生 128-bit 金鑰；結果決定 with／without security（見「10/25 更新」的 go/no-go 卡）。', en: '**This week’s go/no-go (Alex)**: draw a simplified PUF weight SRAM (8T FBC cell + minimal periphery) and test across voltage whether it reliably yields a 128-bit key; the result decides with/without security (see the go/no-go card in “10/25 update”).', done: false },
+    { zh: '**PUF go/no-go（Alex）**：用簡化版 PUF weight SRAM 測能不能穩定產生 128-bit 金鑰。10/30 結果：約 90% 的 bit 保持穩定（論文約 92%，蒙地卡羅 1000 次），決定做安全功能。', en: '**PUF go/no-go (Alex)**: test with a simplified PUF weight SRAM whether it reliably yields a 128-bit key. 10/30 result: about 90% of bits stay stable (paper: about 92%, 1,000 Monte Carlo runs); security goes ahead.', done: true },
     { zh: '定下 8T feedback-cut 的電晶體 netlist：多出的兩顆接哪裡、控制的互補訊號怎麼給、對穩定度和可寫性的影響；用 PDK 確認電源接法。功能示意圖不能拿去過 LVS。', en: 'Freeze the 8T feedback-cut transistor netlist: where the two extra devices connect, how complementary controls are supplied, their effect on stability and writability; check supply legality in the PDK. The function sketch cannot pass LVS.', done: false },
     { zh: '單一 cell 一般模式：兩種保持狀態、0→1／1→0 寫入、hold／read SNM、寫入裕度、read disturb、FBC 開關的影響。', en: 'Single cell in normal mode: both retained states, 0→1/1→0 writes, hold/read SNM, write margin, read disturb, FBC switch influence.', done: false },
     { zh: '周邊（和 B08 同一組）：5→32 row 解碼、32 個 WL driver（每條 16 個 cell）、16 對寫入驅動、16 個 precharge、16 個讀取 sense；沒有 column MUX。', en: 'Periphery (same set as B08): 5→32 row decode, 32 WL drivers (16 cells each), 16 write-driver pairs, 16 precharge channels, 16 read senses; no column mux.', done: false },
     { zh: '有負載的切片：16-cell WL、32-cell bitline pair 加寄生；precharge 殘留、sense 正確、寫入 overdrive、未選 cell 保持。', en: 'Loaded slices: 16-cell WL and 32-cell BL pair plus parasitics; precharge residue, sense correctness, write overdrive, unselected retention.', done: false },
     { zh: '完整 macro：32 個位址、全 0／全 1／棋盤／反棋盤／walking bit／row 相關圖樣、覆寫、鄰居保持；確認 word／bit 順序和主機打包一致。', en: 'Full macro: all 32 addresses, all-0/all-1/checkerboard/inverse/walking-bit/row-dependent patterns, overwrite and neighbour checks; confirm word/bit order matches host packing.', done: false },
-    { zh: '時序／PVT 量測交給 B08 決定 phase 數；cell／周邊／macro DRC/LVS，抽出後重新量讀寫裕度。', en: 'Hand timing/PVT measurements to B08 for the phase counts; cell/periphery/macro DRC/LVS and re-measured margins after extraction.', done: false }
+    { zh: '時序／PVT 量測交給 B08 決定 phase 數；cell／周邊／macro DRC/LVS，抽出後重新量讀寫裕度。', en: 'Hand timing/PVT measurements to B08 for the phase counts; cell/periphery/macro DRC/LVS and re-measured margins after extraction.', done: false },
+    { zh: '安全：`FBC_RUN` 改成可控：開機切斷再接回，讀出 PUF 值。', en: 'Security: `FBC_RUN` becomes controllable: open and close it at power-up to read the PUF values.', done: false },
+    { zh: '安全：金鑰做好後鎖在一般模式，不能再進 PUF 模式。', en: 'Security: After the key is made, lock normal mode; PUF mode cannot be re-entered.', done: false }
   ],
   deliver: [
     { zh: 'cell 與 macro 的 GDS、LEF、SPICE netlist；給協定模擬用的 32×16 行為模型（不要和客製 macro 一起合成）。', en: 'GDS, LEF and SPICE netlist for cell and macro; a 32×16 behavioural model for protocol simulation (never synthesized next to the custom macro).' },
-    { zh: '量到的讀寫時序與裕度，交給 B08；本週的 PUF go/no-go 數據。', en: 'Measured read/write timing and margins for B08; this week’s PUF go/no-go data.' }
+    { zh: '量到的讀寫時序與裕度，交給 B08；PUF 穩定度數據。', en: 'Measured read/write timing and margins for B08; PUF stability data.' }
   ],
   questions: [
-    { zh: '**Go 的話**：PUF 模式要回來——FBC 控制改成可切換（`puf_fbcut`／`puf_eval`）、開機時先產生金鑰再寫權重、之後不能再進 PUF 模式；controller、serial、CSR 也要跟著改（見 go/no-go 卡）。', en: '**If Go**: PUF mode returns—FBC controls become switchable (`puf_fbcut`/`puf_eval`), the key is made at power-up before weights are written, PUF mode is off-limits afterwards; controller, serial and CSR change too (see the go/no-go card).' },
+    { zh: '**10/30 確定 GO**：PUF 模式要回來——FBC 控制改成可切換（`puf_fbcut`／`puf_eval`）、開機時先產生金鑰再寫權重、之後不能再進 PUF 模式；controller、serial、CSR 也要跟著改。', en: '**GO (10/30)**: PUF mode returns—FBC controls become switchable (`puf_fbcut`/`puf_eval`), the key is made at power-up before weights are written, PUF mode is off-limits afterwards; controller, serial and CSR change too.' },
     { zh: '如果實際的 feedback 網路讓一般記憶體不可靠，要明確重新討論 cell 選擇；8T 不保證比 6T 簡單。', en: 'If the actual feedback network prevents reliable normal operation, revisit the cell explicitly; 8T is not proven simpler than 6T.' },
     { zh: '整塊轉 90° 讓 16 個 sense 輸出直接對齊 B08 的 W_HOLD／權重線 buffer？', en: 'Rotate the macro 90° so the 16 sense outputs line up with B08’s W_HOLD / weight-line buffers?' }
   ],

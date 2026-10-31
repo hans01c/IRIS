@@ -53,8 +53,8 @@ CIM.set("u1025",{
       "en": "Security: GO (decided 10/30)"
     },
     "what": {
-      "zh": "Alex 畫一個簡化版 PUF 權重 SRAM，測跨電壓能不能穩定產生 128-bit 金鑰。",
-      "en": "Alex draws a simplified PUF weight SRAM and tests whether it makes a stable 128-bit key across voltage."
+      "zh": "Alex 用簡化版 PUF 權重 SRAM 測試能不能穩定產生 128-bit 金鑰；10/30 開會確認結果可用，決定做安全功能（見下面的開會紀錄）。",
+      "en": "Alex tested with a simplified PUF weight SRAM whether it reliably yields a 128-bit key; the 10/30 meeting found the result usable and confirmed security (see the meeting notes below)."
     },
     "measure": [
       {
@@ -147,6 +147,10 @@ CIM.set("u1025",{
     {
       "zh": "其餘新版主機、buffer、formatter、controller、clock-counted phase不退回舊版。",
       "en": "Retain the newer host, buffers, formatter, controller and clock-counted phases."
+    },
+    {
+      "zh": "10/30 開會：安全功能確定做（PUF 金鑰＋ASCON），網站只保留有安全的版本。",
+      "en": "10/30 meeting: security is confirmed (PUF key + ASCON); the site keeps only the security version."
     },
     {
       "zh": "延伸選項不是本次硬體驗證結果。",
@@ -301,10 +305,13 @@ CIM.set("u1025",{
     {
       "old": "puf.js, ascon.js",
       "oldOwner": "Alex, Jiawei",
-      "now": [],
+      "now": [
+        "puf",
+        "ascon"
+      ],
       "note": {
-        "zh": "安全選項",
-        "en": "Security option"
+        "zh": "10/30 確認做安全功能；ASCON 改給 Alex",
+        "en": "Security confirmed 10/30; ASCON moved to Alex"
       }
     },
     {
@@ -317,17 +324,13 @@ CIM.set("u1025",{
     }
   ],
   "mappingNote": {
-    "zh": "Group MUX 由 Irene + Ana；05/06/07 待分配，其他分工保留。",
-    "en": "Group MUX: Irene + Ana;05/06/07 remain unassigned; other ownership retained."
+    "zh": "Group MUX 由 Irene + Ana；05/06/07 在 10/30 分配給 Jiawei，ASCON 給 Alex；其他分工保留。",
+    "en": "Group MUX: Irene + Ana; 05/06/07 assigned to Jiawei and ASCON to Alex on 10/30; other ownership retained."
   },
   "open": [
     {
       "zh": "128-bit capture/load、restoration、有效視窗和資料路由待電路驗證。",
       "en": "Verify128-bit capture/loading, restoration, valid windows and routing electrically."
-    },
-    {
-      "zh": "**安全功能 go/no-go**（Alex）",
-      "en": "**Security go/no-go** (Alex)"
     },
     {
       "zh": "DOMEM cell 還沒選",
@@ -352,10 +355,10 @@ CIM.set("u1025",{
   ],
   "schedule": [
     {
-      "date": "11/01",
+      "date": "10/30",
       "what": {
-        "zh": "go/no-go",
-        "en": "go/no-go"
+        "zh": "安全功能：GO",
+        "en": "Security: GO"
       },
       "key": true
     },

@@ -19,7 +19,7 @@ CIM.block({
     { zh: '寫解密流程：初始化 p12 → AD p8 → 每個密文區塊 p8 → 結尾 p12 → 比對標籤。', en: 'Write the decrypt flow: init p12 → AD p8 → p8 per ciphertext block → final p12 → compare the tag.', done: false },
     { zh: '照規格處理 padding：64 B 剛好是 4 個整區塊，最後還有一個只含 padding 的區塊。', en: 'Handle padding per the spec: 64 B is exactly 4 full blocks, so a padding-only block follows.', done: false },
     { zh: '每解出 128 bit，拆成 8 個 16-bit row 寫進權重 SRAM。', en: 'Split every 128 decrypted bits into 8 rows of 16 bits for the weight SRAM.', done: false },
-    { zh: '標籤用固定時間比對；不符就通知序列器清除權重。', en: 'Compare the tag in constant time; on a mismatch tell the sequencer to erase the weights.', done: false },
+    { zh: '標籤用固定時間比對；不符就通知 controller 清除權重。', en: 'Compare the tag in constant time; on a mismatch tell the controller to erase the weights.', done: false },
     { zh: '用 NIST SP 800-232 的 Ascon-AEAD128 測試向量驗證。不能用舊版 Ascon-128 的向量。', en: 'Verify with Ascon-AEAD128 test vectors for NIST SP 800-232. Vectors for the older Ascon-128 will not match.', done: false },
     { zh: '合成，看面積和最高頻率；太大的話改成兩拍一輪（cpr = 2）。', en: 'Synthesize and check area and top clock; if too big, use two cycles per round (cpr = 2).', done: false }
   ],

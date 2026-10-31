@@ -1302,8 +1302,8 @@ CIM.set("fsm",{
     "w": 1000,
     "h": 210,
     "title": {
-      "zh": "有安全時多出來的狀態（提案，取自 10/19 版）",
-      "en": "Extra states with security (proposal, from the 10/19 page)"
+      "zh": "安全功能的狀態（沿用 10/19 版）",
+      "en": "Security states (from the 10/19 page)"
     },
     "states": [
       {
