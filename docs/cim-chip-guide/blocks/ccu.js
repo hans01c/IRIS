@@ -1,4 +1,4 @@
-// 2026-10-30: RTL verified (RTL, post-synthesis and post-APR simulation PASS); APR at 5 ns with no violations; Calibre DRC/LVS pending.
+// 2026-10-31: RTL verified (RTL, post-synthesis and post-APR simulation PASS); APR at 5 ns with no violations; Calibre DRC clean, LVS CORRECT.
 CIM.block({
   "id": "ccu",
   "owner": [
@@ -6,17 +6,21 @@ CIM.block({
   ],
   "kind": "rtl",
   "stage": "verify",
-  "updated": "2026-10-30",
+  "updated": "2026-10-31",
   "ref": {
     "no": "11",
     "diagram": "arch/11-ccu.svg",
     "src": "docs/architecture/11-ccu/",
     "status": {
-      "zh": "10/30：APR 完成（5 ns；setup、hold 都沒有違規；DRC、連線檢查乾淨；APR 後模擬 PASS）。下一步：匯入 Virtuoso、Calibre DRC／LVS。",
-      "en": "10/30: APR done (5 ns; no setup or hold violations; DRC and connectivity clean; post-APR simulation PASS). Next: import into Virtuoso, Calibre DRC/LVS."
+      "zh": "10/31：區塊層級的實體檢查完成：Calibre DRC 0 個錯、LVS CORRECT（APR 5 ns 沒有違規；APR 後模擬 PASS）。下一步：CI 時序和晶片時脈定了之後重跑時序；整合模擬。",
+      "en": "10/31: block-level physical checks done: Calibre DRC 0 errors, LVS CORRECT (APR at 5 ns with no violations; post-APR simulation PASS). Next: re-run timing once the CI timing and the chip clock are fixed; integration simulation."
     }
   },
   "changed": [
+    {
+      "zh": "10/31（Ana）：匯入 Virtuoso（Verilog-In 產生 schematic、Stream-In 匯入 GDS）。Calibre DRC 0 個錯（區塊層級，密度檢查關閉）；LVS CORRECT：nets 3,212、instances 3,949、ports 172，layout 和 schematic 完全一樣。",
+      "en": "10/31 (Ana): imported into Virtuoso (schematic from Verilog-In, layout from GDS Stream-In). Calibre DRC 0 errors (block level, density checks off); LVS CORRECT: 3,212 nets, 3,949 instances, 172 ports, identical in layout and schematic."
+    },
     {
       "zh": "10/30（Ana）：APR 完成：Innovus 5 ns，setup +0.007 ns、hold +0.018 ns，0 條違規；DRC、連線檢查乾淨；APR 後模擬 PASS。",
       "en": "10/30 (Ana): APR done: Innovus at 5 ns, setup +0.007 ns, hold +0.018 ns, 0 violations; DRC and connectivity clean; post-APR simulation PASS."
@@ -71,6 +75,11 @@ CIM.block({
       "zh": "檢查 sum→shift/sub→ACC 及 corrected result→CI 的 STA。",
       "en": "Check STA for sum/shift/sub to ACC and corrected-result to CI capture; no frequency claim before characterization.",
       "done": true
+    },
+    {
+      "zh": "APR 後匯入 Virtuoso，Calibre DRC／LVS 通過。",
+      "en": "Import the APR result into Virtuoso; pass Calibre DRC/LVS.",
+      "done": true
     }
   ],
   "deliver": [
@@ -112,8 +121,8 @@ CIM.block({
   "tables": [
     {
       "title": {
-        "zh": "結果（2026-10-30）",
-        "en": "Results (2026-10-30)"
+        "zh": "結果（2026-10-31）",
+        "en": "Results (2026-10-31)"
       },
       "figs": [
         {
@@ -231,8 +240,8 @@ CIM.block({
         ],
         [
           {
-            "zh": "實體檢查",
-            "en": "Physical checks"
+            "zh": "實體檢查（Innovus）",
+            "en": "Physical checks (Innovus)"
           },
           "—",
           {
@@ -242,19 +251,30 @@ CIM.block({
         ],
         [
           {
-            "zh": "還沒做",
-            "en": "Not done yet"
+            "zh": "Calibre（Virtuoso）",
+            "en": "Calibre (Virtuoso)"
           },
           "—",
           {
-            "zh": "匯入 Virtuoso、Calibre DRC／LVS",
-            "en": "Import into Virtuoso, Calibre DRC/LVS"
+            "zh": "DRC 0 個錯（區塊層級，密度檢查關閉）；LVS CORRECT：nets 3,212、instances 3,949、ports 172（170 條訊號 + 2 條電源），layout 和 schematic 完全一樣",
+            "en": "DRC 0 errors (block level, density checks off); LVS CORRECT: 3,212 nets, 3,949 instances, 172 ports (170 signals + 2 power), identical in layout and schematic"
+          }
+        ],
+        [
+          {
+            "zh": "下一步",
+            "en": "Next"
+          },
+          "—",
+          {
+            "zh": "CI 時序和晶片時脈定了之後重跑時序；整合模擬；接進 top 後跑全晶片 DRC（打開密度檢查、加 metal fill）",
+            "en": "Re-run timing once the CI timing and the chip clock are fixed; integration simulation; full-chip DRC after the CCU is in the top (density checks on, metal fill added)"
           }
         ]
       ],
       "note": {
-        "zh": "5 ns 是工作點，不是頻率宣稱。合成後、APR 後模擬只檢查功能（零延遲、沒有 SDF）。I/O 延遲是暫定值（週期的 30%）；input min delay 0.05 ns 是區塊層級的假設；Innovus 的檢查以 Calibre 為準。APR log 的 `IMPCTE-290` 應該來自 SDC 的 `set_driving_cell -library`，hold 分析偏保守，之後把 `-library` 拿掉。",
-        "en": "5 ns is a working point, not a frequency claim. Post-synthesis and post-APR simulation check function only (zero delay, no SDF). I/O delays are placeholders (30% of the period); the 0.05 ns input min delay is a block-level assumption; Calibre, not Innovus, is the final physical check. `IMPCTE-290` in the APR logs most likely comes from `set_driving_cell -library` in the SDC; hold analysis is pessimistic; remove `-library` later."
+        "zh": "5 ns 是工作點，不是頻率宣稱。合成後、APR 後模擬只檢查功能（零延遲、沒有 SDF）。I/O 延遲是暫定值（週期的 30%）；input min delay 0.05 ns 是區塊層級的假設。最後的實體檢查以 Calibre 為準，Innovus 的檢查只當參考；區塊層級的 DRC 關掉密度檢查，因為金屬密度要等整顆晶片加了 metal fill 才有意義。APR log 的 `IMPCTE-290` 應該來自 SDC 的 `set_driving_cell -library`，hold 分析偏保守，之後把 `-library` 拿掉。",
+        "en": "5 ns is a working point, not a frequency claim. Post-synthesis and post-APR simulation check function only (zero delay, no SDF). I/O delays are placeholders (30% of the period); the 0.05 ns input min delay is a block-level assumption. Calibre, not Innovus, is the final physical check; block-level DRC runs with density checks off, because metal density only means something once the whole chip has metal fill. `IMPCTE-290` in the APR logs most likely comes from `set_driving_cell -library` in the SDC; hold analysis is pessimistic; remove `-library` later."
       }
     },
     {
@@ -338,8 +358,8 @@ CIM.block({
         ]
       ],
       "note": {
-        "zh": "模擬 log 不放 git（repo 的 `.gitignore` 忽略 `*.log`）。",
-        "en": "Simulation logs are not in git (the repo `.gitignore` ignores `*.log`)."
+        "zh": "模擬 log 不放 git（repo 的 `.gitignore` 忽略 `*.log`）。Calibre 報告也不放 git：裡面有 TSMC 規則檔的內容，依保密協議不能拷出 ECE 的電腦；報告留在 EECG 的 `~/CRN65GP/CalibreDRC_ccu/`、`~/CRN65GP/CalibreLVS_ccu/`，結果記在上面的「結果」表。",
+        "en": "Simulation logs are not in git (the repo `.gitignore` ignores `*.log`). Calibre reports are not in git either: they contain TSMC rule-deck content, which the confidentiality agreement keeps on the ECE computers; they stay on EECG in `~/CRN65GP/CalibreDRC_ccu/` and `~/CRN65GP/CalibreLVS_ccu/`, and the results are in the Results table above."
       }
     },
     {
