@@ -95,6 +95,7 @@ function setLang(l, rerender) {
   root.lang = LG === 'en' ? 'en' : 'zh-Hant';
   $$('#langSeg button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.l === LG)));
   applyStatic();
+  dgLabels();
   store.set('cim-lang', LG);
   if (rerender) runSim();
 }
@@ -1306,6 +1307,312 @@ function initBoard() {
   renderBoard();
 }
 
+// ---------------- block diagram (11/02): team slide, block notes, step-by-step animation ----------------
+// The slide stays a plain <img>. An SVG overlay with the same viewBox fades the parts that are not in use,
+// lights the wires of the current step and moves a dot along them. Data: content/diagram.js.
+const DGM = D.diagram || null;
+const DGS = { step: -1, sel: null, play: false, paused: false, rep: 0, t0: 0, tp: 0, raf: 0, tl: null, gi: -2, seq: [], pd: 0, todo: null, vis: true, timer: 0 };
+const DG_SPEED = 3800, DG_MIN = 450, DG_GAP = 140, DG_REST = 700;   // figure units per second; milliseconds
+const DG_FAST = 2.5;                                                  // planes q6…q0 run faster than q7
+const dgStill = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+const dgRegion = id => DGM.regions.find(r => r.id === id);
+const plLen = pl => pl.reduce((s, p, i) => (i ? s + Math.hypot(p[0] - pl[i - 1][0], p[1] - pl[i - 1][1]) : 0), 0);
+function plAt(pl, f) {
+  let left = Math.max(0, Math.min(1, f)) * plLen(pl);
+  for (let i = 1; i < pl.length; i++) {
+    const [x0, y0] = pl[i - 1], [x1, y1] = pl[i], d = Math.hypot(x1 - x0, y1 - y0);
+    if (left <= d || i === pl.length - 1) { const t = d ? Math.min(1, left / d) : 1; return [x0 + (x1 - x0) * t, y0 + (y1 - y0) * t]; }
+    left -= d;
+  }
+  return pl[pl.length - 1];
+}
+function dgExample() {
+  const E = DGM.example, w = E.W[E.j], r = M.mac(E.A[E.g], w);
+  const word = q => w.reduce((a, v, k) => a | (((M.toPat(v, 8) >> q) & 1) << k), 0);
+  return { r, rows: r.steps.map(s => ({ q: s.q, row: 8 * E.j + s.q, hex: hex(word(s.q), 4), S: s.S, prev: s.prev, acc: s.acc })) };
+}
+const dgOwners = r => [...new Set(r.blocks.flatMap(id => (D.blocks[id] && D.blocks[id].owner) || []))];
+const dgKey = r => { const o = dgOwners(r); return o.length === 1 ? o[0] : o.length ? 'mix' : 'tbd'; };
+function dgCard(r, inCap) {
+  const btns = r.blocks.filter(id => D.blocks[id]).map(blockBtn).join(' ');
+  const where = inCap ? '' : `<button type="button" class="linkish" data-dgsel="${esc(r.id)}">${B('在圖上看', 'Show on the figure')}</button>`;
+  return `<div class="dg-h"><h4>${L(r.name)}</h4>${where}</div><p>${L(r.text)}</p>`
+    + (btns ? `<div class="row">${dgOwners(r).map(ownChip).join(' ')}<span class="small muted">${B('區塊頁：', 'Block page:')}</span>${btns}</div>` : '');
+}
+// links of a region: wires into it first, then wires out of it
+function dgLinks(id) {
+  const ws = Object.entries(DGM.wires);
+  const own = ws.filter(([, w]) => w.from === id && w.to === id).map(([k]) => k);
+  const inn = ws.filter(([, w]) => w.to === id && w.from !== id).map(([k]) => k);
+  const out = ws.filter(([, w]) => w.from === id && w.to !== id).map(([k]) => k);
+  return [inn, own, out].filter(g => g.length);
+}
+function dgBuild() {
+  const fig = $('#dgFig');
+  if (!DGM || !fig) return;
+  const img = $('#dgImg');
+  img.src = imgSrc(DGM.src);
+  $('#dgFull').href = img.src;
+  const ov = $('#dgOv');
+  ov.setAttribute('viewBox', `0 0 ${DGM.w} ${DGM.h}`);
+  ov.textContent = '';
+  const mask = S('mask', { id: 'dgMask', maskUnits: 'userSpaceOnUse', x: 0, y: 0, width: DGM.w, height: DGM.h });
+  mask.appendChild(S('rect', { width: DGM.w, height: DGM.h, fill: '#fff' }));
+  DGS.holes = S('g', { fill: '#000' });
+  mask.appendChild(DGS.holes);
+  const defs = S('defs');
+  defs.appendChild(mask);
+  ov.appendChild(defs);
+  ov.appendChild(S('rect', { class: 'dg-dim', width: DGM.w, height: DGM.h, mask: 'url(#dgMask)' }));
+  DGS.hl = S('g', { class: 'dg-hl' });
+  DGS.wl = S('g', { class: 'dg-wires' });
+  DGS.tok = S('g', { class: 'dg-tok' });
+  const hot = S('g', { class: 'dg-hot' });
+  [DGS.hl, DGS.wl, DGS.tok, hot].forEach(g => ov.appendChild(g));
+  DGS.w = {};
+  Object.entries(DGM.wires).forEach(([id, w]) => {
+    const g = S('g', { class: `dg-w c-${w.c}` });
+    w.p.forEach(pl => {
+      const d = 'M' + pl.map(p => p.join(' ')).join('L');
+      g.appendChild(S('path', { class: 'glow', d }));
+      g.appendChild(S('path', { class: 'core', d }));
+    });
+    DGS.wl.appendChild(g);
+    DGS.w[id] = { g, max: Math.max(...w.p.map(plLen)) };
+  });
+  DGS.box = {};
+  DGM.regions.forEach(r => {
+    const [x, y, w, h] = r.outline || r.box, pad = 14;
+    const e = r.poly && !r.outline ? S('polygon', { points: r.poly.map(p => p.join(',')).join(' ') })
+      : S('rect', { x: x - pad, y: y - pad, width: w + 2 * pad, height: h + 2 * pad, rx: 20 });
+    DGS.hl.appendChild(e);
+    DGS.box[r.id] = e;
+    const [hx, hy, hw, hh] = r.box;
+    const t = S('rect', { x: hx, y: hy, width: hw, height: hh, rx: 16, tabindex: 0, role: 'button', 'data-r': r.id });
+    t.appendChild(S('title'));
+    hot.appendChild(t);
+  });
+  $('#dgSteps').innerHTML = DGM.steps.map((s, i) => `<button type="button" data-s="${i}" aria-pressed="false">${L(s.short)}</button>`).join('');
+  $('#dgGrid').innerHTML = DGM.regions.map(r => `<article class="dg-card" data-o="${dgKey(r)}">${dgCard(r, false)}</article>`).join('');
+  dgLabels();
+  ov.addEventListener('click', e => { const h = e.target.closest('[data-r]'); if (h) dgSelect(h.dataset.r); });
+  ov.addEventListener('keydown', e => {
+    const h = e.target.closest('[data-r]');
+    if (h && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); dgSelect(h.dataset.r); }
+  });
+  $('#dg').addEventListener('keydown', e => { if (e.key === 'Escape') dgIdle(); });
+  $('#dgPlay').addEventListener('click', dgPlayBtn);
+  $('#dgClear').addEventListener('click', dgIdle);
+  $('#dgSteps').addEventListener('click', e => { const b = e.target.closest('[data-s]'); if (b) dgGo(+b.dataset.s, false); });
+  $('#dgGrid').addEventListener('click', e => {
+    const b = e.target.closest('[data-dgsel]');
+    if (!b) return;
+    dgSelect(b.dataset.dgsel);
+    const r = fig.getBoundingClientRect();
+    if (r.top < 0 || r.bottom > innerHeight) fig.scrollIntoView({ behavior: smooth(), block: 'center' });
+  });
+  if ('IntersectionObserver' in window) new IntersectionObserver(es => es.forEach(en => {
+    const was = DGS.vis;
+    DGS.vis = en.isIntersecting;
+    if (was && !DGS.vis && DGS.tl && !DGS.paused) { DGS.tp = performance.now() - DGS.t0; dgStop(); }
+    if (!was && DGS.vis && DGS.tl && !DGS.paused) { DGS.t0 = performance.now() - DGS.tp; dgKick(); }
+  })).observe(fig);
+  dgIdle();
+}
+function dgLabels() {
+  if (!DGM) return;
+  $$('#dgOv [data-r]').forEach(t => { const r = dgRegion(t.dataset.r); const n = cur(r.name); t.setAttribute('aria-label', n); t.firstChild.textContent = n; });
+  $('#dgOv') && $('#dgOv').setAttribute('aria-label', tl('方塊圖：點一個方塊看說明', 'Block diagram: click a block for its note'));
+  dgPlayLabel();
+}
+function dgPlayLabel() {
+  const b = $('#dgPlay');
+  if (!b) return;
+  b.innerHTML = DGS.play && !DGS.paused ? B('❚❚ 暫停', '❚❚ Pause') : DGS.play && DGS.paused ? B('▶ 繼續', '▶ Resume') : B('▶ 播放完整流程', '▶ Play the whole flow');
+  b.setAttribute('aria-pressed', String(DGS.play && !DGS.paused));
+}
+// which regions are bright, which wires take part, which region is outlined
+function dgApply() {
+  let on = [], seq = [], sel = null;
+  if (DGS.step >= 0) { const st = DGM.steps[DGS.step]; on = st.on; seq = st.seq; }
+  else if (DGS.sel) {
+    const r = dgRegion(DGS.sel);
+    sel = r.id;
+    seq = r.seq || dgLinks(r.id);
+    on = [r.id, ...new Set(seq.flat().flatMap(id => [DGM.wires[id].from, DGM.wires[id].to]))];
+  }
+  DGS.seq = seq;
+  const wires = new Set(seq.flat());
+  $('#dg').classList.toggle('on', on.length > 0);
+  DGS.holes.textContent = '';
+  const hole = ([x, y, w, h], pad) => DGS.holes.appendChild(S('rect', { x: x - pad, y: y - pad, width: w + 2 * pad, height: h + 2 * pad, rx: 24 }));
+  on.forEach(id => { const r = dgRegion(id); hole(r.box, r.outline ? 10 : 18); (r.extra || []).forEach(b => hole(b, 10)); });
+  wires.forEach(id => {
+    const w = DGM.wires[id];
+    (w.lab || []).forEach(b => hole(b, 8));
+    w.p.forEach(pl => pl.slice(1).forEach((p, i) => {
+      const a = pl[i];
+      hole([Math.min(a[0], p[0]), Math.min(a[1], p[1]), Math.abs(p[0] - a[0]), Math.abs(p[1] - a[1])], 44);
+    }));
+  });
+  Object.entries(DGS.box).forEach(([id, e]) => e.setAttribute('class', id === sel ? 'sel' : on.includes(id) ? 'on' : ''));
+  Object.entries(DGS.w).forEach(([id, w]) => { w.g.classList.toggle('on', wires.has(id)); w.g.classList.remove('cur', 'pend'); });
+  $$('#dgSteps button').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.s === DGS.step)));
+  $$('#dgOv [data-r]').forEach(t => t.classList.toggle('sel', t.dataset.r === sel));
+  dgCaption();
+}
+function dgCaption() {
+  const cap = $('#dgCap');
+  if (DGS.step >= 0) {
+    const st = DGM.steps[DGS.step];
+    cap.innerHTML = `<div class="dg-h"><span class="dg-n">${B(`步驟 ${DGS.step}／4`, `Step ${DGS.step} / 4`)}</span><h4>${L(st.title)}</h4></div><p>${L(st.text)}</p>`
+      + (st.planes ? '<div class="scroll" id="dgPlanes"></div>' : '') + `<p class="dg-num">${L(st.num)}</p>`;
+    if (st.planes) dgPlanes();
+  } else if (DGS.sel) cap.innerHTML = dgCard(dgRegion(DGS.sel), true);
+  else {
+    const sw = (c, zh, en) => `<span><i style="background:${c}"></i>${B(zh, en)}</span>`;
+    cap.innerHTML = `<p>${B('按「▶ 播放完整流程」照工作順序看 0 → 4 每一步，或點圖上任一個方塊，看它做什麼、接到哪裡。例子都用同一組數字：A0、A1 各 16 個 activation，W[0]～W[3] 各 16 個 weight。',
+      'Press “▶ Play the whole flow” to follow steps 0 → 4 in order, or click any block on the figure to see what it does and what it connects to. All examples use one set of numbers: 16 activations each in A0 and A1, 16 weights each in W[0]…W[3].')}</p>`
+      + `<div class="dg-legend">${sw('#D8262C', '紅：activation', 'red: activations')}${sw('#2857A8', '藍：weight', 'blue: weights')}${sw('#087B46', '綠：結果', 'green: results')}${sw('var(--ink)', '黑：介面和控制', 'black: interface and control')}<span><i class="d"></i>${B('虛線：部分控制線', 'dashed: selected controls')}</span>${B('<span>線上的數字是 bit 數</span>', '<span>numbers on wires are bits</span>')}</div>`;
+  }
+}
+// plane-by-plane table for step 3; DGS.pd = planes finished
+function dgPlanes() {
+  const box = $('#dgPlanes');
+  if (!box) return;
+  const ex = dgExample(), E = DGM.example, pd = DGS.pd;
+  const n = v => (v < 0 ? '−' + -v : String(v));
+  const rows = ex.rows.map((r, i) => {
+    const done = i < pd, cur = i === pd && pd < 8;
+    return `<tr class="${cur ? 'cur' : done ? '' : 'todo'}"><td>q${r.q}</td><td>row ${r.row} = 0x${r.hex}</td><td>${done ? n(r.S) : '·'}</td><td>${done ? `${i ? `2·${n(r.prev)} − ${n(r.S)} = ` : ''}${n(r.acc)}` : '·'}</td></tr>`;
+  }).join('');
+  const y = ex.r.y, ok = y === ex.r.ref;
+  box.innerHTML = `<table class="tbl trace dg-qt"><thead><tr><th>${B('plane', 'plane')}</th><th>${B('weight row（channel 0）', 'weight row (channel 0)')}</th><th>S</th><th>ACC</th></tr></thead><tbody>${rows}</tbody></table>`
+    + (pd >= 8 ? `<p class="dg-y">Y[${E.g}][${E.j}] = ACC − 4080 = ${n(ex.r.A)} − 4080 = <b>${n(y)}</b> ${ok ? `<span class="okmark">✓</span> ${B('和直接算 Σ A0[k]·W[0][k] 一樣', 'matches Σ A0[k]·W[0][k] computed directly')}` : ''}</p>` : '');
+}
+// ---- timing ----
+function dgTimeline(seq, fast) {
+  let t = 0;
+  const groups = seq.map(ids => {
+    const d = Math.max(DG_MIN / fast, 1000 * Math.max(...ids.map(id => DGS.w[id].max)) / (DG_SPEED * fast));
+    const g = { ids, s: t, d };
+    t += d + DG_GAP / fast;
+    return g;
+  });
+  return { groups, total: t, rest: DG_REST / fast };
+}
+function dgStart(delay) {
+  const st = DGM.steps[DGS.step];
+  const fast = st && st.planes && DGS.rep % 8 > 0 ? DG_FAST : 1;
+  DGS.tl = dgTimeline(DGS.seq, fast);
+  DGS.gi = -2;
+  DGS.t0 = performance.now() + (delay || 0);
+  DGS.tp = 0;
+  dgKick();
+}
+function dgKick() {
+  if (!DGS.tl || DGS.raf || DGS.paused || !DGS.vis) return;
+  if (dgStill()) { dgStatic(); return; }
+  DGS.raf = requestAnimationFrame(dgTick);
+}
+function dgStop() { if (DGS.raf) cancelAnimationFrame(DGS.raf); DGS.raf = 0; clearTimeout(DGS.timer); DGS.timer = 0; }
+function dgMark(t) {
+  const gs = DGS.tl.groups;
+  const curIds = new Set(gs.filter(g => t >= g.s && t < g.s + g.d).flatMap(g => g.ids));
+  const doneIds = new Set(gs.filter(g => t >= g.s + g.d).flatMap(g => g.ids));
+  Object.entries(DGS.w).forEach(([id, w]) => {
+    w.g.classList.toggle('cur', curIds.has(id));
+    w.g.classList.toggle('pend', w.g.classList.contains('on') && !curIds.has(id) && !doneIds.has(id));
+  });
+  const hit = new Set([...curIds].map(id => DGM.wires[id].to));
+  Object.entries(DGS.box).forEach(([id, e]) => e.classList.toggle('hit', hit.has(id) && id !== DGS.sel));
+}
+function dgTok(n, [x, y], c) {
+  let e = DGS.tok.children[n];
+  if (!e) { e = S('circle', { r: 40 }); DGS.tok.appendChild(e); }
+  e.setAttribute('cx', x.toFixed(1));
+  e.setAttribute('cy', y.toFixed(1));
+  e.setAttribute('class', `c-${c}`);
+  e.style.display = '';
+}
+function dgTokHide(n) { for (let i = n; i < DGS.tok.children.length; i++) DGS.tok.children[i].style.display = 'none'; }
+function dgTick(now) {
+  DGS.raf = 0;
+  if (!DGS.tl || DGS.paused || !DGS.vis) return;
+  const t = now - DGS.t0, tl = DGS.tl;
+  if (t < 0) { dgTokHide(0); DGS.raf = requestAnimationFrame(dgTick); return; }
+  if (DGS.todo) { const f = DGS.todo; DGS.todo = null; f(); if (DGS.raf || !DGS.tl) return; }
+  const gi = tl.groups.findIndex(g => t >= g.s && t < g.s + g.d);
+  const mk = `${gi}|${tl.groups.filter(g => t >= g.s + g.d).length}`;
+  if (mk !== DGS.gi) { DGS.gi = mk; dgMark(t); }
+  let n = 0;
+  if (gi >= 0) {
+    const g = tl.groups[gi], f = (t - g.s) / g.d;
+    g.ids.forEach(id => { const w = DGM.wires[id]; w.p.forEach(pl => { dgTok(n++, plAt(pl, f), w.c); if (w.bi) dgTok(n++, plAt(pl, 1 - f), w.c); }); });
+  }
+  dgTokHide(n);
+  if (t >= tl.total + tl.rest) { dgRep(); if (DGS.raf || !DGS.tl) return; }
+  DGS.raf = requestAnimationFrame(dgTick);
+}
+// one pass of the current sequence is over
+function dgRep() {
+  const st = DGM.steps[DGS.step];
+  DGS.rep++;
+  if (st && st.planes) { DGS.pd = Math.min(8, DGS.rep); dgPlanes(); }
+  const last = st ? DGS.rep >= st.reps : false;
+  if (DGS.play && last) {
+    if (DGS.step < DGM.steps.length - 1) { const nx = DGS.step + 1; dgStart(st.planes ? 2200 : 400); DGS.todo = () => dgGo(nx, true); return; }
+    DGS.play = false; dgPlayLabel();
+  }
+  if (st && st.planes && DGS.rep >= 8) { DGS.rep = 0; dgStart(2600); DGS.todo = () => { DGS.pd = 0; dgPlanes(); }; return; }
+  dgStart(0);
+}
+// reduced motion: no moving dots; the step's wires stay lit and play just turns the page every few seconds
+function dgStatic() {
+  dgTokHide(0);
+  Object.values(DGS.w).forEach(w => w.g.classList.remove('cur', 'pend'));
+  Object.values(DGS.box).forEach(e => e.classList.remove('hit'));
+  const st = DGM.steps[DGS.step];
+  if (st && st.planes) { DGS.pd = 8; dgPlanes(); }
+  clearTimeout(DGS.timer);
+  if (DGS.play && !DGS.paused) DGS.timer = setTimeout(() => {
+    if (DGS.step < DGM.steps.length - 1) dgGo(DGS.step + 1, true);
+    else { DGS.play = false; dgPlayLabel(); }
+  }, 9000);
+}
+function dgGo(n, keepPlay) {
+  dgStop();
+  if (!keepPlay) { DGS.play = false; DGS.paused = false; }
+  DGS.step = n; DGS.sel = null; DGS.rep = 0; DGS.pd = 0; DGS.todo = null;
+  dgApply();
+  dgPlayLabel();
+  dgStart(250);
+}
+function dgSelect(id) {
+  dgStop();
+  DGS.play = false; DGS.paused = false; DGS.step = -1; DGS.sel = id; DGS.rep = 0; DGS.todo = null;
+  dgApply();
+  dgPlayLabel();
+  dgStart(150);
+}
+function dgIdle() {
+  dgStop();
+  DGS.play = false; DGS.paused = false; DGS.step = -1; DGS.sel = null; DGS.tl = null; DGS.todo = null;
+  dgTokHide(0);
+  dgApply();
+  dgPlayLabel();
+}
+function dgPlayBtn() {
+  if (DGS.play && !DGS.paused) {          // pause
+    DGS.paused = true; DGS.tp = performance.now() - DGS.t0; dgStop();
+  } else if (DGS.play && DGS.paused) {    // resume
+    DGS.paused = false; DGS.t0 = performance.now() - DGS.tp; dgKick();
+  } else {                                // play from the start
+    DGS.play = true; DGS.paused = false; dgGo(0, true); return;
+  }
+  dgPlayLabel();
+}
+
 // ---------------- boot ----------------
 function loadMissingBlocks() {
   const missing = ALL_IDS.filter(id => !D.blocks[id]);
@@ -1324,6 +1631,7 @@ loadMissingBlocks().then(() => {
   initNav();
   renderUpdate();
   buildArch();
+  dgBuild();
   renderWho();
   renderBitmaps();
   renderSerialFrame();
