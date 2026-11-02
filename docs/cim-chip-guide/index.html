@@ -532,26 +532,58 @@ tools/build.js          <span data-en="single-file build">打包成單一檔案<
   </div>
 
   <div class="widget stack" id="w-cell-fbc">
-    <div class="dl-h" data-en="8T feedback-cut cell (function only)">8T feedback-cut cell（只表示功能）</div>
-    <div class="scroll"><svg viewBox="0 0 440 200" width="440" style="max-width:100%;height:auto;display:block" role="img" aria-label="Feedback-cut cell">
-      <line x1="20" y1="24" x2="420" y2="24" stroke="var(--ink)" stroke-width="1.4"/><text x="22" y="16" class="t-ink t-mono" font-size="11">WL</text>
-      <line x1="48" y1="34" x2="48" y2="190" stroke="var(--ink)" stroke-width="1.4"/>
-      <line x1="392" y1="34" x2="392" y2="190" stroke="var(--ink)" stroke-width="1.4"/>
-      <rect x="62" y="92" width="26" height="22" rx="3" fill="var(--surface-2)" stroke="var(--ink)"/><line x1="75" y1="24" x2="75" y2="92" stroke="var(--ink)"/><line x1="48" y1="103" x2="62" y2="103" stroke="var(--ink)"/><line x1="88" y1="103" x2="130" y2="103" stroke="var(--ink)"/>
-      <rect x="352" y="92" width="26" height="22" rx="3" fill="var(--surface-2)" stroke="var(--ink)"/><line x1="365" y1="24" x2="365" y2="92" stroke="var(--ink)"/><line x1="378" y1="103" x2="392" y2="103" stroke="var(--ink)"/><line x1="310" y1="103" x2="352" y2="103" stroke="var(--ink)"/>
-      <path d="M196 64 L196 94 L224 79 Z" fill="none" stroke="var(--ink)" stroke-width="1.3"/><circle cx="227" cy="79" r="3" fill="var(--surface)" stroke="var(--ink)"/>
-      <polyline points="130,103 130,79 196,79" fill="none" stroke="var(--ink)"/><polyline points="230,79 310,79 310,103" fill="none" stroke="var(--ink)"/>
-      <path d="M244 130 L244 160 L216 145 Z" fill="none" stroke="var(--ink)" stroke-width="1.3"/><circle cx="213" cy="145" r="3" fill="var(--surface)" stroke="var(--ink)"/>
-      <polyline points="310,103 310,145 244,145" fill="none" stroke="var(--ink)"/><line x1="210" y1="145" x2="150" y2="145" stroke="var(--ink)"/>
-      <circle cx="176" cy="145" r="2.5" fill="var(--accent)"/><circle cx="150" cy="145" r="2.5" fill="var(--accent)"/>
-      <polyline points="150,145 130,145 130,103" fill="none" stroke="var(--ink)"/>
-      <text x="128" y="176" class="t-acc t-mono" font-size="11">FBC_RUN</text>
-      <circle cx="130" cy="103" r="3" fill="var(--ink)"/><text x="112" y="94" class="t-ink t-mono" font-size="11">Q</text>
-      <circle cx="310" cy="103" r="3" fill="var(--ink)"/><text x="316" y="94" class="t-ink t-mono" font-size="11">QB</text>
+    <div class="dl-h" data-en="8T feedback-cut cell (transistor connections, sizes frozen 11/01)">8T feedback-cut cell（電晶體連接，尺寸 11/01 定案）</div>
+    <div class="scroll"><svg viewBox="0 0 560 290" width="560" style="max-width:100%;height:auto;display:block" role="img" aria-label="8T feedback-cut cell: M0–M7, Q/QB/QX/QBX">
+      <line x1="20" y1="40" x2="540" y2="40" stroke="var(--ink)" stroke-width="1.4"/><text x="22" y="32" class="t-ink t-mono" font-size="11">WL</text>
+      <line x1="40" y1="50" x2="40" y2="262" stroke="var(--p-load)" stroke-width="2"/><text x="31" y="278" class="t-mono" fill="var(--p-load)" font-size="12">BL</text>
+      <line x1="520" y1="50" x2="520" y2="262" stroke="var(--bad)" stroke-width="2"/><text x="506" y="278" class="t-mono" fill="var(--bad)" font-size="12">BLB</text>
+      <!-- top wire: BL - M7 - QX - M4 - Q -->
+      <polyline points="40,110 78,110" fill="none" stroke="var(--p-load)" stroke-width="1.6"/>
+      <rect x="78" y="99" width="26" height="22" rx="3" fill="var(--surface-2)" stroke="var(--ink)"/><line x1="91" y1="40" x2="91" y2="99" stroke="var(--ink)"/>
+      <text x="74" y="136" class="t-ink t-mono" font-size="10.5">M7</text><text x="74" y="148" class="t-mut t-mono" font-size="9.5">120n</text>
+      <polyline points="104,110 250,110" fill="none" stroke="var(--p-load)" stroke-width="1.6"/>
+      <rect x="250" y="99" width="26" height="22" rx="3" fill="var(--surface-2)" stroke="var(--accent)" stroke-width="1.4"/><line x1="263" y1="80" x2="263" y2="99" stroke="var(--accent)"/>
+      <text x="246" y="74" class="t-acc t-mono" font-size="10.5">CUTB</text>
+      <text x="246" y="136" class="t-ink t-mono" font-size="10.5">M4</text><text x="246" y="148" class="t-mut t-mono" font-size="9.5">400n</text>
+      <polyline points="276,110 400,110" fill="none" stroke="var(--p-load)" stroke-width="1.6"/>
+      <circle cx="160" cy="110" r="3.5" fill="var(--p-load)"/><text x="166" y="102" class="t-mono" fill="var(--p-load)" font-size="12">QX</text>
+      <circle cx="400" cy="110" r="3.5" fill="var(--p-load)"/><text x="406" y="102" class="t-mono" fill="var(--p-load)" font-size="12">Q</text>
+      <!-- INV1: QX -> QB (pointing down) -->
+      <line x1="160" y1="110" x2="160" y2="132" stroke="var(--p-load)" stroke-width="1.6"/>
+      <path d="M144 132 L176 132 L160 158 Z" fill="var(--surface)" stroke="var(--ink)" stroke-width="1.3"/><circle cx="160" cy="161.5" r="3.5" fill="var(--surface)" stroke="var(--ink)"/>
+      <line x1="160" y1="165" x2="160" y2="190" stroke="var(--bad)" stroke-width="1.6"/>
+      <text x="138" y="146" text-anchor="end" class="t-ink t-mono" font-size="10.5">INV1</text><text x="138" y="158" text-anchor="end" class="t-mut t-mono" font-size="9.5">M2/M3</text>
+      <!-- INV2: QBX -> Q (pointing up) -->
+      <line x1="400" y1="190" x2="400" y2="164" stroke="var(--bad)" stroke-width="1.6"/>
+      <path d="M384 164 L416 164 L400 138 Z" fill="var(--surface)" stroke="var(--ink)" stroke-width="1.3"/><circle cx="400" cy="134.5" r="3.5" fill="var(--surface)" stroke="var(--ink)"/>
+      <line x1="400" y1="131" x2="400" y2="110" stroke="var(--p-load)" stroke-width="1.6"/>
+      <text x="424" y="146" class="t-ink t-mono" font-size="10.5">INV2</text><text x="424" y="158" class="t-mut t-mono" font-size="9.5">M1/M0</text>
+      <!-- bottom wire: QB - M5 - QBX - M6 - BLB -->
+      <polyline points="160,190 284,190" fill="none" stroke="var(--bad)" stroke-width="1.6"/>
+      <rect x="284" y="179" width="26" height="22" rx="3" fill="var(--surface-2)" stroke="var(--accent)" stroke-width="1.4"/><line x1="297" y1="201" x2="297" y2="220" stroke="var(--accent)"/>
+      <text x="280" y="234" class="t-acc t-mono" font-size="10.5">CUTB</text>
+      <text x="280" y="172" class="t-ink t-mono" font-size="10.5">M5</text><text x="310" y="172" class="t-mut t-mono" font-size="9.5">400n</text>
+      <polyline points="310,190 456,190" fill="none" stroke="var(--bad)" stroke-width="1.6"/>
+      <rect x="456" y="179" width="26" height="22" rx="3" fill="var(--surface-2)" stroke="var(--ink)"/><line x1="469" y1="40" x2="469" y2="179" stroke="var(--ink)"/>
+      <text x="452" y="216" class="t-ink t-mono" font-size="10.5">M6</text><text x="452" y="228" class="t-mut t-mono" font-size="9.5">120n</text>
+      <polyline points="482,190 520,190" fill="none" stroke="var(--bad)" stroke-width="1.6"/>
+      <circle cx="160" cy="190" r="3.5" fill="var(--bad)"/><text x="132" y="208" class="t-mono" fill="var(--bad)" font-size="12">QB</text>
+      <circle cx="400" cy="190" r="3.5" fill="var(--bad)"/><text x="406" y="208" class="t-mono" fill="var(--bad)" font-size="12">QBX</text>
+      <text x="280" y="262" text-anchor="middle" class="t-mut t-mono" font-size="10">PU 120n · PD 300n · L 60n（TSMC 65 nm）</text>
     </svg></div>
-    <p class="small" data-en="In the 10/25 baseline the FBC switch is always closed (FBC_RUN, fixed levels), so the cell is an ordinary SRAM storing weights. Opening and closing it is the PUF trick—security was confirmed on 10/30, so it is used at power-up to make the key. The real transistor netlist is still to be verified.">10/25 基準裡 FBC 開關一直接著（FBC_RUN，固定電位），cell 就是一般存權重的 SRAM。把開關打開再接回是 PUF 的作法——10/30 確認做安全功能，開機時就用這個方法產生金鑰。實際電晶體 netlist 還要驗證。</p>
+    <p class="small" data-en="The inverter inputs are QX and QBX; their outputs are QB and Q. BL reaches the inverter input QX directly through M7, so writes are easy, but during a read the bitline disturb lands on the inverter input—hence the narrow access devices (120n) and wide FBC devices (400n). In normal mode CUTB = 1 and the FBC devices stay on, so it is an ordinary SRAM. For the PUF: CUTB = 0, WL on with BL = BLB = 0 to discharge QX/QBX, WL off, then CUTB = 1; mismatch decides 0 or 1.">反相器的輸入是 QX、QBX，輸出是 QB、Q。BL 經 M7 直接接到反相器輸入 QX，所以很好寫；但讀的時候位元線的擾動也直接加在反相器輸入上，所以存取管做窄（120n）、FBC 管做寬（400n）。一般模式 CUTB = 1，FBC 管一直開著，就是普通 SRAM。PUF：CUTB = 0 → 開 WL、BL = BLB = 0 把 QX/QBX 放到 0 → 關 WL → CUTB = 1，由失配決定 0 或 1。</p>
   </div>
 
+  <div class="widget panel stack" id="w-puf-est">
+    <h4 data-en="Enough PUF bits for a 128-bit key?">PUF 位元夠做 128-bit 金鑰嗎？</h4>
+    <p class="small muted" data-en="Usable bits ≈ cells × (1 − masked) × code rate. Simulation (11/02): masking the slowest 15% gives 0 flips; a 3× repetition code has rate 0.33.">可用位元 ≈ cell 數 ×（1 − 遮掉比例）× 碼率。模擬（11/02）：遮掉最慢的 15% 後 0 翻轉；3 倍重複碼的碼率是 0.33。</p>
+    <div class="grid2">
+      <div class="ctl"><span data-en="Cells">cell 數</span><select id="pufN"><option value="512" selected>512 (32×16)</option><option value="1024">1,024 (64×16)</option><option value="2048">2,048 (64×32)</option></select></div>
+      <div class="ctl"><span><span data-en="Masked share">遮掉的比例</span> <output id="pufMo">15%</output></span><input type="range" id="pufM" min="0" max="40" value="15"></div>
+      <div class="ctl"><span><span data-en="Code rate">碼率</span> <output id="pufRo">0.33</output></span><input type="range" id="pufR" min="5" max="60" value="33"></div>
+      <div class="ctl"><span data-en="Result">結果</span><output id="pufOut" style="font-size:15px"></output></div>
+    </div>
+  </div>
   <div class="widget row" id="w-link-ctrl"><button class="btn" type="button" data-open="#ctrl" data-en="Open the state machine (Control flow)">打開狀態機（控制流程）</button></div>
   <div class="widget row" id="w-link-timing"><button class="btn" type="button" data-open="#timing" data-en="Open the waveforms (Timing)">打開波形（時序）</button></div>
 </div>
