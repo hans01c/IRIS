@@ -6,7 +6,7 @@ CIM.block({
   owner: ['alex'],
   kind: 'rtl',
   stage: 'plan',
-  updated: '2026-10-30',
+  updated: '2026-11-02',
   name:   { zh: 'PUF 控制與金鑰', en: 'PUF control and key' },
   short:  { zh: 'PUF 控制', en: 'PUF control' },
   oneLine: {
@@ -18,8 +18,8 @@ CIM.block({
     { zh: '多數決一個 row 一個 row 做：每個 row 評估 E 次，只要 16 個計數器（整塊一起做要 512 個）。', en: 'Vote one row at a time: evaluate each row E times. That needs 16 counters instead of 512.', done: false },
     { zh: '選錯誤修正方式。先做一個簡單、能跑通的版本（例如重複碼），再換成更省位元的。', en: 'Pick an error-correction scheme. Start with a simple one that works (e.g. a repetition code), then switch to a more bit-efficient one.', done: false },
     { zh: '寫 KDF，把修正後的位元壓成 128-bit 金鑰。可以重用 ASCON 的核心。', en: 'Write the KDF that compresses the corrected bits into a 128-bit key. It can reuse the ASCON core.', done: false },
-    { zh: '測試平台：用有雜訊的 PUF 模型（每次讀都有少量 bit 翻轉），確認每次開機都做出同一把金鑰。', en: 'Testbench: use a noisy PUF model (a few bits flip on every read) and check every power-up makes the same key.', done: false },
-    { zh: '寫註冊流程：第一次怎麼產生 helper data 和金鑰（先在模擬裡做）。', en: 'Write enrollment: how helper data and the key are made the first time (in simulation first).', done: false }
+    { zh: '測試平台：用有雜訊的 PUF 模型（每次讀都有少量 bit 翻轉），確認每次開機都做出同一把金鑰。翻轉率可照模擬：約 1% 的位元會翻，而且集中在少數弱位（模擬裡是 1–4% 的 cell）；也要測更壞的情況（例如論文的 13.5%）。', en: 'Testbench: use a noisy PUF model (a few bits flip on every read) and check every power-up makes the same key. Use the simulated flip rate: about 1% of reads flip, concentrated in a few weak bits (1–4% of cells in simulation); also test worse cases (e.g. the paper’s 13.5%).', done: false },
+    { zh: '寫註冊流程：第一次怎麼產生 helper data 和金鑰（先在模擬裡做）。弱位判斷：晶片上量不到 cell 穩定要多久（t_res），所以註冊時同一個 row 評估 N 次，任何一次不一致就把那個位元遮掉；N 要和多數決次數 E 一起定。', en: 'Write enrollment: how helper data and the key are made the first time (in simulation first). Weak-bit detection: the chip cannot measure how long a cell takes to settle (t_res), so enrollment evaluates each row N times and masks any bit that ever disagrees; choose N together with the vote count E.', done: false }
   ],
   deliver: [
     { zh: '`puf_ctrl.v` 和測試平台。', en: '`puf_ctrl.v` and its testbench.' },
@@ -60,7 +60,8 @@ endmodule`,
     { zh: '重複讀 E 次取多數決，丟掉不穩的 bit；剩下的錯誤用 helper data 修正，再壓成金鑰。', en: 'Read E times, take a majority vote and drop unstable bits. Fix the remaining errors with helper data, then compress into the key.' },
     { zh: 'helper data 可以公開，存在外部 Flash，開機時從 serial 送進來。', en: 'Helper data can be public. It sits in external Flash and comes in over serial at power-up.' },
     { zh: '金鑰只連到 ASCON，讀不出來；金鑰暫存器也不能接上掃描鏈。', en: 'The key goes only to ASCON and cannot be read out. Keep the key register off the scan chain.' },
-    { zh: '參考論文把錯誤修正（BCH）放在片外；全部放片內的話，面積要另外估。', en: 'The reference paper does error correction (BCH) off-chip. Doing it all on-chip needs its own area estimate.' }
+    { zh: '參考論文把錯誤修正（BCH）放在片外；全部放片內的話，面積要另外估。', en: 'The reference paper does error correction (BCH) off-chip. Doing it all on-chip needs its own area estimate.' },
+    { zh: '**位元夠不夠（11/02 模擬推算）**：512 個 cell 遮掉最慢的 15% 後約剩 438 位；128-bit 金鑰加 3 倍重複碼要 384 位，夠用。重複碼每 3 位取多數，所以單一金鑰位元錯的機率 p_bit = 3p²(1−p) + p³，整把金鑰失敗 P_fail = 1 − (1 − p_bit)^128。要 P_fail ≤ 10⁻³，遮罩後每位錯誤率 p 要 ≲ 0.1%（p = 0.1% 時 P_fail ≈ 4×10⁻⁴）。不遮罩只靠重複碼不夠（p ≈ 1% 時 P_fail ≈ 4%），所以遮罩是必需的。', en: '**Enough bits? (11/02 simulation estimate)**: masking the slowest 15% of 512 cells leaves about 438 bits; a 128-bit key with a 3× repetition code needs 384, so it fits. The code votes over 3 bits, so one key bit fails with p_bit = 3p²(1−p) + p³ and the whole key with P_fail = 1 − (1 − p_bit)^128. For P_fail ≤ 10⁻³ the per-bit error after masking must be p ≲ 0.1% (p = 0.1% gives P_fail ≈ 4×10⁻⁴). The repetition code alone is not enough (p ≈ 1% gives P_fail ≈ 4%), so masking is required.' }
   ],
   widgets: ['puf-est'],
   signals: [
