@@ -1,4 +1,4 @@
-> **2026-10-26:** Current compute contract is raw256 → Group MUX128 → sixteen-byte CCU, q7→0, result=A−4080. Newer shared-clock serial/controller/CI infrastructure remains. Block diagram (data flow, with security): `arch/cim-workflow.svg`; port-level CIM diagram: `arch/cim-block-diagram.svg`. Historical 10/25 references do not override this revision.
+> **2026-10-26:** Current compute contract is raw256 → Group MUX128 → sixteen-byte CCU, q7→0, result=A−4080. Newer shared-clock serial/controller/CI infrastructure remains. Block diagram (team slide, with the step-by-step animation): `arch/block-diagram.svg`, source `docs/architecture/block-diagram/`; port-level CIM diagram: `arch/cim-block-diagram.svg`. Historical 10/25 references do not override this revision.
 
 # 65nm SRAM CIM 晶片導覽（ECE1388）｜ 65nm SRAM CIM Chip Guide (ECE1388)
 
@@ -58,6 +58,17 @@ node tools/sync-arch.js
 
 `node tools/check.js` 發現 `arch/` 和 `docs/architecture/` 不一樣時會提醒。
 `node tools/check.js` warns when `arch/` and `docs/architecture/` differ.
+
+**Block diagram（團隊簡報那張）｜ Block diagram (the team slide)**
+
+簡報改了以後：在 PowerPoint 把那頁存成 SVG，覆蓋 `docs/architecture/block-diagram/src/powerpoint-export.svg`，在 repo 根目錄執行下面兩行。`block-diagram.py` 會加上 viewBox，並內嵌和 Calibri 同寬的 Carlito 字型（只留圖上用到的字），沒有 Calibri 的電腦也不會擠在一起。圖上的分區塊說明、動畫和例子數字在 `content/diagram.js`，座標用圖本身的單位（6376 × 4781）；圖的位置改了要一起改座標。
+
+After the slide changes: save that slide as SVG from PowerPoint over `docs/architecture/block-diagram/src/powerpoint-export.svg` and run the two lines below from the repo root. `block-diagram.py` adds a viewBox and embeds Carlito, which has the same letter widths as Calibri (only the characters the figure uses), so labels do not run into each other on computers without Calibri. The block notes, the animation and the example numbers live in `content/diagram.js`, in the figure's own units (6376 × 4781); if blocks move on the slide, update the coordinates too.
+
+```bash
+python3 docs/architecture/block-diagram/block-diagram.py   # needs fontTools and the Carlito font
+node docs/cim-chip-guide/tools/sync-arch.js
+```
 
 ## 安全功能和舊檔案 ｜ Security and old files
 

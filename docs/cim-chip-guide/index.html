@@ -187,12 +187,27 @@
   </div>
 </details>
 
-<!-- ============ BLOCK DIAGRAM (data flow) ============ -->
+<!-- ============ BLOCK DIAGRAM (team slide + animation, content/diagram.js) ============ -->
 <details class="sec" id="arch" open>
-  <summary><div class="sec-h"><span class="eyebrow" data-en="What goes where?">資料怎麼走？</span><h2 data-en="Block diagram">Block diagram（方塊圖）</h2><p class="lede" data-en="The whole chip as a data flow: 0 key at power-up → 1 encrypted weights → 2 inputs + START → 3 compute → 4 read out. Positions follow the flow, not the layout.">整顆晶片的資料流程：0 開機做金鑰 → 1 載入加密權重 → 2 輸入＋START → 3 運算 → 4 讀出。位置照流程排，不是實際擺放。</p></div><span class="tg"><span class="tg-open" data-en="Hide">收起</span><span class="tg-closed" data-en="Show">展開</span></span></summary>
+  <summary><div class="sec-h"><span class="eyebrow" data-en="What goes where?">資料怎麼走？</span><h2 data-en="Block diagram">Block diagram（方塊圖）</h2><p class="lede" data-en="The team slide of the whole chip, in working order: 0 key at power-up → 1 encrypted weights → 2 activations + START → 3 compute in memory → 4 store, post-process, read out. Press play for the animation; click a block for its note. Positions follow the flow, not the layout.">整顆晶片的方塊圖（團隊簡報版），照工作順序：0 開機做 key → 1 載入加密 weight → 2 載入 activation＋START → 3 在記憶體裡計算 → 4 存結果、後處理、讀出。按播放看動畫，點方塊看說明。位置照流程排，不是實際擺放。</p></div><span class="tg"><span class="tg-open" data-en="Hide">收起</span><span class="tg-closed" data-en="Show">展開</span></span></summary>
   <div class="sec-body">
-    <figure class="archfig"><a href="arch/cim-workflow.svg" target="_blank" rel="noopener"><img class="clear" src="arch/cim-workflow.svg" data-img="arch/cim-workflow.svg" alt="Block diagram: host, serial, PUF key, ASCON, weight SRAM, WL driver, DAMEM, Group MUX, CCU, DOMEM, post-processing, output buffer" loading="lazy"></a>
-      <figcaption data-en="Click to open full size. Source: docs/architecture/cim-workflow/ (node script). Numbers on arrows are bits; dashed = control.">點圖開新分頁看原尺寸。來源：<code>docs/architecture/cim-workflow/</code>（node 腳本產生）。箭頭上的數字是 bit 數；虛線 = 控制。</figcaption></figure>
+    <div class="dg" id="dg">
+      <div class="dg-fig" id="dgFig">
+        <img id="dgImg" src="arch/block-diagram.svg" data-img="arch/block-diagram.svg" width="1920" height="1440" alt="Block diagram: host, serial I/F, control (configuration/status, controller, address generation, CIM interface), PUF key generation, ASCON-AEAD128, weight SRAM, input buffer, row formatter, DAMEM with its write drivers and row decoder, W_HOLD16 weight-line driver, Group MUX, RET_HOLD128, CCU, DOMEM, post-processing and output buffer">
+        <svg class="dg-ov" id="dgOv" viewBox="0 0 6376 4781" preserveAspectRatio="none" role="group"></svg>
+      </div>
+      <div class="dg-bar">
+        <button type="button" class="btn primary" id="dgPlay">▶</button>
+        <div class="seg" id="dgSteps" role="group" aria-label="Steps"></div>
+        <button type="button" class="btn" id="dgClear" data-en="Clear">清除</button>
+        <a class="btn" id="dgFull" href="arch/block-diagram.svg" target="_blank" rel="noopener" data-en="Full size">原尺寸</a>
+      </div>
+      <div class="dg-cap" id="dgCap" aria-live="polite"></div>
+      <p class="small muted" data-en-html="Source: <code>docs/architecture/block-diagram/</code> (the slide saved as SVG from PowerPoint; <code>block-diagram.py</code> makes the page version). Numbers on wires are bits; dashed = selected controls.">來源：<code>docs/architecture/block-diagram/</code>（簡報存成 SVG，<code>block-diagram.py</code> 轉成網頁用的版本）。線上的數字是 bit 數；虛線 = 部分控制線。</p>
+    </div>
+    <details class="more" id="dgList" open><summary data-en="Block by block (you can also click the blocks on the figure)">分區塊說明（也可以直接點圖上的方塊）</summary>
+      <div class="dg-grid" id="dgGrid"></div>
+    </details>
   <details class="more"><summary data-en="CIM-only final diagram — inputs, outputs and widths">CIM 核心整合圖：輸入、輸出與寬度</summary>
     <a href="arch/cim-block-diagram.svg" target="_blank" rel="noopener"><img src="arch/cim-block-diagram.svg" data-img="arch/cim-block-diagram.svg" alt="CIM-only word-parallel block diagram" style="display:block;width:100%;height:auto"></a>
   </details>
@@ -596,6 +611,7 @@ tools/build.js          <span data-en="single-file build">打包成單一檔案<
 <script src="content/fsm.js"></script>
 <script src="content/improve.js"></script>
 <script src="content/extensions.js"></script>
+<script src="content/diagram.js"></script>
 <!--BLOCKS-->
 <script src="site/app.js"></script>
 <!--/SCRIPTS-->
