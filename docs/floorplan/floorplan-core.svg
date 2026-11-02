@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1410" height="822" viewBox="0 0 1410 822" font-family="Arial, Helvetica, sans-serif"><rect width="1410" height="822" fill="#ffffff"/><text x="60.0" y="46.0" font-size="26" font-weight="600" fill="#111827" text-anchor="start">Core floorplan draft inside the DigAna padframe (to scale)</text>
+<text x="60.0" y="76.0" font-size="15" font-weight="400" fill="#4b5563" text-anchor="start">Center opening 355 × 270 µm = 0.0959 mm²  ·  block sizes are estimates from the cim-chip-guide, except the CCU</text>
+<rect x="70.0" y="110.0" width="869.8" height="661.5" rx="0" fill="#f3f4f6" stroke="#374151" stroke-width="2"/>
+<rect x="89.6" y="129.6" width="830.6" height="622.3" rx="0" fill="#ffffff" stroke="#9ca3af" stroke-width="1" stroke-dasharray="4 3"/>
+<path d="M79.8,119.8 H435.05 V511.8 H79.8 Z" fill="none" stroke="#2563eb" stroke-width="2" stroke-dasharray="8 5"/>
+<text x="70.0" y="98.0" font-size="14" font-weight="600" fill="#2563eb" text-anchor="start">VDD_CIM domain (custom)</text>
+<text x="939.8" y="98.0" font-size="14" font-weight="600" fill="#16a34a" text-anchor="end">VDD_DIG domain (synthesized)</text>
+<rect x="89.6" y="149.2" width="127.4" height="178.9" rx="4" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
+<text x="153.3" y="224.6" font-size="15" font-weight="600" fill="#111827" text-anchor="middle">Weight SRAM</text>
+<text x="153.3" y="242.6" font-size="12" font-weight="400" fill="#4b5563" text-anchor="middle">8T 32×16</text>
+<text x="153.3" y="259.6" font-size="12" font-weight="400" fill="#4b5563" text-anchor="middle">52 × 73 µm</text>
+<rect x="261.1" y="149.2" width="129.9" height="95.6" rx="4" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
+<text x="326.0" y="183.0" font-size="15" font-weight="600" fill="#111827" text-anchor="middle">DAMEM</text>
+<text x="326.0" y="201.0" font-size="12" font-weight="400" fill="#4b5563" text-anchor="middle">9T 16×16</text>
+<text x="326.0" y="218.0" font-size="12" font-weight="400" fill="#4b5563" text-anchor="middle">53 × 39 µm</text>
+<rect x="261.1" y="259.5" width="129.9" height="53.9" rx="4" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
+<text x="326.0" y="282.4" font-size="13" font-weight="600" fill="#111827" text-anchor="middle">Group MUX</text>
+<text x="326.0" y="298.4" font-size="12" font-weight="400" fill="#4b5563" text-anchor="middle">53 × 22 µm</text>
+<rect x="89.6" y="352.6" width="147.0" height="61.3" rx="4" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
+<text x="163.1" y="379.2" font-size="13" font-weight="600" fill="#111827" text-anchor="middle">WL / phase driver</text>
+<text x="163.1" y="395.2" font-size="12" font-weight="400" fill="#4b5563" text-anchor="middle">60 × 25 µm</text>
+<rect x="256.2" y="377.1" width="151.9" height="120.1" rx="4" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
+<text x="332.2" y="423.1" font-size="15" font-weight="600" fill="#111827" text-anchor="middle">DOMEM</text>
+<text x="332.2" y="441.1" font-size="12" font-weight="400" fill="#4b5563" text-anchor="middle">8T 16×16 dual-port</text>
+<text x="332.2" y="458.1" font-size="12" font-weight="400" fill="#4b5563" text-anchor="middle">62 × 49 µm</text>
+<rect x="442.4" y="149.2" width="132.3" height="122.5" rx="4" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
+<text x="508.6" y="196.4" font-size="15" font-weight="600" fill="#111827" text-anchor="middle">CIM interface</text>
+<text x="508.6" y="214.4" font-size="12" font-weight="400" fill="#4b5563" text-anchor="middle">159 bits</text>
+<text x="508.6" y="231.4" font-size="12" font-weight="400" fill="#4b5563" text-anchor="middle">54 × 50 µm</text>
+<rect x="589.4" y="149.2" width="49.0" height="49.0" rx="4" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
+<text x="613.9" y="178.7" font-size="12" font-weight="600" fill="#111827" text-anchor="middle">Fmt</text>
+<rect x="589.4" y="212.9" width="56.4" height="56.4" rx="4" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
+<text x="617.6" y="246.1" font-size="12" font-weight="600" fill="#111827" text-anchor="middle">AGU</text>
+<rect x="660.5" y="149.2" width="93.1" height="93.1" rx="4" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
+<text x="707.0" y="181.8" font-size="15" font-weight="600" fill="#111827" text-anchor="middle">Controller</text>
+<text x="707.0" y="199.8" font-size="12" font-weight="400" fill="#4b5563" text-anchor="middle">≈ 40 b FSM</text>
+<text x="707.0" y="216.8" font-size="12" font-weight="400" fill="#4b5563" text-anchor="middle">38 × 38 µm</text>
+<rect x="812.4" y="149.2" width="107.8" height="107.8" rx="4" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
+<text x="866.3" y="189.1" font-size="15" font-weight="600" fill="#111827" text-anchor="middle">Serial</text>
+<text x="866.3" y="207.1" font-size="12" font-weight="400" fill="#4b5563" text-anchor="middle">105 bits</text>
+<text x="866.3" y="224.1" font-size="12" font-weight="400" fill="#4b5563" text-anchor="middle">44 × 44 µm</text>
+<rect x="768.3" y="271.7" width="151.9" height="166.6" rx="4" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
+<text x="844.2" y="341.0" font-size="15" font-weight="600" fill="#111827" text-anchor="middle">Config / status</text>
+<text x="844.2" y="359.0" font-size="12" font-weight="400" fill="#4b5563" text-anchor="middle">246 bits</text>
+<text x="844.2" y="376.0" font-size="12" font-weight="400" fill="#4b5563" text-anchor="middle">62 × 68 µm</text>
+<rect x="442.4" y="287.4" width="193.6" height="192.6" rx="4" fill="#dcfce7" stroke="#16a34a" stroke-width="3"/>
+<text x="539.2" y="369.7" font-size="15" font-weight="600" fill="#111827" text-anchor="middle">CCU</text>
+<text x="539.2" y="387.7" font-size="12" font-weight="400" fill="#4b5563" text-anchor="middle">APR done, DRC/LVS clean</text>
+<text x="539.2" y="404.7" font-size="12" font-weight="400" fill="#4b5563" text-anchor="middle">79 × 78.6 µm</text>
+<rect x="650.7" y="296.2" width="102.9" height="132.3" rx="4" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
+<text x="702.1" y="348.4" font-size="15" font-weight="600" fill="#111827" text-anchor="middle">Output buf</text>
+<text x="702.1" y="366.4" font-size="12" font-weight="400" fill="#4b5563" text-anchor="middle">138 bits</text>
+<text x="702.1" y="383.4" font-size="12" font-weight="400" fill="#4b5563" text-anchor="middle">42 × 54 µm</text>
+<rect x="89.6" y="531.4" width="218.1" height="220.5" rx="4" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
+<text x="198.6" y="627.7" font-size="15" font-weight="600" fill="#111827" text-anchor="middle">Input buffer</text>
+<text x="198.6" y="645.7" font-size="12" font-weight="400" fill="#4b5563" text-anchor="middle">2 × 32 B = 520 bits</text>
+<text x="198.6" y="662.7" font-size="12" font-weight="400" fill="#4b5563" text-anchor="middle">89 × 90 µm</text>
+<rect x="322.4" y="531.4" width="105.4" height="112.7" rx="4" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
+<text x="375.0" y="573.8" font-size="15" font-weight="600" fill="#111827" text-anchor="middle">Post-proc</text>
+<text x="375.0" y="591.8" font-size="12" font-weight="400" fill="#4b5563" text-anchor="middle">add/shift/clamp</text>
+<text x="375.0" y="608.8" font-size="12" font-weight="400" fill="#4b5563" text-anchor="middle">43 × 46 µm</text>
+<rect x="322.4" y="649.0" width="105.4" height="102.9" rx="4" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.5"/>
+<text x="375.0" y="686.5" font-size="15" font-weight="600" fill="#111827" text-anchor="middle">PUF ctrl</text>
+<text x="375.0" y="704.5" font-size="12" font-weight="400" fill="#4b5563" text-anchor="middle">vote + helper</text>
+<text x="375.0" y="721.5" font-size="12" font-weight="400" fill="#4b5563" text-anchor="middle">43 × 42 µm</text>
+<rect x="442.4" y="519.2" width="477.8" height="232.8" rx="4" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.5"/>
+<text x="681.3" y="621.5" font-size="15" font-weight="600" fill="#111827" text-anchor="middle">ASCON-AEAD128</text>
+<text x="681.3" y="639.5" font-size="12" font-weight="400" fill="#4b5563" text-anchor="middle">round-based, ≈ 9 kGE</text>
+<text x="681.3" y="656.5" font-size="12" font-weight="400" fill="#4b5563" text-anchor="middle">195 × 95 µm</text>
+<text x="504.9" y="797.5" font-size="14" font-weight="600" fill="#111827" text-anchor="middle">355 µm</text>
+<text x="52" y="440.75" font-size="14" font-weight="600" fill="#111827" text-anchor="middle" transform="rotate(-90 52 440.75)">270 µm</text>
+<text x="979.8" y="120.0" font-size="18" font-weight="600" fill="#111827" text-anchor="start">Area budget (estimate)</text>
+<text x="979.8" y="150.0" font-size="15" font-weight="400" fill="#2563eb" text-anchor="start">Custom CIM macros</text>
+<text x="1379.8" y="150.0" font-size="15" font-weight="400" fill="#111827" text-anchor="end">11,567 µm²</text>
+<text x="979.8" y="176.0" font-size="15" font-weight="400" fill="#16a34a" text-anchor="start">Digital logic</text>
+<text x="1379.8" y="176.0" font-size="15" font-weight="400" fill="#111827" text-anchor="end">29,690 µm²</text>
+<text x="979.8" y="202.0" font-size="15" font-weight="400" fill="#7c3aed" text-anchor="start">Security (ASCON + PUF)</text>
+<text x="1379.8" y="202.0" font-size="15" font-weight="400" fill="#111827" text-anchor="end">20,331 µm²</text>
+<text x="979.8" y="228.0" font-size="15" font-weight="600" fill="#111827" text-anchor="start">Total blocks</text>
+<text x="1379.8" y="228.0" font-size="15" font-weight="600" fill="#111827" text-anchor="end">61,588 µm²</text>
+<text x="979.8" y="254.0" font-size="15" font-weight="400" fill="#111827" text-anchor="start">Usable core (8 µm ring margin)</text>
+<text x="1379.8" y="254.0" font-size="15" font-weight="400" fill="#111827" text-anchor="end">86,106 µm²</text>
+<text x="979.8" y="284.0" font-size="15" font-weight="600" fill="#111827" text-anchor="start">Fill ≈ 72%; the rest is routing channels and decap.</text>
+<text x="979.8" y="330.0" font-size="18" font-weight="600" fill="#111827" text-anchor="start">Placement logic</text>
+<text x="979.8" y="358.0" font-size="14" font-weight="400" fill="#111827" text-anchor="start">• Weight SRAM → DAMEM: 16 weight lines, kept short</text>
+<text x="979.8" y="381.0" font-size="14" font-weight="400" fill="#111827" text-anchor="start">• DAMEM → Group MUX → CI → CCU: 128-bit path, adjacent</text>
+<text x="979.8" y="404.0" font-size="14" font-weight="400" fill="#111827" text-anchor="start">• CCU pins: ci_prod_data on top, faces the CI</text>
+<text x="979.8" y="427.0" font-size="14" font-weight="400" fill="#111827" text-anchor="start">• Serial and CSR next to the right-side serial pads</text>
+<text x="979.8" y="450.0" font-size="14" font-weight="400" fill="#111827" text-anchor="start">• DOMEM → Post-proc → Output buffer, bottom-left</text>
+<text x="979.8" y="473.0" font-size="14" font-weight="400" fill="#111827" text-anchor="start">• ASCON (largest block) along the bottom edge</text>
+<text x="979.8" y="518.0" font-size="18" font-weight="600" fill="#111827" text-anchor="start">Assumptions</text>
+<text x="979.8" y="546.0" font-size="14" font-weight="400" fill="#4b5563" text-anchor="start">• Std cells: ≈ 10 µm² per stored bit + logic, 70% util.</text>
+<text x="979.8" y="569.0" font-size="14" font-weight="400" fill="#4b5563" text-anchor="start">• Calibrated against the real CCU (3,179 µm² cells)</text>
+<text x="979.8" y="592.0" font-size="14" font-weight="400" fill="#4b5563" text-anchor="start">• Custom cells: 8T 2.0 × 1.5 µm, 9T 2.4 × 1.5 µm</text>
+<text x="979.8" y="615.0" font-size="14" font-weight="400" fill="#4b5563" text-anchor="start">• ASCON ≈ 9 kGE round-based; 1 GE ≈ 1.44 µm²</text>
+<text x="979.8" y="638.0" font-size="14" font-weight="400" fill="#4b5563" text-anchor="start">• Accuracy about ±50%; replace with real reports</text></svg>
