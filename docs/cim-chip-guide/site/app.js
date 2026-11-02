@@ -1352,7 +1352,6 @@ function dgBuild() {
   if (!DGM || !fig) return;
   const img = $('#dgImg');
   img.src = imgSrc(DGM.src);
-  $('#dgFull').href = img.src;
   const ov = $('#dgOv');
   ov.setAttribute('viewBox', `0 0 ${DGM.w} ${DGM.h}`);
   ov.textContent = '';
