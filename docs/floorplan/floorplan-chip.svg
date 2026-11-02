@@ -1,0 +1,107 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1263" height="757" viewBox="0 0 1263 757" font-family="Arial, Helvetica, sans-serif"><rect width="1263" height="757" fill="#ffffff"/><text x="60.0" y="44.0" font-size="26" font-weight="600" fill="#111827" text-anchor="start">Whole chip in the DigAna padframe (to scale)</text>
+<text x="60.0" y="72.0" font-size="15" font-weight="400" fill="#4b5563" text-anchor="start">Outer 829.16 × 658.76 µm = 0.546 mm²  ·  pad ring 237.1 µm deep left/right, 194.4 µm top/bottom</text>
+<rect x="60.0" y="100.0" width="762.8" height="606.1" rx="0" fill="#f3f4f6" stroke="#374151" stroke-width="2"/>
+<rect x="281.8" y="105.5" width="58.0" height="167.8" rx="4" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
+<text x="310.8" y="194.4" font-size="12" font-weight="400" fill="#111827" text-anchor="middle">VDD_CIM</text>
+<rect x="347.1" y="105.5" width="58.0" height="167.8" rx="4" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
+<text x="376.1" y="194.4" font-size="12" font-weight="400" fill="#111827" text-anchor="middle">VSS_CIM</text>
+<rect x="412.4" y="105.5" width="58.0" height="167.8" rx="4" fill="#ffffff" stroke="#374151" stroke-width="1.5"/>
+<text x="441.4" y="194.4" font-size="12" font-weight="600" fill="#111827" text-anchor="middle">CLK</text>
+<rect x="477.8" y="105.5" width="58.0" height="167.8" rx="4" fill="#ffffff" stroke="#374151" stroke-width="1.5"/>
+<text x="506.7" y="194.4" font-size="12" font-weight="600" fill="#111827" text-anchor="middle">RST_N</text>
+<rect x="543.1" y="105.5" width="58.0" height="167.8" rx="4" fill="#ffffff" stroke="#374151" stroke-width="1.5"/>
+<text x="572.1" y="194.4" font-size="10.5" font-weight="600" fill="#111827" text-anchor="middle">TEST_SCAN</text>
+<rect x="281.8" y="532.7" width="58.0" height="167.8" rx="4" fill="#e5e7eb" stroke="#6b7280" stroke-width="1.5"/>
+<text x="310.8" y="621.6" font-size="12" font-weight="400" fill="#111827" text-anchor="middle">VDDIO</text>
+<rect x="347.1" y="532.7" width="58.0" height="167.8" rx="4" fill="#e5e7eb" stroke="#6b7280" stroke-width="1.5"/>
+<text x="376.1" y="621.6" font-size="12" font-weight="400" fill="#111827" text-anchor="middle">VSSIO</text>
+<rect x="412.4" y="532.7" width="58.0" height="167.8" rx="4" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
+<text x="441.4" y="621.6" font-size="12" font-weight="400" fill="#111827" text-anchor="middle">VDD_DIG</text>
+<rect x="477.8" y="532.7" width="58.0" height="167.8" rx="4" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
+<text x="506.7" y="621.6" font-size="12" font-weight="400" fill="#111827" text-anchor="middle">VSS_DIG</text>
+<rect x="543.1" y="532.7" width="58.0" height="167.8" rx="4" fill="#ffffff" stroke="#9ca3af" stroke-width="1.5" stroke-dasharray="4 3"/>
+<text x="572.1" y="621.6" font-size="12" font-weight="400" fill="#9ca3af" text-anchor="middle">NC</text>
+<rect x="65.5" y="282.5" width="207.1" height="42.3" rx="4" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
+<text x="169.1" y="308.7" font-size="12" font-weight="400" fill="#111827" text-anchor="middle">VDD_CIM</text>
+<rect x="65.5" y="332.2" width="207.1" height="42.3" rx="4" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
+<text x="169.1" y="358.3" font-size="12" font-weight="400" fill="#111827" text-anchor="middle">VSS_CIM</text>
+<rect x="65.5" y="381.9" width="207.1" height="42.3" rx="4" fill="#e5e7eb" stroke="#6b7280" stroke-width="1.5"/>
+<text x="169.1" y="408.0" font-size="12" font-weight="400" fill="#111827" text-anchor="middle">VDDIO</text>
+<rect x="65.5" y="431.5" width="207.1" height="42.3" rx="4" fill="#e5e7eb" stroke="#6b7280" stroke-width="1.5"/>
+<text x="169.1" y="457.7" font-size="12" font-weight="400" fill="#111827" text-anchor="middle">VSSIO</text>
+<rect x="65.5" y="481.2" width="207.1" height="42.3" rx="4" fill="#ffffff" stroke="#9ca3af" stroke-width="1.5" stroke-dasharray="4 3"/>
+<text x="169.1" y="507.4" font-size="12" font-weight="400" fill="#9ca3af" text-anchor="middle">NC</text>
+<rect x="610.2" y="282.5" width="207.1" height="42.3" rx="4" fill="#ffffff" stroke="#374151" stroke-width="1.5"/>
+<text x="713.8" y="308.7" font-size="12" font-weight="600" fill="#111827" text-anchor="middle">CS_N</text>
+<rect x="610.2" y="332.2" width="207.1" height="42.3" rx="4" fill="#ffffff" stroke="#374151" stroke-width="1.5"/>
+<text x="713.8" y="358.3" font-size="12" font-weight="600" fill="#111827" text-anchor="middle">MOSI</text>
+<rect x="610.2" y="381.9" width="207.1" height="42.3" rx="4" fill="#ffffff" stroke="#374151" stroke-width="1.5"/>
+<text x="713.8" y="408.0" font-size="12" font-weight="600" fill="#111827" text-anchor="middle">MISO</text>
+<rect x="610.2" y="431.5" width="207.1" height="42.3" rx="4" fill="#ffffff" stroke="#374151" stroke-width="1.5"/>
+<text x="713.8" y="457.7" font-size="12" font-weight="600" fill="#111827" text-anchor="middle">DONE_IRQ</text>
+<rect x="610.2" y="481.2" width="207.1" height="42.3" rx="4" fill="#ffffff" stroke="#9ca3af" stroke-width="1.5" stroke-dasharray="4 3"/>
+<text x="713.8" y="507.4" font-size="12" font-weight="400" fill="#9ca3af" text-anchor="middle">NC</text>
+<rect x="63.7" y="530.9" width="210.8" height="171.5" rx="3" fill="#f3f4f6" stroke="#6b7280" stroke-width="1.5"/>
+<text x="169.1" y="621.6" font-size="12" font-weight="400" fill="#4b5563" text-anchor="middle">corner</text>
+<rect x="608.4" y="530.9" width="210.8" height="171.5" rx="3" fill="#f3f4f6" stroke="#6b7280" stroke-width="1.5"/>
+<text x="713.8" y="621.6" font-size="12" font-weight="400" fill="#4b5563" text-anchor="middle">corner</text>
+<rect x="63.7" y="103.7" width="210.8" height="171.5" rx="3" fill="#f3f4f6" stroke="#6b7280" stroke-width="1.5"/>
+<text x="169.1" y="194.4" font-size="12" font-weight="400" fill="#4b5563" text-anchor="middle">corner</text>
+<rect x="608.4" y="103.7" width="210.8" height="171.5" rx="3" fill="#f3f4f6" stroke="#6b7280" stroke-width="1.5"/>
+<text x="713.8" y="194.4" font-size="12" font-weight="400" fill="#4b5563" text-anchor="middle">corner</text>
+<rect x="405.8" y="527.2" width="6" height="178.8" fill="#dc2626"/>
+<rect x="405.8" y="100.0" width="6" height="178.8" fill="#dc2626"/>
+<rect x="278.1" y="278.8" width="326.6" height="248.4" rx="0" fill="#ffffff" stroke="#374151" stroke-width="1.5"/>
+<rect x="285.5" y="293.5" width="47.8" height="67.2" rx="2" fill="#dbeafe" stroke="#2563eb" stroke-width="1"/>
+<text x="309.4" y="331.1" font-size="11" font-weight="600" fill="#111827" text-anchor="middle">WS</text>
+<rect x="349.9" y="293.5" width="48.8" height="35.9" rx="2" fill="#dbeafe" stroke="#2563eb" stroke-width="1"/>
+<text x="374.3" y="315.5" font-size="11" font-weight="600" fill="#111827" text-anchor="middle">DA</text>
+<rect x="349.9" y="334.9" width="48.8" height="20.2" rx="2" fill="#dbeafe" stroke="#2563eb" stroke-width="1"/>
+<text x="374.3" y="349.1" font-size="11" font-weight="600" fill="#111827" text-anchor="middle">GM</text>
+<rect x="285.5" y="369.9" width="55.2" height="23.0" rx="2" fill="#dbeafe" stroke="#2563eb" stroke-width="1"/>
+<text x="313.1" y="385.4" font-size="11" font-weight="600" fill="#111827" text-anchor="middle">B08</text>
+<rect x="348.0" y="379.1" width="57.0" height="45.1" rx="2" fill="#dbeafe" stroke="#2563eb" stroke-width="1"/>
+<text x="376.6" y="405.6" font-size="11" font-weight="600" fill="#111827" text-anchor="middle">DO</text>
+<rect x="418.0" y="293.5" width="49.7" height="46.0" rx="2" fill="#dcfce7" stroke="#16a34a" stroke-width="1"/>
+<text x="442.8" y="320.5" font-size="11" font-weight="600" fill="#111827" text-anchor="middle">CI</text>
+<rect x="473.2" y="293.5" width="18.4" height="18.4" rx="2" fill="#dcfce7" stroke="#16a34a" stroke-width="1"/>
+<rect x="473.2" y="317.5" width="21.2" height="21.2" rx="2" fill="#dcfce7" stroke="#16a34a" stroke-width="1"/>
+<rect x="499.8" y="293.5" width="35.0" height="35.0" rx="2" fill="#dcfce7" stroke="#16a34a" stroke-width="1"/>
+<rect x="556.9" y="293.5" width="40.5" height="40.5" rx="2" fill="#dcfce7" stroke="#16a34a" stroke-width="1"/>
+<text x="577.1" y="317.8" font-size="11" font-weight="600" fill="#111827" text-anchor="middle">SER</text>
+<rect x="540.3" y="339.5" width="57.0" height="62.6" rx="2" fill="#dcfce7" stroke="#16a34a" stroke-width="1"/>
+<text x="568.8" y="374.8" font-size="11" font-weight="600" fill="#111827" text-anchor="middle">CSR</text>
+<rect x="418.0" y="345.4" width="72.7" height="72.3" rx="2" fill="#dcfce7" stroke="#16a34a" stroke-width="1"/>
+<text x="454.3" y="385.6" font-size="11" font-weight="600" fill="#111827" text-anchor="middle">CCU</text>
+<rect x="496.2" y="348.7" width="38.6" height="49.7" rx="2" fill="#dcfce7" stroke="#16a34a" stroke-width="1"/>
+<text x="515.5" y="377.6" font-size="11" font-weight="600" fill="#111827" text-anchor="middle">OB</text>
+<rect x="285.5" y="437.1" width="81.9" height="82.8" rx="2" fill="#dcfce7" stroke="#16a34a" stroke-width="1"/>
+<text x="326.4" y="482.5" font-size="11" font-weight="600" fill="#111827" text-anchor="middle">IB</text>
+<rect x="372.9" y="437.1" width="39.6" height="42.3" rx="2" fill="#dcfce7" stroke="#16a34a" stroke-width="1"/>
+<text x="392.7" y="462.2" font-size="11" font-weight="600" fill="#111827" text-anchor="middle">PP</text>
+<rect x="372.9" y="481.2" width="39.6" height="38.6" rx="2" fill="#ede9fe" stroke="#7c3aed" stroke-width="1"/>
+<text x="392.7" y="504.5" font-size="11" font-weight="600" fill="#111827" text-anchor="middle">PUF</text>
+<rect x="418.0" y="432.5" width="179.4" height="87.4" rx="2" fill="#ede9fe" stroke="#7c3aed" stroke-width="1"/>
+<text x="507.7" y="480.2" font-size="11" font-weight="600" fill="#111827" text-anchor="middle">ASC</text>
+<text x="441.4" y="732.1" font-size="14" font-weight="600" fill="#111827" text-anchor="middle">829.16 µm</text>
+<text x="42" y="403.0296" font-size="14" font-weight="600" fill="#111827" text-anchor="middle" transform="rotate(-90 42 403.0296)">658.76 µm</text>
+<text x="862.8" y="110.0" font-size="18" font-weight="600" fill="#111827" text-anchor="start">What is in the padframe</text>
+<rect x="862.8" y="124.0" width="30.0" height="20.0" rx="4" fill="#ffffff" stroke="#374151" stroke-width="1.5"/>
+<text x="904.8" y="140.0" font-size="14" font-weight="400" fill="#111827" text-anchor="start">Signal I/O pads (7): input/output cells with ESD</text>
+<rect x="862.8" y="154.0" width="30.0" height="20.0" rx="4" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
+<text x="904.8" y="170.0" font-size="14" font-weight="400" fill="#111827" text-anchor="start">CIM core supply pads</text>
+<rect x="862.8" y="184.0" width="30.0" height="20.0" rx="4" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
+<text x="904.8" y="200.0" font-size="14" font-weight="400" fill="#111827" text-anchor="start">Digital core supply pads</text>
+<rect x="862.8" y="214.0" width="30.0" height="20.0" rx="4" fill="#e5e7eb" stroke="#6b7280" stroke-width="1.5"/>
+<text x="904.8" y="230.0" font-size="14" font-weight="400" fill="#111827" text-anchor="start">I/O supply pads (VDDIO / VSSIO)</text>
+<rect x="862.8" y="244.0" width="30.0" height="20.0" rx="4" fill="#ffffff" stroke="#9ca3af" stroke-width="1.5" stroke-dasharray="4 3"/>
+<text x="904.8" y="260.0" font-size="14" font-weight="400" fill="#111827" text-anchor="start">Spare / filler</text>
+<rect x="874.8272" y="274" width="6" height="20" fill="#dc2626"/>
+<text x="904.8" y="290.0" font-size="14" font-weight="400" fill="#111827" text-anchor="start">Power-cut cell between the two core domains</text>
+<rect x="862.8" y="304.0" width="30.0" height="20.0" rx="3" fill="#f3f4f6" stroke="#6b7280" stroke-width="1.5"/>
+<text x="904.8" y="320.0" font-size="14" font-weight="400" fill="#111827" text-anchor="start">Corner cells (carry the supply rings)</text>
+<text x="862.8" y="364.0" font-size="18" font-weight="600" fill="#111827" text-anchor="start">Notes</text>
+<text x="862.8" y="392.0" font-size="14" font-weight="400" fill="#4b5563" text-anchor="start">• Outer and center sizes measured from DigAna</text>
+<text x="862.8" y="415.0" font-size="14" font-weight="400" fill="#4b5563" text-anchor="start">• Pad positions illustrative (IO library TBD)</text>
+<text x="862.8" y="438.0" font-size="14" font-weight="400" fill="#4b5563" text-anchor="start">• Our 20-pad ring may change the outer size</text>
+<text x="862.8" y="461.0" font-size="14" font-weight="400" fill="#4b5563" text-anchor="start">• Chip 0.546 mm² vs. ≈ 4 mm² guide target</text></svg>
