@@ -365,9 +365,10 @@ CIM.set("u1025",{
     {
       "date": "11/06",
       "what": {
-        "zh": "書面 outline",
-        "en": "Written outline"
-      }
+        "zh": "書面 outline ✓ 完成",
+        "en": "Written outline ✓ done"
+      },
+      "key": true
     },
     {
       "date": "11/13",
