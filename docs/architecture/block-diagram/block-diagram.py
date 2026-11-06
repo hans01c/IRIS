@@ -11,6 +11,8 @@ What changes from the export, and why:
      font is wider and the labels run into each other. The script embeds Carlito, which has the same
      letter widths as Calibri (SIL Open Font License), cut down to the characters the figure uses.
   3. white-space: pre keeps the runs of spaces that PowerPoint uses inside labels.
+  4. White fills (boxes and the patches behind labels) take the page background colour, so the
+     figure has no white block around it on the page. PAGE_BG must match --bg in site/style.css.
 
 Needs python3 with fontTools, and Carlito Regular and Bold
 (Debian/Ubuntu: fonts-crosextra-carlito; otherwise pass --fonts DIR).
@@ -32,6 +34,7 @@ logging.getLogger('fontTools').setLevel(logging.ERROR)  # some Carlito builds ha
 HERE = os.path.dirname(os.path.abspath(__file__))
 FAMILY = 'CIM Carlito'
 WIDTH = 1920  # size when the file is opened on its own; the page scales it anyway
+PAGE_BG = '#EDF0F2'  # light --bg of docs/cim-chip-guide/site/style.css
 
 
 def find_font(style, folder):
@@ -103,6 +106,7 @@ def main():
     body = svg[m.end():]
     for f in families:
         body = body.replace(f'font-family="{f}"', f'font-family="\'{FAMILY}\',{f}"')
+    body = body.replace('fill="#FFFFFF"', f'fill="{PAGE_BG}"')
     out = head + style + body
     with open(a.out, 'w', encoding='utf-8', newline='\n') as fh:
         fh.write(out)
