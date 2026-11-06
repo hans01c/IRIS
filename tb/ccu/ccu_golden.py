@@ -3,7 +3,8 @@
 ccu_golden.py -- golden (reference) model and test-vector generator for the CCU.
 
 The model is written independently of the RTL: it starts from the DAMEM
-definition (dout = ~(activation_bit & weight_line)) and checks the CCU formula
+definition (the 9T cell gives activation_bit & weight_line; the inverting
+Group MUX turns it into ~(activation_bit & weight_line)) and checks the CCU formula
 against a plain dot product sum(a * w).
 
 Run inside sim/ (vsim also runs there, so $readmemh finds the files):
@@ -25,11 +26,11 @@ CORR = N_ROWS * 255           # 4080
 
 
 def nand_plane_word(acts, wts, q):
-    """128-bit word the Group MUX delivers for weight plane q (DAMEM NAND outputs)."""
+    """128-bit word the Group MUX delivers for weight plane q (DAMEM AND outputs, inverted by the MUX)."""
     word = 0
     for k, (a, w) in enumerate(zip(acts, wts)):
         wbit = ((w & 0xFF) >> q) & 1                    # bit q of the S8 weight (two's complement)
-        byte = (~(a & (0xFF if wbit else 0x00))) & 0xFF # 8 NAND cells of row k
+        byte = (~(a & (0xFF if wbit else 0x00))) & 0xFF # 8 cells of row k, after the inverting MUX
         word |= byte << (8 * k)
     return word
 
