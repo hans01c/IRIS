@@ -217,8 +217,8 @@ CIM.set("fsm",{
       },
       "cyc": true,
       "does": {
-        "zh": "On successful response acceptance: q7 loads A=S; q6..0 update A=2A-S. S is the sum of sixteen raw NAND bytes. Advance q once only.",
-        "en": "On successful response acceptance: q7 loads A=S; q6..0 update A=2A-S. S is the sum of sixteen raw NAND bytes. Advance q once only."
+        "zh": "On successful response acceptance: q7 loads A=S; q6..0 update A=2A-S. S is the sum of sixteen NAND bytes. Advance q once only.",
+        "en": "On successful response acceptance: q7 loads A=S; q6..0 update A=2A-S. S is the sum of sixteen NAND bytes. Advance q once only."
       },
       "exit": {
         "zh": "q>0 → decrement q, W_REQ; q=0 → LO_WREQ; error → FAULT without arithmetic.",

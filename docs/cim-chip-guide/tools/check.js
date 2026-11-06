@@ -206,9 +206,19 @@ if (D.u1025) {
 
 // 方塊圖（content/diagram.js）：區塊、線、步驟 ｜ block diagram: regions, wires, steps
 if (D.diagram) {
-  const G = D.diagram, f = 'content/diagram.js';
-  const inside = (b, k) => Array.isArray(b) && b.length === 4 && b.every(num) && b[0] >= 0 && b[1] >= 0 && b[0] + b[2] <= G.w && b[1] + b[3] <= G.h
-    || err(f, `${k} 要是圖內的 [x, y, w, h] / must be [x, y, w, h] inside ${G.w} × ${G.h}`);
+  const G = D.diagram, f = 'content/diagram.js', X0 = G.x0 || 0, Y0 = G.y0 || 0;
+  // 圖的範圍：座標以 11/02 的匯出為準（translate(-77 -45)）；新匯出的 x0、y0、w、h 要和 SVG 一致
+  // figure window: coordinates use the 11/02 export (translate(-77 -45)); x0, y0, w, h must match the SVG
+  if (G.src && fs.existsSync(path.join(ROOT, G.src))) {
+    const svg = fs.readFileSync(path.join(ROOT, G.src), 'utf8');
+    const vb = svg.match(/viewBox="0 0 ([\d.]+) ([\d.]+)"/), tr = svg.match(/<g transform="translate\((-?[\d.]+) (-?[\d.]+)\)">/);
+    if (!vb || !tr) err(f, `${G.src} 找不到 viewBox 或 translate / no viewBox or translate`);
+    else Object.entries({ x0: -tr[1] - 77, y0: -tr[2] - 45, w: +vb[1], h: +vb[2] }).forEach(([k, v]) => {
+      if ((G[k] || 0) !== v) err(f, `${k} 應該是 ${v}（照 ${G.src} 算）/ should be ${v}`);
+    });
+  }
+  const inside = (b, k) => Array.isArray(b) && b.length === 4 && b.every(num) && b[0] >= X0 && b[1] >= Y0 && b[0] + b[2] <= X0 + G.w && b[1] + b[3] <= Y0 + G.h
+    || err(f, `${k} 要是圖內的 [x, y, w, h] / must be [x, y, w, h] inside ${X0}…${X0 + G.w} × ${Y0}…${Y0 + G.h}`);
   if (!G.src || !fs.existsSync(path.join(ROOT, G.src))) err(f, `src '${G.src}' 找不到；執行 node tools/sync-arch.js / not found; run node tools/sync-arch.js`);
   const rid = new Set();
   (G.regions || []).forEach((r, i) => {
@@ -229,7 +239,7 @@ if (D.diagram) {
     if (!['r', 'b', 'g', 'k', 'd'].includes(w.c)) err(f, `${k}.c 要是 r、b、g、k、d 之一`);
     ['from', 'to'].forEach(e => { if (!rid.has(w[e])) err(f, `${k}.${e} = '${w[e]}' 不是 regions 的 id`); });
     if (!Array.isArray(w.p) || !w.p.length) err(f, `${k}.p 至少一條折線 / needs a polyline`);
-    else w.p.forEach((pl, j) => { if (!Array.isArray(pl) || pl.length < 2 || !pl.every(pt => Array.isArray(pt) && num(pt[0]) && num(pt[1]) && pt[0] >= 0 && pt[0] <= G.w && pt[1] >= 0 && pt[1] <= G.h)) err(f, `${k}.p[${j}] 要是至少兩個圖內的點`); });
+    else w.p.forEach((pl, j) => { if (!Array.isArray(pl) || pl.length < 2 || !pl.every(pt => Array.isArray(pt) && num(pt[0]) && num(pt[1]) && pt[0] >= X0 && pt[0] <= X0 + G.w && pt[1] >= Y0 && pt[1] <= Y0 + G.h)) err(f, `${k}.p[${j}] 要是至少兩個圖內的點`); });
     (w.lab || []).forEach((b, j) => inside(b, `${k}.lab[${j}]`));
   });
   const seqOk = (k, seq) => (seq || []).forEach((g, j) => (g || []).forEach(id => { if (!wid.has(id)) err(f, `${k}[${j}] 的線 '${id}' 不存在`); }));
@@ -293,7 +303,7 @@ for (let t = 0; t < 3000; t++) {
 if (Model.mac([3, ...Array(15).fill(0)], [-2, ...Array(15).fill(0)]).y !== -6) macFail++;   // Irene's 3 × (−2) example
 if (macFail) err('site/model.js', `bit-plane MAC 有 ${macFail} 組和參考答案不同 / mismatches`);
 if (rangeFail) err('site/model.js', `有 ${rangeFail} 組raw A超出 signed32 或最終結果超出 U8/S8範圍 / raw accumulator or final result out of range`);
-// Independent raw-NAND word-tree recurrence, with explicit signed32 wrap.
+// Independent NAND-byte word-tree recurrence (cell AND, inverting Group MUX), with explicit signed32 wrap.
 const wrap32=v=>(v|0);
 let rtlFail=0;
 for(let t=0;t<1000;t++) {

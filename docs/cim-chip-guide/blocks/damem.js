@@ -35,13 +35,13 @@ CIM.block({
     "en": "10 DAMEM"
   },
   "oneLine": {
-    "zh": "256 independent raw NAND outputs; two activation vectors resident; no per-bit column serializer.",
-    "en": "256 independent raw NAND outputs; two activation vectors resident; no per-bit column serializer."
+    "zh": "256 independent AND outputs (1-bit products); two activation vectors resident; no per-bit column serializer.",
+    "en": "256 independent AND outputs (1-bit products); two activation vectors resident; no per-bit column serializer."
   },
   "tasks": [
     {
       "zh": "驗證 6T storage + paper 3T compute 組成的 9T cell。",
-      "en": "Verify the paper-derived 6T storage + 3T compute cell: write/hold, NAND truth, voltage levels and storage disturb.",
+      "en": "Verify the paper-derived 6T storage + 3T compute cell: write/hold, AND truth table, voltage levels and storage disturb.",
       "done": false
     },
     {
@@ -160,12 +160,12 @@ CIM.block({
       "en": "Row k = {A1[k],A0[k]}; all sixteen cells of row k share weight_lines[k]."
     },
     {
-      "zh": "dout[16*k+8*g+p]=~(A[g][k][p]&weight_lines[k])。",
-      "en": "dout[16*k+8*g+p]=~(A[g][k][p]&weight_lines[k])."
+      "zh": "dout[16*k+8*g+p]=A[g][k][p]&weight_lines[k]。",
+      "en": "dout[16*k+8*g+p]=A[g][k][p]&weight_lines[k]."
     },
     {
-      "zh": "不在 DAMEM 邊緣轉 AND；NAND 修正由 CCU 做。",
-      "en": "Do not normalize NAND to AND; the CCU performs the matching NAND correction."
+      "zh": "DAMEM 邊緣不加反相；反相 Group MUX 把 AND 變成 NAND byte，修正由 CCU 做。",
+      "en": "No inverter at the DAMEM edge; the inverting Group MUX turns AND into NAND bytes and the CCU does the matching correction."
     },
     {
       "zh": "16:1 selectors 和 bit p 迴圈不在此版本。",
@@ -182,8 +182,8 @@ CIM.block({
       "w": "256",
       "from": "damem",
       "to": "group-mux",
-      "zh": "256 個獨立 raw NAND outputs。",
-      "en": "256 independent raw NAND outputs; no output shorting."
+      "zh": "256 個獨立 AND outputs。",
+      "en": "256 independent AND outputs; no output shorting."
     }
   ],
   "params": {}

@@ -16,7 +16,7 @@ function finish(name){a.push('</svg>');const svg=a.join('\n');fs.writeFileSync(p
 
 start(1680,960,'11 · CCU — sixteen NAND bytes → word sum → 32-bit accumulation');
 txt(45,85,'Fixed U8 activations / S8 weights · eight accepted weight planes q7→q0 per result',22);
-box(80,230,300,180,'CI DATA128',['16 raw NAND bytes','ci_prod_valid / ready','Hold through stalls'],'mix');
+box(80,230,300,180,'CI DATA128',['16 NAND bytes','ci_prod_valid / ready','Hold through stalls'],'mix');
 box(480,230,340,180,'Word adder tree',['16 × 8-bit words (unsigned)','8 → 9 → 10 → 11 → 12 bits','OUT S[11:0]'],'ana');
 box(930,230,340,220,'ACC32',['q7: A ← S','q6..0: A ← 2A − S','Update only on mac_fire','Hold through both DOMEM writes'],'ana');
 box(1390,230,240,180,'Correction',['result = A − 4080','signed32 output'],'ana');

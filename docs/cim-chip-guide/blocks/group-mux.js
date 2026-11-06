@@ -7,7 +7,7 @@ CIM.block({
   ],
   "kind": "both",
   "stage": "design",
-  "updated": "2026-10-26",
+  "updated": "2026-11-06",
   "name": {
     "zh": "Group MUX · 128×2:1",
     "en": "Group MUX · 128×2:1"
@@ -17,8 +17,8 @@ CIM.block({
     "en": "Group MUX"
   },
   "oneLine": {
-    "zh": "選出一個 activation group 的 16 個 8-bit raw NAND word。",
-    "en": "Select sixteen 8-bit raw NAND words for activation group g."
+    "zh": "選出一個 activation group，反相成 16 個 8-bit NAND word。",
+    "en": "Select activation group g and invert it into sixteen 8-bit NAND words."
   },
   "ref": {
     "no": "10",
@@ -31,8 +31,8 @@ CIM.block({
   },
   "tasks": [
     {
-      "zh": "128 個 MUX2，逐 bit 比對兩組來源。",
-      "en": "Implement 128 MUX2s; compare all 256 source-bit mappings for both grp_sel values.",
+      "zh": "128 個反相 MUX2（每 bit 一級閘），逐 bit 比對兩組來源。",
+      "en": "Implement 128 inverting MUX2s (one gate stage per bit); compare all 256 source-bit mappings for both grp_sel values.",
       "done": false
     },
     {
@@ -55,8 +55,8 @@ CIM.block({
   ],
   "about": [
     {
-      "zh": "ccu_in[8*k+:8]=dout[16*k+8*grp_sel+:8]。",
-      "en": "ccu_in[8*k+:8]=dout[16*k+8*grp_sel+:8]; raw NAND polarity unchanged."
+      "zh": "ccu_in[8*k+:8]=~dout[16*k+8*grp_sel+:8]：把 cell 的 AND 反相成 NAND byte。",
+      "en": "ccu_in[8*k+:8]=~dout[16*k+8*grp_sel+:8]; inverts the cells’ AND outputs into NAND bytes."
     }
   ],
   "floorplan": {
@@ -69,7 +69,7 @@ CIM.block({
         "w": 440,
         "h": 90,
         "k": "logic",
-        "t": "128 MUX2 · g select"
+        "t": "128 inverting MUX2 · g select"
       }
     ],
     "pins": [
@@ -93,7 +93,7 @@ CIM.block({
       }
     ]
   },
-  "code": "module group_mux(input wire [255:0] dout, input wire grp_sel, output wire [127:0] ccu_in);\n  genvar k;\n  generate for(k=0;k<16;k=k+1) begin: rows\n    assign ccu_in[k*8 +: 8] = grp_sel ? dout[k*16+8 +: 8] : dout[k*16 +: 8];\n  end endgenerate\nendmodule",
+  "code": "module group_mux(input wire [255:0] dout, input wire grp_sel, output wire [127:0] ccu_in);\n  genvar k;\n  generate for(k=0;k<16;k=k+1) begin: rows\n    assign ccu_in[k*8 +: 8] = ~(grp_sel ? dout[k*16+8 +: 8] : dout[k*16 +: 8]);  // inverting: cell AND -> NAND byte\n  end endgenerate\nendmodule",
   "signals": [
     {
       "name": "grp_sel",
@@ -108,8 +108,8 @@ CIM.block({
       "w": "128",
       "from": "group-mux",
       "to": "wl-driver",
-      "zh": "16 個 raw NAND byte；B08 capture 到 RET_HOLD128。",
-      "en": "Sixteen raw NAND bytes; B08 captures them into RET_HOLD128."
+      "zh": "16 個 NAND byte（已反相）；B08 capture 到 RET_HOLD128。",
+      "en": "Sixteen NAND bytes (inverted); B08 captures them into RET_HOLD128."
     }
   ],
   "params": {}

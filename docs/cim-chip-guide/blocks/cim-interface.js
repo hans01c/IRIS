@@ -71,7 +71,7 @@ CIM.block({
     },
     {
       "zh": "10/26：檢查128-bit資料與 group/q metadata、沒有bit p迴圈，NAND極性和修正只做一次。",
-      "en": "10/26: verify128-bit data with group/q metadata, no bit-p loop, raw NAND polarity and exactly one correction.",
+      "en": "10/26: verify128-bit data with group/q metadata, no bit-p loop, NAND polarity and exactly one correction.",
       "done": false
     }
   ],
@@ -125,8 +125,8 @@ CIM.block({
       "w": "128 / 1",
       "from": "cim-interface",
       "to": "ccu",
-      "zh": "16 個 raw NAND byte，保持至 CCU 接受。",
-      "en": "Sixteen raw NAND bytes, held until CCU acceptance."
+      "zh": "16 個 NAND byte（反相 Group MUX 輸出），保持至 CCU 接受。",
+      "en": "Sixteen NAND bytes (inverting Group MUX output), held until CCU acceptance."
     },
     {
       "name": "raw_data / raw_valid",

@@ -204,9 +204,9 @@ const GEO = [
   // 有安全才畫 ｜ drawn only with security
   { id: 'puf', sec: 'with', x: 150, y: 160, w: 82, h: 30, one: true, t: { zh: 'PUF → 金鑰', en: 'PUF → key' } },
   { id: 'ascon', sec: 'with', x: 548, y: 54, w: 150, h: 34, one: true, t: { zh: 'ASCON 解密＋tag', en: 'ASCON decrypt + tag' } },
-  { id: 'damem', x: 40, y: 226, w: 200, h: 132, t: '10 DAMEM 16 × 16', l: [{ zh: '9T：6T 存值 ＋ 3T NAND', en: '9T: 6T store + 3T NAND' }],
+  { id: 'damem', x: 40, y: 226, w: 200, h: 132, t: '10 DAMEM 16 × 16', l: [{ zh: '9T：6T 存值 ＋ 3T AND', en: '9T: 6T store + 3T AND' }],
     subs: [{ x: 52, y: 274, w: 86, h: 48, t: 'A1', l: 'col 15..8' }, { x: 144, y: 274, w: 86, h: 48, t: 'A0', l: 'col 7..0' }],
-    foot: { zh: '256 個獨立 raw NAND 輸出', en: '256 independent raw NAND outputs' } },
+    foot: { zh: '256 個獨立 AND 輸出', en: '256 independent AND outputs' } },
   { id:'group-mux', x:40,y:370,w:200,h:34,one:true,t:'Group MUX · 256 → 128' },
   { id: 'domem', x: 40, y: 420, w: 200, h: 76, t: '12 DOMEM 16 × 16', l: [{ zh: '8T · A 寫 / B 讀（cell 未定）', en: '8T · A write / B read (cell open)' }, { zh: 'row 2s 低 · 2s+1 高', en: 'row 2s low · 2s+1 high' }] },
   { id: 'wl-driver', x: 254, y: 96, w: 120, h: 400, t: { zh: '08 WL／周邊', en: '08 WL / periph' }, l: [{ zh: 'phase FSM', en: 'phase FSM' }, 'CTRL_Q[6:0]', { zh: '解碼 · 驅動', en: 'decode · drive' }, 'pre · sense'],
@@ -629,7 +629,7 @@ function renderSerialFrame() {
 }
 
 // =====================================================================
-// Stepper — word-parallel raw NAND arithmetic, q7..0
+// Stepper — word-parallel NAND-byte arithmetic (cells give AND, the Group MUX inverts), q7..0
 // =====================================================================
 const LAST = 11;   // 0 clear,1..8 word planes,9 correction view,10/11 low/high writes
 function segButtons(host, vals, curV, fn, lbl) {
@@ -722,8 +722,8 @@ function renderEditors() {
 }
 $('#copyTv').addEventListener('click', () => {
   const R = macFor(ST.j, ST.g), s = 4 * ST.g + ST.j;
-  const lines = [`# CCU test vector  j=${ST.j} g=${ST.g} slot=${s}  (A: U8, W: S8,16 terms; q7..0, raw NAND bytes)`,
-    '# step q ws_addr grp_sel weight_lines raw_NAND_bytes sum raw_A'];
+  const lines = [`# CCU test vector  j=${ST.j} g=${ST.g} slot=${s}  (A: U8, W: S8,16 terms; q7..0, NAND bytes after the inverting Group MUX)`,
+    '# step q ws_addr grp_sel weight_lines NAND_bytes sum raw_A'];
   R.steps.forEach((x,i)=>lines.push(`${i+1} ${x.q} ${8*ST.j+x.q} ${ST.g} ${bitsToHex(x.wq)} ${x.dout.map(v=>hex(v,2)).join(',')} ${x.S} ${x.acc}`));
   lines.push(`# correction C=-4080, final raw A=${R.A}`);
   lines.push(`# result = ${R.y}   ref = ${R.ref}   domem row ${2 * s} = 0x${hex((R.y >>> 0) & 0xffff, 4)}   row ${2 * s + 1} = 0x${hex((R.y >>> 16) & 0xffff, 4)}`);
@@ -1353,16 +1353,17 @@ function dgBuild() {
   const img = $('#dgImg');
   img.src = imgSrc(DGM.src);
   const ov = $('#dgOv');
-  ov.setAttribute('viewBox', `0 0 ${DGM.w} ${DGM.h}`);
+  const x0 = DGM.x0 || 0, y0 = DGM.y0 || 0;  // the figure shows units x0…x0+w, y0…y0+h
+  ov.setAttribute('viewBox', `${x0} ${y0} ${DGM.w} ${DGM.h}`);
   ov.textContent = '';
-  const mask = S('mask', { id: 'dgMask', maskUnits: 'userSpaceOnUse', x: 0, y: 0, width: DGM.w, height: DGM.h });
-  mask.appendChild(S('rect', { width: DGM.w, height: DGM.h, fill: '#fff' }));
+  const mask = S('mask', { id: 'dgMask', maskUnits: 'userSpaceOnUse', x: x0, y: y0, width: DGM.w, height: DGM.h });
+  mask.appendChild(S('rect', { x: x0, y: y0, width: DGM.w, height: DGM.h, fill: '#fff' }));
   DGS.holes = S('g', { fill: '#000' });
   mask.appendChild(DGS.holes);
   const defs = S('defs');
   defs.appendChild(mask);
   ov.appendChild(defs);
-  ov.appendChild(S('rect', { class: 'dg-dim', width: DGM.w, height: DGM.h, mask: 'url(#dgMask)' }));
+  ov.appendChild(S('rect', { class: 'dg-dim', x: x0, y: y0, width: DGM.w, height: DGM.h, mask: 'url(#dgMask)' }));
   DGS.hl = S('g', { class: 'dg-hl' });
   DGS.wl = S('g', { class: 'dg-wires' });
   DGS.tok = S('g', { class: 'dg-tok' });
