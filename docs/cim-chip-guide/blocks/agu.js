@@ -71,7 +71,7 @@ CIM.block({
     },
     {
       "zh": "10/26：檢查128-bit資料與 group/q metadata、沒有bit p迴圈，NAND極性和修正只做一次。",
-      "en": "10/26: verify128-bit data with group/q metadata, no bit-p loop, raw NAND polarity and exactly one correction.",
+      "en": "10/26: verify128-bit data with group/q metadata, no bit-p loop, NAND polarity and exactly one correction.",
       "done": false
     }
   ],

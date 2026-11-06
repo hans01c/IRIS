@@ -47,7 +47,7 @@ dot(1300,275);wire([[1300,275],[1300,650],[1280,650]],'control');
 wire([[1150,580],[1150,600]],'address');
 box(610,740,230,110,['W_HOLD[15:0]','Capture CAP_W only','Hold across 8 p operations'],true,17);
 wire([[15,795],[610,795]],'data',['ws_sensed[15:0] ← Weight SRAM sense path'],15,776);
-box(1040,740,240,110,['16 weight-line buffers','Mask if !W_VALID','Each drives 16 NAND inputs','Include wire/parasitic load'],false,16);
+box(1040,740,240,110,['16 weight-line buffers','Mask if !W_VALID','Each drives 16 cells (3T)','Include wire/parasitic load'],false,16);
 wire([[840,795],[1040,795]],'data');dot(965,795);
 wire([[1280,795],[1890,795]],'data',['weight_lines[15:0] → DAMEM','Weight inputs; NOT write wordlines'],1320,755);
 wire([[1040,650],[990,650],[990,710],[730,710],[730,740]],'control');

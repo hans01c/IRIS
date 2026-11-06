@@ -1,11 +1,11 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1900" height="1450" viewBox="0 0 1900 1450"><title>10 DAMEM16x16: activation storage, independent NAND outputs and one-CCU selection</title><defs>
+<svg xmlns="http://www.w3.org/2000/svg" width="1900" height="1450" viewBox="0 0 1900 1450"><title>10 DAMEM16x16: activation storage, independent AND outputs and one-CCU selection</title><defs>
 <marker id="data" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#008000"/></marker>
 <marker id="address" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#004dff"/></marker>
 <marker id="control" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#d00000"/></marker>
 <marker id="status" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#111"/></marker>
 </defs><rect width="1900" height="1450" fill="white"/><rect x="235" y="170" width="1270" height="1050" fill="#fff2df" stroke="#a25200" stroke-width="2" stroke-dasharray="7 5"/>
-<text x="950" y="35" font-family="Arial,sans-serif" font-size="27" font-weight="700" text-anchor="middle" fill="#111"><tspan x="950" dy="0">10 · DAMEM — 16 × 16 activation cells with existing 3T NAND multiplication</tspan></text>
-<text x="950" y="67" font-family="Arial,sans-serif" font-size="20" font-weight="400" text-anchor="middle" fill="#111"><tspan x="950" dy="0">LOAD: sixteen 16-bit rows. COMPUTE: select sixteen 8-bit NAND words for one CCU; preserve raw polarity.</tspan></text>
+<text x="950" y="35" font-family="Arial,sans-serif" font-size="27" font-weight="700" text-anchor="middle" fill="#111"><tspan x="950" dy="0">10 · DAMEM — 16 × 16 activation cells with 3T AND multiplication</tspan></text>
+<text x="950" y="67" font-family="Arial,sans-serif" font-size="20" font-weight="400" text-anchor="middle" fill="#111"><tspan x="950" dy="0">LOAD: sixteen 16-bit rows. COMPUTE: the inverting Group MUX sends sixteen 8-bit NAND words to one CCU.</tspan></text>
 <text x="25" y="108" font-family="Arial,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#111"><tspan x="25" dy="0">Green: data   Blue: address / selection   Red: control   Black: clock / status   Gray: newly detailed internal selection</tspan></text>
 <polyline points="20,142 1890,142 1890,1210 1605,1210 1605,1195" fill="none" stroke="#111" stroke-width="2.4" marker-end="url(#status)"/>
 <text x="25" y="132" font-family="Arial,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#111"><tspan x="25" dy="0">CLK → existing B08 capture / CI registers; SRAM cells have no direct clock/reset</tspan></text>
@@ -77,20 +77,20 @@
 <path d="M1136.25 375V735" stroke="#b87836" stroke-width="0.8"/>
 <path d="M1170.625 375V735" stroke="#b87836" stroke-width="0.8"/>
 <path d="M930 375V735" stroke="#a25200" stroke-width="3"/><rect x="685" y="505" width="490" height="100" fill="#fff2df" opacity="0.97"/>
-<text x="930" y="532" font-family="Arial,sans-serif" font-size="18" font-weight="700" text-anchor="middle" fill="#111"><tspan x="930" dy="0">256 cells: each 6T store + proposed 3T NAND</tspan><tspan x="930" dy="25">Row k stores { A1[k], A0[k] }</tspan><tspan x="930" dy="25">Each cell has its own DOUT; no shared-output short</tspan></text>
+<text x="930" y="532" font-family="Arial,sans-serif" font-size="18" font-weight="700" text-anchor="middle" fill="#111"><tspan x="930" dy="0">256 cells: each 6T store + 3T AND</tspan><tspan x="930" dy="25">Row k stores { A1[k], A0[k] }</tspan><tspan x="930" dy="25">Each cell has its own DOUT; no shared-output short</tspan></text>
 <text x="790" y="763" font-family="Arial,sans-serif" font-size="18" font-weight="700" text-anchor="middle" fill="#111"><tspan x="790" dy="0">col 15 … 8: A1</tspan></text>
 <text x="1060" y="763" font-family="Arial,sans-serif" font-size="18" font-weight="700" text-anchor="middle" fill="#111"><tspan x="1060" dy="0">col 7 … 0: A0</tspan></text>
 <polyline points="1480,555 1205,555" fill="none" stroke="#008000" stroke-width="2.4" marker-end="url(#data)"/>
 <text x="1230" y="420" font-family="Arial,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#008000"><tspan x="1230" dy="0">weight_lines[15:0]</tspan><tspan x="1230" dy="25">← existing B08 W_HOLD</tspan><tspan x="1230" dy="25">+ 16 buffers</tspan><tspan x="1230" dy="25">One distinct weight bit / row</tspan><tspan x="1230" dy="25">Each line drives 16 cells</tspan></text>
 <text x="265" y="626" font-family="Arial,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#111"><tspan x="265" dy="0">VDD_CIM / VSS_CIM</tspan><tspan x="265" dy="25">power every cell and</tspan><tspan x="265" dy="25">custom peripheral circuit.</tspan><tspan x="265" dy="25">Reset invalidates metadata;</tspan><tspan x="265" dy="25">it does not erase SRAM.</tspan></text>
 <polyline points="930,735 930,820" fill="none" stroke="#008000" stroke-width="2.4" marker-end="url(#data)"/>
-<text x="975" y="792" font-family="Arial,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#008000"><tspan x="975" dy="0">256 independent NAND outputs</tspan><tspan x="975" dy="25">dout_n[k,c] = NOT(A[k,c] AND weight[k])</tspan></text>
+<text x="975" y="792" font-family="Arial,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#008000"><tspan x="975" dy="0">256 independent AND outputs</tspan><tspan x="975" dy="25">dout[k,c] = A[k,c] AND weight[k]</tspan></text>
 <rect x="655" y="820" width="550" height="115" fill="#dedede" stroke="#555" stroke-width="2"/>
-<text x="930" y="848" font-family="Arial,sans-serif" font-size="18" font-weight="700" text-anchor="middle" fill="#111"><tspan x="930" dy="0">Group MUX: 128 parallel 2:1 selectors</tspan><tspan x="930" dy="25">Select A0 or A1: eight columns per row</tspan><tspan x="930" dy="25">OUT words[8*k +: 8] = dout[16*k + 8*g +: 8]</tspan></text>
+<text x="930" y="848" font-family="Arial,sans-serif" font-size="18" font-weight="700" text-anchor="middle" fill="#111"><tspan x="930" dy="0">Group MUX: 128 inverting 2:1 selectors</tspan><tspan x="930" dy="25">Select A0 or A1: eight columns per row</tspan><tspan x="930" dy="25">OUT words[8*k +: 8] = ~dout[16*k + 8*g +: 8]</tspan></text>
 <polyline points="20,875 655,875" fill="none" stroke="#004dff" stroke-width="2.4" marker-end="url(#address)"/>
 <text x="20" y="852" font-family="Arial,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#004dff"><tspan x="20" dy="0">grp_sel = g ← held compute address bit 0</tspan></text>
 <polyline points="1205,875 1370,875 1370,1015 1570,1015" fill="none" stroke="#008000" stroke-width="2.4" marker-end="url(#data)"/>
-<text x="1220" y="960" font-family="Arial,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#008000"><tspan x="1220" dy="0">words[127:0] · raw NAND</tspan></text>
+<text x="1220" y="960" font-family="Arial,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#008000"><tspan x="1220" dy="0">words[127:0] · NAND (inverted)</tspan></text>
 <rect x="1570" y="950" width="305" height="130" fill="#ffc06e" stroke="#a25200" stroke-width="2"/>
 <text x="1722.5" y="978" font-family="Arial,sans-serif" font-size="18" font-weight="700" text-anchor="middle" fill="#111"><tspan x="1722.5" dy="0">Existing B08 RET_HOLD128</tspan><tspan x="1722.5" dy="25">Capture before cleanup</tspan><tspan x="1722.5" dy="25">Hold through recovery</tspan><tspan x="1722.5" dy="25">Widen existing capture bank</tspan></text>
 <path d="M1595 1080l10 -13l10 13" fill="white" stroke="#111" stroke-width="1.8"/>
@@ -103,7 +103,7 @@
 <path d="M1595 1195l10 -13l10 13" fill="white" stroke="#111" stroke-width="1.8"/>
 <polyline points="1720,1195 1720,1235" fill="none" stroke="#008000" stroke-width="2.4" marker-end="url(#data)"/>
 <text x="1720" y="1260" font-family="Arial,sans-serif" font-size="17" font-weight="400" text-anchor="middle" fill="#008000"><tspan x="1720" dy="0">ci_prod_data[127:0] → CCU</tspan><tspan x="1720" dy="25">Hold valid until accepted</tspan></text>
-<text x="680" y="1030" font-family="Arial,sans-serif" font-size="18" font-weight="400" text-anchor="start" fill="#111"><tspan x="680" dy="0">Group selection preserves all 8 bits of each selected row.</tspan><tspan x="680" dy="25">No per-row bit selector; no NAND-to-AND normalization.</tspan><tspan x="680" dy="25">Compute phases and capture are controlled by existing B08.</tspan></text>
+<text x="680" y="1030" font-family="Arial,sans-serif" font-size="18" font-weight="400" text-anchor="start" fill="#111"><tspan x="680" dy="0">Group selection preserves all 8 bits of each selected row.</tspan><tspan x="680" dy="25">No per-row bit selector; the MUX inverts AND into NAND.</tspan><tspan x="680" dy="25">Compute phases and capture are controlled by existing B08.</tspan></text>
 <rect x="1570" y="220" width="305" height="85" fill="#ffc06e" stroke="#a25200" stroke-width="2"/>
 <text x="1722.5" y="248" font-family="Arial,sans-serif" font-size="17" font-weight="700" text-anchor="middle" fill="#111"><tspan x="1722.5" dy="0">Cell[k,c]: functional view</tspan><tspan x="1722.5" dy="25">Actual circuit: paper Fig.4(a)</tspan></text>
 <rect x="1590" y="345" width="265" height="80" fill="#ffc06e" stroke="#a25200" stroke-width="2"/>
@@ -111,7 +111,7 @@
 <polyline points="1720,425 1720,475" fill="none" stroke="#008000" stroke-width="2.4" marker-end="url(#data)"/>
 <text x="1735" y="455" font-family="Arial,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#008000"><tspan x="1735" dy="0">A</tspan></text>
 <rect x="1590" y="475" width="265" height="85" fill="#ffc06e" stroke="#a25200" stroke-width="2"/>
-<text x="1722.5" y="503" font-family="Arial,sans-serif" font-size="17" font-weight="700" text-anchor="middle" fill="#111"><tspan x="1722.5" dy="0">Existing 3T NAND path</tspan><tspan x="1722.5" dy="25">NOT (A AND weight[k])</tspan></text>
+<text x="1722.5" y="503" font-family="Arial,sans-serif" font-size="17" font-weight="700" text-anchor="middle" fill="#111"><tspan x="1722.5" dy="0">Paper 3T path (AND)</tspan><tspan x="1722.5" dy="25">A AND weight[k]</tspan></text>
 <polyline points="1530,520 1590,520" fill="none" stroke="#008000" stroke-width="2.4" marker-end="url(#data)"/>
 <text x="1530" y="595" font-family="Arial,sans-serif" font-size="16" font-weight="400" text-anchor="start" fill="#008000"><tspan x="1530" dy="0">weight[k]</tspan></text>
 <polyline points="1720,560 1720,635" fill="none" stroke="#008000" stroke-width="2.4" marker-end="url(#data)"/>

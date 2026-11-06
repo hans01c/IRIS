@@ -74,7 +74,7 @@
 <polyline points="15,795 610,795" fill="none" stroke="#008000" stroke-width="2.4" marker-end="url(#data)"/>
 <text x="15" y="776" font-family="Arial,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#008000"><tspan x="15" dy="0">ws_sensed[15:0] ← Weight SRAM sense path</tspan></text>
 <rect x="1040" y="740" width="240" height="110" fill="#ffc06e" stroke="#a25200" stroke-width="2"/>
-<text x="1160" y="768" font-family="Arial,sans-serif" font-size="16" font-weight="700" text-anchor="middle" fill="#111"><tspan x="1160" dy="0">16 weight-line buffers</tspan><tspan x="1160" dy="25">Mask if !W_VALID</tspan><tspan x="1160" dy="25">Each drives 16 NAND inputs</tspan><tspan x="1160" dy="25">Include wire/parasitic load</tspan></text>
+<text x="1160" y="768" font-family="Arial,sans-serif" font-size="16" font-weight="700" text-anchor="middle" fill="#111"><tspan x="1160" dy="0">16 weight-line buffers</tspan><tspan x="1160" dy="25">Mask if !W_VALID</tspan><tspan x="1160" dy="25">Each drives 16 cells (3T)</tspan><tspan x="1160" dy="25">Include wire/parasitic load</tspan></text>
 <polyline points="840,795 1040,795" fill="none" stroke="#008000" stroke-width="2.4" marker-end="url(#data)"/>
 <circle cx="965" cy="795" r="3.5" fill="#111"/>
 <polyline points="1280,795 1890,795" fill="none" stroke="#008000" stroke-width="2.4" marker-end="url(#data)"/>
