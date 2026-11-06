@@ -1,12 +1,15 @@
 // Block diagram section (11/02): the team slide, a note for each block, and the step-by-step animation.
 // Figure: arch/block-diagram.svg (source: docs/architecture/block-diagram/). Coordinates below are in the
-// figure's own units (viewBox 0 0 6376 4781): box = [x, y, w, h]; a wire is one or more polylines.
+// units of the 11/02 export (slide position − (77, 45)): box = [x, y, w, h]; a wire is one or more polylines.
+// x0, y0, w, h: the part of those units the current export shows (tools/check.js checks them against the SVG).
 // Wire colours follow the figure: r = activation, b = weight, g = result, k = interface, d = dashed control.
 // The example numbers in the texts are checked by tools/check.js against site/model.js.
 CIM.set('diagram', {
   src: 'arch/block-diagram.svg',
-  w: 6376,
-  h: 4781,
+  x0: 10,
+  y0: 362,
+  w: 6329,
+  h: 4089,
 
   // One job used in every example: A[2][16] (U8), W[4][16] (S8), bias and shift per channel j.
   example: {
@@ -83,16 +86,16 @@ CIM.set('diagram', {
               en: 'Holds the 16 bits (one plane) read from the weight SRAM and drives 16 weight lines: line k feeds the 16 cells of DAMEM row k.' } },
     { id: 'damem', box: [2570, 1983, 2303, 1238], blocks: ['damem'],
       name: { zh: '10 DAMEM 16 × 16（9T）', en: '10 DAMEM 16 × 16 (9T)' },
-      text: { zh: '每個 cell 存一個 activation bit，同時跟所在 row 的 weight bit 做 NAND；256 個輸出一起出來，不用一個一個讀。dout[16k+8g+p] = NOT(A[g][k][p] AND weight_line[k])。',
-              en: 'Each cell stores one activation bit and NANDs it with its row’s weight bit; all 256 outputs come out together, not one by one. dout[16k+8g+p] = NOT(A[g][k][p] AND weight_line[k]).' } },
+      text: { zh: '每個 cell 存一個 activation bit，同時跟所在 row 的 weight bit 做 AND（1-bit 乘法）；256 個輸出一起出來，不用一個一個讀。dout[16k+8g+p] = A[g][k][p] AND weight_line[k]。',
+              en: 'Each cell stores one activation bit and ANDs it with its row’s weight bit (a 1-bit multiply); all 256 outputs come out together, not one by one. dout[16k+8g+p] = A[g][k][p] AND weight_line[k].' } },
     { id: 'cell', box: [840, 3250, 1235, 930], blocks: ['damem'], seq: [['cA', 'cW'], ['cOut']],
       name: { zh: '一個 9T cell（邏輯）', en: 'One 9T cell (logic view)' },
-      text: { zh: '6T SRAM 存 A[g,k,p]，旁邊 3T 拿它和 weight bit W[j,k,q] 做 NAND，輸出 DOUT。用 NAND 不是 AND：DOUT = 1 − A·W，偏移由 CCU 最後一次修掉。3T 的實際接法還在驗證。',
-              en: 'The 6T SRAM stores A[g,k,p]; the 3T beside it NANDs it with the weight bit W[j,k,q] and drives DOUT. NAND, not AND: DOUT = 1 − A·W, and the CCU removes the offset once at the end. The exact 3T circuit is still being verified.' } },
+      text: { zh: '6T SRAM 存 A[g,k,p]，旁邊 3T 拿它和 weight bit W[j,k,q] 做 AND（1-bit 乘法），輸出 DOUT = A[g,k,p] AND W[j,k,q]。g = 第幾組 activation（0 = A0，1 = A1）；k = 第幾個元素，也是 DAMEM 第幾個 row（0–15）；p = activation 的第幾個 bit（0–7）；j = 第幾組 weight，也是輸出 channel（0–3）；q = weight 的第幾個 bit（q7 → q0）。論文把 3T 叫 NAND gate，但第一作者確認輸出是 AND。',
+              en: 'The 6T SRAM stores A[g,k,p]; the 3T beside it ANDs it with the weight bit W[j,k,q] (a 1-bit multiply) and drives DOUT = A[g,k,p] AND W[j,k,q]. g = activation vector (0 = A0, 1 = A1); k = element, which is also the DAMEM row (0–15); p = activation bit (0–7); j = weight vector, which is also the output channel (0–3); q = weight bit (q7 → q0). The paper calls the 3T a NAND gate, but the first author confirmed the output is AND.' } },
     { id: 'mux', box: [2570, 3382, 2303, 224], poly: [[2570, 3382], [4873, 3382], [4718, 3606], [2725, 3606]], blocks: ['group-mux'],
-      name: { zh: 'Group MUX（128 × 2:1）', en: 'Group MUX (128 × 2:1)' },
-      text: { zh: '256 選 128：grp_sel = g 選 A0 組或 A1 組，輸出 16 個 raw NAND byte（ccu_in 第 k 個 byte = dout[16k+8g+7 : 16k+8g]）。',
-              en: '256 to 128: grp_sel = g picks the A0 or the A1 group and outputs 16 raw NAND bytes (byte k of ccu_in = dout[16k+8g+7 : 16k+8g]).' } },
+      name: { zh: 'Group MUX（128 × 2:1，反相）', en: 'Group MUX (128 × 2:1, inverting)' },
+      text: { zh: '256 選 128：grp_sel = g 選 A0 組或 A1 組，同時反相，輸出 16 個 NAND byte 給 CCU（ccu_in 第 k 個 byte = NOT dout[16k+8g+7 : 16k+8g]）。反相 mux 只有一級閘，也把 DOUT 和後面的負載隔開。',
+              en: '256 to 128: grp_sel = g picks the A0 or the A1 group and inverts it, giving the CCU 16 NAND bytes (byte k of ccu_in = NOT dout[16k+8g+7 : 16k+8g]). An inverting mux is one gate stage, and it also isolates DOUT from the load behind it.' } },
     { id: 'hold', box: [2811, 3750, 1821, 199], blocks: ['wl-driver', 'cim-interface'],
       name: { zh: 'RET_HOLD128 + CI DATA128（08／07）', en: 'RET_HOLD128 + CI DATA128 (08 / 07)' },
       text: { zh: '記憶體的計算窗口關掉之前，RET_HOLD128 先把 128 bit 抓住；CI 的 128-bit DATA_REG 再用 valid／ready 交給 CCU。CCU 忙的時候資料保持，不會掉。',
@@ -179,8 +182,8 @@ CIM.set('diagram', {
     { on: ['ctrl', 'ws', 'whold', 'damem', 'cell', 'mux', 'hold', 'ccu'], seq: [['ws2hold'], ['wl', 'cA', 'cW'], ['nand', 'cOut', 'grpsel'], ['m128'], ['vr']], reps: 8, planes: true,
       short: { zh: '3 計算', en: '3 Compute' },
       title: { zh: '在記憶體裡計算', en: 'Compute in memory' },
-      text: { zh: '以 Y[0][0]（A0 · W[0]）為例，從 q7 做到 q0：讀 weight row 8j+q 存進 W_HOLD16，推上 16 條 weight line；DAMEM 256 個 cell 同時做 NAND；Group MUX 用 grp_sel = 0 留下 A0 的 16 個 byte；RET_HOLD128 抓住後交給 CCU。CCU 把 16 個 byte 加成 S，再更新 ACC。',
-              en: 'Take Y[0][0] (A0 · W[0]), plane q7 down to q0: weight row 8j+q goes into W_HOLD16 and onto the 16 weight lines; all 256 DAMEM cells NAND at once; the Group MUX keeps A0’s 16 bytes (grp_sel = 0); RET_HOLD128 holds them for the CCU, which sums them into S and updates ACC.' },
+      text: { zh: '以 Y[0][0]（A0 · W[0]）為例，從 q7 做到 q0：讀 weight row 8j+q 存進 W_HOLD16，推上 16 條 weight line；DAMEM 256 個 cell 同時做 AND；Group MUX 用 grp_sel = 0 留下 A0 的 16 個 byte，並反相成 NAND byte；RET_HOLD128 抓住後交給 CCU。CCU 把 16 個 byte 加成 S，再更新 ACC。',
+              en: 'Take Y[0][0] (A0 · W[0]), plane q7 down to q0: weight row 8j+q goes into W_HOLD16 and onto the 16 weight lines; all 256 DAMEM cells AND at once; the Group MUX keeps A0’s 16 bytes (grp_sel = 0) and inverts them into NAND bytes; RET_HOLD128 holds them for the CCU, which sums them into S and updates ACC.' },
       num: { zh: '2 組 × 4 個 channel = 8 個結果，每個 8 個 plane，一個 job 共 64 次更新',
              en: '2 groups × 4 channels = 8 results, 8 planes each: 64 updates per job' } },
     { on: ['ccu', 'domem', 'post', 'ob', 'ctrl', 'host', 'serial'], seq: [['dmw'], ['rb'], ['p2o'], ['irq'], ['mosi'], ['readout'], ['miso']], reps: 1,

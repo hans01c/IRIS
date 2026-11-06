@@ -129,8 +129,8 @@ CIM.set("u1025",{
       "en": "DAMEM16×16/9T, Weight SRAM32×16, DOMEM16×16, one CCU."
     },
     {
-      "zh": "256 raw NAND outputs → 128×MUX2 → 16×8-bit words。",
-      "en": "256 raw NAND outputs → 128×MUX2 → sixteen8-bit words."
+      "zh": "256 個 AND 輸出 → 128 個反相 MUX2 → 16 個 8-bit NAND word（11/06 更正）。",
+      "en": "256 AND outputs → 128 inverting MUX2s → sixteen 8-bit NAND words (corrected 11/06)."
     },
     {
       "zh": "q7→q0：A=S7，之後2A-S；結果A-4080。",
@@ -141,8 +141,8 @@ CIM.set("u1025",{
       "en": "CI DATA128 and periphery RET_HOLD128; ordinary memory words stay16-bit."
     },
     {
-      "zh": "不反轉 NAND 成 AND；沒有 activation-bit p 迴圈。",
-      "en": "No NAND-to-AND normalization and no activation-bit p loop."
+      "zh": "CCU 直接加 NAND byte，最後減 4080；沒有 activation-bit p 迴圈。",
+      "en": "The CCU sums the NAND bytes directly and subtracts 4080 once; no activation-bit p loop."
     },
     {
       "zh": "其餘新版主機、buffer、formatter、controller、clock-counted phase不退回舊版。",

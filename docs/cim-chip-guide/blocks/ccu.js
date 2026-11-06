@@ -47,8 +47,8 @@ CIM.block({
     "en": "11 CCU"
   },
   "oneLine": {
-    "zh": "Sum sixteen raw NAND bytes; q7 loads A=S, q6..0 update A=2A-S; corrected S32 result=A-4080.",
-    "en": "Sum sixteen raw NAND bytes; q7 loads A=S, q6..0 update A=2A-S; corrected S32 result=A-4080."
+    "zh": "Sum sixteen NAND bytes (from the inverting Group MUX); q7 loads A=S, q6..0 update A=2A-S; corrected S32 result=A-4080.",
+    "en": "Sum sixteen NAND bytes (from the inverting Group MUX); q7 loads A=S, q6..0 update A=2A-S; corrected S32 result=A-4080."
   },
   "tasks": [
     {

@@ -46,8 +46,8 @@ CIM.block({
       "done": false
     },
     {
-      "zh": "`W_HOLD[15:0]`＋`W_VALID`：Weight READ 的 CAPTURE 存入；16 個實體 buffer 驅動 `weight_lines[k]`（每條帶 16 個 NAND 輸入加走線）。Weight WRITE、reset、錯誤會清 W_VALID。",
-      "en": "`W_HOLD[15:0]` + `W_VALID`: loaded at the Weight READ CAPTURE; 16 physical buffers drive `weight_lines[k]` (16 NAND inputs plus wire each). Weight WRITE, reset and errors clear W_VALID.",
+      "zh": "`W_HOLD[15:0]`＋`W_VALID`：Weight READ 的 CAPTURE 存入；16 個實體 buffer 驅動 `weight_lines[k]`（每條經 TG 推 16 個 cell 的 DOUT，加走線）。Weight WRITE、reset、錯誤會清 W_VALID。",
+      "en": "`W_HOLD[15:0]` + `W_VALID`: loaded at the Weight READ CAPTURE; 16 physical buffers drive `weight_lines[k]` (each drives 16 cells’ DOUT through their TGs, plus wire). Weight WRITE, reset and errors clear W_VALID.",
       "done": false
     },
     {
@@ -77,7 +77,7 @@ CIM.block({
     },
     {
       "zh": "10/26：檢查128-bit資料與 group/q metadata、沒有bit p迴圈，NAND極性和修正只做一次。",
-      "en": "10/26: verify128-bit data with group/q metadata, no bit-p loop, raw NAND polarity and exactly one correction.",
+      "en": "10/26: verify128-bit data with group/q metadata, no bit-p loop, NAND polarity and exactly one correction.",
       "done": false
     }
   ],
@@ -230,8 +230,8 @@ CIM.block({
       "w": "16",
       "from": "wl-driver",
       "to": "damem",
-      "zh": "W_HOLD 經 16 個 buffer；第 k 條給 row k 的 16 個 NAND。",
-      "en": "W_HOLD through 16 buffers; line k feeds the 16 NANDs of row k."
+      "zh": "W_HOLD 經 16 個 buffer；第 k 條給 row k 的 16 個 cell（3T）。",
+      "en": "W_HOLD through 16 buffers; line k feeds the 16 cells (3T) of row k."
     },
     {
       "name": "da_wwl_en / da_wdrv_en / da_wdata",
