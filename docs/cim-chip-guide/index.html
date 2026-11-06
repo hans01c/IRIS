@@ -66,6 +66,10 @@
 <details class="sec" id="u1025" open>
   <summary><div class="sec-h"><span class="eyebrow" data-en="Architecture revisions and decisions">架構版本與決定</span><h2 data-en="10/26 datapath update">10/26 資料路徑更新</h2><p class="lede" data-en="The architecture is now Irene’s; the whole page follows it.">10/26：恢復128-bit word資料路徑；其餘新版控制介面保留。</p></div><span class="tg"><span class="tg-open" data-en="Hide">收起</span><span class="tg-closed" data-en="Show">展開</span></span></summary>
   <div class="sec-body">
+    <div class="note key small stack" id="fix1106">
+      <p data-en-html="<b>11/06 correction: the DAMEM 9T cell outputs AND, not NAND.</b> Confirmed with the first author, Yuhao Ju. <b>Decision:</b> the CCU stays the same and the Group MUX becomes inverting. <b>Why:</b> an inverting mux is the smallest (one gate stage) and also isolates the load; speed is the same as the other options, which are under Extensions."><b>11/06 更正：DAMEM 9T cell 的輸出是 AND，不是 NAND。</b>已向原作者 Yuhao Ju 確認。<b>決定：</b>CCU 不變，Group MUX 改成反相。<b>理由：</b>反相 mux 最小（只有一級閘），也能隔開負載，速度和其他做法一樣；其他做法放在「延伸」。</p>
+      <p data-en-html="<b>Author’s reply:</b> “You can consider to use as AND, which is totally fine since this is a design choice sometimes we may add a layer of delay cells for the load balancing and delay sync considering the layout backend simulation when we did the tapeout. But for your chip, I think you can choose whichever you prefer but make sure the final Boolean logic is correct. The impact for total efficiency should be negligible.”"><b>作者回信：</b>“You can consider to use as AND, which is totally fine since this is a design choice sometimes we may add a layer of delay cells for the load balancing and delay sync considering the layout backend simulation when we did the tapeout. But for your chip, I think you can choose whichever you prefer but make sure the final Boolean logic is correct. The impact for total efficiency should be negligible.”</p>
+    </div>
     <div class="gonogo stack" id="gonogo">
       <div class="row" style="justify-content:space-between;align-items:center">
         <h3 id="ggTitle"></h3>
@@ -194,8 +198,8 @@
   <div class="sec-body">
     <div class="dg" id="dg">
       <div class="dg-fig" id="dgFig">
-        <img id="dgImg" src="arch/block-diagram.svg" data-img="arch/block-diagram.svg" width="1920" height="1440" alt="Block diagram: host, serial I/F, control (configuration/status, controller, address generation, CIM interface), PUF key generation, ASCON-AEAD128, weight SRAM, input buffer, row formatter, DAMEM with its write drivers and row decoder, W_HOLD16 weight-line driver, Group MUX, RET_HOLD128, CCU, DOMEM, post-processing and output buffer">
-        <svg class="dg-ov" id="dgOv" viewBox="0 0 6376 4781" preserveAspectRatio="none" role="group"></svg>
+        <img id="dgImg" src="arch/block-diagram.svg" data-img="arch/block-diagram.svg" width="1920" height="1240" alt="Block diagram: host, serial I/F, control (configuration/status, controller, address generation, CIM interface), PUF key generation, ASCON-AEAD128, weight SRAM, input buffer, row formatter, DAMEM with its write drivers and row decoder, W_HOLD16 weight-line driver, Group MUX, RET_HOLD128, CCU, DOMEM, post-processing and output buffer">
+        <svg class="dg-ov" id="dgOv" viewBox="10 362 6329 4089" preserveAspectRatio="none" role="group"></svg>
       </div>
       <div class="dg-bar">
         <button type="button" class="btn primary" id="dgPlay">▶</button>
@@ -203,6 +207,7 @@
         <button type="button" class="btn" id="dgClear" data-en="Clear">清除</button>
       </div>
       <div class="dg-cap" id="dgCap" aria-live="polite"></div>
+      <p class="small" data-en-html="<b>Symbols</b>: one job computes Y = A·Wᵀ, with A = 2 × 16 U8, W = 4 × 16 S8 and Y = 2 × 4 = 8 results. <b>g</b> = which activation vector (0 = A0, 1 = A1); <b>k</b> = which element, which is also the DAMEM row (0–15); <b>p</b> = which activation bit (0–7); <b>j</b> = which weight vector, which is also the output channel (0–3); <b>q</b> = which weight bit (q7 down to q0, one plane at a time). So DOUT = A[g,k,p] AND W[j,k,q] is bit p of A<sub>g</sub>[k] times bit q of W<sub>j</sub>[k]."><b>符號</b>：一個 job 算 Y = A·Wᵀ，A 是 2 × 16 個 U8，W 是 4 × 16 個 S8，Y 是 2 × 4 = 8 個結果。<b>g</b> = 第幾組 activation（0 = A0，1 = A1）；<b>k</b> = 第幾個元素，也是 DAMEM 第幾個 row（0–15）；<b>p</b> = activation 的第幾個 bit（0–7）；<b>j</b> = 第幾組 weight，也是輸出 channel（0–3）；<b>q</b> = weight 的第幾個 bit（從 q7 做到 q0，一次一個 plane）。所以 DOUT = A[g,k,p] AND W[j,k,q] 就是「A<sub>g</sub>[k] 的第 p 個 bit」乘「W<sub>j</sub>[k] 的第 q 個 bit」。</p>
       <p class="small muted" data-en-html="Source: <code>docs/architecture/block-diagram/</code> (the slide saved as SVG from PowerPoint; <code>block-diagram.py</code> makes the page version). Numbers on wires are bits; dashed = selected controls.">來源：<code>docs/architecture/block-diagram/</code>（簡報存成 SVG，<code>block-diagram.py</code> 轉成網頁用的版本）。線上的數字是 bit 數；虛線 = 部分控制線。</p>
     </div>
     <details class="more" id="dgList" open><summary data-en="Block by block (you can also click the blocks on the figure)">分區塊說明（也可以直接點圖上的方塊）</summary>
@@ -456,7 +461,7 @@ tools/build.js          <span data-en="single-file build">打包成單一檔案<
 
   <div class="widget stack" id="w-ccu-math">
     <div class="grid3">
-      <div class="card idea"><b>1</b><h4 data-en="Select sixteen NAND bytes">選16個 NAND byte</h4><p data-en="DAMEM raw256 → Group MUX128. Select group g, retaining all8 bits per row. No NAND-to-AND normalization.">DAMEM raw256 → Group MUX128；選 group g，每個 row 保留全部8位元，不反轉成 AND。</p></div>
+      <div class="card idea"><b>1</b><h4 data-en="Select sixteen NAND bytes">選16個 NAND byte</h4><p data-en="DAMEM raw256 (A AND W) → inverting Group MUX128. Select group g, keep all 8 bits per row, and invert them into NAND bytes.">DAMEM raw256（A AND W）→ 反相 Group MUX128；選 group g，每個 row 保留全部8位元，反相成 NAND byte。</p></div>
       <div class="card idea"><b>2</b><h4 data-en="Sum words, MSB first">加 word，MSB先</h4><p data-en="S[q]=sum of16 NAND bytes. At q7 load A=S7; at q6..0 update A=2A−S[q].">S[q]是16個 NAND byte 的和；q7：A=S7；q6..0：A=2A−S[q]。</p></div>
       <div class="card idea"><b>3</b><h4 data-en="Correct once">修正一次</h4><p data-en="For16 U8 activations and S8 weights, final result=A−4080. Eight accepted updates per result; clock count includes memory phases.">16項 U8×S8 的結果=A−4080；每個結果8次接受更新，clock數還包含記憶體phase。</p></div>
     </div>
@@ -488,9 +493,9 @@ tools/build.js          <span data-en="single-file build">打包成單一檔案<
     <p id="stExplain"></p>
     <div class="grid2" style="align-items:start">
       <div class="stack">
-        <div class="dl-h" data-en="DAMEM row k:16 cells, weight line, selected group and raw NAND byte">DAMEM 第k個row：16個cell、權重線、group、raw NAND byte</div>
+        <div class="dl-h" data-en="DAMEM row k:16 cells, weight line, selected group and NAND byte (after the inverting Group MUX)">DAMEM 第k個row：16個cell、權重線、group、NAND byte（反相 Group MUX 之後）</div>
         <div class="scroll"><table class="bt" id="bitTbl"></table></div>
-        <p class="small muted" data-en="The selected group contains8 columns per row. The output is a raw8-bit NAND word; correction is in the CCU.">選中的group包含每row的8個column；輸出為raw8-bit NAND word，由CCU做修正。</p>
+        <p class="small muted" data-en="The selected group contains8 columns per row. The cells give A AND W; the inverting Group MUX turns it into an 8-bit NAND word; correction is in the CCU.">選中的group包含每row的8個column；cell 輸出 A AND W，反相 Group MUX 把它變成 8-bit NAND word，由CCU做修正。</p>
       </div>
       <div class="stack">
         <div class="dl-h" data-en="Word adder tree (16×8-bit →12-bit sum)">Word加法樹（16×8-bit→12-bit sum）</div>
@@ -524,7 +529,7 @@ tools/build.js          <span data-en="single-file build">打包成單一檔案<
       <rect x="30" y="52" width="232" height="128" rx="8" class="region"/>
       <rect x="282" y="86" width="132" height="94" rx="8" class="region"/>
       <text x="112" y="172" class="t-mut" font-size="11">6T</text>
-      <text x="290" y="104" class="t-mut" font-size="11">3T NAND</text>
+      <text x="290" y="104" class="t-mut" font-size="11">3T AND</text>
       <line x1="20" y1="30" x2="276" y2="30" stroke="var(--ink)" stroke-width="1.4"/><text x="22" y="22" class="t-ink t-mono" font-size="11">WWL</text>
       <line x1="48" y1="40" x2="48" y2="214" stroke="var(--ink)" stroke-width="1.4"/><text x="38" y="226" class="t-ink t-mono" font-size="11">BL</text>
       <line x1="244" y1="40" x2="244" y2="214" stroke="var(--ink)" stroke-width="1.4"/><text x="232" y="226" class="t-ink t-mono" font-size="11">BLB</text>
@@ -540,10 +545,10 @@ tools/build.js          <span data-en="single-file build">打包成單一檔案<
       <circle cx="188" cy="123" r="3" fill="var(--ink)"/><text x="192" y="96" class="t-ink t-mono" font-size="11">QB</text>
       <polyline points="104,142 104,196 300,196 300,150 316,150" fill="none" stroke="var(--accent)" stroke-width="1.6"/>
       <line x1="268" y1="128" x2="316" y2="128" stroke="var(--alex)" stroke-width="2"/><text x="250" y="122" class="t-mono" fill="var(--alex)" font-size="10.5">weight_lines[k]</text>
-      <path d="M316 118 L340 118 A21 21 0 0 1 340 160 L316 160 Z" fill="var(--irene-bg)" stroke="var(--irene)" stroke-width="1.4"/><circle cx="364" cy="139" r="3.5" fill="var(--surface)" stroke="var(--irene)"/>
-      <line x1="368" y1="139" x2="410" y2="139" stroke="var(--irene)" stroke-width="1.6"/><text x="372" y="132" class="t-mono" fill="var(--irene)" font-size="11">DOUT</text>
+      <path d="M316 118 L340 118 A21 21 0 0 1 340 160 L316 160 Z" fill="var(--irene-bg)" stroke="var(--irene)" stroke-width="1.4"/>
+      <line x1="361" y1="139" x2="410" y2="139" stroke="var(--irene)" stroke-width="1.6"/><text x="372" y="132" class="t-mono" fill="var(--irene)" font-size="11">DOUT</text>
     </svg></div>
-    <p class="small" data-en="The 6T part stores one activation bit like a normal SRAM. The 3T part outputs Q NAND weight_lines[k] on this cell’s own DOUT: 256 independent outputs, never shorted; a Group MUX selects eight columns per row and preserves NAND polarity.">6T 照一般 SRAM 存一個 activation bit；3T 把 Q 和 weight_lines[k] 做 NAND，從這個 cell 自己的 DOUT 出去：256 條獨立、不能短接；Group MUX選每row的8個column，保留NAND極性。</p>
+    <p class="small" data-en="The 6T part stores one activation bit like a normal SRAM. The 3T part outputs Q AND weight_lines[k] on this cell’s own DOUT: 256 independent outputs, never shorted; the inverting Group MUX selects eight columns per row and gives the CCU NAND bytes.">6T 照一般 SRAM 存一個 activation bit；3T 把 Q 和 weight_lines[k] 做 AND，從這個 cell 自己的 DOUT 出去：256 條獨立、不能短接；反相 Group MUX 選每row的8個column，給 CCU NAND byte。</p>
   </div>
 
   <div class="widget stack" id="w-cell-fbc">

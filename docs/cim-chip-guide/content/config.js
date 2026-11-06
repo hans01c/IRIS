@@ -8,7 +8,7 @@ CIM.set("config",{
     "date": "2026-10-26",
     "by": "Irene",
     "src": "docs/architecture/cim-block-diagram/",
-    "datapath": "raw256 -> group MUX128 -> sixteen NAND bytes -> CCU"
+    "datapath": "raw256 (AND) -> inverting group MUX128 -> sixteen NAND bytes -> CCU"
   },
   "team": [
     {

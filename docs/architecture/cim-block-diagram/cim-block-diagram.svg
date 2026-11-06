@@ -27,17 +27,17 @@
 <text x="682" y="552" font-family="Arial,Helvetica,sans-serif" font-size="24" font-weight="400" fill="#243746" text-anchor="start">• weight_lines[16]</text>
 <rect x="1220" y="260" width="710" height="348" rx="6" fill="#f8e0cf" stroke="#b85418" stroke-width="2"/>
 <text x="1236" y="291" font-family="Arial,Helvetica,sans-serif" font-size="29" font-weight="700" fill="#b85418" text-anchor="start">DAMEM</text>
-<text x="1238" y="330" font-family="Arial,Helvetica,sans-serif" font-size="23" font-weight="400" fill="#243746" text-anchor="start">16 × 16 cells · 9T = 6T store + 3T NAND</text>
+<text x="1238" y="330" font-family="Arial,Helvetica,sans-serif" font-size="23" font-weight="400" fill="#243746" text-anchor="start">16 × 16 cells · 9T = 6T store + 3T AND</text>
 <text x="1238" y="370" font-family="Arial,Helvetica,sans-serif" font-size="25" font-weight="700" fill="#243746" text-anchor="start">Input:</text>
 <text x="1242" y="404" font-family="Arial,Helvetica,sans-serif" font-size="24" font-weight="400" fill="#243746" text-anchor="start">• da_wdata[16]</text>
 <text x="1242" y="438" font-family="Arial,Helvetica,sans-serif" font-size="24" font-weight="400" fill="#243746" text-anchor="start">• da_row[4]</text>
 <text x="1242" y="472" font-family="Arial,Helvetica,sans-serif" font-size="24" font-weight="400" fill="#243746" text-anchor="start">• weight_lines[16]</text>
 <text x="1242" y="506" font-family="Arial,Helvetica,sans-serif" font-size="24" font-weight="400" fill="#243746" text-anchor="start">• da_wdrv_en[1], da_wwl_en[1]</text>
 <text x="1238" y="552" font-family="Arial,Helvetica,sans-serif" font-size="25" font-weight="700" fill="#243746" text-anchor="start">Output:</text>
-<text x="1242" y="586" font-family="Arial,Helvetica,sans-serif" font-size="24" font-weight="400" fill="#243746" text-anchor="start">• dout[256] (raw NAND)</text>
+<text x="1242" y="586" font-family="Arial,Helvetica,sans-serif" font-size="24" font-weight="400" fill="#243746" text-anchor="start">• dout[256] (A AND W)</text>
 <rect x="1220" y="930" width="710" height="280" rx="6" fill="#eee" stroke="#64748b" stroke-width="2"/>
 <text x="1236" y="961" font-family="Arial,Helvetica,sans-serif" font-size="29" font-weight="700" fill="#64748b" text-anchor="start">Group MUX</text>
-<text x="1238" y="1000" font-family="Arial,Helvetica,sans-serif" font-size="23" font-weight="400" fill="#243746" text-anchor="start">128 × 2:1 multiplexers</text>
+<text x="1238" y="1000" font-family="Arial,Helvetica,sans-serif" font-size="23" font-weight="400" fill="#243746" text-anchor="start">128 × 2:1 inverting multiplexers</text>
 <text x="1238" y="1040" font-family="Arial,Helvetica,sans-serif" font-size="25" font-weight="700" fill="#243746" text-anchor="start">Input:</text>
 <text x="1242" y="1074" font-family="Arial,Helvetica,sans-serif" font-size="24" font-weight="400" fill="#243746" text-anchor="start">• dout[256]</text>
 <text x="1242" y="1108" font-family="Arial,Helvetica,sans-serif" font-size="24" font-weight="400" fill="#243746" text-anchor="start">• grp_sel[1]</text>

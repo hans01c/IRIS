@@ -1,5 +1,5 @@
 // ===== CIM model (10/26 word-parallel revision): arithmetic + handshake schedule =====
-// Raw256 -> Group MUX128 -> sixteen NAND bytes -> word adder tree -> ACC32.
+// Raw256 (cells give A AND W) -> inverting Group MUX128 -> sixteen NAND bytes -> word adder tree -> ACC32.
 // One outstanding CI transaction; clock-counted phases remain estimates, not measured timing.
 const CIMModel = (() => {
   const bit = (v, b) => (v >> b) & 1;
@@ -7,7 +7,8 @@ const CIMModel = (() => {
   const ACC_MIN = 16 * 255 * -128;   // −522,240
   const ACC_MAX = 16 * 255 * 127;    //  518,160
 
-  // Raw NAND word-parallel contract: 16 independent 8-bit words per weight plane.
+  // NAND-byte word-parallel contract: the 9T cells give A AND W, and the inverting Group MUX
+  // turns each selected 8-bit word into its NAND: 16 words per weight plane.
   // MSB first; fixed U8/S8 uses A=S7, then A=2A-Sq; corrected result=A-4080.
   // Optional signed-mode arguments are reference-model support, not configurable MVP hardware.
   function constC(n, B, xS, wS) {
@@ -20,7 +21,8 @@ const CIMModel = (() => {
     const steps=[];let acc=0,lo=0,hi=0;
     for(let q=B-1;q>=0;q--) {
       const wq=w.map(v=>bit(toPat(v,B),q));
-      const dout=a.map((v,k)=>(~((v&255)&(wq[k]?255:0)))&255);
+      const prod=a.map((v,k)=>(v&255)&(wq[k]?255:0));  // 9T cells: A AND W
+      const dout=prod.map(v=>(~v)&255);                 // inverting Group MUX: NAND bytes to the CCU
       const dval=dout.map(v=>xS && v>=128 ? v-256:v);
       const lv=[dval];
       while(lv[lv.length-1].length>1) {
