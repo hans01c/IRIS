@@ -1,4 +1,4 @@
-// 2026-10-31: RTL verified (RTL, post-synthesis and post-APR simulation PASS); APR at 5 ns with no violations; Calibre DRC clean, LVS CORRECT.
+// 2026-11-08: three corners (SS/TT/FF) checked; max_transition fixed with an ECO (2 buffers); post-APR simulation PASS; Calibre DRC clean, LVS CORRECT.
 CIM.block({
   "id": "ccu",
   "owner": [
@@ -6,17 +6,21 @@ CIM.block({
   ],
   "kind": "rtl",
   "stage": "verify",
-  "updated": "2026-10-31",
+  "updated": "2026-11-08",
   "ref": {
     "no": "11",
     "diagram": "arch/11-ccu.svg",
     "src": "docs/architecture/11-ccu/",
     "status": {
-      "zh": "10/31：區塊層級的實體檢查完成：Calibre DRC 0 個錯、LVS CORRECT（APR 5 ns 沒有違規；APR 後模擬 PASS）。下一步：CI 時序和晶片時脈定了之後重跑時序；整合模擬。",
-      "en": "10/31: block-level physical checks done: Calibre DRC 0 errors, LVS CORRECT (APR at 5 ns with no violations; post-APR simulation PASS). Next: re-run timing once the CI timing and the chip clock are fixed; integration simulation."
+      "zh": "11/08：SS／TT／FF 三個 corner 都檢查完；用 ECO 修好 max_transition（加 2 顆 buffer），APR 後模擬 PASS，Calibre DRC 0、LVS CORRECT。下一步：CI 時序和晶片時脈定了之後重跑時序；整合模擬。",
+      "en": "11/08: all three corners (SS/TT/FF) checked; max_transition fixed with an ECO (2 buffers); post-APR simulation PASS; Calibre DRC 0, LVS CORRECT. Next: re-run timing once the CI timing and the chip clock are fixed; integration simulation."
     }
   },
   "changed": [
+    {
+      "zh": "11/08（Ana）：補 SS（0.9 V、125 °C）、TT（1.0 V、25 °C）、FF（1.1 V、0 °C）三個 corner 的 setup、hold、DRV、功耗。TT／FF 的 max_transition 上限比 SS 嚴，`RST_N`、`ccu_first` 各接約 32 個 gate 而超過 → 用同一份 SDC 做 ECO，工具加了 2 顆 CKBD1 分擔負載。ECO 後三個 corner 的 DRV 都是 0；SS setup +0.007 → +0.006 ns，FF hold +0.018 ns 不變。APR 後模擬 PASS；Calibre DRC 0、LVS CORRECT（nets 3,214、instances 3,951、ports 172）。ECO 前的資料庫保留，可以退回。 前因後果和 ECO 的意思見細節表「11/08 改版」。",
+      "en": "11/08 (Ana): added three corners, SS (0.9 V, 125 °C), TT (1.0 V, 25 °C) and FF (1.1 V, 0 °C): setup, hold, DRV and power. The TT/FF libraries have a tighter max_transition than SS, and `RST_N` and `ccu_first` (about 32 gates each) went over it, so an ECO with the same SDC added 2 CKBD1 cells to split the load. After the ECO, DRV is 0 in all three corners; SS setup +0.007 → +0.006 ns; FF hold +0.018 ns unchanged. Post-APR simulation PASS; Calibre DRC 0, LVS CORRECT (3,214 nets, 3,951 instances, 172 ports). The pre-ECO database is kept for rollback. Background and what an ECO is: see the \"11/08 update\" table."
+    },
     {
       "zh": "10/31（Ana）：匯入 Virtuoso（Verilog-In 產生 schematic、Stream-In 匯入 GDS）。Calibre DRC 0 個錯（區塊層級，密度檢查關閉）；LVS CORRECT：nets 3,212、instances 3,949、ports 172，layout 和 schematic 完全一樣。",
       "en": "10/31 (Ana): imported into Virtuoso (schematic from Verilog-In, layout from GDS Stream-In). Calibre DRC 0 errors (block level, density checks off); LVS CORRECT: 3,212 nets, 3,949 instances, 172 ports, identical in layout and schematic."
@@ -77,6 +81,11 @@ CIM.block({
       "done": true
     },
     {
+      "zh": "三個 corner（SS／TT／FF）的 setup、hold、DRV 都通過。",
+      "en": "Pass setup, hold and DRV in all three corners (SS/TT/FF).",
+      "done": true
+    },
+    {
       "zh": "APR 後匯入 Virtuoso，Calibre DRC／LVS 通過。",
       "en": "Import the APR result into Virtuoso; pass Calibre DRC/LVS.",
       "done": true
@@ -116,13 +125,95 @@ CIM.block({
     {
       "zh": "**全隊**：時脈目標？CCU 在 5 ns 合成和 APR 都沒有違規；更短的時脈等掃頻後再回報。",
       "en": "**All**: clock target? The CCU has no violations at 5 ns in synthesis and APR; shorter clocks will be reported after the period sweep."
+    },
+    {
+      "zh": "**Jiawei／Hans**：SDC 假設推 `ccu_first`、`RST_N` 的是 INVD1。ECO 後 CCU 裡 `RST_N` 仍直接接 18 個腳、`ccu_first` 14 個。請告訴我實際的上游 cell 和走線，我再更新 SDC、重跑時序。",
+      "en": "**Jiawei/Hans**: the SDC assumes an INVD1 drives `ccu_first` and `RST_N`. After the ECO, `RST_N` still drives 18 pins directly inside the CCU and `ccu_first` 14. Please tell me the real upstream cells and wiring, so I can update the SDC and re-run timing."
     }
   ],
   "tables": [
     {
       "title": {
-        "zh": "結果（2026-10-31）",
-        "en": "Results (2026-10-31)"
+        "zh": "11/08 改版：前因後果（corner 檢查與 ECO）",
+        "en": "11/08 update: why and how (corner checks and the ECO)"
+      },
+      "head": [
+        {
+          "zh": "項目",
+          "en": "Item"
+        },
+        {
+          "zh": "說明",
+          "en": "Details"
+        }
+      ],
+      "rows": [
+        [
+          {
+            "zh": "起因",
+            "en": "Why"
+          },
+          {
+            "zh": "原本的 flow 只在 SS 檢查 setup 和 DRV、在 FF 檢查 hold，TT 沒有報告。為了和 Group MUX 一樣有完整的 corner 表，用同一個資料庫、同一份 SDC，把 SS／TT／FF 三個 view 都打開重新檢查。",
+            "en": "The original flow checked setup and DRV only at SS and hold only at FF, with no TT report. To get a full corner table like the Group MUX, all three views (SS/TT/FF) were turned on and checked again, on the same database with the same SDC."
+          }
+        ],
+        [
+          {
+            "zh": "發現",
+            "en": "Finding"
+          },
+          {
+            "zh": "時序三個 corner 都通過，但 TT、FF 出現 max_transition 違規：`RST_N`、`ccu_first` 兩條輸入各接約 32 個 gate，SDC 假設推它們的是一顆 INVD1，上升邊 0.58／0.48 ns，超過 TT／FF lib 的上限 0.372 ns。SS 的上限比較寬，所以 10/30 只看 SS 時沒抓到。功能和時序都沒有失敗，但 DRV 是 lib 的設計規則，每個 corner 都要乾淨。",
+            "en": "Timing passed in all three corners, but TT and FF showed max_transition violations: the inputs `RST_N` and `ccu_first` each drive about 32 gates, the SDC assumes an INVD1 drives them, and their rising edges took 0.58 / 0.48 ns, over the TT/FF limit of 0.372 ns. The SS limit is looser, so the SS-only check on 10/30 missed it. Function and timing did not fail, but DRV is a library design rule and must be clean in every corner."
+          }
+        ],
+        [
+          {
+            "zh": "ECO 是什麼",
+            "en": "What an ECO is"
+          },
+          {
+            "zh": "ECO（Engineering Change Order）＝在已經擺好、繞好線的設計上做小範圍修改，只動需要改的地方，不重跑整個 flow。好處：其他 cell 和走線維持原樣，已經驗證過的時序幾乎不變；代價：改完仍要重新檢查時序、DRC／LVS 和模擬。業界在 tape-out 前修小問題通常用 ECO。",
+            "en": "An ECO (Engineering Change Order) is a small, local change to a design that is already placed and routed: only what needs to change is touched, and the full flow is not re-run. The other cells and wires stay as they are, so the verified timing barely moves; the cost is that timing, DRC/LVS and simulation must still be checked again. Industry usually fixes small problems before tape-out this way."
+          }
+        ],
+        [
+          {
+            "zh": "做法",
+            "en": "What was done"
+          },
+          {
+            "zh": "從 signoff 資料庫開始，三個 view 都打開，執行 `optDesign -postRoute -drv`（只修 DRV）：拿掉 filler → 加 buffer、局部繞線 → 放回 filler。工具加了 2 顆 CKBD1，把兩條線的負載各分一半。存成新的資料庫 `signoff_eco`，原本的保留。",
+            "en": "Starting from the signoff database with all three views on, `optDesign -postRoute -drv` (DRV fixing only): remove fillers → add buffers and route locally → put fillers back. The tool added 2 CKBD1 cells, each taking about half the load of one net. Saved as a new database, `signoff_eco`; the original is kept."
+          }
+        ],
+        [
+          {
+            "zh": "檢查",
+            "en": "Checks"
+          },
+          {
+            "zh": "前後用同一組指令比較：max_tran 2 → 0；SS setup +0.007 → +0.006 ns（最緊那條不經過新 buffer，只差 1 ps）；FF hold +0.018 ns 不變；從 `RST_N` 出發的 hold +0.116 → +0.060 ns（邊緣變快、hold 變緊，仍為正）。APR 後模擬 PASS；Calibre DRC 0、LVS CORRECT。",
+            "en": "Before and after compared with the same commands: max_tran 2 → 0; SS setup +0.007 → +0.006 ns (the tightest path does not pass through the new buffers; 1 ps change); FF hold +0.018 ns unchanged; hold from `RST_N` +0.116 → +0.060 ns (faster edge, tighter hold, still positive). Post-APR simulation PASS; Calibre DRC 0, LVS CORRECT."
+          }
+        ],
+        [
+          {
+            "zh": "還要注意",
+            "en": "Still open"
+          },
+          {
+            "zh": "SDC 裡的 INVD1 只是假設；ECO 後 CCU 裡 `RST_N` 仍直接接 18 個腳、`ccu_first` 14 個。上游確定後要更新 SDC、重跑時序。之後如果重跑 APR，flow 也要改成三個 view 都檢查。",
+            "en": "The INVD1 in the SDC is only an assumption; after the ECO, `RST_N` still drives 18 pins directly inside the CCU and `ccu_first` 14. Once the upstream cells are known, update the SDC and re-run timing. If APR is re-run later, the flow should check all three views too."
+          }
+        ]
+      ]
+    },
+    {
+      "title": {
+        "zh": "結果（2026-11-08）",
+        "en": "Results (2026-11-08)"
       },
       "figs": [
         {
@@ -144,8 +235,8 @@ CIM.block({
           "en": "Synthesis (DC, 5 ns)"
         },
         {
-          "zh": "APR 後（Innovus，5 ns）",
-          "en": "After APR (Innovus, 5 ns)"
+          "zh": "APR + ECO 後（Innovus，5 ns）",
+          "en": "After APR + ECO (Innovus, 5 ns)"
         }
       ],
       "rows": [
@@ -159,8 +250,8 @@ CIM.block({
             "en": "RTL and post-synthesis PASS (10,025 dots, 0 errors)"
           },
           {
-            "zh": "APR 後 PASS",
-            "en": "Post-APR PASS"
+            "zh": "APR 後 PASS（ECO 版也重跑：10,025 個 dot，0 個錯）",
+            "en": "Post-APR PASS (rerun on the ECO version: 10,025 dots, 0 errors)"
           }
         ],
         [
@@ -181,8 +272,8 @@ CIM.block({
             "en": "0.00 ns, no violations; tightest: `ci_prod_data[33]` → `acc_q_reg[31]`, arrives at 4.83 ns"
           },
           {
-            "zh": "+0.007 ns，0 條違規；最緊：`ci_prod_data[81]` → `acc_q_reg_31_`；CCU 內部（reg2reg）+1.913 ns",
-            "en": "+0.007 ns, 0 violations; tightest: `ci_prod_data[81]` → `acc_q_reg_31_`; inside the CCU (reg2reg) +1.913 ns"
+            "zh": "+0.006 ns（SS），0 條違規；最緊：`ci_prod_data[81]` → `acc_q_reg_31_`；CCU 內部（reg2reg）+1.916 ns；三個 corner 見下一張表",
+            "en": "+0.006 ns (SS), 0 violations; tightest: `ci_prod_data[81]` → `acc_q_reg_31_`; inside the CCU (reg2reg) +1.916 ns; all three corners in the next table"
           }
         ],
         [
@@ -192,8 +283,8 @@ CIM.block({
             "en": "+0.01 ns; from inputs +0.03 ns"
           },
           {
-            "zh": "+0.018 ns；沒有插 hold buffer",
-            "en": "+0.018 ns; no hold buffers added"
+            "zh": "+0.018 ns（FF）；沒有插 hold buffer",
+            "en": "+0.018 ns (FF); no hold buffers added"
           }
         ],
         [
@@ -206,8 +297,8 @@ CIM.block({
             "en": "3,122.64 µm², 633 cells (32 × DFKCNQD1)"
           },
           {
-            "zh": "block 79.0 × 78.6 µm（0.0062 mm²）；cell 3,178.8 µm²、670 個；使用率 71.2%",
-            "en": "block 79.0 × 78.6 µm (0.0062 mm²); cells 3,178.8 µm², 670; utilization 71.2%"
+            "zh": "block 79.0 × 78.6 µm（0.0062 mm²）；cell 3,178.8 µm²、670 個（ECO 前），ECO 加 2 顆 CKBD1；使用率 71.2% → 71.3%",
+            "en": "block 79.0 × 78.6 µm (0.0062 mm²); cells 3,178.8 µm², 670 (before the ECO), plus 2 × CKBD1 from the ECO; utilization 71.2% → 71.3%"
           }
         ],
         [
@@ -234,8 +325,8 @@ CIM.block({
             "en": "0.281 mW (WC 0.9 V, DC default activity)"
           },
           {
-            "zh": "0.661 mW（最快角落 1.1 V，固定 20% 切換率）",
-            "en": "0.661 mW (fast corner 1.1 V, fixed 20% activity)"
+            "zh": "SS 0.379、TT 0.441、FF 0.659 mW（固定 20% 切換率）",
+            "en": "SS 0.379, TT 0.441, FF 0.659 mW (fixed 20% activity)"
           }
         ],
         [
@@ -245,8 +336,8 @@ CIM.block({
           },
           "—",
           {
-            "zh": "DRC、連線、antenna、DRV 都 0 個違規；129 個上層金屬低密度視窗（課程說可忽略）",
-            "en": "DRC, connectivity, antenna and DRV: 0 violations; 129 low-density windows on upper metals (ignorable per the course)"
+            "zh": "DRC、連線 0 個違規；DRV（max_tran、max_cap）三個 corner 都是 0（ECO 後）；129 個上層金屬低密度視窗（課程說可忽略）",
+            "en": "DRC and connectivity: 0 violations; DRV (max_tran, max_cap) 0 in all three corners (after the ECO); 129 low-density windows on upper metals (ignorable per the course)"
           }
         ],
         [
@@ -256,8 +347,8 @@ CIM.block({
           },
           "—",
           {
-            "zh": "DRC 0 個錯（區塊層級，密度檢查關閉）；LVS CORRECT：nets 3,212、instances 3,949、ports 172（170 條訊號 + 2 條電源），layout 和 schematic 完全一樣",
-            "en": "DRC 0 errors (block level, density checks off); LVS CORRECT: 3,212 nets, 3,949 instances, 172 ports (170 signals + 2 power), identical in layout and schematic"
+            "zh": "DRC 0 個錯（區塊層級，密度檢查關閉）；LVS CORRECT：nets 3,214、instances 3,951、ports 172（170 條訊號 + 2 條電源）；ECO 前是 3,212、3,949",
+            "en": "DRC 0 errors (block level, density checks off); LVS CORRECT: 3,214 nets, 3,951 instances, 172 ports (170 signals + 2 power); 3,212 and 3,949 before the ECO"
           }
         ],
         [
@@ -273,8 +364,89 @@ CIM.block({
         ]
       ],
       "note": {
-        "zh": "5 ns 是工作點，不是頻率宣稱。合成後、APR 後模擬只檢查功能（零延遲、沒有 SDF）。I/O 延遲是暫定值（週期的 30%）；input min delay 0.05 ns 是區塊層級的假設。最後的實體檢查以 Calibre 為準，Innovus 的檢查只當參考；區塊層級的 DRC 關掉密度檢查，因為金屬密度要等整顆晶片加了 metal fill 才有意義。APR log 的 `IMPCTE-290` 應該來自 SDC 的 `set_driving_cell -library`，hold 分析偏保守，之後把 `-library` 拿掉。",
-        "en": "5 ns is a working point, not a frequency claim. Post-synthesis and post-APR simulation check function only (zero delay, no SDF). I/O delays are placeholders (30% of the period); the 0.05 ns input min delay is a block-level assumption. Calibre, not Innovus, is the final physical check; block-level DRC runs with density checks off, because metal density only means something once the whole chip has metal fill. `IMPCTE-290` in the APR logs most likely comes from `set_driving_cell -library` in the SDC; hold analysis is pessimistic; remove `-library` later."
+        "zh": "5 ns 是工作點，不是頻率宣稱。合成後、APR 後模擬只檢查功能（零延遲、沒有 SDF）。I/O 延遲是暫定值（週期的 30%）；input min delay 0.05 ns 是區塊層級的假設。最後的實體檢查以 Calibre 為準，Innovus 的檢查只當參考；區塊層級的 DRC 關掉密度檢查，因為金屬密度要等整顆晶片加了 metal fill 才有意義。APR log 的 `IMPCTE-290` 應該來自 SDC 的 `set_driving_cell -library`，hold 分析偏保守，之後把 `-library` 拿掉。 ECO 用同一份 SDC（輸入的 driving cell 仍假設 INVD1）。",
+        "en": "5 ns is a working point, not a frequency claim. Post-synthesis and post-APR simulation check function only (zero delay, no SDF). I/O delays are placeholders (30% of the period); the 0.05 ns input min delay is a block-level assumption. Calibre, not Innovus, is the final physical check; block-level DRC runs with density checks off, because metal density only means something once the whole chip has metal fill. `IMPCTE-290` in the APR logs most likely comes from `set_driving_cell -library` in the SDC; hold analysis is pessimistic; remove `-library` later. The ECO uses the same SDC (inputs still assume an INVD1 driver)."
+      }
+    },
+    {
+      "title": {
+        "zh": "三個 corner（2026-11-08，APR + ECO 後）",
+        "en": "Three corners (2026-11-08, after APR + ECO)"
+      },
+      "head": [
+        {
+          "zh": "項目",
+          "en": "Item"
+        },
+        "SS · 0.9 V · 125 °C",
+        "TT · 1.0 V · 25 °C",
+        "FF · 1.1 V · 0 °C"
+      ],
+      "rows": [
+        [
+          {
+            "zh": "Lib／RC",
+            "en": "Library / RC"
+          },
+          "tcbn65gpluswc · rc_worst",
+          "tcbn65gplustc · rc_typical",
+          "tcbn65gplusbc · rc_best"
+        ],
+        [
+          "Setup",
+          {
+            "zh": "+0.006 ns（`ci_prod_data[81]` → `acc_q_reg_31_`）",
+            "en": "+0.006 ns (`ci_prod_data[81]` → `acc_q_reg_31_`)"
+          },
+          {
+            "zh": "+1.347 ns（同一條）",
+            "en": "+1.347 ns (same path)"
+          },
+          {
+            "zh": "+1.557 ns（`RST_N` → `mac_fire`）",
+            "en": "+1.557 ns (`RST_N` → `mac_fire`)"
+          }
+        ],
+        [
+          "Hold",
+          {
+            "zh": "+0.083 ns（`acc_clear` → `ccu_prod_ready`）",
+            "en": "+0.083 ns (`acc_clear` → `ccu_prod_ready`)"
+          },
+          {
+            "zh": "+0.048 ns（`acc_q_reg_2_` → `ccu_acc[2]`）",
+            "en": "+0.048 ns (`acc_q_reg_2_` → `ccu_acc[2]`)"
+          },
+          {
+            "zh": "+0.018 ns（同一條）",
+            "en": "+0.018 ns (same path)"
+          }
+        ],
+        [
+          "DRV",
+          "0",
+          {
+            "zh": "0（ECO 前 2 條 max_tran）",
+            "en": "0 (2 max_tran nets before the ECO)"
+          },
+          {
+            "zh": "0（ECO 前 2 條 max_tran）",
+            "en": "0 (2 max_tran nets before the ECO)"
+          }
+        ],
+        [
+          {
+            "zh": "功率",
+            "en": "Power"
+          },
+          "0.379 mW",
+          "0.441 mW",
+          "0.659 mW"
+        ]
+      ],
+      "note": {
+        "zh": "原本的 flow 只在 SS 檢查 setup 和 DRV、在 FF 檢查 hold；這次三個 view 都打開（tt 用 `create_analysis_view` 加上）。三個 corner 和標準元件 lib 一致（wc／tc／bc），Group MUX 也用同樣的 PVT。TT／FF 的 lib max_transition 是 0.372 ns：`RST_N`（33 個負載）上升 0.578 ns、`ccu_first`（31 個）0.477 ns，超過。ECO（`optDesign -postRoute -drv`）加了 2 顆 CKBD1 分擔負載。ECO 前後：SS setup +0.007 → +0.006 ns；從 `RST_N` 到 CN 的 hold +0.116 → +0.060 ns（邊緣變快，hold 變緊）；FF 功率 0.665 → 0.659 mW。功率是 vectorless 估計（20% 切換率），只能參考。",
+        "en": "The original flow checked setup and DRV only at SS and hold only at FF; this time all three views are on (tt added with `create_analysis_view`). The three corners match the standard-cell libraries (wc/tc/bc), and the Group MUX uses the same PVT. The TT/FF max_transition is 0.372 ns: `RST_N` (33 loads) rose in 0.578 ns and `ccu_first` (31 loads) in 0.477 ns, over the limit. The ECO (`optDesign -postRoute -drv`) added 2 CKBD1 cells to split the load. Before → after the ECO: SS setup +0.007 → +0.006 ns; hold from `RST_N` to CN +0.116 → +0.060 ns (faster edge, tighter hold); FF power 0.665 → 0.659 mW. Power is a vectorless estimate (20% activity), rough only."
       }
     },
     {
@@ -345,8 +517,15 @@ CIM.block({
         [
           "`reports/ccu/apr/`",
           {
-            "zh": "APR signoff 報告：setup／hold 摘要、最緊路徑（`signoff_all.tarpt`、`signoff_all_hold.tarpt` 的第 1 條）、geometry、connectivity、antenna、時脈 skew",
-            "en": "APR signoff reports: setup/hold summaries, worst paths (path 1 of `signoff_all.tarpt` and `signoff_all_hold.tarpt`), geometry, connectivity, antenna, clock skew"
+            "zh": "APR signoff 報告（10/29，ECO 前）：setup／hold 摘要、最緊路徑（`signoff_all.tarpt`、`signoff_all_hold.tarpt` 的第 1 條）、geometry、connectivity、antenna、時脈 skew",
+            "en": "APR signoff reports (10/29, before the ECO): setup/hold summaries, worst paths (path 1 of `signoff_all.tarpt` and `signoff_all_hold.tarpt`), geometry, connectivity, antenna, clock skew"
+          }
+        ],
+        [
+          "EECG `~/ccu_work/ccu_flow/apr/`",
+          {
+            "zh": "ECO：腳本在 `eco/`，前後報告在 `RPT/eco_before/`、`RPT/eco_after/`；ECO 後的資料庫 `DBS/signoff_eco.enc`、`outputs/ccu_eco.gds`、`outputs/ccu_eco_apr.v`（ECO 前的 `signoff.enc`、`ccu.gds` 保留）",
+            "en": "ECO: scripts in `eco/`, before/after reports in `RPT/eco_before/` and `RPT/eco_after/`; ECO database `DBS/signoff_eco.enc`, `outputs/ccu_eco.gds`, `outputs/ccu_eco_apr.v` (the pre-ECO `signoff.enc` and `ccu.gds` are kept)"
           }
         ],
         [
