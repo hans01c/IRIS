@@ -499,7 +499,7 @@ function renderBlockPanel() {
       </div>
     </div>
     ${fig}
-    ${tables ? `<div class="stack tblstack" style="gap:0"><div class="dl-h">${B('細節表（Irene 的文件）', 'Detail tables (Irene’s notes)')}</div>${tables}</div>` : ''}
+    ${tables ? `<div class="stack tblstack" style="gap:0">${(b.owner || []).includes('ana') ? '' : `<div class="dl-h">${B('細節表（Irene 的文件）', 'Detail tables (Irene’s notes)')}</div>`}${tables}</div>` : ''}
     ${b.floorplan ? `<div class="stack"><h4>${B('Layout 大概長這樣', 'Rough layout')}</h4><div class="fpbox scroll">${floorplanSVG(b.floorplan, ownerKey(b))}</div><p class="small muted">${B('不按比例，只表示相對位置和接腳在哪一邊。改檔案裡的 <code>floorplan</code> 就能調整這張圖。', 'Not to scale: it shows relative position and which side each pin is on. Edit <code>floorplan</code> in the file to change it.')}</p></div>` : ''}
     ${b.code ? `<details class="more" id="codeDet" ${codeOpen ? 'open' : ''}><summary>${['verify', 'done'].includes(b.stage) ? B('程式', 'Code') : B('要寫的程式', 'Code to write')} <span class="mono small muted">${b.code.split('\n').length} ${B('行', 'lines')}</span></summary><div class="stack codebox" style="gap:8px"><div class="row"><button class="btn" type="button" id="copyCode">${B('複製程式', 'Copy code')}</button></div><pre class="code" id="codePre">${esc(b.code)}</pre></div></details>` : ''}
     ${sigRows ? `<details class="more" id="ifDet" ${ifOpen ? 'open' : ''}><summary>${B(`介面訊號（${sigs.length} 條）`, `Interface signals (${sigs.length})`)}</summary><div class="scroll"><table class="tbl"><thead><tr><th>${B('訊號', 'Signal')}</th><th>${B('寬度', 'Width')}</th><th>${B('從 → 到', 'From → to')}</th><th>${B('說明', 'Meaning')}</th></tr></thead><tbody>${sigRows}</tbody></table></div></details>` : ''}
@@ -1393,7 +1393,6 @@ function dgBuild() {
     hot.appendChild(t);
   });
   $('#dgSteps').innerHTML = DGM.steps.map((s, i) => `<button type="button" data-s="${i}" aria-pressed="false">${L(s.short)}</button>`).join('');
-  $('#dgGrid').innerHTML = DGM.regions.map(r => `<article class="dg-card" data-o="${dgKey(r)}">${dgCard(r, false)}</article>`).join('');
   dgLabels();
   ov.addEventListener('click', e => { const h = e.target.closest('[data-r]'); if (h) dgSelect(h.dataset.r); });
   ov.addEventListener('keydown', e => {
@@ -1404,13 +1403,6 @@ function dgBuild() {
   $('#dgPlay').addEventListener('click', dgPlayBtn);
   $('#dgClear').addEventListener('click', dgIdle);
   $('#dgSteps').addEventListener('click', e => { const b = e.target.closest('[data-s]'); if (b) dgGo(+b.dataset.s, false); });
-  $('#dgGrid').addEventListener('click', e => {
-    const b = e.target.closest('[data-dgsel]');
-    if (!b) return;
-    dgSelect(b.dataset.dgsel);
-    const r = fig.getBoundingClientRect();
-    if (r.top < 0 || r.bottom > innerHeight) fig.scrollIntoView({ behavior: smooth(), block: 'center' });
-  });
   if ('IntersectionObserver' in window) new IntersectionObserver(es => es.forEach(en => {
     const was = DGS.vis;
     DGS.vis = en.isIntersecting;
