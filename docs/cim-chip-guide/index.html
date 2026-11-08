@@ -210,9 +210,6 @@
       <p class="small" data-en-html="<b>Symbols</b>: one job computes Y = A·Wᵀ, with A = 2 × 16 U8, W = 4 × 16 S8 and Y = 2 × 4 = 8 results. <b>g</b> = which activation vector (0 = A0, 1 = A1); <b>k</b> = which element, which is also the DAMEM row (0–15); <b>p</b> = which activation bit (0–7); <b>j</b> = which weight vector, which is also the output channel (0–3); <b>q</b> = which weight bit (q7 down to q0, one plane at a time). So DOUT = A[g,k,p] AND W[j,k,q] is bit p of A<sub>g</sub>[k] times bit q of W<sub>j</sub>[k]."><b>符號</b>：一個 job 算 Y = A·Wᵀ，A 是 2 × 16 個 U8，W 是 4 × 16 個 S8，Y 是 2 × 4 = 8 個結果。<b>g</b> = 第幾組 activation（0 = A0，1 = A1）；<b>k</b> = 第幾個元素，也是 DAMEM 第幾個 row（0–15）；<b>p</b> = activation 的第幾個 bit（0–7）；<b>j</b> = 第幾組 weight，也是輸出 channel（0–3）；<b>q</b> = weight 的第幾個 bit（從 q7 做到 q0，一次一個 plane）。所以 DOUT = A[g,k,p] AND W[j,k,q] 就是「A<sub>g</sub>[k] 的第 p 個 bit」乘「W<sub>j</sub>[k] 的第 q 個 bit」。</p>
       <p class="small muted" data-en-html="Source: <code>docs/architecture/block-diagram/</code> (the slide saved as SVG from PowerPoint; <code>block-diagram.py</code> makes the page version). Numbers on wires are bits; dashed = selected controls.">來源：<code>docs/architecture/block-diagram/</code>（簡報存成 SVG，<code>block-diagram.py</code> 轉成網頁用的版本）。線上的數字是 bit 數；虛線 = 部分控制線。</p>
     </div>
-    <details class="more" id="dgList" open><summary data-en="Block by block (you can also click the blocks on the figure)">分區塊說明（也可以直接點圖上的方塊）</summary>
-      <div class="dg-grid" id="dgGrid"></div>
-    </details>
   <details class="more"><summary data-en="CIM-only final diagram — inputs, outputs and widths">CIM 核心整合圖：輸入、輸出與寬度</summary>
     <a href="arch/cim-block-diagram.svg" target="_blank" rel="noopener"><img src="arch/cim-block-diagram.svg" data-img="arch/cim-block-diagram.svg" alt="CIM-only word-parallel block diagram" style="display:block;width:100%;height:auto"></a>
   </details>
