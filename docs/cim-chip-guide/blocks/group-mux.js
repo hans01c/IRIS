@@ -1,4 +1,4 @@
-// Current 2026-10-26 word-parallel contract; RTL remains an unverified design template.
+// 2026-11-08: transistor-level schematic (8T inverting tristate mux x 128 + select buffer) verified in five corners; layout to do.
 CIM.block({
   "id": "group-mux",
   "owner": [
@@ -6,8 +6,8 @@ CIM.block({
     "ana"
   ],
   "kind": "both",
-  "stage": "design",
-  "updated": "2026-11-06",
+  "stage": "verify",
+  "updated": "2026-11-08",
   "name": {
     "zh": "Group MUX · 128×2:1",
     "en": "Group MUX · 128×2:1"
@@ -25,29 +25,52 @@ CIM.block({
     "diagram": "arch/10-damem.svg",
     "src": "docs/architecture/10-damem/",
     "status": {
-      "zh": "組合邏輯；不是 16:1 bit selector。",
-      "en": "Combinational selection; not a per-row 16:1 bit selector."
+      "zh": "11/08：schematic 完成，五個 corner 模擬都通過（自我檢查 testbench 0 錯）；layout 待做（cell layout 11/27）。組合邏輯；不是 16:1 bit selector。",
+      "en": "11/08: schematic done; simulation passes in five corners (self-checking testbench, 0 errors); layout to do (cell layout by 11/27). Combinational selection; not a per-row 16:1 bit selector."
     }
   },
+  "changed": [
+    {
+      "zh": "11/07–11/08（Ana）：電晶體層級 schematic：`grp_mux_bit`（8T tristate 反相 mux，pch 400n／nch 200n；尺寸掃描後從 800n／400n 縮小）× 128，加上 `grp_sel_drv`（標準元件 buffer 產生 S、SB）。自我檢查 testbench 五個 corner 都 0 錯；最慢資料延遲 82 ps（SS、0.9 V、125 °C），S／SB skew ≤ 1.5 ps，hold 突波 < 3% VDD。",
+      "en": "11/07–11/08 (Ana): transistor-level schematic: `grp_mux_bit` (8T inverting tristate mux, pch 400n / nch 200n, sized down from 800n / 400n after a sweep) × 128, plus `grp_sel_drv` (standard-cell buffers that make S and SB). The self-checking testbench has 0 errors in five corners; slowest data delay 82 ps (SS, 0.9 V, 125 °C); S/SB skew ≤ 1.5 ps; hold glitch < 3% of VDD."
+    }
+  ],
   "tasks": [
     {
       "zh": "128 個反相 MUX2（每 bit 一級閘），逐 bit 比對兩組來源。",
       "en": "Implement 128 inverting MUX2s (one gate stage per bit); compare all 256 source-bit mappings for both grp_sel values.",
-      "done": false
+      "done": true
     },
     {
       "zh": "驗證 data/select 路徑及載入。",
       "en": "Characterize data/select delay and electrical compatibility into 128-bit capture.",
+      "done": true
+    },
+    {
+      "zh": "Layout（cell 11/27、整塊約 12/04）、Calibre DRC／LVS、萃取寄生後重跑。",
+      "en": "Layout (cell by 11/27, block by about 12/04), Calibre DRC/LVS, re-simulate with extracted parasitics.",
       "done": false
     }
   ],
   "deliver": [
     {
-      "zh": "group_mux.v、測試和 timing。",
-      "en": "group_mux.v, tests and loaded timing."
+      "zh": "Schematic（`AL_1388_final_project`）：`grp_mux_bit`、`grp_sel_drv`、`group_mux`；testbench：`tb_grp_mux_bit`、`tb_group_mux`（自我檢查的 Verilog-A `grp_mux_tbgen`）。之後：layout、DRC／LVS。",
+      "en": "Schematic (`AL_1388_final_project`): `grp_mux_bit`, `grp_sel_drv`, `group_mux`; testbenches: `tb_grp_mux_bit`, `tb_group_mux` (self-checking Verilog-A `grp_mux_tbgen`). Next: layout, DRC/LVS."
     }
   ],
   "questions": [
+    {
+      "zh": "**Irene（DAMEM）**：`dout` 實際由什麼推、邊緣多快？目前假設理想訊號源、20 ps 邊緣。",
+      "en": "**Irene (DAMEM)**: what really drives `dout`, and how fast are its edges? The testbench assumes ideal sources with 20 ps edges."
+    },
+    {
+      "zh": "**Irene／Hans**：`ccu_in` 每 bit 的負載（RET_HOLD128 輸入 + 走線）是多少？目前假設 5 fF。",
+      "en": "**Irene/Hans**: what is the load on each `ccu_in` bit (RET_HOLD128 input + wire)? The testbench assumes 5 fF."
+    },
+    {
+      "zh": "**Jiawei／Hans**：`grp_sel` 由哪顆 cell 推、在 PREP 什麼時候切？目前假設標準元件輸出、在 PREP 就切好。",
+      "en": "**Jiawei/Hans**: which cell drives `grp_sel`, and when does it switch in PREP? The testbench assumes a standard-cell output that switches during PREP."
+    },
     {
       "zh": "具體 layout 分工和位置待 Irene/Ana 確認。",
       "en": "Final physical placement and handoff ownership to be confirmed by Irene/Ana."
@@ -57,6 +80,203 @@ CIM.block({
     {
       "zh": "ccu_in[8*k+:8]=~dout[16*k+8*grp_sel+:8]：把 cell 的 AND 反相成 NAND byte。",
       "en": "ccu_in[8*k+:8]=~dout[16*k+8*grp_sel+:8]; inverts the cells’ AND outputs into NAND bytes."
+    },
+    {
+      "zh": "電路：每 bit 兩個 tristate 反相器共用 Y（lect 1 投影片 35）。和 TG mux 比：有驅動力、會反相；和 AOI22 比：S、SB 錯開時不會把 Y 推到錯的值，只會短暫懸空。資料電晶體在電源側、選擇電晶體在輸出側，減少沒被選的那組資料對 Y 的影響。",
+      "en": "Circuit: two tristate inverters per bit share Y (lect 1, slide 35). Compared with a TG mux it restores and inverts; compared with AOI22 it never drives Y to a wrong value when S and SB overlap, it only floats for a moment. Data transistors sit at the supply side and select transistors at the output side, which reduces the effect of the unselected data on Y."
+    },
+    {
+      "zh": "尺寸：掃描 wn 150n～800n（wp = 2wn）。延遲 ≈ 18 ps + 6886 ps·nm ÷ wn，越大越平；功率 = 推 5 fF 的 1.25 µW + 隨 W 線性增加。5 ns 週期下速度遠遠夠，所以選 200n／400n：每 bit gate 面積和 `dout` 負載減半，功率少 19%；不選最小，是為了留實際走線負載、128 條平行線 crosstalk 和製程變異的餘裕。",
+      "en": "Sizing: wn swept from 150n to 800n (wp = 2wn). Delay ≈ 18 ps + 6886 ps·nm ÷ wn, flattening at large W; power = 1.25 µW to drive 5 fF plus a part linear in W. Speed is far from the limit at a 5 ns cycle, so 200n / 400n: half the gate area and `dout` load per bit, 19% less power; not the minimum, to keep margin for the real wire load, crosstalk on the 128 parallel lines and process variation."
+    },
+    {
+      "zh": "`grp_sel_drv`：SB 走 3 級（INVD1 → INVD4 → INVD24）、S 走 4 級（INVD1 → INVD3 → INVD8 → INVD24），用 logical effort 讓兩條延遲接近（負載約 117 fF，H ≈ 73：16.0 τ 對 15.7 τ）。",
+      "en": "`grp_sel_drv`: SB uses 3 stages (INVD1 → INVD4 → INVD24) and S uses 4 (INVD1 → INVD3 → INVD8 → INVD24); logical effort keeps the two delays close (load about 117 fF, H ≈ 73: 16.0 τ vs 15.7 τ)."
+    }
+  ],
+  "tables": [
+    {
+      "title": {
+        "zh": "結果（2026-11-08，200n／400n）",
+        "en": "Results (2026-11-08, 200n / 400n)"
+      },
+      "head": [
+        {
+          "zh": "項目",
+          "en": "Item"
+        },
+        "FF · 1.1 V · 0 °C",
+        "TT · 1.0 V · 25 °C",
+        "SS · 0.9 V · 125 °C",
+        "SF · 1.0 V · 25 °C",
+        "FS · 1.0 V · 25 °C"
+      ],
+      "rows": [
+        [
+          {
+            "zh": "功能（自我檢查）",
+            "en": "Function (self-check)"
+          },
+          {
+            "zh": "0 錯",
+            "en": "0 errors"
+          },
+          {
+            "zh": "0 錯",
+            "en": "0 errors"
+          },
+          {
+            "zh": "0 錯",
+            "en": "0 errors"
+          },
+          {
+            "zh": "0 錯",
+            "en": "0 errors"
+          },
+          {
+            "zh": "0 錯",
+            "en": "0 errors"
+          }
+        ],
+        [
+          {
+            "zh": "資料延遲 上升／下降",
+            "en": "Data delay rise / fall"
+          },
+          "37.9 / 31.8 ps",
+          "52.6 / 47.1 ps",
+          "82.0 / 79.5 ps",
+          "46.6 / 56.1 ps",
+          "59.6 / 40.2 ps"
+        ],
+        [
+          {
+            "zh": "grp_sel↑ → S／SB",
+            "en": "grp_sel↑ → S / SB"
+          },
+          "34.4 / 33.9 ps",
+          "46.6 / 46.1 ps",
+          "69.7 / 68.8 ps",
+          "47.0 / 47.4 ps",
+          "46.8 / 45.3 ps"
+        ],
+        [
+          {
+            "zh": "S／SB skew（grp_sel ↑／↓）",
+            "en": "S/SB skew (grp_sel ↑ / ↓)"
+          },
+          "0.53 / 0.57 ps",
+          "0.48 / 0.01 ps",
+          "0.92 / 0.94 ps",
+          "0.40 / 0.88 ps",
+          "1.46 / 0.81 ps"
+        ],
+        [
+          {
+            "zh": "S／SB 最慢邊緣（10–90%）",
+            "en": "Slowest S/SB edge (10–90%)"
+          },
+          "16.8 ps",
+          "21.2 ps",
+          "31.2 ps",
+          "20.9 ps",
+          "22.2 ps"
+        ],
+        [
+          {
+            "zh": "hold 突波（1-bit）低／高",
+            "en": "Hold glitch (1-bit) low / high"
+          },
+          "24.7 / 24.0 mV",
+          "26.5 / 22.9 mV",
+          "25.1 / 20.7 mV",
+          "25.2 / 22.6 mV",
+          "27.4 / 22.8 mV"
+        ],
+        [
+          {
+            "zh": "功率（整塊）",
+            "en": "Power (block)"
+          },
+          "275.9 µW",
+          "224.0 µW",
+          "185.7 µW",
+          "224.4 µW",
+          "224.2 µW"
+        ]
+      ],
+      "note": {
+        "zh": "測試條件：`dout` 用理想訊號源（20 ps 邊緣），每個 `ccu_in` 接 5 fF，`grp_sel` 經過 `grp_sel_drv`；延遲在 50% VDD 量，輸入電位跟著 corner 的 VDD；SS、FF 用和標準元件 lib 一樣的 PVT。自我檢查 testbench 每 1 ns 換一組位址編碼（每條 `dout` 的波形就是自己的編號），每個時段檢查 128 個輸出；TT、SS、FF 另外加了 `dout` 全 0、全 1 的時段。hold 突波是 1-bit testbench 裡「Y 應該不動」時的最大偏移（高：比 VDD 低多少）。目標：5 ns 週期（CCU 200 MHz）、S／SB 邊緣 < 100 ps、skew < 10 ps、突波 < 10% VDD；全部通過。",
+        "en": "Test conditions: `dout` from ideal sources (20 ps edges), 5 fF on each `ccu_in`, `grp_sel` through `grp_sel_drv`; delays at 50% VDD, input levels follow the corner VDD; SS and FF use the same PVT as the standard-cell libraries. The self-checking testbench changes an address code every 1 ns (each `dout` waveform is its own index) and checks all 128 outputs in every phase; TT, SS and FF also run phases with all `dout` = 0 and all = 1. The hold glitch is the largest move of Y when it should hold, in the 1-bit testbench (high: how far below VDD). Targets: 5 ns cycle (CCU at 200 MHz), S/SB edges < 100 ps, skew < 10 ps, glitch < 10% of VDD; all pass."
+      }
+    },
+    {
+      "title": {
+        "zh": "尺寸掃描（TT、1-bit、5 fF）",
+        "en": "Size sweep (TT, 1-bit, 5 fF)"
+      },
+      "head": [
+        {
+          "zh": "wn／wp",
+          "en": "wn / wp"
+        },
+        {
+          "zh": "每 bit gate 寬",
+          "en": "Gate width per bit"
+        },
+        {
+          "zh": "最慢延遲",
+          "en": "Slowest delay"
+        },
+        {
+          "zh": "功率",
+          "en": "Power"
+        },
+        {
+          "zh": "hold 突波",
+          "en": "Hold glitch"
+        }
+      ],
+      "rows": [
+        [
+          "150n / 300n",
+          "1.8 µm",
+          "63.6 ps",
+          "1.55 µW",
+          "22.9 mV"
+        ],
+        [
+          {
+            "zh": "200n／400n（選用）",
+            "en": "200n / 400n (chosen)"
+          },
+          "2.4 µm",
+          "52.6 ps",
+          "1.65 µW",
+          "26.5 mV"
+        ],
+        [
+          {
+            "zh": "400n／800n（第一版）",
+            "en": "400n / 800n (first version)"
+          },
+          "4.8 µm",
+          "35.5 ps",
+          "2.05 µW",
+          "36.0 mV"
+        ],
+        [
+          "800n / 1.6µ",
+          "9.6 µm",
+          "26.4 ps",
+          "2.84 µW",
+          "44.6 mV"
+        ]
+      ],
+      "note": {
+        "zh": "掃描 wn 150n～800n，每 50n 一點（wp = 2wn）。面積 × 延遲隨 W 變大，突波和功率也隨 W 變大，所以速度夠時選小的。第一版（400n）五個 corner 也都通過，數字留在報告裡。",
+        "en": "wn swept from 150n to 800n in 50n steps (wp = 2wn). Area × delay grows with W, and so do the glitch and the power, so a small size wins when speed is enough. The first version (400n) also passed all five corners; its numbers stay in the report."
+      }
     }
   ],
   "floorplan": {
@@ -93,7 +313,7 @@ CIM.block({
       }
     ]
   },
-  "code": "module group_mux(input wire [255:0] dout, input wire grp_sel, output wire [127:0] ccu_in);\n  genvar k;\n  generate for(k=0;k<16;k=k+1) begin: rows\n    assign ccu_in[k*8 +: 8] = ~(grp_sel ? dout[k*16+8 +: 8] : dout[k*16 +: 8]);  // inverting: cell AND -> NAND byte\n  end endgenerate\nendmodule",
+  "code": "// Behavioral model of the function only (for system-level simulation).\n// The real block is the transistor-level schematic group_mux in AL_1388_final_project.\nmodule group_mux(input wire [255:0] dout, input wire grp_sel, output wire [127:0] ccu_in);\n  genvar k;\n  generate for(k=0;k<16;k=k+1) begin: rows\n    assign ccu_in[k*8 +: 8] = ~(grp_sel ? dout[k*16+8 +: 8] : dout[k*16 +: 8]);  // inverting: cell AND -> NAND byte\n  end endgenerate\nendmodule",
   "signals": [
     {
       "name": "grp_sel",
