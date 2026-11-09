@@ -28,7 +28,7 @@
 //            DOMEM = ccu_acc[15:0] (half 0) or ccu_acc[31:16] (half 1)
 //
 // Storage: CMD_REG 9 + DATA_REG 128 + LO_REG 16 + STATE_REG 3
-//          + ERROR_REG + LOW_PENDING + RAW_VALID = 159 bits.
+//          + ERROR_REG + LOW_PENDING + RAW_VALID_REG = 159 bits.
 // Reset: synchronous, active-low RST_N (team spec). TEST_SCAN = 1 holds every
 // register and forces every valid / ready output low.
 // ============================================================================
@@ -39,7 +39,7 @@ module cim_if (
     input  wire         CLK,
     input  wire         RST_N,          // synchronous, active-low (team spec)
     input  wire         TEST_SCAN,      // 1 = test mode: hold all registers
-    input  wire         job_init,       // new job: clear RAW_VALID, LOW_PENDING
+    input  wire         job_init,       // new job: clear RAW_VALID_REG, LOW_PENDING
     input  wire         invalidate_job, // controller fault: go to HALT
     // controller
     input  wire         ci_req_valid,
@@ -88,7 +88,7 @@ module cim_if (
     reg [15:0]  LO_REG;
     reg         ERROR_REG;
     reg         LOW_PENDING;    // a good DOMEM low-half read was the last command
-    reg         RAW_VALID;      // raw_data holds a complete 32-bit result
+    reg         RAW_VALID_REG;  // raw_data holds a complete 32-bit result (not "RAW_VALID": Calibre LVS ignores case, so it would be the same name as port raw_valid)
 
     wire run = RST_N & ~TEST_SCAN;
 
@@ -140,7 +140,7 @@ module cim_if (
     assign ci_rsp_error  = ci_rsp_valid & ERROR_REG;
     assign ci_prod_valid = ci_rsp_valid & ~ERROR_REG & cmd_compute;
     assign ci_prod_data  = ci_prod_valid ? DATA_REG : 128'd0;
-    assign raw_valid     = run & RAW_VALID & (STATE_REG != HALT);
+    assign raw_valid     = run & RAW_VALID_REG & (STATE_REG != HALT);
     assign raw_data      = raw_valid ? {DATA_REG[15:0], LO_REG} : 32'd0;
 
     assign m_target = cmd_target;
@@ -162,26 +162,26 @@ module cim_if (
             LO_REG      <= 16'd0;
             ERROR_REG   <= 1'b0;
             LOW_PENDING <= 1'b0;
-            RAW_VALID   <= 1'b0;
+            RAW_VALID_REG   <= 1'b0;
         end else if (!TEST_SCAN) begin
             if (invalidate_job) begin
                 STATE_REG   <= HALT;
                 LOW_PENDING <= 1'b0;
-                RAW_VALID   <= 1'b0;
+                RAW_VALID_REG   <= 1'b0;
             end else begin
                 case (STATE_REG)
                     IDLE: begin
                         if (ci_req_fire) begin                       // A
                             CMD_REG   <= {ci_target, ci_op, in_addr};
                             DATA_REG  <= (ci_op == OP_WR) ? {112'd0, in_wdata} : 128'd0;
-                            RAW_VALID <= 1'b0;                       // any new request
+                            RAW_VALID_REG <= 1'b0;                       // any new request
                             if (!in_hi_read) LOW_PENDING <= 1'b0;    // low and high must be back to back
                             ERROR_REG <= in_reject;
                             STATE_REG <= in_reject ? RESP : ISSUE;
                         end else if (job_init) begin
                             ERROR_REG   <= 1'b0;
                             LOW_PENDING <= 1'b0;
-                            RAW_VALID   <= 1'b0;
+                            RAW_VALID_REG   <= 1'b0;
                         end
                     end
                     ISSUE: begin
@@ -200,7 +200,7 @@ module cim_if (
                                 LOW_PENDING <= 1'b1;
                             end else if (cmd_dm_read & cmd_half) begin
                                 DATA_REG    <= {112'd0, m_rdata[15:0]};
-                                RAW_VALID   <= 1'b1;
+                                RAW_VALID_REG   <= 1'b1;
                                 LOW_PENDING <= 1'b0;
                             end else if (cmd_read) begin             // WS READ
                                 DATA_REG <= {112'd0, m_rdata[15:0]};
