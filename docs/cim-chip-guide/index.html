@@ -231,9 +231,9 @@
   </div>
 </details>
 
-<!-- ============ FLOOR PLAN SKETCH ============ -->
+<!-- ============ FLOOR PLAN ============ -->
 <details class="sec" id="floor" open>
-  <summary><div class="sec-h"><span class="eyebrow" data-en="Roughly where?">大概擺在哪？</span><h2 data-en="Floor plan sketch">Floor plan 草圖</h2><p class="lede" data-en="Not to scale: relative position, power domains (VDD_CIM / VDD_DIG) and the padframe only. Click a block for its tasks; colour = owner. Real sizes: Hans’s floor plan.">不按比例：只表示區塊的相對位置、電源區（VDD_CIM／VDD_DIG）和 padframe。點一塊看它的工作；顏色 = 負責人。實際尺寸看 Hans 的 floor plan。</p></div><span class="tg"><span class="tg-open" data-en="Hide">收起</span><span class="tg-closed" data-en="Show">展開</span></span></summary>
+  <summary><div class="sec-h"><span class="eyebrow" data-en="Where does it sit?">擺在哪？</span><h2 data-en="Floor plan">Floor plan</h2><p class="lede" data-en="The report’s core layout drawn to scale (355 × 270 µm): block sizes, power domains (VDD_CIM / VDD_DIG) and the padframe. Click a block for its tasks; colour = owner. “Estimate” is the report; “Actual” and “After merge” use the APR sizes of 07, the CCU and ccu_ci and move the neighbours to fit. Pressing “After merge” plays estimate → actual → merged.">照報告的 core layout 按比例畫（355 × 270 µm）：區塊大小、電源區（VDD_CIM／VDD_DIG）和 padframe。點一塊看它的工作；顏色 = 負責人。「預估」是報告的數字；「實際」和「合併後」用 07、CCU、ccu_ci 的 APR 大小，旁邊的區塊跟著移。按「合併後」會播：預估 → 實際 → 合併。</p></div><span class="tg"><span class="tg-open" data-en="Hide">收起</span><span class="tg-closed" data-en="Show">展開</span></span></summary>
   <div class="sec-body">
     <div class="row" style="justify-content:space-between">
       <div class="seg" id="flowSeg" role="group" aria-label="Paths">
@@ -244,10 +244,15 @@
         <button type="button" data-f="mac" aria-pressed="false" data-en="Compute + write-back">運算＋寫回</button>
         <button type="button" data-f="out" aria-pressed="false" data-en="Post + output">後處理＋輸出</button>
       </div>
-      <label class="chk"><input type="checkbox" id="impToggle" checked> <span data-en="Mark blocks new on 10/25">標出 10/25 新增的區塊</span></label>
+      <div class="seg" id="fpSeg" role="group" aria-label="07 + CCU">
+        <button type="button" data-m="est" aria-pressed="false" data-en="Estimate">預估</button>
+        <button type="button" data-m="act" aria-pressed="false" data-en="Actual (separate)">實際（分開）</button>
+        <button type="button" data-m="mrg" aria-pressed="true" data-en="After merge ▶">合併後 ▶</button>
+      </div>
     </div>
     <p class="small muted" id="flowText"></p>
-    <div class="svgwrap"><svg id="archSvg" viewBox="0 0 1000 640" width="1000" style="min-width:860px;width:100%;height:auto" role="img" aria-label="Floor plan sketch"></svg></div>
+    <div class="svgwrap"><svg id="archSvg" viewBox="0 0 1000 820" width="1000" style="min-width:780px;width:90%;height:auto;margin:0 auto" role="img" aria-label="Floor plan"></svg></div>
+    <div class="fpdiff" id="fpDiff"></div>
   </div>
 </details>
 
@@ -445,7 +450,7 @@ tools/build.js          <span data-en="single-file build">打包成單一檔案<
   <ol>
     <li data-en-html="Irene, <code>docs/architecture/</code> (commits 85a5565, f4a08a8, 0328052, 10/25) — historical baseline; the current10/26 word-parallel revision supersedes its compute interface, built on <code>without_security.docx</code> (course directory, not in the repo)">Irene，<code>docs/architecture/</code>（commit 85a5565、f4a08a8、0328052，10/25）— 歷史基準，運算介面以10/26 word-parallel修訂優先；依據 <code>without_security.docx</code>（課程資料夾，不在 repo 裡）</li>
     <li><a href="https://doi.org/10.1109/JSSC.2024.3453114" target="_blank" rel="noopener">A 65 nm General-Purpose Compute-in-Memory Processor…</a> (JSSC) — <span data-en="9T DAMEM, CCU and 8T DOMEM (Figs. 3, 4, 8)">9T DAMEM、CCU、8T DOMEM（Fig. 3、4、8）</span></li>
-    <li><a href="https://doi.org/10.1109/JSSC.2025.3534753" target="_blank" rel="noopener">Digital In-Memory Compute … With Input and Model Security</a> (JSSC 2025) — <span data-en="feedback-cut SRAM-PUF and ASCON (security)">feedback-cut SRAM-PUF 與 ASCON（安全功能）</span></li>
+    <li><a href="https://doi.org/10.1109/JSSC.2025.3534753" target="_blank" rel="noopener">Digital In-Memory Compute … With Input and Model Security</a> (JSSC 2025) — <span data-en="feedback-cut SRAM-PUF and ASCON (security)">feedback-cut SRAM-PUF 與 ASCON（安全功能）</span> · <a href="https://cics.mit.edu/wp-content/uploads/2024/05/11-Maitreyi-Ashok-A-Secure-Digital-In-Memory.pdf" target="_blank" rel="noopener"><span data-en="talk slides">投影片</span></a> (M. Ashok, MIT CICS 2024)</li>
     <li><a href="https://csrc.nist.gov/pubs/sp/800/232/final" target="_blank" rel="noopener">NIST SP 800-232</a> — Ascon-AEAD128 <span data-en="(security)">（安全功能）</span></li>
   </ol>
   <span data-en="Area, clock speed, energy and pulse widths are not verified yet.">面積、頻率、能量與脈衝寬度都還沒驗證。</span>
