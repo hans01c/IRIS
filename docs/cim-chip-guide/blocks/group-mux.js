@@ -7,7 +7,7 @@ CIM.block({
   ],
   "kind": "both",
   "stage": "verify",
-  "updated": "2026-11-08",
+  "updated": "2026-11-09",
   "name": {
     "zh": "Group MUX · 128×2:1",
     "en": "Group MUX · 128×2:1"
@@ -30,6 +30,10 @@ CIM.block({
     }
   },
   "changed": [
+    {
+      "zh": "11/08（Ana）：和 Irene 的介面（暫定）：Group MUX 在 DAMEM 正下方，寬 53 µm、高 ≤ 22 µm；column 寬度 3.3 µm；column 交錯排（A0b0、A1b0、A0b1、A1b1…）；DOUT 全部從陣列下緣出、M4 垂直往下。testbench 產生器放進 repo（`custom/group_mux/grp_mux_tbgen.va`），可給 DAMEM 測試參考。",
+      "en": "11/08 (Ana): interface with Irene (provisional): Group MUX directly below DAMEM, 53 µm wide, ≤ 22 µm tall; column pitch 3.3 µm; interleaved columns (A0b0, A1b0, A0b1, A1b1, …); all DOUT leave the array bottom edge on vertical M4. The testbench generator is now in the repo (`custom/group_mux/grp_mux_tbgen.va`) as a starting point for DAMEM tests."
+    },
     {
       "zh": "11/07–11/08（Ana）：電晶體層級 schematic：`grp_mux_bit`（8T tristate 反相 mux，pch 400n／nch 200n；尺寸掃描後從 800n／400n 縮小）× 128，加上 `grp_sel_drv`（標準元件 buffer 產生 S、SB）。自我檢查 testbench 五個 corner 都 0 錯；最慢資料延遲 82 ps（SS、0.9 V、125 °C），S／SB skew ≤ 1.5 ps，hold 突波 < 3% VDD。",
       "en": "11/07–11/08 (Ana): transistor-level schematic: `grp_mux_bit` (8T inverting tristate mux, pch 400n / nch 200n, sized down from 800n / 400n after a sweep) × 128, plus `grp_sel_drv` (standard-cell buffers that make S and SB). The self-checking testbench has 0 errors in five corners; slowest data delay 82 ps (SS, 0.9 V, 125 °C); S/SB skew ≤ 1.5 ps; hold glitch < 3% of VDD."
@@ -56,6 +60,14 @@ CIM.block({
     {
       "zh": "Schematic（`AL_1388_final_project`）：`grp_mux_bit`、`grp_sel_drv`、`group_mux`；testbench：`tb_grp_mux_bit`、`tb_group_mux`（自我檢查的 Verilog-A `grp_mux_tbgen`）。之後：layout、DRC／LVS。",
       "en": "Schematic (`AL_1388_final_project`): `grp_mux_bit`, `grp_sel_drv`, `group_mux`; testbenches: `tb_grp_mux_bit`, `tb_group_mux` (self-checking Verilog-A `grp_mux_tbgen`). Next: layout, DRC/LVS."
+    },
+    {
+      "zh": "testbench 產生器 `custom/group_mux/grp_mux_tbgen.va`（Verilog-A，自我檢查）。寫法可以拿去測 DAMEM：每個 phase 給一組輸入、照公式算期望值、在 phase 的 90% 取樣比對、累計錯誤數，最後看 `err`。DAMEM 要改的是輸出（先用 WWL、BL／BLB 寫每一列，再給 weight lines）和期望值（`dout[16k+8g+p] = A[g][k][p] & W[k]`）。",
+      "en": "Testbench generator `custom/group_mux/grp_mux_tbgen.va` (Verilog-A, self-checking). The same pattern works for DAMEM: one input set per phase, the expected value from the formula, a compare at 90% of each phase, a running error count read at the end on `err`. For DAMEM change the outputs (write each row with WWL and BL/BLB, then drive the weight lines) and the expected value (`dout[16k+8g+p] = A[g][k][p] & W[k]`)."
+    },
+    {
+      "zh": "系統模擬用的行為模型 `custom/group_mux/group_mux.v`（和 schematic 同功能：128 個反相 2:1 mux 加 `grp_sel` buffer）。",
+      "en": "Behavioural model for system simulation, `custom/group_mux/group_mux.v` (same function as the schematic: 128 inverting 2:1 muxes plus the `grp_sel` buffer)."
     }
   ],
   "questions": [

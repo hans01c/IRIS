@@ -1,4 +1,4 @@
-// 2026-11-08: three corners (SS/TT/FF) checked; max_transition fixed with an ECO (2 buffers); post-APR simulation PASS; Calibre DRC clean, LVS CORRECT.
+// 2026-11-09: laid out with the CIM interface as one block (ccu_ci): three corners, ECO, DRC 0, LVS CORRECT.
 CIM.block({
   "id": "ccu",
   "owner": [
@@ -6,17 +6,25 @@ CIM.block({
   ],
   "kind": "rtl",
   "stage": "verify",
-  "updated": "2026-11-08",
+  "updated": "2026-11-09",
   "ref": {
     "no": "11",
     "diagram": "arch/11-ccu.svg",
     "src": "docs/architecture/11-ccu/",
     "status": {
-      "zh": "11/08：SS／TT／FF 三個 corner 都檢查完；用 ECO 修好 max_transition（加 2 顆 buffer），APR 後模擬 PASS，Calibre DRC 0、LVS CORRECT。下一步：CI 時序和晶片時脈定了之後重跑時序；整合模擬。",
-      "en": "11/08: all three corners (SS/TT/FF) checked; max_transition fixed with an ECO (2 buffers); post-APR simulation PASS; Calibre DRC 0, LVS CORRECT. Next: re-run timing once the CI timing and the chip clock are fixed; integration simulation."
+      "zh": "11/09：上晶片的版本是和 07 CIM interface 合成的一塊 `ccu_ci`：APR、三個 corner、ECO、APR 後模擬都過，Calibre DRC 0、LVS CORRECT。CCU 單獨的版本（11/08，DRC 0、LVS CORRECT）留著做比較。",
+      "en": "11/09: the version on the chip is one block with the 07 CIM interface, `ccu_ci`: APR, three corners, ECO and post-APR simulation pass, Calibre DRC 0, LVS CORRECT. The CCU-alone version (11/08, DRC 0, LVS CORRECT) is kept for comparison."
     }
   },
   "changed": [
+    {
+      "zh": "11/09（Ana）：`ccu_ci`（07 + CCU）做完 APR 和 signoff：88.2 × 87.6 µm、260 個接腳、std cell 4,479 µm²；三個 corner 的 setup、hold 都 ≥ 0，DRV 0；ECO 只加 89 µm²（+2.0%）；APR 後模擬 488 個 dot product 0 錯；Calibre DRC 0、LVS CORRECT（ports 262、nets 4,039）。和 07、CCU 分開做的比較表在 07 頁。",
+      "en": "11/09 (Ana): `ccu_ci` (07 + CCU) finished APR and signoff: 88.2 × 87.6 µm, 260 pins, std cell 4,479 µm²; setup and hold ≥ 0 at all three corners, DRV 0; the ECO added only 89 µm² (+2.0%); post-APR simulation 488 dot products, 0 errors; Calibre DRC 0, LVS CORRECT (ports 262, nets 4,039). The comparison with 07 and the CCU done separately is on the 07 page."
+    },
+    {
+      "zh": "11/08（Ana）：和 07 CIM interface 合成同一塊 `ccu_ci`（`rtl/ccu_ci.v`）。DC：4,023 µm²、191 個正反器，動態功耗 218 µW，比 CCU 單獨（249 µW）低 12%；最差路徑不再從 `ci_prod_data` 開始。整條路徑 488 個 dot product 在 RTL 和合成後都 0 錯。數字見 07 頁。",
+      "en": "11/08 (Ana): synthesized as one block with the 07 CIM interface, `ccu_ci` (`rtl/ccu_ci.v`). DC: 4,023 µm², 191 flip-flops, 218 µW dynamic power, 12% below the CCU alone (249 µW); the worst path no longer starts at `ci_prod_data`. 488 dot products through the whole path: 0 errors in RTL and post-synthesis. Numbers on the 07 page."
+    },
     {
       "zh": "11/08（Ana）：補 SS（0.9 V、125 °C）、TT（1.0 V、25 °C）、FF（1.1 V、0 °C）三個 corner 的 setup、hold、DRV、功耗。TT／FF 的 max_transition 上限比 SS 嚴，`RST_N`、`ccu_first` 各接約 32 個 gate 而超過 → 用同一份 SDC 做 ECO，工具加了 2 顆 CKBD1 分擔負載。ECO 後三個 corner 的 DRV 都是 0；SS setup +0.007 → +0.006 ns，FF hold +0.018 ns 不變。APR 後模擬 PASS；Calibre DRC 0、LVS CORRECT（nets 3,214、instances 3,951、ports 172）。ECO 前的資料庫保留，可以退回。 前因後果和 ECO 的意思見細節表「11/08 改版」。",
       "en": "11/08 (Ana): added three corners, SS (0.9 V, 125 °C), TT (1.0 V, 25 °C) and FF (1.1 V, 0 °C): setup, hold, DRV and power. The TT/FF libraries have a tighter max_transition than SS, and `RST_N` and `ccu_first` (about 32 gates each) went over it, so an ECO with the same SDC added 2 CKBD1 cells to split the load. After the ECO, DRV is 0 in all three corners; SS setup +0.007 → +0.006 ns; FF hold +0.018 ns unchanged. Post-APR simulation PASS; Calibre DRC 0, LVS CORRECT (3,214 nets, 3,951 instances, 172 ports). The pre-ECO database is kept for rollback. Background and what an ECO is: see the \"11/08 update\" table."
@@ -89,6 +97,11 @@ CIM.block({
       "zh": "APR 後匯入 Virtuoso，Calibre DRC／LVS 通過。",
       "en": "Import the APR result into Virtuoso; pass Calibre DRC/LVS.",
       "done": true
+    },
+    {
+      "zh": "和 07 一起做 APR、三個 corner、DRC／LVS、匯入（`ccu_ci`）。",
+      "en": "APR, three corners, DRC/LVS and import together with block 07 (`ccu_ci`).",
+      "done": true
     }
   ],
   "deliver": [
@@ -101,8 +114,8 @@ CIM.block({
       "en": "Ports match the template: 12 signals, with no change to names, widths or handshake."
     },
     {
-      "zh": "給晶片 floorplan：block 79.0 × 78.6 µm；`ci_prod_data` 接腳在上緣、`ccu_acc` 在下緣、控制訊號在右緣；`CLK` 接腳直接接 32 顆正反器，負載 0.049 pF。",
-      "en": "For the chip floorplan: block 79.0 × 78.6 µm; `ci_prod_data` pins on the top edge, `ccu_acc` on the bottom edge, control signals on the right edge; `CLK` drives the 32 flip-flops directly, load 0.049 pF."
+      "zh": "給晶片 floorplan：上晶片的是 `ccu_ci`，88.2 × 87.6 µm（使用率 0.70；放進 floorplan 時可以改長寬比，例如約 79 × 98 µm）。接腳：左 `m_*` 160 個（往 08）、上 controller／AGU／Fmt／host 和 CCU 控制 64 個、下 `raw_data`／`raw_valid` 33 個（往後處理）、右 `CLK`／`RST_N`／`TEST_SCAN`。CCU 單獨的 79.0 × 78.6 µm 只做比較。",
+      "en": "For the chip floorplan: the chip uses `ccu_ci`, 88.2 × 87.6 µm (utilization 0.70; the aspect ratio can change to fit the floorplan, for example about 79 × 98 µm). Pins: left `m_*` 160 (to block 08), top controller/AGU/Fmt/host and CCU control 64, bottom `raw_data`/`raw_valid` 33 (to post-processing), right `CLK`/`RST_N`/`TEST_SCAN`. The CCU-alone 79.0 × 78.6 µm is only for comparison."
     }
   ],
   "questions": [
@@ -451,6 +464,69 @@ CIM.block({
     },
     {
       "title": {
+        "zh": "ccu_ci（07 + CCU，上晶片的版本）：APR + ECO 後（2026-11-09）",
+        "en": "ccu_ci (07 + CCU, the chip version): after APR + ECO (2026-11-09)"
+      },
+      "head": [
+        {
+          "zh": "項目",
+          "en": "Item"
+        },
+        "SS · 0.9 V · 125 °C",
+        "TT · 1.0 V · 25 °C",
+        "FF · 1.1 V · 0 °C"
+      ],
+      "rows": [
+        [
+          {
+            "zh": "setup slack",
+            "en": "Setup slack"
+          },
+          "+0.134 ns",
+          "+1.112 ns",
+          "+1.361 ns"
+        ],
+        [
+          {
+            "zh": "最差 setup 路徑",
+            "en": "Worst setup path"
+          },
+          "`ccu_first` → `u_ccu_acc_q_reg_31_/D`",
+          "`RST_N` → `mac_fire`",
+          "`RST_N` → `mac_fire`"
+        ],
+        [
+          {
+            "zh": "hold slack",
+            "en": "Hold slack"
+          },
+          "+0.091 ns",
+          "+0.009 ns",
+          "+0.000 ns"
+        ],
+        [
+          "DRV",
+          "0",
+          "0",
+          "0"
+        ],
+        [
+          {
+            "zh": "功耗",
+            "en": "Power"
+          },
+          "0.636 mW",
+          "0.760 mW",
+          "1.092 mW"
+        ]
+      ],
+      "note": {
+        "zh": "die 88.2 × 87.6 µm、core 76.2 × 75.6 µm；std cell 4,479.1 µm²（合成 4,023.4）、密度 77.75%、線長 25,597 µm；ECO 加 89.3 µm²。功耗是 vectorless，只能看趨勢。DRC 0、LVS CORRECT。和 07、CCU 分開做的比較見 07 頁。",
+        "en": "Die 88.2 × 87.6 µm, core 76.2 × 75.6 µm; std cell 4,479.1 µm² (synthesis 4,023.4), density 77.75%, wire length 25,597 µm; the ECO added 89.3 µm². Power is vectorless, so it shows only the trend. DRC 0, LVS CORRECT. The comparison with 07 and the CCU done separately is on the 07 page."
+      }
+    },
+    {
+      "title": {
         "zh": "檔案與位置",
         "en": "Files and locations"
       },
@@ -533,6 +609,36 @@ CIM.block({
           {
             "zh": "本頁的圖：layout（標出接腳）、論文 Fig. 8",
             "en": "Figures on this page: layout with pins, paper Fig. 8"
+          }
+        ],
+        [
+          {
+            "zh": "`rtl/ccu_ci.v`、`constraints/ccu_ci.sdc`、`scripts/ccu_ci/`",
+            "en": "`rtl/ccu_ci.v`, `constraints/ccu_ci.sdc`, `scripts/ccu_ci/`"
+          },
+          {
+            "zh": "07 + CCU 合成一塊：外殼、時序限制、合成腳本",
+            "en": "07 + CCU as one block: wrapper, constraints, synthesis scripts"
+          }
+        ],
+        [
+          {
+            "zh": "`tb/ccu_ci/`",
+            "en": "`tb/ccu_ci/`"
+          },
+          {
+            "zh": "合併版 testbench（整個 job，RTL 和合成後共用）",
+            "en": "Merged testbench (whole jobs; shared by RTL and post-synthesis)"
+          }
+        ],
+        [
+          {
+            "zh": "`scripts/apr/`",
+            "en": "`scripts/apr/`"
+          },
+          {
+            "zh": "三個 corner 報告（`three_corners.tcl`）、post-route ECO（`eco.tcl`），07 和 `ccu_ci` 共用",
+            "en": "Three-corner reports (`three_corners.tcl`) and post-route ECO (`eco.tcl`), shared by 07 and `ccu_ci`"
           }
         ]
       ],
