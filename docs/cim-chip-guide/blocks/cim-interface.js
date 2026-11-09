@@ -2,22 +2,22 @@
 CIM.block({
   "id": "cim-interface",
   "owner": [
-    "jiawei"
+    "ana"
   ],
   "ownerFrom": {
-    "zh": "10/25 新增區塊；10/30 分配給 Jiawei",
-    "en": "New on 10/25; assigned to Jiawei on 10/30"
+    "zh": "10/25 新增區塊；10/30 分配給 Jiawei；11/08 改由 Ana 負責（和 CCU 合成一塊）",
+    "en": "New on 10/25; assigned to Jiawei on 10/30; Ana from 11/08 (one block with the CCU)"
   },
   "kind": "rtl",
   "stage": "design",
-  "updated": "2026-10-26",
+  "updated": "2026-11-09",
   "ref": {
     "no": "07",
     "diagram": null,
     "src": "docs/architecture/07-cim-interface/",
     "status": {
-      "zh": "10/26 word-parallel revision；尚未完成 RTL／電路驗證。",
-      "en": "10/26 word-parallel revision; RTL/circuit verification pending."
+      "zh": "11/09：Ana 負責（11/08 接手）。RTL 完成並驗證；和 CCU 合成一塊 `ccu_ci`，APR、三個 corner（SS／TT／FF）都過，Calibre DRC 0、LVS CORRECT。結果和比較表在 `ana` 分支的 07 頁。",
+      "en": "11/09: owned by Ana (took over on 11/08). RTL done and verified; laid out as one block with the CCU (`ccu_ci`), APR and three corners (SS/TT/FF) pass, Calibre DRC 0, LVS CORRECT. Results and the comparison table are on the 07 page on branch `ana`."
     }
   },
   "changed": [
