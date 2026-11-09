@@ -1,0 +1,99 @@
+// grp_mux_tbgen.va : self-checking stimulus and checker for group_mux
+// Phase m lasts tstep. Phases 0-32: grp_sel = (m/16)%2, n = m%16, b = n%8, inv = n/8,
+// dout[i] = (bit b of i) XOR inv, so over 16 phases every input has its own code
+// and every input sees both 0 and 1.
+// dout[255-i] is always the inverse of dout[i], so phases 33-36 set all dout = 0, all 1
+// (grp_sel = 0), then all 0, all 1 (grp_sel = 1); a wrong complement index together with
+// a wrong polarity is caught there.
+// Expected: ccu_in[8k+p] = NOT dout[ grp_sel ? 16k+8+p : 16k+p ]  (k = 0..15, p = 0..7)
+// err = number of wrong output bits so far (sampled at 90% of each phase).
+`include "constants.vams"
+`include "disciplines.vams"
+
+module grp_mux_tbgen(dout, grp_sel, ccu_in, err);
+  output [0:255] dout;
+  output grp_sel;
+  input  [0:127] ccu_in;
+  output err;
+  electrical [0:255] dout;
+  electrical grp_sel;
+  electrical [0:127] ccu_in;
+  electrical err;
+
+  parameter real vdd = 1.0;
+  parameter real tstep = 1n;
+  parameter real tedge = 20p;
+  parameter integer nphase = 37;
+
+  genvar gi, gj;
+  integer m, sel, b, inv, allc, j, k, p, src, expv, gotv, nerr, nchk;
+  real vs[0:127];
+
+  analog begin
+    @(initial_step) begin
+      m = 0;
+      nerr = 0;
+      nchk = 0;
+    end
+
+    @(timer(tstep, tstep)) begin
+      if (m < nphase - 1)
+        m = m + 1;
+    end
+
+    if (m < 33) begin
+      sel  = (m / 16) % 2;
+      b    = (m % 16) % 8;
+      inv  = (m % 16) / 8;
+      allc = -1;
+    end else begin
+      if (m >= 35)
+        sel = 1;
+      else
+        sel = 0;
+      b   = 0;
+      inv = 0;
+      if (m % 2 == 1)
+        allc = 0;
+      else
+        allc = 1;
+    end
+
+    for (gi = 0; gi < 256; gi = gi + 1)
+      V(dout[gi]) <+ transition(vdd * ((allc < 0) ? (((gi >> b) & 1) ^ inv) : allc), 0, tedge, tedge);
+    V(grp_sel) <+ transition(vdd * sel, 0, tedge, tedge);
+
+    for (gj = 0; gj < 128; gj = gj + 1)
+      vs[gj] = V(ccu_in[gj]);
+
+    @(timer(0.9 * tstep, tstep)) begin
+      for (j = 0; j < 128; j = j + 1) begin
+        k = j / 8;
+        p = j % 8;
+        if (sel == 1)
+          src = 16 * k + 8 + p;
+        else
+          src = 16 * k + p;
+        if (allc < 0)
+          expv = 1 - (((src >> b) & 1) ^ inv);
+        else
+          expv = 1 - allc;
+        if (vs[j] > vdd / 2)
+          gotv = 1;
+        else
+          gotv = 0;
+        nchk = nchk + 1;
+        if (gotv != expv) begin
+          nerr = nerr + 1;
+          if (nerr <= 10)
+            $strobe("group_mux MISMATCH t=%g ccu_in[%d] got %d expected %d", $abstime, j, gotv, expv);
+        end
+      end
+    end
+
+    V(err) <+ nerr;
+
+    @(final_step)
+      $strobe("group_mux check: %d errors in %d checks", nerr, nchk);
+  end
+endmodule
