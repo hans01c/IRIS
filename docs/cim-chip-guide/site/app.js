@@ -196,85 +196,134 @@ const bitsToHex = arr => hex(arr.reduce((a, v, i) => a | (v << i), 0), 4);
 randomize(20261025);
 
 // =====================================================================
-// Architecture diagram (layout lives here; text about each block lives in blocks/*.js)
+// Floor plan：照報告的 core layout（355 × 270 µm）按比例畫；每個區塊的文字在 blocks/*.js
+// Floor plan: the report's core layout (355 × 270 µm) drawn to scale; text about each block lives in blocks/*.js
+// 單位 µm。三個狀態：est＝報告的估計；act＝07 和 CCU 各自 APR 的實際大小；mrg＝合併成 ccu_ci（APR 實際大小）。
+// Units µm. Three states: est = the report's estimates; act = 07 and the CCU at their own APR sizes; mrg = merged ccu_ci (APR size).
+// 07、CCU 變大時，旁邊的區塊跟著移；其他區塊三個狀態都一樣。
+// When 07 / the CCU grow, the neighbours move; every other block is the same in all three states.
 // =====================================================================
-const GEO = [
-  { id: 'weight-sram', x: 40, y: 96, w: 200, h: 116, t: { zh: '09 權重 SRAM', en: '09 Weight SRAM' }, l: ['32 × 16 · 8T FBC', { zh: '一般模式（FBC 接著）', en: 'normal mode (FBC closed)' }],
-    lWith: ['32 × 16 · 8T FBC', { zh: '開機當 PUF，之後一般', en: 'PUF at boot, then normal' }], foot: 'row = 8j + q' },
-  // 有安全才畫 ｜ drawn only with security
-  { id: 'puf', sec: 'with', x: 150, y: 160, w: 82, h: 30, one: true, t: { zh: 'PUF → 金鑰', en: 'PUF → key' } },
-  { id: 'ascon', sec: 'with', x: 548, y: 54, w: 150, h: 34, one: true, t: { zh: 'ASCON 解密＋tag', en: 'ASCON decrypt + tag' } },
-  { id: 'damem', x: 40, y: 226, w: 200, h: 132, t: '10 DAMEM 16 × 16', l: [{ zh: '9T：6T 存值 ＋ 3T AND', en: '9T: 6T store + 3T AND' }],
-    subs: [{ x: 52, y: 274, w: 86, h: 48, t: 'A1', l: 'col 15..8' }, { x: 144, y: 274, w: 86, h: 48, t: 'A0', l: 'col 7..0' }],
-    foot: { zh: '256 個獨立 AND 輸出', en: '256 independent AND outputs' } },
-  { id:'group-mux', x:40,y:370,w:200,h:34,one:true,t:'Group MUX · 256 → 128' },
-  { id: 'domem', x: 40, y: 420, w: 200, h: 76, t: '12 DOMEM 16 × 16', l: [{ zh: '8T · A 寫 / B 讀（cell 未定）', en: '8T · A write / B read (cell open)' }, { zh: 'row 2s 低 · 2s+1 高', en: 'row 2s low · 2s+1 high' }] },
-  { id: 'wl-driver', x: 254, y: 96, w: 120, h: 400, t: { zh: '08 WL／周邊', en: '08 WL / periph' }, l: [{ zh: 'phase FSM', en: 'phase FSM' }, 'CTRL_Q[6:0]', { zh: '解碼 · 驅動', en: 'decode · drive' }, 'pre · sense'],
-    subs: [{ x: 264, y: 200, w: 100, h: 44, t: 'W_HOLD16', l: { zh: '→ 權重線', en: '→ weight lines' } }, { x: 264, y: 330, w: 100, h: 44, t: 'RET_HOLD128', l: { zh: '讀值／NAND words', en: 'read / NAND words' } }],
-    foot: { zh: 'clock 計數', en: 'clock-counted' } },
-  { id: 'cim-interface', x: 400, y: 96, w: 120, h: 400, t: '07 CI', l: [{ zh: '合成 · 159 bit', en: 'synth. · 159 bits' }, 'CMD9 · DATA128', 'LO16', { zh: '一次一筆', en: 'one op at a time' }], foot: 'IDLE→ISSUE→WAIT→RESP', footSmall: true },
-  { id: 'input-buffer', x: 536, y: 96, w: 144, h: 70, t: { zh: '05 輸入 buffer', en: '05 Input buffer' }, l: [{ zh: '2 × 32 B ping-pong', en: '2 × 32 B ping-pong' }] },
-  { id: 'formatter', x: 536, y: 180, w: 144, h: 60, t: '06 Formatter', l: ['{A1[k], A0[k]}'] },
-  { id: 'ccu', x: 536, y: 254, w: 144, h: 120, t: '11 CCU × 1',
-    subs: [{ x: 546, y: 280, w: 124, h: 38, t: '16 × 8b sum', l: '8 → 12b' }, { x: 546, y: 324, w: 124, h: 40, t: '2A − S · ACC32', l: 'result = A − 4080' }] },
-  { id: 'postproc', x: 536, y: 388, w: 144, h: 60, t: { zh: '13 後處理', en: '13 Post' }, l: ['bias · ReLU · ≫shift'] },
-  { id: 'output-buffer', x: 536, y: 462, w: 144, h: 46, t: { zh: '14 輸出 buffer', en: '14 Output buf' }, l: ['8 × U8'] },
-  { id: 'serial', x: 712, y: 96, w: 248, h: 76, t: { zh: '01 序列主機介面', en: '01 Serial host I/F' }, l: ['CLK · CS_N · MOSI · MISO', { zh: '96 拍／筆 · 5 個 opcode', en: '96 clk/frame · 5 opcodes' }] },
-  { id: 'config-status', x: 712, y: 186, w: 248, h: 70, t: '02 Config / status', l: ['CONTROL · STATUS · BIAS / SHIFT', 'CYCLE · MAC · STALL'] },
-  { id: 'controller', x: 712, y: 270, w: 248, h: 110, t: '03 Controller', l: [{ zh: '25 狀態 FSM', en: '25-state FSM' }, { zh: '何時做什麼 · valid/ready', en: 'when · valid/ready' }, 'DONE_IRQ'] },
-  { id: 'agu', x: 712, y: 394, w: 248, h: 114, t: '04 AGU', l: ['K · Q · SLOT · W_COUNT', 'ws {j,q} · group g', 'dm {slot, half}', { zh: '16 bit · q7→0', en: '16 bits · q7→0' }] },
-  { id: 'padframe', x: 40, y: 574, w: 920, h: 44, t: '15 Padframe', single: true, padtxt: true }
+const FP = { W: 355, H: 270, s: 2.55, x0: 46, y0: 64 };
+const fx = v => FP.x0 + v * FP.s;
+const fy = v => FP.y0 + v * FP.s;
+const fl = v => v * FP.s;
+const FP_BLOCKS = [
+  { id: 'weight-sram', r: [7.6, 16.2, 52, 73], t: { zh: '09 權重 SRAM', en: '09 Weight SRAM' }, d: '8T 32 × 16', sz: '52 × 73' },
+  { id: 'damem', r: [77.7, 16.2, 53, 39], t: '10 DAMEM', d: '9T 16 × 16', sz: '53 × 39' },
+  { id: 'group-mux', r: [77.7, 61.3, 53, 22], t: 'Group MUX', sz: '53 × 22' },
+  { id: 'wl-driver', r: [7.6, 99.4, 60, 25], t: { zh: '08 WL／phase driver', en: '08 WL / phase driver' }, sz: '60 × 25' },
+  { id: 'domem', r: [75.6, 109, 62, 49], t: '12 DOMEM', d: { zh: '8T 16 × 16 雙埠', en: '8T 16 × 16 dual-port' }, sz: '62 × 49' },
+  { id: 'cim-interface', t: '07 CIM interface' },
+  { id: 'ccu', t: '11 CCU' },
+  { id: 'formatter', t: 'Fmt', tiny: true },
+  { id: 'agu', t: 'AGU', tiny: true },
+  { id: 'controller', t: '03 Controller', d: '≈ 40 b FSM', sz: '38 × 38' },
+  { id: 'serial', r: [302, 16.2, 44, 44], t: '01 Serial', d: '105 bits', sz: '44 × 44' },
+  { id: 'output-buffer', t: { zh: '14 輸出 buf', en: '14 Output buf' }, d: '138 bits', sz: '42 × 54' },
+  { id: 'config-status', t: '02 Config / status', d: '246 bits', sz: '62 × 68' },
+  { id: 'input-buffer', r: [7.6, 172.3, 89, 90], t: { zh: '05 輸入 buffer', en: '05 Input buffer' }, d: '2 × 32 B = 512 + 8 bits', sz: '89 × 90' },
+  { id: 'postproc', r: [102.7, 172.3, 43, 46], t: { zh: '13 後處理', en: '13 Post-proc' }, d: 'add / shift / clamp', sz: '43 × 46' },
+  { id: 'puf', sec: 'with', r: [102.7, 221, 43, 41], t: { zh: 'PUF 控制', en: 'PUF ctrl' }, d: 'vote + helper', sz: '43 × 42' },
+  { id: 'ascon', sec: 'with', r: [151.5, 167.4, 195, 95], t: 'ASCON-AEAD128', d: { zh: '逐輪 · ≈ 9 kGE', en: 'round-based · ≈ 9 kGE' }, sz: '195 × 95' }
 ];
-const WIRES = [
-  { id: 'pad_ser', d: 'M978 574 V134 H960', c: 'bi' },
-  { id: 'irq', d: 'M960 330 H988 V574', lbl: ['DONE_IRQ', 922, 566] },
-  { id: 'ser_csr', d: 'M836 172 V186', c: 'bi' },
-  { id: 'csr_ctrl', d: 'M836 256 V270', c: 'bi' },
-  { id: 'ctrl_agu', d: 'M836 380 V394', c: 'bi' },
-  { id: 'ser_inb', d: 'M712 120 H680' },
-  { id: 'ser_ci', sec: 'without', d: 'M760 96 V84 H460 V96', lbl: [{ zh: 'LOAD_W 資料 16', en: 'LOAD_W data16' }, 552, 80] },
-  { id: 'ser_asc', sec: 'with', c: 'secw', d: 'M730 96 V71 H698', lbl: [{ zh: '密文', en: 'cipher' }, 716, 63, 'middle'] },
-  { id: 'asc_ci', sec: 'with', c: 'secw', d: 'M548 71 H460 V96', lbl: [{ zh: '明文 16', en: 'plain 16' }, 504, 64, 'middle'] },
-  { id: 'key', sec: 'with', c: 'secw', d: 'M232 175 H247 V42 H623 V54', lbl: [{ zh: '128-bit 金鑰', en: '128-bit key' }, 435, 37, 'middle'] },
-  { id: 'inb_fmt', d: 'M608 166 V180' },
-  { id: 'fmt_ci', d: 'M536 214 H520', lbl: ['row16', 514, 209, 'end'] },
-  { id: 'ci_ccu', d: 'M520 292 H536', lbl: ['NAND128', 514, 287, 'end'] },
-  { id: 'ccu_ci', d: 'M536 352 H520', lbl: ['acc32', 514, 347, 'end'] },
-  { id: 'ci_post', d: 'M520 418 H536', lbl: ['raw32', 514, 413, 'end'] },
-  { id: 'csr_post', d: 'M712 236 H690 V418 H680' },
-  { id: 'post_out', d: 'M608 448 V462' },
-  { id: 'out_ser', d: 'M608 508 V546 H970 V156 H960', lbl: ['READ_OUT', 880, 541] },
-  { id: 'ci_per', d: 'M400 296 H374', c: 'bi', lbl: ['m_*', 387, 288, 'middle'] },
-  { id: 'per_ws', d: 'M254 154 H240', c: 'bi' },
-  { id:'da_mux',d:'M140 358 V370',lbl:['256',146,368] },
-  { id:'mux_per',d:'M240 386 H248 V350 H254',lbl:['128',246,382] },
-  { id: 'per_da', d: 'M254 254 H240', c: 'bi' },
-  { id: 'per_dm', d: 'M254 448 H240', c: 'bi' },
-  { id: 'ctrl', d: 'M712 300 H702 V131 H680', c: 'ctrl' },
-  { id: 'ctrl', d: 'M702 210 H680', c: 'ctrl' },
-  { id: 'ctrl', d: 'M702 300 V486 H680', c: 'ctrl' },
-  { id: 'ctrl', d: 'M702 318 H680', c: 'ctrl' },
-  { id: 'ctrl_ci', d: 'M702 486 V522 H460 V496', c: 'ctrl', lbl: ['ci_req · target · op', 470, 518] },
-  { id: 'agu_ci', d: 'M744 508 V532 H486 V496', lbl: ['ws / da / dm addr', 560, 530] }
-];
-const onlyWith = t => `<span class="only-with sectext">${t}</span>`;
+// 會移動的區塊在三個狀態的位置 [x, y, w, h] ｜ positions [x, y, w, h] of the blocks that move
+const FP_POS = {
+  est: { 'cim-interface': [151.5, 16.2, 54, 50], ccu: [151.5, 72.6, 79, 78.6], formatter: [211, 16.2, 21, 20], agu: [211, 42, 23.5, 23], controller: [240, 16.2, 38, 38], 'output-buffer': [236.3, 76.2, 42, 54], 'config-status': [284.5, 66.5, 62, 68] },
+  act: { 'cim-interface': [151.5, 16.2, 69, 68], ccu: [151.5, 86.4, 79, 78.6], formatter: [234, 16.2, 21, 20], agu: [234, 40, 23.5, 23], controller: [261, 16.2, 38, 38], 'output-buffer': [236.3, 76.2, 42, 54], 'config-status': [284.5, 66.5, 62, 68] },
+  // 合併後：ccu_ci 裡大概左右兩區，寬度照面積比（APR 後 07 的 cell 偏左、上、下，CCU 偏右）
+  // merged: two rough regions inside ccu_ci, widths by area (after APR the 07 cells sit left / top / bottom, the CCU cells right)
+  mrg: { 'cim-interface': [155.5, 83.1, 43, 75], ccu: [200.5, 83.1, 35.2, 75], formatter: [211, 16.2, 21, 20], agu: [211, 42, 23.5, 23], controller: [240, 16.2, 38, 38], 'output-buffer': [242.7, 76.2, 42, 54], 'config-status': [286.7, 66.5, 62, 68] }
+};
+const FP_OUTER = [151.5, 76.6, 88.2, 87.6];   // ccu_ci，APR 88.2 × 87.6
+const FP_FREED = [151.5, 16.2, 57, 57];       // 合併後空出來的地方 ｜ space freed by the merge
+// 07、CCU 在各狀態的說明和尺寸 ｜ 07 / CCU text in each state
+const FP_TXT = {
+  est: { 'cim-interface': { d: '159 bits', sz: { zh: '54 × 50 µm（估計）', en: '54 × 50 µm (est.)' } }, ccu: { d: { zh: 'APR · DRC／LVS 乾淨', en: 'APR · DRC/LVS clean' }, sz: '79 × 78.6 µm' } },
+  act: { 'cim-interface': { d: { zh: '415 個接腳', en: '415 pins' }, sz: { zh: '69 × 68 µm（APR）', en: '69 × 68 µm (APR)' } }, ccu: { d: { zh: '170 個接腳', en: '170 pins' }, sz: { zh: '79 × 78.6 µm（APR）', en: '79 × 78.6 µm (APR)' } } },
+  mrg: { 'cim-interface': { d: '2,428 µm²' }, ccu: { d: '1,986 µm²' } }
+};
+const FP_STAGE = {
+  est: { zh: '① 報告的估計', en: '① Report estimate' },
+  act: { zh: '② APR 實際：07 和 CCU 分開做', en: '② After APR: 07 and the CCU as two blocks' },
+  mrg: { zh: '③ 合併成一塊 ccu_ci（APR 88.2 × 87.6 µm）', en: '③ Merged into one block, ccu_ci (APR 88.2 × 87.6 µm)' }
+};
+// 每一步經過的區塊：依順序的箭頭、旁邊參與的區塊 ｜ blocks on each path: arrows in order, plus helper blocks
 const FLOWS = {
-  all: { b: null, w: null, t: B('資料實線、控制虛線。選一步只看它的路徑。', 'Data solid, control dashed. Pick a step to see only its paths.') },
-  loadw: { b: ['serial', 'controller', 'agu', 'cim-interface', 'wl-driver', 'weight-sram', 'ascon', 'puf'], w: ['pad_ser', 'ser_ci', 'ser_asc', 'asc_ci', 'key', 'ctrl_ci', 'agu_ci', 'ci_per', 'per_ws'],
-    t: B('LOAD_W：serial → CI → B08 → 權重 SRAM；寫成功 W_COUNT 才 +1。' + onlyWith('先經 ASCON 解密，金鑰來自 PUF。'), 'LOAD_W: serial → CI → B08 → weight SRAM; W_COUNT +1 only on success.' + onlyWith(' ASCON decrypts first, keyed by the PUF.')) },
-  loadx: { b: ['serial', 'input-buffer', 'config-status', 'controller'], w: ['pad_ser', 'ser_inb', 'ser_csr', 'csr_ctrl', 'ctrl'],
+  all: { e: [], aux: [], t: B('顏色＝負責人；虛線框＝電源區。選一步，看它依序經過哪些區塊。', 'Colour = owner; dashed outline = power domain. Pick a step to see the blocks it passes, in order.') },
+  loadw: { e: [['serial', 'ascon', { zh: '密文', en: 'cipher' }], ['puf', 'ascon', 'key128'], ['ascon', 'cim-interface', { zh: '明文16', en: 'plain16' }], ['cim-interface', 'wl-driver', 'm_*'], ['wl-driver', 'weight-sram', 'W16']], aux: ['controller', 'agu'],
+    t: B('LOAD_W：serial → ASCON 解密（金鑰來自 PUF）→ CI → 08 → 權重 SRAM；寫成功 W_COUNT 才 +1。', 'LOAD_W: serial → ASCON decrypts (key from the PUF) → CI → 08 → weight SRAM; W_COUNT +1 only on success.') },
+  loadx: { e: [['serial', 'input-buffer', 'LOAD_X'], ['serial', 'config-status', 'WR_CSR'], ['config-status', 'controller', 'START']], aux: [],
     t: B('LOAD_X → 輸入 buffer；WR_CSR 設 bias／shift；寫 CONTROL = START。', 'LOAD_X → input buffer; WR_CSR sets bias/shift; CONTROL write = START.') },
-  fill: { b: ['input-buffer', 'formatter', 'controller', 'agu', 'cim-interface', 'wl-driver', 'damem'], w: ['inb_fmt', 'fmt_ci', 'ctrl', 'ctrl_ci', 'agu_ci', 'ci_per', 'per_da'],
-    t: B('START 後：formatter 組 row → CI → DAMEM，寫 16 個 row。', 'After START: the formatter builds rows → CI → DAMEM, 16 rows.') },
-  mac: { b: ['weight-sram', 'wl-driver', 'damem', 'group-mux', 'cim-interface', 'ccu', 'controller', 'agu', 'domem'], w: ['per_ws', 'per_da', 'da_mux', 'mux_per', 'ci_per', 'ci_ccu', 'ccu_ci', 'per_dm', 'ctrl', 'ctrl_ci', 'agu_ci'],
+  fill: { e: [['input-buffer', 'formatter'], ['formatter', 'cim-interface', 'row16'], ['cim-interface', 'wl-driver', 'm_*'], ['wl-driver', 'damem']], aux: ['controller', 'agu'],
+    t: B('START 後：formatter 組 row → CI → 08 → DAMEM，寫 16 個 row。', 'After START: the formatter builds rows → CI → 08 → DAMEM, 16 rows.') },
+  mac: { e: [['weight-sram', 'wl-driver'], ['wl-driver', 'damem'], ['damem', 'group-mux', '256'], ['group-mux', 'cim-interface', { zh: '128（經 08）', en: '128 (via 08)' }], ['cim-interface', 'ccu', 'NAND128'], ['ccu', 'domem', { zh: 'acc32（經 CI、08）', en: 'acc32 (via CI, 08)' }]], aux: ['controller', 'agu'],
     t: B('每個結果：q7→0，各讀一次權重 → Group MUX128 → word sum → A=2A−S；修正 A−4080 後寫 DOMEM。', 'Per result: q7→0, one weight read per plane → Group MUX128 → word sum → A=2A−S; write corrected A−4080 to DOMEM.') },
-  out: { b: ['domem', 'wl-driver', 'cim-interface', 'postproc', 'config-status', 'output-buffer', 'controller', 'serial'], w: ['per_dm', 'ci_per', 'ci_post', 'csr_post', 'post_out', 'out_ser', 'irq', 'pad_ser', 'ctrl'],
+  out: { e: [['domem', 'cim-interface', { zh: '經 08', en: 'via 08' }], ['cim-interface', 'postproc', 'raw32'], ['postproc', 'output-buffer'], ['output-buffer', 'serial', 'READ_OUT']], aux: ['config-status', 'controller'],
     t: B('讀回 DOMEM → bias／ReLU／shift → 輸出 bank → DONE_IRQ → READ_OUT。', 'Read DOMEM → bias/ReLU/shift → output bank → DONE_IRQ → READ_OUT.') }
 };
-let selBlk = 'ccu', curFlow = 'all', howOpen = false, ifOpen = false, diagOpen = true, chgOpen = false, codeOpen = false;
+// 合併前後的 APR 數字（07 頁有完整的表）｜ APR numbers before and after the merge (full table on the 07 page)
+const FP_DIFF = [
+  { k: { zh: 'die 面積', en: 'Die area' }, a: '10,901', b: '7,726', u: 'µm²', c: '−29.1%' },
+  { k: { zh: '接腳', en: 'Pins' }, a: '585', b: '260', u: '', c: '−55.6%' },
+  { k: 'std cell', a: '5,702', b: '4,479', u: 'µm²', c: '−21.4%' },
+  { k: { zh: '總線長', en: 'Wire length' }, a: '36,922', b: '25,597', u: 'µm', c: { zh: '至少 −30.7%', en: '≥ −30.7%' } },
+  { k: { zh: '時序例外', en: 'Timing exceptions' }, a: '1', b: '0', u: '', c: { zh: '少一條 false path', en: 'one false path fewer' } },
+  { k: { zh: '最差 setup（SS）', en: 'Worst setup (SS)' }, a: '+0.006', b: '+0.134', u: 'ns', c: { zh: '餘裕變大', en: 'more margin' } }
+];
+let selBlk = 'ccu', curFlow = 'all', fpState = 'mrg', howOpen = false, ifOpen = false, diagOpen = true, chgOpen = false, codeOpen = false;
+let FPEL = {}, fpAnim = 0;
+const ownerTxtOf = blk => (blk ? (blk.owner || []).map(o => (TEAM[o] ? (o === 'tbd' ? 'TBD' : TEAM[o].name) : o)).join(' + ') : '');
+const fpShown = g => !g.sec || g.sec === SEC;
+const fpRectOf = (id, st) => { const p = FP_POS[st][id]; if (p) return p; const g = FP_BLOCKS.find(b => b.id === id); return g && g.r; };
+function fpRects(st) {
+  const r = {};
+  FP_BLOCKS.filter(fpShown).forEach(g => { const p = fpRectOf(g.id, st || fpState); if (p) r[g.id] = { x: p[0], y: p[1], w: p[2], h: p[3] }; });
+  return r;
+}
+// 方塊裡的字放在一個 <g>，跟著方塊中心移動 ｜ the text sits in a <g> that follows the box centre
+function fpSetText(el, g, st) {
+  const tx = (FP_TXT[st] || {})[g.id];
+  const d = tx ? tx.d : g.d, sz = tx ? tx.sz : (g.sz ? g.sz + ' µm' : null);
+  const sub = st === 'mrg' && FP_TXT.mrg[g.id];
+  el.tg.innerHTML = '';
+  const lines = [{ o: sub ? (g.id === 'ccu' ? '11 CCU' : '07 CI') : g.t, cls: 'ttl', fs: g.tiny ? 11.5 : sub ? 12.5 : 13.5 }];
+  if (d && !g.tiny) lines.push({ o: d, cls: sub ? 'ln t-mono' : 'ln', fs: sub ? 10.5 : 11 });
+  if (sz && !g.tiny && !sub) lines.push({ o: sz, cls: 'ln t-mono', fs: 10.5 });
+  const lh = 15.5;
+  lines.forEach((l, i) => svgT(el.tg, { x: 0, y: i * lh - lh * (lines.length - 1) / 2 + 4.5, 'text-anchor': 'middle', class: l.cls, 'font-size': l.fs }, l.o));
+  el.grp.classList.toggle('fpsub', !!sub);
+}
+function fpPlace(el, p) {
+  const [x, y, w, h] = p;
+  el.rect.setAttribute('x', fx(x)); el.rect.setAttribute('y', fy(y));
+  el.rect.setAttribute('width', fl(w)); el.rect.setAttribute('height', fl(h));
+  el.tg.setAttribute('transform', `translate(${fx(x + w / 2)} ${fy(y + h / 2)})`);
+  if (el.own) {
+    el.own.setAttribute('x', fx(x + w) - 7); el.own.setAttribute('y', fy(y + h) - 7);
+    el.own.style.display = !el.grp.classList.contains('fpsub') && fl(w) >= 105 && fl(h) >= 70 ? '' : 'none';
+  }
+}
+function fpBlock(parent, g) {
+  const blk = D.blocks[g.id];
+  const grp = S('g', { class: 'blk' + (g.sec ? ' secb' : ''), 'data-b': g.id, 'data-o': ownerKey(blk), tabindex: 0, role: 'button', 'aria-label': blk ? cur(blk.name) : g.id });
+  const rect = S('rect', { rx: 7, class: 'box' });
+  const tg = S('g', { class: 'fptxt' });
+  grp.appendChild(rect); grp.appendChild(tg);
+  const own = g.tiny ? null : S('text', { 'text-anchor': 'end', class: 'ownlbl' }, ownerTxtOf(blk));
+  if (own) grp.appendChild(own);
+  grp.addEventListener('click', e => { e.stopPropagation(); selectBlock(g.id, true); });
+  grp.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); selectBlock(g.id, true); } });
+  parent.appendChild(grp);
+  const el = { grp, rect, tg, own };
+  fpSetText(el, g, fpState);
+  fpPlace(el, fpRectOf(g.id, fpState));
+  FPEL[g.id] = el;
+}
 function buildArch() {
+  cancelAnimationFrame(fpAnim);
   const svg = $('#archSvg');
   svg.innerHTML = '';
+  FPEL = {};
   const defs = S('defs');
   [['arw', 'mk-m'], ['arw-a', 'mk-a'], ['arw-s', 'mk-s']].forEach(([id, cls]) => {
     const m = S('marker', { id, viewBox: '0 0 10 10', refX: 9, refY: 5, markerWidth: 7, markerHeight: 7, orient: 'auto-start-reverse' });
@@ -282,81 +331,158 @@ function buildArch() {
     defs.appendChild(m);
   });
   svg.appendChild(defs);
-  svg.appendChild(S('rect', { x: 6, y: 6, width: 988, height: 628, rx: 14, class: 'frame' }));
-  svg.appendChild(S('text', { x: 22, y: 30, class: 't-mut', 'font-size': 12 }, 'PADFRAME · I/O · ESD'));
-  svgT(svg, { x: 978, y: 30, 'text-anchor': 'end', class: 't-mut', 'font-size': 11.5 }, { zh: '一個外部 CLK · 沒有 SCLK／PLL', en: 'one external CLK · no SCLK / PLL' });
-  svg.appendChild(S('rect', { x: 30, y: 50, width: 354, height: 456 + 14, rx: 10, class: 'region' }));
-  svgT(svg, { x: 40, y: 513, class: 't-mut', 'font-size': 11.5 }, { zh: 'VDD_CIM · 全客製（陣列＋周邊）', en: 'VDD_CIM · full custom (arrays + periphery)' });
-  svg.appendChild(S('rect', { x: 392, y: 50, width: 572, height: 470, rx: 10, class: 'region' }));
-  svgT(svg, { x: 954, y: 70, 'text-anchor': 'end', class: 't-mut', 'font-size': 11.5 }, { zh: 'VDD_DIG · 合成（含 CCU）', en: 'VDD_DIG · synthesized (incl. CCU)' });
-  const wg = S('g');
-  const inMode = o => !o.sec || o.sec === SEC;
-  WIRES.filter(inMode).forEach(w => {
-    const p = S('path', { d: w.d, class: 'wire ' + (w.c || ''), 'data-w': w.id });
-    wg.appendChild(p);
-    if (w.lbl) { const g = S('g', { 'data-w': w.id }); svgT(g, { x: w.lbl[1], y: w.lbl[2], class: 'wlbl', 'text-anchor': w.lbl[3] || null }, w.lbl[0]); wg.appendChild(g); }
-  });
+  const W = fl(FP.W), H = fl(FP.H);
+  // 15 Padframe：core 外面一圈 ｜ 15 Padframe: a ring around the core
+  const pf = D.blocks.padframe;
+  const pg = S('g', { class: 'blk', 'data-b': 'padframe', 'data-o': ownerKey(pf), tabindex: 0, role: 'button', 'aria-label': pf ? cur(pf.name) : 'padframe' });
+  const ox = FP.x0 - 28, oy = FP.y0 - 30, ow = W + 56, oh = H + 58;
+  pg.appendChild(S('path', { d: `M${ox} ${oy} h${ow} v${oh} h${-ow} Z M${FP.x0} ${FP.y0} v${H} h${W} v${-H} Z`, 'fill-rule': 'evenodd', class: 'box fpring' }));
+  pg.appendChild(S('text', { x: ox + 12, y: oy + 19, class: 'ttl', 'font-size': 12.5 }, '15 Padframe · I/O · ESD'));
+  pg.appendChild(S('text', { x: ox + ow - 12, y: oy + 19, 'text-anchor': 'end', class: 'ownlbl' }, ownerTxtOf(pf)));
+  pg.appendChild(S('text', { x: FP.x0 + W / 2, y: FP.y0 + H + 19, 'text-anchor': 'middle', class: 'ln t-mono', 'font-size': 10.5 }, 'CLK · RST_N · CS_N · MOSI · MISO · DONE_IRQ · TEST_SCAN · VDD/VSS_CIM · VDD/VSS_DIG · VDDIO/VSSIO'));
+  pg.addEventListener('click', () => selectBlock('padframe', true));
+  pg.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); selectBlock('padframe', true); } });
+  svg.appendChild(pg);
+  svg.appendChild(S('rect', { x: FP.x0, y: FP.y0, width: W, height: H, class: 'fpcore' }));
+  // 電源區 ｜ power domains
+  svg.appendChild(S('rect', { x: fx(4), y: fy(4), width: fl(144.8), height: fl(160.6), rx: 8, class: 'fpdom cim' }));
+  svg.appendChild(S('path', { d: `M${fx(148.8)} ${fy(4)} H${fx(351)} V${fy(266)} H${fx(4)} V${fy(167.4)} H${fx(148.8)} Z`, class: 'fpdom dig' }));
+  svgT(svg, { x: fx(7), y: fy(4) + 15, class: 'fpdl cim' }, { zh: 'VDD_CIM · 全客製', en: 'VDD_CIM · custom' });
+  svgT(svg, { x: fx(349), y: fy(4) + 15, 'text-anchor': 'end', class: 'fpdl dig' }, { zh: 'VDD_DIG · 合成', en: 'VDD_DIG · synthesized' });
+  // 合併後才出現：ccu_ci 外框、空出來的地方 ｜ shown only after the merge: the ccu_ci outline and the freed space
   const bg = S('g');
-  GEO.filter(inMode).forEach(g => {
-    const blk = D.blocks[g.id];
-    const ok = ownerKey(blk);
-    const grp = S('g', { class: 'blk' + (g.sec ? ' secb' : ''), 'data-b': g.id, 'data-o': ok, tabindex: 0, role: 'button', 'aria-label': blk ? cur(blk.name) : g.id });
-    grp.appendChild(S('rect', { x: g.x, y: g.y, width: g.w, height: g.h, rx: 7, class: 'box' }));
-    const ownerTxt = blk ? (blk.owner || []).map(o => (TEAM[o] ? (o === 'tbd' ? 'TBD' : TEAM[o].name) : o)).join(' + ') : '';
-    if (g.one) {
-      svgT(grp, { x: g.x + g.w / 2, y: g.y + g.h / 2 + 4.5, 'text-anchor': 'middle', class: 'ttl', 'font-size': 12.5 }, g.t);
-    } else if (g.single) {
-      grp.appendChild(S('text', { x: g.x + 14, y: g.y + 19, class: 'ttl' }, '15 Padframe'));
-      grp.appendChild(S('text', { x: g.x + 130, y: g.y + 19, class: 'ln t-mono' }, 'CLK · RST_N · CS_N · MOSI · MISO · DONE_IRQ · TEST_SCAN'));
-      grp.appendChild(S('text', { x: g.x + 130, y: g.y + 35, class: 'ln' }, 'VDD/VSS_CIM · VDD/VSS_DIG · VDDIO/VSSIO'));
-      grp.appendChild(S('text', { x: g.x + g.w - 10, y: g.y + 19, 'text-anchor': 'end', class: 'ownlbl' }, ownerTxt));
-    } else {
-      svgT(grp, { x: g.x + 10, y: g.y + 21, class: 'ttl' }, g.t);
-      let yy = g.y + 21;
-      ((SEC === 'with' && g.lWith) || g.l || []).forEach(l => { yy += 16.5; if (l) svgT(grp, { x: g.x + 10, y: yy, class: 'ln' }, l); });
-      (g.subs || []).forEach(s => {
-        const sg = S('g');
-        sg.appendChild(S('rect', { x: s.x, y: s.y, width: s.w, height: s.h, rx: 5, class: 'sub' }));
-        svgT(sg, { x: s.x + 7, y: s.y + 16, class: 'ttl', 'font-size': 12 }, s.t);
-        if (s.l) svgT(sg, { x: s.x + 7, y: s.y + 31, class: 'ln', 'font-size': 10.5 }, s.l);
-        grp.appendChild(sg);
-      });
-      if (g.foot) svgT(grp, { x: g.x + 10, y: g.y + g.h - 10, class: 'ln', 'font-size': g.footSmall ? 10 : null }, g.foot);
-      if (g.w >= 190) grp.appendChild(S('text', { x: g.x + g.w - 8, y: g.y + 21, 'text-anchor': 'end', class: 'ownlbl' }, ownerTxt));
-      else grp.appendChild(S('text', { x: g.x + g.w - 8, y: g.y + g.h - (g.foot ? 26 : 8), 'text-anchor': 'end', class: 'ownlbl' }, ownerTxt));
-      if (!OLD_IDS.has(g.id)) {
-        const ng = S('g', { class: 'newb', 'data-new': '1' });
-        ng.appendChild(S('rect', { x: g.x + g.w - 36, y: g.y - 7, width: 32, height: 14, rx: 7 }));
-        ng.appendChild(S('text', { x: g.x + g.w - 20, y: g.y + 3.5, 'text-anchor': 'middle' }, 'NEW'));
-        grp.appendChild(ng);
-      }
-    }
-    grp.addEventListener('click', () => selectBlock(g.id, true));
-    grp.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); selectBlock(g.id, true); } });
-    bg.appendChild(grp);
-  });
-  svg.appendChild(wg);
+  const fr = S('g', { class: 'fpfreedg', id: 'fpFreed' });
+  fr.appendChild(S('rect', { x: fx(FP_FREED[0]), y: fy(FP_FREED[1]), width: fl(FP_FREED[2]), height: fl(FP_FREED[3]), rx: 7, class: 'fpfreed' }));
+  svgT(fr, { x: fx(FP_FREED[0] + FP_FREED[2] / 2), y: fy(FP_FREED[1] + FP_FREED[3] / 2) - 2, 'text-anchor': 'middle', class: 'fpnote' }, { zh: '空出來', en: 'Freed' });
+  svgT(fr, { x: fx(FP_FREED[0] + FP_FREED[2] / 2), y: fy(FP_FREED[1] + FP_FREED[3] / 2) + 13, 'text-anchor': 'middle', class: 'fpnote' }, { zh: '原本 07 的位置', en: 'old 07 slot' });
+  bg.appendChild(fr);
+  const og = S('g', { class: 'fpouter', id: 'fpOuter', 'data-o': ownerKey(D.blocks.ccu) });
+  const [qx, qy, qw, qh] = FP_OUTER;
+  og.appendChild(S('rect', { x: fx(qx), y: fy(qy), width: fl(qw), height: fl(qh), rx: 8, class: 'box' }));
+  svgT(og, { x: fx(qx + qw / 2), y: fy(qy) + 12, 'text-anchor': 'middle', class: 'ttl', 'font-size': 12 }, { zh: 'ccu_ci · 260 個接腳', en: 'ccu_ci · 260 pins' });
+  svgT(og, { x: fx(qx + qw / 2), y: fy(qy + qh) - 4, 'text-anchor': 'middle', class: 'ln t-mono', 'font-size': 10 }, { zh: '88.2 × 87.6 µm（APR）', en: '88.2 × 87.6 µm (APR)' });
+  bg.appendChild(og);
+  FP_BLOCKS.filter(fpShown).forEach(g => fpBlock(bg, g));
   svg.appendChild(bg);
+  svg.appendChild(S('g', { id: 'fpFlow' }));
+  // 比例尺、目前狀態、標題 ｜ scale bar, current stage, caption
+  const sby = FP.y0 + H + 52;
+  svg.appendChild(S('path', { d: `M${FP.x0} ${sby - 5} V${sby} H${FP.x0 + fl(50)} V${sby - 5}`, class: 'fpscale' }));
+  svg.appendChild(S('text', { x: FP.x0 + fl(50) + 8, y: sby + 1, class: 'ln t-mono', 'font-size': 10.5 }, '50 µm'));
+  svg.appendChild(S('g', { id: 'fpStage' }));
+  svgT(svg, { x: FP.x0 + W, y: sby + 1, 'text-anchor': 'end', class: 'fpcap' }, { zh: 'Core 355 × 270 µm · 按比例', en: 'Core 355 × 270 µm · to scale' });
+  fpOverlay(fpState === 'mrg' ? 1 : 0);
+  fpStageText(fpState);
   applyFlow();
+  renderFpDiff();
+}
+function fpOverlay(a) {
+  const o = $('#fpOuter'), f = $('#fpFreed');
+  if (o) o.style.opacity = a;
+  if (f) f.style.opacity = a;
+}
+function fpStageText(st) {
+  const g = $('#fpStage');
+  if (!g) return;
+  g.innerHTML = '';
+  svgT(g, { x: FP.x0 + fl(FP.W) / 2, y: FP.y0 + fl(FP.H) + 53, 'text-anchor': 'middle', class: 'fpstage' }, FP_STAGE[st]);
+}
+// 從 a 狀態動到 b 狀態 ｜ animate from state a to state b
+function fpTween(a, b, ms, done) {
+  const ids = Object.keys(FPEL);
+  const A = {}, Bp = {};
+  ids.forEach(id => { A[id] = fpRectOf(id, a); Bp[id] = fpRectOf(id, b); });
+  const g0 = a === 'mrg' ? 1 : 0, g1 = b === 'mrg' ? 1 : 0;
+  // 合併時先保持原樣移動，到位後才變成 ccu_ci 裡的兩區 ｜ when merging, move as they are and become regions of ccu_ci at the end
+  const relabel = () => ids.forEach(id => { if (FP_TXT[b] && FP_TXT[b][id]) fpSetText(FPEL[id], FP_BLOCKS.find(x => x.id === id), b); });
+  if (b !== 'mrg') relabel();
+  const t0 = performance.now();
+  const ease = t => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+  const step = now => {
+    const t = Math.min(1, (now - t0) / ms), e = ease(t);
+    ids.forEach(id => { const p = A[id], q = Bp[id]; if (p && q) fpPlace(FPEL[id], p.map((v, i) => v + (q[i] - v) * e)); });
+    fpOverlay(g0 + (g1 - g0) * e);
+    if (t < 1) fpAnim = requestAnimationFrame(step); else { if (b === 'mrg') { relabel(); ids.forEach(id => { const q = Bp[id]; if (q) fpPlace(FPEL[id], q); }); } if (done) done(); }
+  };
+  fpAnim = requestAnimationFrame(step);
+}
+function fpGo(target) {
+  cancelAnimationFrame(fpAnim);
+  clearTimeout(fpGo.timer);
+  $$('#fpSeg button').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.m === target)));
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const settle = st => { fpState = st; buildArch(); };
+  if (reduce) { settle(target); return; }
+  const fl0 = $('#fpFlow'); if (fl0) fl0.innerHTML = '';
+  // 選「合併後」：一律從估計開始播：估計 → 實際 → 合併 ｜ "after merge" always plays estimate → actual → merged
+  const seq = target === 'mrg' ? ['est', 'act', 'mrg'] : [fpState, target];
+  if (target === 'mrg') { fpState = 'est'; buildArch(); const f = $('#fpFlow'); if (f) f.innerHTML = ''; }
+  let i = 0;
+  const next = () => {
+    if (i >= seq.length - 1) { settle(target); return; }
+    const a = seq[i], b = seq[++i];
+    fpStageText(b);
+    fpTween(a, b, 850, () => { fpState = b; fpGo.timer = setTimeout(next, i < seq.length - 1 ? 700 : 0); });
+  };
+  fpGo.timer = setTimeout(next, target === 'mrg' ? 500 : 0);
+}
+// 從方塊中心往另一點的方向，找方塊邊上的點 ｜ point on a box edge, toward another point
+function edgePt(g, tx, ty) {
+  const cx = fx(g.x + g.w / 2), cy = fy(g.y + g.h / 2), hw = fl(g.w) / 2 + 3, hh = fl(g.h) / 2 + 3;
+  const dx = tx - cx, dy = ty - cy;
+  const k = 1 / Math.max(Math.abs(dx) / hw || 0, Math.abs(dy) / hh || 0, 1e-9);
+  return [cx + dx * k, cy + dy * k];
+}
+function drawFlow(f) {
+  const host = $('#fpFlow');
+  if (!host) return [];
+  host.innerHTML = '';
+  const R = fpRects();
+  const order = [];
+  f.e.forEach(([a, b]) => [a, b].forEach(id => { if (R[id] && !order.includes(id)) order.push(id); }));
+  f.e.forEach(([a, b, lbl], i) => {
+    const A = R[a], Bx = R[b];
+    if (!A || !Bx) return;
+    const ac = [fx(A.x + A.w / 2), fy(A.y + A.h / 2)], bc = [fx(Bx.x + Bx.w / 2), fy(Bx.y + Bx.h / 2)];
+    const p1 = edgePt(A, bc[0], bc[1]), p2 = edgePt(Bx, ac[0], ac[1]);
+    const mx = (p1[0] + p2[0]) / 2, my = (p1[1] + p2[1]) / 2, dx = p2[0] - p1[0], dy = p2[1] - p1[1], len = Math.hypot(dx, dy) || 1;
+    const bend = Math.min(40, len * 0.18) * (i % 2 ? -1 : 1);
+    const qx = mx - dy / len * bend, qy = my + dx / len * bend;
+    host.appendChild(S('path', { d: `M${p1[0]} ${p1[1]} Q${qx} ${qy} ${p2[0]} ${p2[1]}`, class: 'wire on' }));
+    if (lbl) svgT(host, { x: (p1[0] + 2 * qx + p2[0]) / 4, y: (p1[1] + 2 * qy + p2[1]) / 4 - 5, 'text-anchor': 'middle', class: 'wlbl fphalo' }, lbl);
+  });
+  order.forEach((id, i) => {
+    const g = R[id];
+    const cx = fx(g.x + g.w) - 1, cy = fy(g.y) + 1;
+    const bdg = S('g', { class: 'fpbadge' });
+    bdg.appendChild(S('circle', { cx, cy, r: 9.5 }));
+    bdg.appendChild(S('text', { x: cx, y: cy + 3.6, 'text-anchor': 'middle' }, String(i + 1)));
+    host.appendChild(bdg);
+  });
+  return order;
 }
 function applyFlow() {
   const f = FLOWS[curFlow];
-  const showNew = $('#impToggle').checked;
-  $$('#archSvg [data-new]').forEach(e => { if (showNew) e.removeAttribute('hidden'); else e.setAttribute('hidden', ''); });
-  $$('#archSvg .blk').forEach(b => { b.classList.toggle('dim', !!f.b && !f.b.includes(b.dataset.b)); b.classList.toggle('sel', b.dataset.b === selBlk); });
-  $$('#archSvg [data-w]').forEach(w => {
-    const on = !!f.w && f.w.includes(w.dataset.w);
-    if (w.tagName === 'path') { w.classList.toggle('on', on); w.classList.toggle('dim', !!f.w && !on); }
-    else w.style.opacity = (!f.w || on) ? 1 : 0.2;
-  });
+  const order = drawFlow(f);
+  const on = new Set([...order, ...f.aux]);
+  const any = f.e.length > 0;
+  $$('#archSvg .blk').forEach(b => { b.classList.toggle('dim', any && b.dataset.b !== 'padframe' && !on.has(b.dataset.b)); b.classList.toggle('sel', b.dataset.b === selBlk); });
+  const o = $('#fpOuter'); if (o) o.classList.toggle('dim', any && !(on.has('ccu') || on.has('cim-interface')));
   $('#flowText').innerHTML = f.t;
+}
+function renderFpDiff() {
+  const host = $('#fpDiff');
+  if (!host) return;
+  host.innerHTML = `<div class="fpdiff-h"><b>${B('07 + CCU：合併前 → 合併後', '07 + CCU: before → after the merge')}</b><span class="small muted">${B('APR 實測，同一套規則（ECO 後）。合併前＝07 和 CCU 各自做一塊。', 'Measured after APR + ECO, same rules. Before = 07 and the CCU as two blocks.')} <button type="button" class="linkish" data-goto="cim-interface">${B('完整比較表在 07 頁', 'Full table on the 07 page')}</button></span></div>` +
+    `<div class="fpstats">${FP_DIFF.map(r => `<div><span class="k">${L(r.k)}</span><span class="v"><span class="old">${r.a}</span><span class="arr">→</span><span class="cur">${r.b}</span>${r.u ? ` <small>${r.u}</small>` : ''}</span><span class="c">${L(r.c)}</span></div>`).join('')}</div>`;
+  $$('[data-goto]', host).forEach(b => b.addEventListener('click', () => selectBlock(b.dataset.goto, true, true)));
 }
 $$('#flowSeg button').forEach(b => b.addEventListener('click', () => {
   curFlow = b.dataset.f;
   $$('#flowSeg button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
   applyFlow();
 }));
-$('#impToggle').addEventListener('change', applyFlow);
+$$('#fpSeg button').forEach(b => b.addEventListener('click', () => fpGo(b.dataset.m)));
 
 // ---------------- block tasks ----------------
 const KIND = { layout: 'Layout', rtl: 'RTL', both: 'Layout + RTL' };
@@ -480,7 +606,7 @@ function renderBlockPanel() {
   const fig = ref.diagram ? `<details class="more" id="diagDet" ${diagOpen ? 'open' : ''}><summary>${B('Irene 的硬體圖', 'Irene’s hardware drawing')} <span class="mono small muted">${esc(ref.src || '')}</span></summary>
       <figure class="archfig"><a href="${esc(imgSrc(ref.diagram))}" target="_blank" rel="noopener"><img src="${esc(imgSrc(ref.diagram))}" alt="${esc(cur(b.name))} — hardware drawing" loading="lazy"></a>
       <figcaption>${B('點圖開新分頁看原尺寸。顏色：綠 = 資料、藍 = 位址／索引、紅 = 控制、黑 = clock／事件。', 'Click to open full size. Colours: green = data, blue = address/index, red = control, black = clock/events.')}</figcaption></figure></details>` : '';
-  const tables = (b.tables || []).map(t => `<details class="more"><summary>${L(t.title)}</summary>${tableHTML(t)}</details>`).join('');
+  const tables = (b.tables || []).map(t => `<details class="more"${t.open ? ' open' : ''}><summary>${L(t.title)}</summary>${tableHTML(t)}</details>`).join('');
   panel.innerHTML = `
     <div class="hd"><h3>${L(b.name)}</h3>${(b.owner || []).map(ownChip).join('')}${stagePill(b.stage)}${KIND[b.kind] ? `<span class="kindtag">${KIND[b.kind]}</span>` : ''}${!OLD_IDS.has(id) ? `<span class="tag imp">${B('10/25 新增', 'new on 10/25')}</span>` : ''}</div>
     <p class="one">${L(b.oneLine)}</p>
