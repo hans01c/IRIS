@@ -22,16 +22,16 @@ CIM.block({
   },
   "changed": [
     {
-      "zh": "11/09（Ana）：APR 和 signoff 完成。07 單獨和合併版 `ccu_ci` 都是 Calibre DRC 0、LVS CORRECT，比較表在下面。為了過 LVS，暫存器 `RAW_VALID` 改名 `RAW_VALID_REG`：Calibre LVS 預設不分大小寫，`RAW_VALID` 和輸出 `raw_valid` 被當成同一條線，LVS 就差一條 net。電路沒有改。合併版裡這條線叫 `u_ci_RAW_VALID`，不撞名，所以一開始就 CORRECT。",
-      "en": "11/09 (Ana): APR and signoff done. Both 07 alone and the merged `ccu_ci` are Calibre DRC 0 and LVS CORRECT; the comparison table is below. To pass LVS, register `RAW_VALID` is renamed `RAW_VALID_REG`: Calibre LVS ignores case by default, so `RAW_VALID` and the output `raw_valid` were taken as one net and LVS was off by one net. The circuit is unchanged. In the merged block the net is `u_ci_RAW_VALID`, so there was no clash and it was CORRECT from the start."
+      "zh": "10/26：恢復 raw256 → Group MUX128 → 16×8-bit CCU；其他新介面保留。",
+      "en": "10/26: restore raw256 → Group MUX128 → 16×8-bit CCU; preserve compatible newer interfaces."
     },
     {
       "zh": "11/08（Ana）：接手 07，寫完 `rtl/cim_if.v`（159 bit）。網站沒寫清楚的三點這樣定：寫／讀 DOMEM 用存住的位址最低位分低半（0）和高半（1）；08 一側也是 fire = valid && ready，`m_rsp_ready` 再加 `m_quiescent`；`job_init` 在 IDLE 時清 RAW_VALID、LOW_PENDING、ERROR_REG，`invalidate_job` 任何狀態都進 HALT。和 CCU 合成同一塊（`rtl/ccu_ci.v`），`ci_prod_data`、`ccu_acc` 變成內部線。",
       "en": "11/08 (Ana): took over block 07 and wrote `rtl/cim_if.v` (159 bits). Three points the page left open: DOMEM writes and reads use bit 0 of the held address for the low (0) and high (1) half; the periphery side also uses fire = valid && ready, with `m_quiescent` added to `m_rsp_ready`; `job_init` clears RAW_VALID, LOW_PENDING and ERROR_REG in IDLE, and `invalidate_job` goes to HALT from any state. Synthesized as one block with the CCU (`rtl/ccu_ci.v`), so `ci_prod_data` and `ccu_acc` are internal nets."
     },
     {
-      "zh": "10/26：恢復 raw256 → Group MUX128 → 16×8-bit CCU；其他新介面保留。",
-      "en": "10/26: restore raw256 → Group MUX128 → 16×8-bit CCU; preserve compatible newer interfaces."
+      "zh": "11/09（Ana）：APR 和 signoff 完成。07 單獨和合併版 `ccu_ci` 都是 Calibre DRC 0、LVS CORRECT，比較表在下面。為了過 LVS，暫存器 `RAW_VALID` 改名 `RAW_VALID_REG`：Calibre LVS 預設不分大小寫，`RAW_VALID` 和輸出 `raw_valid` 被當成同一條線，LVS 就差一條 net。電路沒有改。合併版裡這條線叫 `u_ci_RAW_VALID`，不撞名，所以一開始就 CORRECT。",
+      "en": "11/09 (Ana): APR and signoff done. Both 07 alone and the merged `ccu_ci` are Calibre DRC 0 and LVS CORRECT; the comparison table is below. To pass LVS, register `RAW_VALID` is renamed `RAW_VALID_REG`: Calibre LVS ignores case by default, so `RAW_VALID` and the output `raw_valid` were taken as one net and LVS was off by one net. The circuit is unchanged. In the merged block the net is `u_ci_RAW_VALID`, so there was no clash and it was CORRECT from the start."
     }
   ],
   "name": {
@@ -315,6 +315,16 @@ CIM.block({
         "zh": "APR：07 單獨 vs 和 CCU 合併（2026-11-09，ECO 後）",
         "en": "APR: 07 alone vs merged with the CCU (2026-11-09, after ECO)"
       },
+      "figs": [
+        {
+          "src": "img/ccu-ci-layout-regions.png",
+          "clear": true,
+          "caption": {
+            "zh": "合併版 `ccu_ci` 的 layout（Innovus，APR + ECO 後，88.2 × 87.6 µm）。左邊 `m_*` 160 個接腳（M3）接 08；上面 64 個（M2）接 controller、AGU、Fmt、host 和 CCU 控制；下面 `raw_data[31:0]`、`raw_valid` 33 個（M2）往後處理；右邊 `CLK`、`RST_N`、`TEST_SCAN`。藍色是 07 的 cell、橘色是 CCU 的 cell（Innovus 依每顆 cell 的連線分類，16 × 16 格；07 2,428 µm²、CCU 1,986 µm²）：07 靠近自己的接腳，圍在左、上、下三邊，CCU 的加法樹在中間偏右。白色叉叉是上層金屬的低密度視窗，可以忽略。點圖看原尺寸。",
+            "en": "Merged `ccu_ci` layout (Innovus, after APR + ECO, 88.2 × 87.6 µm). Left: `m_*`, 160 pins (M3) to block 08; top: 64 pins (M2) for the controller, AGU, Fmt, host and CCU control; bottom: `raw_data[31:0]`, `raw_valid`, 33 pins (M2) to post-processing; right: `CLK`, `RST_N`, `TEST_SCAN`. Blue = 07 cells, orange = CCU cells (Innovus sorts every cell by what it drives, 16 × 16 tiles; 07 2,428 µm², CCU 1,986 µm²): 07 sits near its own pins on the left, top and bottom, and the CCU adder tree is in the middle-right. The white crosses are low-density windows on the upper metals and can be ignored. Click for full size."
+          }
+        }
+      ],
       "head": [
         {
           "zh": "項目",
@@ -486,7 +496,8 @@ CIM.block({
       "note": {
         "zh": "三塊用同一套規則：使用率 0.70、aspect 1.0、margin 6 µm、最高繞線 M7、同一支 ECO 和報告腳本；corner 是 SS 0.9 V 125 °C、TT 1.0 V 25 °C、FF 1.1 V 0 °C。std cell 不含 filler；線長含電源線。功耗是 vectorless（預設翻轉率），只能看趨勢。分開時 07 要一條 false path（`RST_N`／`TEST_SCAN` → `ci_prod_*`）：一個週期要分給兩塊，這條路沒有時間；合併後它是內部路徑。07 單獨只是比較用，上晶片的是 `ccu_ci`。",
         "en": "All three use the same rules: utilization 0.70, aspect 1.0, 6 µm margin, routing up to M7, the same ECO and report scripts; corners SS 0.9 V 125 °C, TT 1.0 V 25 °C, FF 1.1 V 0 °C. Std cell area excludes fillers; wire length includes power wires. Power is vectorless (default toggle rates), so it shows only the trend. Separately, block 07 needs one false path (`RST_N`/`TEST_SCAN` → `ci_prod_*`): one clock period is split between two blocks and this path gets no time; in the merged block it is an internal path. Block 07 alone is only for comparison; the chip uses `ccu_ci`."
-      }
+      },
+      "open": true
     },
     {
       "title": {
