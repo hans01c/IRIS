@@ -1,0 +1,2 @@
+# These files run on the Linux UG machines: keep LF line endings even on Windows checkouts.
+* text eol=lf

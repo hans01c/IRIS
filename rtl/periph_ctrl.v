@@ -1,10 +1,12 @@
-// periph_ctrl.v — B08 WL drivers, pulse sequencing and memory periphery (RTL control part)
+// periph_ctrl.v - B08 WL drivers, pulse sequencing and memory periphery (RTL control part)
 //
 // Owner: Hans (B08 shared with Irene). Spec: docs/cim-chip-guide/blocks/wl-driver.js,
 // drawing docs/architecture/08-wl-driver/, phase table CIMModel.PH / CIMModel.CTRL in site/model.js.
 //
-// Status (2026-11-01): behavioural RTL + self-checking testbench (tb/tb_periph_ctrl.v) pass in
-// Questa FSE. Not synthesized. Phase durations are placeholders (all 1 clock) until the custom
+// Status (2026-11-10): behavioural RTL + self-checking testbench (tb/periph_ctrl/tb_periph_ctrl.v)
+// pass in Questa FSE. Block synthesis scripts: scripts/periph_ctrl/ (not run yet;
+// APR happens with the whole digital top).
+// Phase durations are placeholders (all 1 clock) until the custom
 // WL / precharge / sense circuits are characterized; the custom drivers themselves are not here.
 //
 // One CI transaction at a time:
@@ -22,7 +24,11 @@
 //
 // Array controls are registered phase qualifiers (CTRL_Q) ANDed with the target and the
 // address decode; the CI holds target/op/addr/wdata stable from ISSUE until the next request,
-// so a wordline never comes from a changing raw decode. Everything that reaches an array is
+// so a wordline never comes from a changing raw decode.
+//
+// Write data does not pass through this block: the top level wires cim_if.m_wdata[15:0] straight
+// to the Weight SRAM, DAMEM ({A1[k], A0[k]}) and DOMEM write drivers; this block only enables
+// them (ws/da/dm_wdrv_en) during the write phases. (Keeps 64 feed-through pins off the block.) Everything that reaches an array is
 // forced low while TEST_SCAN = 1 so scan shifting cannot fire a wordline or a write driver.
 //
 // Stored bits: PH_STATE 4 + PH_COUNT CW + CTRL_Q 7 + W_HOLD 16 + RET_HOLD 128 + W_VALID + ERROR_Q
@@ -50,7 +56,6 @@ module periph_ctrl #(
   input  wire [1:0]   m_target,                 // held for the whole transaction
   input  wire [1:0]   m_op,
   input  wire [4:0]   m_addr,
-  input  wire [15:0]  m_wdata,
   output wire         m_req_ready,
   output wire         m_idle,
   output wire         m_rsp_valid,              // held in RESP until m_rsp_ready
@@ -64,13 +69,11 @@ module periph_ctrl #(
   output wire         ws_pre,                   // bitline precharge / equalize
   output wire         ws_sae,                   // sense enable
   output wire         ws_wdrv_en,               // BL/BLB write drivers
-  output wire [15:0]  ws_wdata,                 // full-row write data
   input  wire [15:0]  ws_sensed,                // sense-amp outputs, valid while ws_sae
 
   // ---- DAMEM local periphery (B10) ----
   output wire [15:0]  da_wwl,                   // one-hot0 write wordline
   output wire         da_wdrv_en,
-  output wire [15:0]  da_wdata,                 // {A1[k], A0[k]}
   output wire         da_pre,                   // only if the 3T NAND path needs a precharge
   output wire         da_eval,                  // compute window (da_compute); never writes storage
   output wire [15:0]  weight_lines,             // W_HOLD through 16 buffers, masked if !W_VALID
@@ -83,7 +86,6 @@ module periph_ctrl #(
   output wire         dm_pre,                   // port-B precharge
   output wire         dm_sae,
   output wire         dm_wdrv_en,
-  output wire [15:0]  dm_wdata,                 // low or high 16 bits of the CCU result
   input  wire [15:0]  dm_sensed
 );
 
@@ -259,11 +261,9 @@ module periph_ctrl #(
   assign ws_pre     = is_ws && pre;
   assign ws_sae     = is_ws && sae;
   assign ws_wdrv_en = is_ws && wdrv;
-  assign ws_wdata   = m_wdata;
 
   assign da_wwl     = (is_da && wwl) ? row16 : 16'd0;
   assign da_wdrv_en = is_da && wdrv;
-  assign da_wdata   = m_wdata;
   assign da_pre     = is_da && pre;
   assign da_eval    = is_da && eval;
   assign weight_lines = (run && W_VALID) ? W_HOLD : 16'd0;
@@ -274,7 +274,6 @@ module periph_ctrl #(
   assign dm_pre     = is_dm && pre;
   assign dm_sae     = is_dm && sae;
   assign dm_wdrv_en = is_dm && wdrv;
-  assign dm_wdata   = m_wdata;
 
 endmodule
 
