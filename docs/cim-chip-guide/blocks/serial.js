@@ -6,7 +6,7 @@ CIM.block({
   ownerFrom: { zh: '沿用舊 spi.js 的負責人，待組內確認', en: 'Carried over from the old spi.js; team to confirm' },
   kind: 'rtl',
   stage: 'design',
-  updated: '2026-10-30',
+  updated: '2026-11-11',
   ref: {
     no: '01', diagram: 'arch/01-serial.svg', src: 'docs/architecture/01-serial/',
     status: { zh: 'Hardware v1 已定義；「8-bit byte、一筆交易一個命令」與「循序 load → compute → read＋輪詢」已由 Irene 確認；peer 合約等後面區塊。', en: 'Hardware v1 defined; “8-bit bytes, one command per transaction” and “sequential load → compute → read with polling” confirmed by Irene; peer contracts wait for later blocks.' }
@@ -59,7 +59,7 @@ CIM.block({
       rows: [
         ['01', 'WR_CSR', { zh: '暫存器編號；32-bit 寫入值。START 是 CONTROL 暫存器的 bit 0。', en: 'Register index; 32-bit value. START is bit 0 of CONTROL.' }],
         ['02', 'RD_CSR', { zh: '暫存器編號；回覆帶讀值快照。', en: 'Register index; the reply carries the read snapshot.' }],
-        ['03', 'LOAD_W', { zh: '權重 row（0…31，必須依序）；DATA[15:0] = 16-bit 權重 plane。', en: 'Weight row (0…31, in order); DATA[15:0] = 16-bit weight plane.' }],
+        ['03', 'LOAD_W', { zh: '密文第 0…31 個 16-bit 字（必須依序）；DATA[15:0] = 16-bit 密文，交給 ASCON（11/11）。', en: 'Ciphertext word 0…31 (in order); DATA[15:0] = 16 bits of ciphertext, handed to ASCON (11/11).' }],
         ['04', 'LOAD_X', { zh: '輸入 byte 編號（0…31，必須依序）；DATA[7:0] = activation。', en: 'Input byte index (0…31, in order); DATA[7:0] = activation.' }],
         ['05', 'READ_OUT', { zh: '輸出 byte 編號（0…7）；回覆已發布 bank 的 byte（補 0 到 32 bit）。', en: 'Output byte index (0…7); returns a zero-extended byte from the published bank.' }]
       ],
@@ -97,7 +97,7 @@ module serial_if (
   input  wire        MOSI,         // host changes MOSI / CS_N on falling edges
   input  wire        TEST_SCAN,    // 1 = scan mode, normal commands disabled
   output wire        MISO,         // TX_SHIFT[39] in normal mode, scan_out in scan mode
-  // one request to the existing target path (CSR / controller / input buffer / CI)
+  // one request to the existing target path (CSR / controller / input buffer / ASCON)
   output reg         req_valid,    // only on edge 49, recognised opcode, normal mode, CS_N low
   output reg  [7:0]  req_op,
   output reg  [7:0]  req_addr,
@@ -142,11 +142,11 @@ endmodule`,
     { name: 'CS_N', w: '1', from: 'host', to: 'serial', zh: '片選，低態有效；一個低電位期間只做一個命令。', en: 'Chip select, active low; one command per low period.' },
     { name: 'MOSI', w: '1', from: 'host', to: 'serial', zh: '命令與資料；scan 模式時當 scan_in。', en: 'Commands and data; scan_in in scan mode.' },
     { name: 'MISO', w: '1', from: 'serial', to: 'host', zh: '回覆（TX_SHIFT[39]）或 scan_out。', en: 'Reply (TX_SHIFT[39]) or scan_out.' },
-    { name: 'req_valid / req_op / req_addr / req_wdata', w: '1 / 8 / 8 / 32', from: 'serial', to: 'controller', zh: '第 49 拍送出的一個請求，路由到 CSR、controller、input buffer 或 CI。', en: 'One request at edge 49, routed to the CSR, controller, input buffer or CI.' },
+    { name: 'req_valid / req_op / req_addr / req_wdata', w: '1 / 8 / 8 / 32', from: 'serial', to: 'controller', zh: '第 49 拍送出的一個請求，路由到 CSR、controller、input buffer 或 ASCON（LOAD_W 的密文）。', en: 'One request at edge 49, routed to the CSR, controller, input buffer or CI.' },
     { name: 'req_ready / req_error / rd_data', w: '1 / 1 / 32', from: 'all', to: 'serial', zh: '被選到的目標回報：能不能收、是否錯誤、讀值（第 49 拍前穩定）。', en: 'From the selected target: can accept, error, read value (stable before edge 49).' },
     { name: 'csr_valid / csr_write / csr_addr / csr_wdata', w: '1 / 1 / 8 / 32', from: 'serial', to: 'config-status', zh: 'WR_CSR／RD_CSR 路由到暫存器檔。', en: 'WR_CSR/RD_CSR routed to the register file.' },
     { name: 'host_w_valid / host_w_addr', w: '1 / 8', from: 'serial', to: 'controller', zh: 'LOAD_W 請求與完整 8-bit 位址（截斷前先檢查）。', en: 'LOAD_W request and full 8-bit address (checked before truncation).' },
-    { name: 'host_w_data', w: '16', from: 'serial', to: 'cim-interface', zh: 'DATA[15:0]，CI 在接受那一拍存起來。', en: 'DATA[15:0]; CI captures it on the accepting edge.' },
+    { name: 'host_w_data', w: '16', from: 'serial', to: 'ascon', zh: 'LOAD_W 的 DATA[15:0] = 16-bit 密文，交給 ASCON，湊滿 128 bit 解一塊。11/11 起不直接進 07：weight 只能從 ASCON 經 07 寫進 Weight SRAM。', en: 'LOAD_W DATA[15:0] = 16 bits of ciphertext for ASCON, which decrypts every 128 bits. Since 11/11 it no longer goes straight to 07: weights reach the weight SRAM only from ASCON through 07.' },
     { name: 'host_x_valid / host_x_addr', w: '1 / 8', from: 'serial', to: 'controller', zh: 'LOAD_X 請求與完整位址。', en: 'LOAD_X request and full address.' },
     { name: 'host_x_data', w: '8', from: 'serial', to: 'input-buffer', zh: 'DATA[7:0]；上面的 bit 忽略。', en: 'DATA[7:0]; upper bits ignored.' },
     { name: 'host_out_addr', w: '8', from: 'serial', to: 'agu', zh: 'READ_OUT 的 byte 編號。', en: 'READ_OUT byte index.' },

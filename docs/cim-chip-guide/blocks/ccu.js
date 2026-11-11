@@ -6,14 +6,14 @@ CIM.block({
   ],
   "kind": "rtl",
   "stage": "verify",
-  "updated": "2026-11-09",
+  "updated": "2026-11-11",
   "ref": {
     "no": "11",
     "diagram": "arch/11-ccu.svg",
     "src": "docs/architecture/11-ccu/",
     "status": {
-      "zh": "11/09：上晶片的版本是和 07 CIM interface 合成的一塊 `ccu_ci`：APR、三個 corner、ECO、APR 後模擬都過，Calibre DRC 0、LVS CORRECT。",
-      "en": "11/09: the version on the chip is one block with the 07 CIM interface, `ccu_ci`: APR, three corners, ECO and post-APR simulation pass, Calibre DRC 0, LVS CORRECT."
+      "zh": "11/11：CCU 的 RTL 驗證、合成、APR 都完成。和 07 CIM interface 合成一塊 `ccu_ci` 的實驗（APR、三個 corner、ECO、APR 後模擬都過，Calibre DRC 0、LVS CORRECT）比分開做小 29%、接腳少 56%，是 11/11 提案「整顆晶片的數位部分合成一個 digital top、一起 APR」的根據（待全組確認）。確定的話，CCU 交 RTL 和 schematic，APR 在 digital top 做。",
+      "en": "11/11: CCU RTL verification, synthesis and APR are done. The experiment of laying it out with the 07 CIM interface as one block, `ccu_ci` (APR, three corners, ECO and post-APR simulation pass, Calibre DRC 0, LVS CORRECT), came out 29% smaller with 56% fewer pins than two separate blocks; it is the basis of the 11/11 proposal to synthesize and place and route all digital logic on the chip as one digital top (team to confirm). If agreed, the CCU hands over RTL and a schematic, and APR happens on the digital top."
     }
   },
   "changed": [
@@ -48,6 +48,10 @@ CIM.block({
     {
       "zh": "11/09（Ana）：`ccu_ci`（07 + CCU）做完 APR 和 signoff：88.2 × 87.6 µm、260 個接腳、std cell 4,479 µm²；三個 corner 的 setup、hold 都 ≥ 0，DRV 0；ECO 只加 89 µm²（+2.0%）；APR 後模擬 488 個 dot product 0 錯；Calibre DRC 0、LVS CORRECT（ports 262、nets 4,039）。和 07、CCU 分開做的比較表在 07 頁。",
       "en": "11/09 (Ana): `ccu_ci` (07 + CCU) finished APR and signoff: 88.2 × 87.6 µm, 260 pins, std cell 4,479 µm²; setup and hold ≥ 0 at all three corners, DRV 0; the ECO added only 89 µm² (+2.0%); post-APR simulation 488 dot products, 0 errors; Calibre DRC 0, LVS CORRECT (ports 262, nets 4,039). The comparison with 07 and the CCU done separately is on the 07 page."
+    },
+    {
+      "zh": "11/11（Ana）：`ccu_ci` 改寫成 digital top 的根據，不再寫成「上晶片的版本」：區塊切開做，邊界要付接腳、時序預算和 hold buffer 的代價；全部數位電路一起合成、APR 就沒有這些邊界。CCU 的資料進出都經過 07，控制直接來自 03（和新的方塊圖一致）。",
+      "en": "11/11 (Ana): `ccu_ci` is now presented as the case for a digital top, not as the chip version: cutting blocks apart costs pins, timing budget and hold buffers at every boundary, and synthesizing and placing and routing all digital logic together removes those boundaries. The CCU’s data goes in and out through 07 and its controls come straight from 03 (matching the new block diagram)."
     }
   ],
   "name": {
@@ -114,8 +118,8 @@ CIM.block({
       "en": "Ports match the template: 12 signals, with no change to names, widths or handshake."
     },
     {
-      "zh": "給晶片 floorplan：上晶片的是 `ccu_ci`，88.2 × 87.6 µm，照實際大小放（見 Floor plan 的「合併後」）。接腳：左 `m_*` 160 個（往 08）、上 controller／AGU／Fmt／host 和 CCU 控制 64 個、下 `raw_data`／`raw_valid` 33 個（往後處理）、右 `CLK`／`RST_N`／`TEST_SCAN`。",
-      "en": "For the chip floorplan: the chip uses `ccu_ci`, 88.2 × 87.6 µm, placed at its real size (see \"After merge\" in the Floor plan). Pins: left `m_*` 160 (to block 08), top controller/AGU/Fmt/host and CCU control 64, bottom `raw_data`/`raw_valid` 33 (to post-processing), right `CLK`/`RST_N`/`TEST_SCAN`."
+      "zh": "給晶片 floorplan（11/11：如果改成 digital top，這一條就不需要，CCU 會和其他數位區塊一起擺）：目前的版本是 `ccu_ci`，88.2 × 87.6 µm，照實際大小放（見 Floor plan 的「合併後」）。接腳：左 `m_*` 160 個（往 08）、上 controller／AGU／Fmt／host 和 CCU 控制 64 個、下 `raw_data`／`raw_valid` 33 個（往後處理）、右 `CLK`／`RST_N`／`TEST_SCAN`。",
+      "en": "For the chip floorplan (11/11: with a digital top this item goes away; the CCU is placed with the other digital blocks): the current version is `ccu_ci`, 88.2 × 87.6 µm, placed at its real size (see \"After merge\" in the Floor plan). Pins: left `m_*` 160 (to block 08), top controller/AGU/Fmt/host and CCU control 64, bottom `raw_data`/`raw_valid` 33 (to post-processing), right `CLK`/`RST_N`/`TEST_SCAN`."
     }
   ],
   "questions": [
@@ -147,8 +151,8 @@ CIM.block({
   "tables": [
     {
       "title": {
-        "zh": "結果：ccu_ci（07 + CCU，上晶片的版本），APR + ECO 後（2026-11-09）",
-        "en": "Results: ccu_ci (07 + CCU, the chip version), after APR + ECO (2026-11-09)"
+        "zh": "結果：ccu_ci（07 + CCU 合成一塊，digital top 的小規模驗證），APR + ECO 後（2026-11-09）",
+        "en": "Results: ccu_ci (07 + CCU as one block, a small-scale test of the digital top), after APR + ECO (2026-11-09)"
       },
       "figs": [
         {

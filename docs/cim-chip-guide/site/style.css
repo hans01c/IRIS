@@ -574,7 +574,7 @@ td.signame{min-width:150px;max-width:300px}
 .dg-w.cur .core{opacity:.9}
 .dg-w.pend .glow{opacity:.06}
 .dg-ov .c-r{stroke:#d8262c;fill:#d8262c}.dg-ov .c-b{stroke:#2857a8;fill:#2857a8}.dg-ov .c-g{stroke:#087b46;fill:#087b46}
-.dg-ov .c-k{stroke:#151515;fill:#151515}.dg-ov .c-d{stroke:#5a5a5a;fill:#5a5a5a}
+.dg-ov .c-k{stroke:#151515;fill:#151515}.dg-ov .c-d{stroke:#5a5a5a;fill:#5a5a5a}.dg-ov .c-p{stroke:#7a3fb0;fill:#7a3fb0}
 .dg-tok circle{stroke:#fff;stroke-width:12}
 .dg-hot rect{fill:transparent;cursor:pointer;outline:none}
 .dg-hot rect:hover,.dg-hot rect:focus-visible{fill:rgba(179,31,87,.06);stroke:#b31f57;stroke-width:10;stroke-dasharray:36 22}
