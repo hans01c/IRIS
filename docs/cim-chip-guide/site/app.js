@@ -245,7 +245,7 @@ const FP_TXT = {
 const FP_STAGE = {
   est: { zh: '① 報告的估計', en: '① Report estimate' },
   act: { zh: '② APR 實際：07 和 CCU 分開做', en: '② After APR: 07 and the CCU as two blocks' },
-  mrg: { zh: '③ 合併成一塊 ccu_ci（APR 88.2 × 87.6 µm）', en: '③ Merged into one block, ccu_ci (APR 88.2 × 87.6 µm)' }
+  mrg: { zh: '③ 合併成一塊 ccu_ci（APR 88.2 × 87.6 µm；digital top 的小規模驗證）', en: '③ Merged into one block, ccu_ci (APR 88.2 × 87.6 µm; a small-scale test of the digital top)' }
 };
 // 每一步經過的區塊：依順序的箭頭、旁邊參與的區塊 ｜ blocks on each path: arrows in order, plus helper blocks
 const FLOWS = {
@@ -473,7 +473,7 @@ function applyFlow() {
 function renderFpDiff() {
   const host = $('#fpDiff');
   if (!host) return;
-  host.innerHTML = `<div class="fpdiff-h"><b>${B('07 + CCU：合併前 → 合併後', '07 + CCU: before → after the merge')}</b><span class="small muted">${B('APR 實測，同一套規則（ECO 後）。合併前＝07 和 CCU 各自做一塊。', 'Measured after APR + ECO, same rules. Before = 07 and the CCU as two blocks.')} <button type="button" class="linkish" data-goto="cim-interface">${B('完整比較表在 07 頁', 'Full table on the 07 page')}</button></span></div>` +
+  host.innerHTML = `<div class="fpdiff-h"><b>${B('07 + CCU：合併前 → 合併後（digital top 的根據）', '07 + CCU: before → after the merge (the case for a digital top)')}</b><span class="small muted">${B('APR 實測，同一套規則（ECO 後）。合併前＝07 和 CCU 各自做一塊。', 'Measured after APR + ECO, same rules. Before = 07 and the CCU as two blocks.')} <button type="button" class="linkish" data-goto="cim-interface">${B('完整比較表在 07 頁', 'Full table on the 07 page')}</button></span></div>` +
     `<div class="fpstats">${FP_DIFF.map(r => `<div><span class="k">${L(r.k)}</span><span class="v"><span class="old">${r.a}</span><span class="arr">→</span><span class="cur">${r.b}</span>${r.u ? ` <small>${r.u}</small>` : ''}</span><span class="c">${L(r.c)}</span></div>`).join('')}</div>`;
   $$('[data-goto]', host).forEach(b => b.addEventListener('click', () => selectBlock(b.dataset.goto, true, true)));
 }
@@ -1583,15 +1583,15 @@ function dgCaption() {
   const cap = $('#dgCap');
   if (DGS.step >= 0) {
     const st = DGM.steps[DGS.step];
-    cap.innerHTML = `<div class="dg-h"><span class="dg-n">${B(`步驟 ${DGS.step}／4`, `Step ${DGS.step} / 4`)}</span><h4>${L(st.title)}</h4></div><p>${L(st.text)}</p>`
+    cap.innerHTML = `<div class="dg-h"><span class="dg-n">${B(`步驟 ${DGS.step}／${DGM.steps.length - 1}`, `Step ${DGS.step} / ${DGM.steps.length - 1}`)}</span><h4>${L(st.title)}</h4></div><p>${L(st.text)}</p>`
       + (st.planes ? '<div class="scroll" id="dgPlanes"></div>' : '') + `<p class="dg-num">${L(st.num)}</p>`;
     if (st.planes) dgPlanes();
   } else if (DGS.sel) cap.innerHTML = dgCard(dgRegion(DGS.sel), true);
   else {
     const sw = (c, zh, en) => `<span><i style="background:${c}"></i>${B(zh, en)}</span>`;
-    cap.innerHTML = `<p>${B('按「▶ 播放完整流程」照工作順序看 0 → 4 每一步，或點圖上任一個方塊，看它做什麼、接到哪裡。例子都用同一組數字：A0、A1 各 16 個 activation，W[0]～W[3] 各 16 個 weight。',
-      'Press “▶ Play the whole flow” to follow steps 0 → 4 in order, or click any block on the figure to see what it does and what it connects to. All examples use one set of numbers: 16 activations each in A0 and A1, 16 weights each in W[0]…W[3].')}</p>`
-      + `<div class="dg-legend">${sw('#D8262C', '紅：activation', 'red: activations')}${sw('#2857A8', '藍：weight', 'blue: weights')}${sw('#087B46', '綠：結果', 'green: results')}${sw('var(--ink)', '黑：介面和控制', 'black: interface and control')}<span><i class="d"></i>${B('虛線：部分控制線', 'dashed: selected controls')}</span>${B('<span>線上的數字是 bit 數</span>', '<span>numbers on wires are bits</span>')}</div>`;
+    cap.innerHTML = `<p>${B(`按「▶ 播放完整流程」照執行順序看 0 → ${DGM.steps.length - 1} 每一步（開機做 key → 載入 weight → 載入 activation、START → 計算 → 後處理 → 讀出），或點圖上任一個方塊，看它做什麼、接到哪裡。例子都用同一組數字：A0、A1 各 16 個 activation，W[0]～W[3] 各 16 個 weight。`,
+      `Press “▶ Play the whole flow” to follow steps 0 → ${DGM.steps.length - 1} in execution order (key at power-up → weights → activations and START → compute → post-processing → read out), or click any block on the figure to see what it does and what it connects to. All examples use one set of numbers: 16 activations each in A0 and A1, 16 weights each in W[0]…W[3].`)}</p>`
+      + `<div class="dg-legend">${sw('#D8262C', '紅：activation', 'red: activations')}${sw('#2857A8', '藍：weight（含密文）', 'blue: weights (and ciphertext)')}${sw('#087B46', '綠：結果', 'green: results')}${sw('#7A3FB0', '紫：PUF、key', 'purple: PUF and key')}${sw('var(--ink)', '黑：命令和介面', 'black: commands and interface')}<span><i class="d"></i>${B('虛線：控制', 'dashed: control')}</span></div>`;
   }
 }
 // plane-by-plane table for step 3; DGS.pd = planes finished

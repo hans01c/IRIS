@@ -10,14 +10,14 @@ CIM.block({
   },
   "kind": "rtl",
   "stage": "verify",
-  "updated": "2026-11-09",
+  "updated": "2026-11-11",
   "ref": {
     "no": "07",
     "diagram": null,
     "src": "docs/architecture/07-cim-interface/",
     "status": {
-      "zh": "11/09：RTL 完成並驗證。上晶片的版本是和 CCU 合成的一塊 `ccu_ci`：APR、三個 corner（SS／TT／FF）、ECO、APR 後模擬都過，Calibre DRC 0、LVS CORRECT。07 也單獨做了一次完整 layout，和合併版用同一套規則比較（見比較表）：合併版 die 面積少 29%、接腳少 56%，而且不需要時序例外。",
-      "en": "11/09: RTL done and verified. The version on the chip is one block with the CCU, `ccu_ci`: APR, three corners (SS/TT/FF), ECO and post-APR simulation pass, Calibre DRC 0, LVS CORRECT. Block 07 was also laid out alone and compared with the merged block under the same rules (see the comparison table): the merged block has 29% less die area, 56% fewer pins and no timing exception."
+      "zh": "11/11：RTL 完成並驗證（11/11 改版：weight 入口改接 ASCON、加 PUF 命令來源，RTL 待改）。07 單獨、和 CCU 合成一塊 `ccu_ci` 都做完整 layout（APR、三個 corner、ECO、APR 後模擬、Calibre DRC 0、LVS CORRECT），用同一套規則比較（見比較表）：合併版 die 面積少 29%、接腳少 56%，而且不需要時序例外。合成一塊的實驗結果（die 面積 −29%、接腳 −56%、不需要時序例外）是 11/11 提案的根據：整顆晶片的數位部分（01–07、11、13、14、PUF、ASCON、08 的 periph_ctrl）合成一個 digital top，一起合成、一起 APR（Hans 的 README，待全組確認）。確定的話，每個數位區塊做到 RTL 驗證、合成、schematic，APR 統一在 digital top 做。",
+      "en": "11/11: RTL done and verified (11/11 update: weight input from ASCON, PUF as a command source; RTL to update). 07 alone and 07 merged with the CCU as one block, `ccu_ci`, both have a full layout (APR, three corners, ECO, post-APR simulation, Calibre DRC 0, LVS CORRECT), compared with the same rules (see the comparison table): the merged block is 29% smaller in die area, has 56% fewer pins, and needs no timing exception. The merged result (die area −29%, pins −56%, no timing exception) is the basis of the 11/11 proposal: all digital logic on the chip (01–07, 11, 13, 14, PUF, ASCON and 08’s periph_ctrl) becomes one digital top, synthesized and placed and routed together (Hans’s README; team to confirm). If agreed, each digital block goes as far as verified RTL, synthesis and schematic, and APR is done once on the digital top."
     }
   },
   "changed": [
@@ -32,6 +32,10 @@ CIM.block({
     {
       "zh": "11/09（Ana）：APR 和 signoff 完成。07 單獨和合併版 `ccu_ci` 都是 Calibre DRC 0、LVS CORRECT，比較表在下面。為了過 LVS，暫存器 `RAW_VALID` 改名 `RAW_VALID_REG`：Calibre LVS 預設不分大小寫，`RAW_VALID` 和輸出 `raw_valid` 被當成同一條線，LVS 就差一條 net。電路沒有改。合併版裡這條線叫 `u_ci_RAW_VALID`，不撞名，所以一開始就 CORRECT。",
       "en": "11/09 (Ana): APR and signoff done. Both 07 alone and the merged `ccu_ci` are Calibre DRC 0 and LVS CORRECT; the comparison table is below. To pass LVS, register `RAW_VALID` is renamed `RAW_VALID_REG`: Calibre LVS ignores case by default, so `RAW_VALID` and the output `raw_valid` were taken as one net and LVS was off by one net. The circuit is unchanged. In the merged block the net is `u_ci_RAW_VALID`, so there was no clash and it was CORRECT from the start."
+    },
+    {
+      "zh": "11/11（Ana）：定位和規則寫清楚——07 是記憶體交易的櫃檯：三個記憶體陣列（09、10、12）的所有寫入、讀出和運算，都由 07 一次收一筆、交給 08 執行，再把結果交回 CCU、13 或 PUF；其他區塊都不能直接碰記憶體。介面要改（RTL 待改）：(1) weight 的入口改成 ASCON 解出的 16-bit 字 `asc_w_data`，拿掉 serial 直接進來的 `host_w_data`（沒有明文的寫入路，tag 檢查不能被繞過）；(2) 多一個命令來源 PUF（`puf_req`／`puf_rsp`），`boot = ~key_valid` 時給 PUF 用，之後回到 03；(3) 新命令 PUF_EVAL（target WS、op 11），只在開機、只從 PUF 來才接受。",
+      "en": "11/11 (Ana): role and rule made explicit — 07 is the front desk for memory transactions: every write, read and compute on the three memory arrays (09, 10, 12) is taken by 07 one at a time, run by 08, and its result handed back to the CCU, 13 or the PUF; no other block touches the arrays. Interface changes (RTL to update): (1) the weight input becomes ASCON’s decrypted 16-bit word `asc_w_data`, and `host_w_data` straight from serial is removed (no plaintext write path, so the tag check cannot be bypassed); (2) a second command source, the PUF (`puf_req` / `puf_rsp`), used while `boot = ~key_valid`, then back to 03; (3) a new command PUF_EVAL (target WS, op 11), accepted only at power-up and only from the PUF."
     }
   ],
   "name": {
@@ -43,10 +47,15 @@ CIM.block({
     "en": "07 CI"
   },
   "oneLine": {
-    "zh": "CI 保持一筆交易；DATA_REG 擴成128 bit，16-bit memory word 用低16位。",
-    "en": "CI holds one transaction; DATA_REG is widened to128 bits, with ordinary memory words in its low16 bits."
+    "zh": "記憶體交易的櫃檯：09、10、12 的所有讀、寫、運算都由它一次收一筆、交給 08，再把結果交回給 CCU、13 後處理或 PUF。DATA_REG 128 bit，16-bit 的字用低 16 位。",
+    "en": "The front desk for memory transactions: every read, write and compute on 09, 10 and 12 is taken by 07 one at a time, handed to 08, and its result handed back to the CCU, 13 (post-processing) or the PUF. DATA_REG is 128 bits; 16-bit words use the low 16."
   },
   "tasks": [
+    {
+      "zh": "11/11 改版（RTL）：weight 入口 `host_w_data` → `asc_w_data`（ASCON）；加 PUF 命令來源（`puf_req_valid`／`puf_req_row`／`puf_req_ready`、`puf_rsp_valid`／`puf_rsp_data`／`puf_rsp_ready`，`key_valid` 當 boot 切換）；新命令 PUF_EVAL（WS、op 11）：PUF 來的轉成 m_op = 11 給 08，03 送 op 11 一律本地拒絕，`key_valid` = 1 之後 PUF 的請求也拒絕；讀回的 16 bit 交給 PUF。testbench 加開機 PUF 流程和上鎖測試，再跑一次 RTL → 合成 → 合成後模擬 → schematic。",
+      "en": "11/11 update (RTL): weight input `host_w_data` → `asc_w_data` (ASCON); add the PUF as a command source (`puf_req_valid` / `puf_req_row` / `puf_req_ready`, `puf_rsp_valid` / `puf_rsp_data` / `puf_rsp_ready`, with `key_valid` as the boot switch); new command PUF_EVAL (WS, op 11): a PUF request becomes m_op = 11 for 08, op 11 from 03 is always rejected locally, and PUF requests are rejected once `key_valid` = 1; the 16 read bits go to the PUF. Add the power-up PUF flow and the lock to the testbench, then rerun RTL → synthesis → post-synthesis simulation → schematic.",
+      "done": false
+    },
     {
       "zh": "暫存器：`CMD_REG[8:0]`（TARGET2、OP2、ADDR5）、`DATA_REG[127:0]`、`LO_REG[15:0]`、`STATE_REG[2:0]`、`ERROR_REG`、`LOW_PENDING`、`RAW_VALID_REG`（共 159 bit）。",
       "en": "Registers: `CMD_REG[8:0]` (TARGET2, OP2, ADDR5), `DATA_REG[127:0]`, `LO_REG[15:0]`, `STATE_REG[2:0]`, `ERROR_REG`, `LOW_PENDING`, `RAW_VALID_REG` (159 bits).",
@@ -94,8 +103,8 @@ CIM.block({
       "en": "`rtl/cim_if.v`; testbench `tb/cim_if/tb_cim_if.v` (plays the controller, random stalls on all four handshakes), periphery model `tb/cim_if/periph_stub.v`, and `tb/cim_if/periph_real.v` for Hans's `periph_ctrl.v`; merged with the CCU: `rtl/ccu_ci.v`, `tb/ccu_ci/tb_ccu_ci.v`, `constraints/ccu_ci.sdc`, `scripts/ccu_ci/`."
     },
     {
-      "zh": "07 單獨的 layout（比較用）：`constraints/cim_if.sdc`、`scripts/cim_if/`；兩塊共用的 `scripts/apr/three_corners.tcl`（三個 corner 報告）、`scripts/apr/eco.tcl`（post-route ECO）；APR 後模擬的檔案清單 `tb/cim_if/sim_*.f`、`tb/ccu_ci/sim_*.f`。上晶片的是 `ccu_ci`（88.2 × 87.6 µm），接腳位置見 CCU 頁。",
-      "en": "Block 07 alone (for comparison): `constraints/cim_if.sdc`, `scripts/cim_if/`; shared by both: `scripts/apr/three_corners.tcl` (three-corner reports) and `scripts/apr/eco.tcl` (post-route ECO); post-APR simulation file lists `tb/cim_if/sim_*.f`, `tb/ccu_ci/sim_*.f`. The chip uses `ccu_ci` (88.2 × 87.6 µm); pin sides are on the CCU page."
+      "zh": "07 單獨的 layout（比較用）：`constraints/cim_if.sdc`、`scripts/cim_if/`；兩塊共用的 `scripts/apr/three_corners.tcl`（三個 corner 報告）、`scripts/apr/eco.tcl`（post-route ECO）；APR 後模擬的檔案清單 `tb/cim_if/sim_*.f`、`tb/ccu_ci/sim_*.f`。合併版 `ccu_ci`（88.2 × 87.6 µm）的接腳位置見 CCU 頁；如果改成 digital top（11/11 提案），APR 統一在 digital top 做，這兩份 layout 是比較用的。",
+      "en": "Block 07 alone (for comparison): `constraints/cim_if.sdc`, `scripts/cim_if/`; shared by both: `scripts/apr/three_corners.tcl` (three-corner reports) and `scripts/apr/eco.tcl` (post-route ECO); post-APR simulation file lists `tb/cim_if/sim_*.f`, `tb/ccu_ci/sim_*.f`. Pin sides of the merged `ccu_ci` (88.2 × 87.6 µm) are on the CCU page; with a digital top (11/11 proposal), APR happens once on the digital top and these two layouts are for comparison."
     }
   ],
   "questions": [
@@ -104,8 +113,8 @@ CIM.block({
       "en": "Controller inputs (for example `ccu_sub`, `ccu_first`) are still assumed to arrive at 30% of the period; after the merge the worst path starts at `ccu_sub`. Re-run once the controller timing is known (Jiawei)."
     },
     {
-      "zh": "ASCON 解密後的權重怎麼經過 07 寫進權重 SRAM？目前 WS WRITE 的資料來自 `host_w_data`。介面要和 Alex 一起定。",
-      "en": "How do ASCON-decrypted weights reach the weight SRAM through block 07? WS WRITE data comes from `host_w_data` today. To be agreed with Alex."
+      "zh": "（11/11 定案，待 Alex 確認接口）ASCON 解出的 weight 經 07 寫進權重 SRAM：07 的 weight 入口改成 `asc_w_data`（16 bit），03 看 `asc_w_valid` 發 WS WRITE，07 收下時 `asc_w_accept`；`host_w_data` 不再直接進 07。",
+      "en": "(Settled 11/11; interface to confirm with Alex) ASCON’s decrypted weights reach the weight SRAM through 07: 07’s weight input becomes `asc_w_data` (16 bits), 03 sends a WS WRITE on `asc_w_valid`, and 07 pulses `asc_w_accept` when it takes the word; `host_w_data` no longer goes straight to 07."
     }
   ],
   "tables": [
@@ -312,8 +321,8 @@ CIM.block({
     },
     {
       "title": {
-        "zh": "APR：07 單獨 vs 和 CCU 合併（2026-11-09，ECO 後）",
-        "en": "APR: 07 alone vs merged with the CCU (2026-11-09, after ECO)"
+        "zh": "APR：07 單獨 vs 和 CCU 合併（2026-11-09，ECO 後）—— digital top 的根據",
+        "en": "APR: 07 alone vs merged with the CCU (2026-11-09, after ECO) — the case for a digital top"
       },
       "figs": [
         {
@@ -494,8 +503,8 @@ CIM.block({
         ]
       ],
       "note": {
-        "zh": "三塊用同一套規則：使用率 0.70、aspect 1.0、margin 6 µm、最高繞線 M7、同一支 ECO 和報告腳本；corner 是 SS 0.9 V 125 °C、TT 1.0 V 25 °C、FF 1.1 V 0 °C。std cell 不含 filler；線長含電源線。功耗是 vectorless（預設翻轉率），只能看趨勢。分開時 07 要一條 false path（`RST_N`／`TEST_SCAN` → `ci_prod_*`）：一個週期要分給兩塊，這條路沒有時間；合併後它是內部路徑。07 單獨只是比較用，上晶片的是 `ccu_ci`。",
-        "en": "All three use the same rules: utilization 0.70, aspect 1.0, 6 µm margin, routing up to M7, the same ECO and report scripts; corners SS 0.9 V 125 °C, TT 1.0 V 25 °C, FF 1.1 V 0 °C. Std cell area excludes fillers; wire length includes power wires. Power is vectorless (default toggle rates), so it shows only the trend. Separately, block 07 needs one false path (`RST_N`/`TEST_SCAN` → `ci_prod_*`): one clock period is split between two blocks and this path gets no time; in the merged block it is an internal path. Block 07 alone is only for comparison; the chip uses `ccu_ci`."
+        "zh": "三塊用同一套規則：使用率 0.70、aspect 1.0、margin 6 µm、最高繞線 M7、同一支 ECO 和報告腳本；corner 是 SS 0.9 V 125 °C、TT 1.0 V 25 °C、FF 1.1 V 0 °C。std cell 不含 filler；線長含電源線。功耗是 vectorless（預設翻轉率），只能看趨勢。分開時 07 要一條 false path（`RST_N`／`TEST_SCAN` → `ci_prod_*`）：一個週期要分給兩塊，這條路沒有時間；合併後它是內部路徑。這個比較是在問「區塊切開做，要付多少代價」：切開的那條邊界要多 325 個接腳、多一條 false path、多加 hold buffer。digital top 把所有數位區塊之間的邊界都拿掉，所以 11/11 提案整顆晶片的數位部分一起合成、APR；07 單獨和 `ccu_ci` 的 layout 都是這個實驗用的，不一定是上晶片的那一份。",
+        "en": "All three use the same rules: utilization 0.70, aspect 1.0, 6 µm margin, routing up to M7, the same ECO and report scripts; corners SS 0.9 V 125 °C, TT 1.0 V 25 °C, FF 1.1 V 0 °C. Std cell area excludes fillers; wire length includes power wires. Power is vectorless (default toggle rates), so it shows only the trend. Separately, block 07 needs one false path (`RST_N`/`TEST_SCAN` → `ci_prod_*`): one clock period is split between two blocks and this path gets no time; in the merged block it is an internal path. This comparison asks what cutting blocks apart costs: that one boundary adds 325 pins, a false path and extra hold buffers. A digital top removes every boundary between digital blocks, which is why the 11/11 proposal synthesizes and places and routes all digital logic together; the layouts of 07 alone and of `ccu_ci` belong to this experiment and are not necessarily what goes on the chip."
       },
       "open": true
     },
@@ -612,6 +621,14 @@ CIM.block({
     }
   ],
   "signals": [
+    {
+      "name": "puf_req_ready / puf_rsp_valid / puf_rsp_data",
+      "w": "1 / 1 / 16",
+      "from": "cim-interface",
+      "to": "puf",
+      "zh": "11/11：開機時 PUF 的請求和回覆；回覆是那一列這次評估的 16 bit。",
+      "en": "11/11: the PUF’s request and reply at power-up; the reply is that row’s 16 bits from this evaluation."
+    },
     {
       "name": "ci_req_ready / ci_idle",
       "w": "1 / 1",
