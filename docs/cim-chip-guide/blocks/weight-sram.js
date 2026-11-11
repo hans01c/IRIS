@@ -12,10 +12,11 @@ CIM.block({
     status: { zh: 'Hardware v1：32×16 與 8T feedback-cut cell 已由 Irene 確認。10/30 確認做安全功能：PUF 模式要回來。11/02：單一 cell（原理圖、TT）的 PUF 特性和一般模式讀寫裕度都已驗證，尺寸定為 FBC 400n／存取管 120n；sense、周邊與時序還沒驗證。', en: 'Hardware v1: 32×16 and the 8T feedback-cut cell confirmed by Irene. Security confirmed on 10/30: PUF mode returns. 11/02: single-cell (schematic, TT) PUF behaviour and normal-mode margins verified; sizing frozen at FBC 400n / access 120n. Sensing, periphery and timing not yet verified.' }
   },
   changed: [
+    { zh: '11/11：開機的 PUF 評估改成經 07 → 08（PUF_EVAL）：`puf_fbcut`、`puf_eval` 改由 08 給，PUF 不直接碰陣列；權重只從 ASCON 經 07 → 08 寫入。WL 由 08 解碼成 `ws_wl[31:0]` 直接給（照 Hans 11/10 的 periph_ctrl.v）。', en: '11/11: power-up PUF evaluation now goes through 07 → 08 (PUF_EVAL): `puf_fbcut` and `puf_eval` come from 08 and the PUF no longer touches the array; weights are written only from ASCON through 07 → 08. 08 decodes the row and drives `ws_wl[31:0]` directly (as in Hans’s 11/10 periph_ctrl.v).' },
     { zh: '11/02：PUF go/no-go 改成實際模擬結果並和論文對照（舊文字把「多數決後答對率」和「保留位元比例」放在一起比）；單一 cell 一般模式讀寫裕度完成，尺寸定為 FBC 400n／存取管 120n。', en: '11/02: PUF go/no-go now quotes our simulation results next to the paper (the old text compared a post-vote accuracy with a kept-bit fraction); single-cell normal-mode margins done, sizing frozen at FBC 400n / access 120n.' },
     { zh: '10/30：確認做安全功能；原本「有安全時要多做」的項目併進工作清單。', en: '10/30: security confirmed; the former “extra work with security” items are now regular tasks.' },
-    { zh: '**10/25 基準不用 PUF 模式**：FBC 開關固定接著（`FBC_RUN` 常數），拿掉 `ws_mode`、`puf_fbcut`、`puf_eval`、`zeroize`。8T FBC cell 和 32×16 容量都沿用 Alex 原本的提案，由 Irene 確認。', en: '**The 10/25 baseline has no PUF mode**: the FBC switch stays closed (`FBC_RUN` constant); `ws_mode`, `puf_fbcut`, `puf_eval` and `zeroize` are gone. The 8T FBC cell and 32×16 capacity both come from Alex’s original proposal, confirmed by Irene.' },
-    { zh: '權重是主機直接寫的明文（不經 ASCON）；讀取不再是「每拍一個 row」，而是由 B08 的 phase 計數完成，讀出存在 W_HOLD。', en: 'Weights are plaintext host writes (no ASCON); reads are B08 phase sequences, not one row per clock, and land in W_HOLD.' },
+    { zh: '**10/25 基準不用 PUF 模式**：FBC 開關固定接著（`FBC_RUN` 常數），拿掉 `ws_mode`、`puf_fbcut`、`puf_eval`、`zeroize`。8T FBC cell 和 32×16 容量都沿用 Alex 原本的提案，由 Irene 確認。（10/30 決定做安全功能後，PUF 模式已加回。）', en: '**The 10/25 baseline has no PUF mode**: the FBC switch stays closed (`FBC_RUN` constant); `ws_mode`, `puf_fbcut`, `puf_eval` and `zeroize` are gone. The 8T FBC cell and 32×16 capacity both come from Alex’s original proposal, confirmed by Irene. (The PUF mode came back after the 10/30 security decision.)' },
+    { zh: '10/25 基準：權重是主機直接寫的明文（不經 ASCON；10/30 起改成密文經 ASCON，11/11 定為唯一的寫入路）；讀取不再是「每拍一個 row」，而是由 B08 的 phase 計數完成，讀出存在 W_HOLD。', en: '10/25 baseline: weights are plaintext host writes (no ASCON; from 10/30 they are ciphertext through ASCON, the only write path since 11/11); reads are B08 phase sequences, not one row per clock, and land in W_HOLD.' },
     { zh: '權重 bit 名稱改成 q：row = 8j + q（舊頁面寫 j·8 + b）。', en: 'The weight bit is now q: row = 8j + q (the old page said j·8 + b).' }
   ],
   name:   { zh: '09 權重 SRAM 32 × 16（8T，開機當 PUF）', en: '09 Weight SRAM 32 × 16 (8T, PUF at power-up)' },
@@ -50,15 +51,14 @@ CIM.block({
     w: 440, h: 270,
     boxes: [
       { x: 80, y: 0, w: 280, h: 22, k: 'periph', t: { zh: 'FBC 控制（CUTB；一般模式一直接著）', en: 'FBC control (CUTB; closed in normal mode)' } },
-      { x: 0, y: 28, w: 72, h: 180, k: 'periph', t: { zh: '列解碼', en: 'Row dec' }, s: '5 → 32' },
+      { x: 0, y: 28, w: 72, h: 180, k: 'periph', t: { zh: '列解碼', en: 'Row dec' }, s: { zh: '在 08 解碼', en: 'in 08' } },
       { x: 80, y: 28, w: 280, h: 180, k: 'array', grid: [32, 16], t: { zh: '8T FBC 陣列', en: '8T FBC array' }, s: '32 × 16 · 512 bit' },
       { x: 80, y: 214, w: 280, h: 26, k: 'periph', t: { zh: '16 個 precharge · 16 個 sense', en: '16 precharge · 16 sense' } },
       { x: 80, y: 244, w: 280, h: 26, k: 'periph', t: { zh: '16 對寫入驅動', en: '16 write-driver pairs' } },
       { x: 366, y: 28, w: 74, h: 180, k: 'periph', t: 'WL drv', s: '× 32' }
     ],
     pins: [
-      { side: 'left', at: 0.32, t: 'ws_addr[4:0]', dir: 'in' },
-      { side: 'left', at: 0.5, t: 'ws_wl_en', dir: 'in' },
+      { side: 'left', at: 0.4, t: 'ws_wl[31:0]', dir: 'in' },
       { side: 'left', at: 0.68, t: 'ws_pre / ws_sae', dir: 'in' },
       { side: 'left', at: 0.86, t: 'puf_fbcut / puf_eval', dir: 'in' },
       { side: 'bottom', at: 0.3, t: 'ws_wdata[15:0]', dir: 'in' },
@@ -81,7 +81,7 @@ CIM.block({
       head: [{ zh: '元件', en: 'Element' }, { zh: '大小／責任', en: 'Size / responsibility' }],
       rows: [
         [{ zh: '8T feedback-cut 陣列', en: '8T feedback-cut array' }, { zh: '32 × 16 cell，512 bit', en: '32 × 16 cells, 512 bits' }],
-        [{ zh: '位址解碼', en: 'Address decode' }, { zh: '一個 5→32 組合解碼，不是 32 個位址暫存器', en: 'One combinational 5→32 decode, not 32 address registers' }],
+        [{ zh: '位址解碼', en: 'Address decode' }, { zh: '一個 5→32 組合解碼，在 08 的 periph_ctrl（解碼 07 保持住的 m_addr），不是 32 個位址暫存器', en: 'One combinational 5→32 decode in 08’s periph_ctrl (of the m_addr 07 holds), not 32 address registers' }],
         [{ zh: 'WL driver', en: 'Wordline drivers' }, { zh: '32 條，每條帶 16 個 cell 的 WL 電容加走線', en: '32 channels, each loaded by 16 cells plus wire' }],
         [{ zh: '寫入通道', en: 'Write channels' }, { zh: '16 對互補 BL/BLB 驅動，整個 row 寫', en: '16 complementary BL/BLB pairs, full-row writes' }],
         ['Precharge / equalization', { zh: '16 個 bitline pair', en: '16 bitline pairs' }],

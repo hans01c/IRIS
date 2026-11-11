@@ -6,15 +6,16 @@ CIM.block({
   ownerFrom: { zh: '沿用舊 spi.js（設定暫存器）的負責人，待組內確認', en: 'Carried over from the old spi.js (registers); team to confirm' },
   kind: 'rtl',
   stage: 'design',
-  updated: '2026-10-30',
+  updated: '2026-11-11',
   ref: {
     no: '02', diagram: 'arch/02-config-status.svg', src: 'docs/architecture/02-config-status/',
     status: { zh: 'Hardware v1 與 register map 已定義；16 項、兩組輸入 × 四個輸出、U8/S8/S32 已確認。bias 的 signed32 解讀和只用 shift 的後處理仍是提案。', en: 'Hardware v1 and register map defined; 16 terms, two inputs × four outputs and U8/S8/S32 confirmed. Signed32 bias and shift-only post-processing are still proposals.' }
   },
   changed: [
+    { zh: '11/11（Ana 提案，待 Jiawei 確認）：加 NONCE0–3（20–23）、TAG0–3（24–27），主機用 WR_CSR 寫、ASCON 讀；helper data 不經 02，改用 serial 的 LOAD_H 直接給 PUF。STATUS 加 KEY_VALID（bit 16）、AUTH_ERROR（bit 17）。', en: '11/11 (Ana’s proposal, for Jiawei to confirm): add NONCE0–3 (20–23) and TAG0–3 (24–27), written by the host with WR_CSR and read by ASCON; helper data skips 02 and goes straight to the PUF with serial LOAD_H. STATUS gains KEY_VALID (bit 16) and AUTH_ERROR (bit 17).' },
     { zh: '10/30：確認做安全功能；原本「有安全時要多做」的項目併進工作清單。', en: '10/30: security confirmed; the former “extra work with security” items are now regular tasks.' },
     { zh: '新的獨立區塊（原本在 SPI 裡）。register map 全部換新：CONTROL、STATUS、FORMAT、三個計數器、SHAPE、BIAS0–3、SHIFT0–3。', en: 'New block (registers used to live in SPI). New register map: CONTROL, STATUS, FORMAT, three counters, SHAPE, BIAS0–3, SHIFT0–3.' },
-    { zh: '拿掉 CFG（x_signed、w_bits、reuse…）、QUANT（rq_mult）、TILE、NONCE、TAG、TRIM、六個 PERF 計數器。格式固定 U8 × S8 → S32。', en: 'Removed CFG (x_signed, w_bits, reuse…), QUANT (rq_mult), TILE, NONCE, TAG, TRIM and the six PERF counters. Format is fixed U8 × S8 → S32.' },
+    { zh: '拿掉 CFG（x_signed、w_bits、reuse…）、QUANT（rq_mult）、TILE、NONCE、TAG、TRIM、六個 PERF 計數器。格式固定 U8 × S8 → S32。（10/25 沒有安全功能的基準；NONCE、TAG 在 11/11 加回。）', en: 'Removed CFG (x_signed, w_bits, reuse…), QUANT (rq_mult), TILE, NONCE, TAG, TRIM and the six PERF counters. Format is fixed U8 × S8 → S32. (The 10/25 baseline without security; NONCE and TAG come back on 11/11.)' },
     { zh: '效能計數器改成三個：CYCLE_COUNT、MAC_COUNT（每個 dot +16）、STALL_COUNT。', en: 'Counters are now three: CYCLE_COUNT, MAC_COUNT (+16 per dot) and STALL_COUNT.' }
   ],
   name:   { zh: '02 設定、狀態與計數器', en: '02 Configuration, status and counters' },
@@ -30,9 +31,9 @@ CIM.block({
     { zh: 'Sticky DONE_Q／ERROR_Q：硬體 set 蓋過軟體 clear（式子見「怎麼運作」）；讀取不會清除。', en: 'Sticky DONE_Q/ERROR_Q: hardware set beats software clear (equations under “How it works”); reads never clear.', done: false },
     { zh: '三個計數器：START 清 0 優先於加；CYCLE 在 `job_active` 時 +1、MAC 在 `dot_commit` 時 +16、STALL 在 `wait_tick` 時 +1；job 結束後保持。', en: 'Three counters: clear on START beats increment; CYCLE +1 while `job_active`, MAC +16 on `dot_commit`, STALL +1 on `wait_tick`; hold after the job.', done: false },
     { zh: '寫入只在 `!busy` 時 ready；含 START 的寫入還要 `start_ready`，不然回 BUSY、不排隊。讀取永遠 ready、沒有副作用。', en: 'Writes are ready only when `!busy`; a START write also needs `start_ready`, else BUSY and nothing is queued. Reads are always ready with no side effects.', done: false },
-    { zh: '測試平台：15 個位址、無效／唯讀、bias/shift 與通道選擇、忙碌時讀、被拒的 START、START 只清一次、set 蓋過 clear、讀不清除、8 次 commit = 128 MAC、stall 不重複計、reset/test。', en: 'Testbench: all 15 map entries, invalid/RO, bias/shift and channel select, reads while busy, rejected START, START clears once, set-over-clear, no clear-on-read, 8 commits = 128 MACs, stalls don’t double count, reset/test.', done: false },
-    { zh: '安全：加 NONCE、TAG、helper data 暫存器。', en: 'Security: Add NONCE, TAG and helper-data registers.', done: false },
-    { zh: '安全：STATUS 加 `key_valid`、`auth_error`。', en: 'Security: STATUS gains `key_valid` and `auth_error`.', done: false }
+    { zh: '測試平台：23 個位址、無效／唯讀、bias/shift 與通道選擇、忙碌時讀、被拒的 START、START 只清一次、set 蓋過 clear、讀不清除、8 次 commit = 128 MAC、stall 不重複計、reset/test。', en: 'Testbench: all 23 map entries, invalid/RO, bias/shift and channel select, reads while busy, rejected START, START clears once, set-over-clear, no clear-on-read, 8 commits = 128 MACs, stalls don’t double count, reset/test.', done: false },
+    { zh: '安全：加 NONCE0–3、TAG0–3（各 4 × 32 bit，位址見 register map）；沒有 job、沒有權重載入時才能寫。helper data 不放 02（走 serial 的 LOAD_H）。', en: 'Security: add NONCE0–3 and TAG0–3 (4 × 32 bits each; addresses in the register map), writable only with no job and no weight load running. Helper data does not live in 02 (it uses serial LOAD_H).', done: false },
+    { zh: '安全：STATUS 加 `key_valid`（bit 16）、`auth_error`（bit 17）。', en: 'Security: STATUS gains `key_valid` (bit 16) and `auth_error` (bit 17).', done: false }
   ],
   deliver: [
     { zh: '`csr.v`、測試平台、結果。', en: '`csr.v`, testbench, results.' },
@@ -54,9 +55,11 @@ CIM.block({
         ['05', 'STALL_COUNT', 'RO', { zh: '等記憶體／介面完成的 clock', en: 'Clocks waiting for memory/interface completion' }],
         ['06', 'SHAPE', { zh: 'RO 常數', en: 'RO const' }, '0x08040210 — terms 16, inputs 2, outputs 4, results 8'],
         ['10/12/14/16', 'BIAS0…3', 'RW', { zh: '通道 j 的 32-bit bias', en: '32-bit bias for channel j' }],
-        ['11/13/15/17', 'SHIFT0…3', 'RW', { zh: 'bit[4:0] = 0…31，讀出補 0', en: 'bits[4:0] = 0…31, zero-extended on read' }]
+        ['11/13/15/17', 'SHIFT0…3', 'RW', { zh: 'bit[4:0] = 0…31，讀出補 0', en: 'bits[4:0] = 0…31, zero-extended on read' }],
+        ['20…23', 'NONCE0…3', 'RW', { zh: 'ASCON 的 128-bit nonce，NONCE0 = bit 127:96（11/11）', en: 'ASCON’s 128-bit nonce, NONCE0 = bits 127:96 (11/11)' }],
+        ['24…27', 'TAG0…3', 'RW', { zh: '主機給的 128-bit tag，TAG0 = bit 127:96（11/11）', en: 'The host’s 128-bit tag, TAG0 = bits 127:96 (11/11)' }]
       ],
-      note: { zh: 'bias／shift reset 為 0；START 前由主機設定。沒有可程式的 MODE／精度／長度暫存器。', en: 'Bias/shift reset to 0; the host programs them before START. No programmable MODE/precision/length register.' } },
+      note: { zh: 'bias／shift reset 為 0；START 前由主機設定。NONCE、TAG 在 LOAD_W 之前寫，job 或權重載入進行中寫會回 BUSY；它們不是秘密，可以讀回。沒有可程式的 MODE／精度／長度暫存器。', en: 'Bias/shift reset to 0; the host programs them before START. NONCE and TAG are written before LOAD_W; a write during a job or a weight load gets BUSY. They are not secret and can be read back. No programmable MODE/precision/length register.' } },
     { title: { zh: 'STATUS 欄位', en: 'STATUS fields' },
       head: ['Bit', { zh: '意義', en: 'Meaning' }, { zh: '來源', en: 'Source' }],
       rows: [
@@ -69,9 +72,11 @@ CIM.block({
         ['6', 'JOB_ACTIVE', 'controller'],
         ['7', 'SERVICE_BUSY', 'controller'],
         ['15:8', 'STATE', 'controller state_code[7:0]'],
-        ['31:16', '0', { zh: '保留', en: 'Reserved' }]
+        ['16', 'KEY_VALID', { zh: 'PUF 的 key_valid（11/11）', en: 'PUF key_valid (11/11)' }],
+        ['17', 'AUTH_ERROR', { zh: 'controller：tag 不符（11/11）', en: 'Controller: tag mismatch (11/11)' }],
+        ['31:18', '0', { zh: '保留', en: 'Reserved' }]
       ] },
-    { title: { zh: '區塊內硬體（規劃 246 個儲存 bit）', en: 'Hardware in this block (246 planned stored bits)' },
+    { title: { zh: '區塊內硬體（規劃 502 個儲存 bit）', en: 'Hardware in this block (502 planned stored bits)' },
       head: [{ zh: '元件', en: 'Element' }, { zh: '硬體', en: 'Hardware' }, { zh: '用途', en: 'Purpose' }],
       rows: [
         [{ zh: '位址／存取解碼', en: 'Address/access decoder' }, { zh: '組合邏輯', en: 'Combinational' }, { zh: '辨識位址、讀寫、選讀出 word', en: 'Recognise addresses, read/write, select the read word' }],
@@ -81,9 +86,10 @@ CIM.block({
         [{ zh: '通道選擇', en: 'Channel select' }, '4:1 × (32, 5)', { zh: 'bias[j]、shift[j] 給後處理', en: 'bias[j], shift[j] to post-processing' }],
         [{ zh: 'Sticky 旗標', en: 'Sticky flags' }, '2 × 1', 'DONE_Q, ERROR_Q'],
         [{ zh: '計數器', en: 'Counters' }, '3 × 32', 'CYCLE, MAC, STALL'],
+        ['NONCE / TAG', '2 × 128', { zh: 'ASCON 的 nonce 和主機給的 tag（11/11）', en: 'ASCON’s nonce and the host’s tag (11/11)' }],
         [{ zh: '讀取 MUX', en: 'Read mux' }, '32-bit', { zh: '選暫存器／計數器／狀態／常數給 serial TX', en: 'Register / counter / status / constant to serial TX' }]
       ],
-      note: { zh: '4·32 + 4·5 + 2 + 3·32 = 246 bit；不含 scan。沒有 FIFO、命令佇列或新的 SRAM。', en: '4·32 + 4·5 + 2 + 3·32 = 246 bits, excluding scan. No FIFO, command queue or new SRAM.' } }
+      note: { zh: '4·32 + 4·5 + 2 + 3·32 + 2·128 = 502 bit；不含 scan。沒有 FIFO、命令佇列或新的 SRAM。', en: '4·32 + 4·5 + 2 + 3·32 + 2·128 = 502 bits, excluding scan. No FIFO, command queue or new SRAM.' } }
   ],
   code: `// csr.v — configuration, status and counters (Irene 10/25 hardware proposal v1; not simulated)
 module csr (
@@ -104,7 +110,9 @@ module csr (
   output wire        start_fire,
   output wire        done_flag, error_flag,
   output wire [31:0] bias,
-  output wire [4:0]  shift
+  output wire [4:0]  shift,
+  // to ASCON (11/11): NONCE0-3 / TAG0-3 at 0x20-0x27
+  output wire [127:0] asc_nonce, asc_tag_in
 );
   wire busy     = job_active | service_busy;
   wire csr_fire = csr_valid & csr_ready & ~csr_error & RST_N & ~TEST_SCAN;

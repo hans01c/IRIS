@@ -5,7 +5,7 @@ CIM.block({
   owner: ['hans'],
   kind: 'layout',
   stage: 'plan',
-  updated: '2026-10-30',
+  updated: '2026-11-11',
   ref: {
     no: '15', diagram: null, src: 'docs/architecture/ (Block 15 dedicated review pending)',
     status: { zh: '要專門 review 接線與實作；各訊號已經出現在每個用到的區塊上。pad 位置、實體尺寸、總面積都還沒定。', en: 'Dedicated connection/implementation review pending; the signals already appear on every block that uses them. Pad positions, dimensions and total area are TBD.' }
@@ -13,7 +13,7 @@ CIM.block({
   changed: [
     { zh: '10/30：確認做安全功能；原本「有安全時要多做」的項目併進工作清單。', en: '10/30: security confirmed; the former “extra work with security” items are now regular tasks.' },
     { zh: '訊號腳位從 8 個（含 SCLK）變成 7 個：CLK、RST_N、CS_N、MOSI、MISO、DONE_IRQ、TEST_SCAN。**沒有 SCLK、PLL、振盪器或第二個 clock domain。**', en: 'Signal pins go from 8 (with SCLK) to 7: CLK, RST_N, CS_N, MOSI, MISO, DONE_IRQ, TEST_SCAN. **No SCLK, PLL, oscillator or second clock domain.**' },
-    { zh: '在 10/25 基準裡 TEST 不用擔心讀出金鑰／PUF（沒有安全功能）；如果 go/no-go 決定加回安全，這條要回來。', en: 'In the 10/25 baseline TEST need not guard a key/PUF (no security); if the go/no-go brings security back, that requirement returns.' },
+    { zh: '在 10/25 基準裡 TEST 不用擔心讀出金鑰／PUF（沒有安全功能）。10/30 決定做安全功能，這條已經回來（見工作「TEST_SCAN 要鎖住」）。', en: 'In the 10/25 baseline TEST need not guard a key/PUF (no security). Security was approved on 10/30, so the requirement is back (see the task “lock TEST_SCAN”).' },
     { zh: 'RST_N 不會清 SRAM（舊頁面寫「會清掉金鑰」）。', en: 'RST_N does not erase SRAM (the old page said it clears the key).' }
   ],
   name:   { zh: '15 Padframe、時脈、重置、電源、測試', en: '15 Padframe, clock, reset, power and test' },
@@ -25,7 +25,7 @@ CIM.block({
   tasks: [
     { zh: '從 PDK 的 I/O library 選 pad：數位輸入、輸出、電源、地，都要有 ESD；確認 I/O 與核心電壓的介面合法。', en: 'Pick pads from the PDK I/O library—digital in/out, power, ground, all with ESD—and check the I/O-to-core interface is legal.', done: false },
     { zh: '排 pad：電源 pad 靠近用電的區塊；serial 腳位在數位那一側。下圖是草案。', en: 'Order the pads: power near the blocks that use it, serial pins on the digital side. The sketch is a draft.', done: false },
-    { zh: 'CLK 樹：一條外部 CLK 打所有數位暫存器（serial、CSR、controller、AGU、buffer、formatter、CI、CCU、後處理）和 B08 的 phase 暫存器。', en: 'Clock tree: one external CLK drives all digital registers (serial, CSR, controller, AGU, buffers, formatter, CI, CCU, post) and B08’s phase registers.', done: false },
+    { zh: 'CLK 樹：一條外部 CLK 打所有數位暫存器（serial、CSR、controller、AGU、buffer、formatter、CI、CCU、後處理、PUF、ASCON）和 B08 的 phase 暫存器。如果改成 digital top（11/11 提案），時脈樹在 digital top 的 CTS 一起做。', en: 'Clock tree: one external CLK drives all digital registers (serial, CSR, controller, AGU, buffers, formatter, CI, CCU, post, PUF, ASCON) and B08’s phase registers. With a digital top (11/11 proposal), the tree is built by the digital top’s CTS.', done: false },
     { zh: 'RST_N：回 IDLE、清旗標與有效位元、讓週邊回 BOOT；**不清 SRAM**。reset 的上升／放開時序還沒定。', en: 'RST_N: back to IDLE, clear flags and validity, periphery to BOOT; **does not erase SRAM**. Assertion/release timing is still open.', done: false },
     { zh: 'TEST_SCAN：serial 裡的頂層選擇；scan 模式用 MOSI／MISO 當 scan in/out，同一個 CLK 移位。只在 idle 或 reset 時進入；scan 覆蓋範圍待 review。', en: 'TEST_SCAN: a top-level select inside serial; scan mode uses MOSI/MISO for scan in/out with the same CLK. Enter only when idle or in reset; coverage review pending.', done: false },
     { zh: '估核心面積（handout 約 4 mm² 含 padframe），拼 pad ring 和 seal ring，整顆晶片 DRC/LVS。', en: 'Estimate core area (the handout targets about 4 mm² including padframe), assemble pad and seal rings, run full-chip DRC/LVS.', done: false },
@@ -38,7 +38,7 @@ CIM.block({
   questions: [
     { zh: 'pad 數和 pad 間距？電源／地 pad 要幾個？', en: 'Pad count and pitch? How many supply/ground pads?' },
     { zh: '兩組核心電源名義上同為 1.0 V（DOCX 提案），不需要核心間的 level shifter；但要用 PDK／pad 確認。', en: 'Both core supplies are nominally 1.0 V (DOCX proposal), so no core-to-core level shifters—still to confirm with the PDK/pads.' },
-    { zh: '**若 security go**：TEST 模式要鎖住，不能讀出金鑰或 PUF 原始值。', en: '**If security is a go**: TEST mode must be locked so it cannot read the key or raw PUF values.' }
+    { zh: '**安全功能 10/30 已確定做**：TEST 模式要鎖住，不能讀出金鑰或 PUF 原始值。怎麼鎖（金鑰暫存器不上 scan chain、key 做好後 TEST_SCAN 不能讀 PUF 原始值）還要和 Alex 定。', en: '**Security was approved on 10/30**: TEST mode must be locked so it cannot read the key or raw PUF values. How to lock it (key register off the scan chain, no raw PUF read in TEST_SCAN after the key is made) is still to settle with Alex.' }
   ],
   floorplan: {
     w: 520, h: 400,
