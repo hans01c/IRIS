@@ -53,7 +53,7 @@
 <text x="702.1" y="383.4" font-size="12" font-weight="400" fill="#4b5563" text-anchor="middle">42 × 54 µm</text>
 <rect x="89.6" y="531.4" width="218.1" height="220.5" rx="4" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
 <text x="198.6" y="627.7" font-size="15" font-weight="600" fill="#111827" text-anchor="middle">Input buffer</text>
-<text x="198.6" y="645.7" font-size="12" font-weight="400" fill="#4b5563" text-anchor="middle">2 × 32 B = 520 bits</text>
+<text x="198.6" y="645.7" font-size="12" font-weight="400" fill="#4b5563" text-anchor="middle">2 × 32 B = 512 + 8 bits</text>
 <text x="198.6" y="662.7" font-size="12" font-weight="400" fill="#4b5563" text-anchor="middle">89 × 90 µm</text>
 <rect x="322.4" y="531.4" width="105.4" height="112.7" rx="4" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
 <text x="375.0" y="573.8" font-size="15" font-weight="600" fill="#111827" text-anchor="middle">Post-proc</text>

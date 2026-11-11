@@ -1,4 +1,4 @@
-// tb_periph_ctrl.v — self-checking testbench for rtl/periph_ctrl.v (B08)
+// tb_periph_ctrl.v - self-checking testbench for rtl/periph_ctrl.v (B08)
 //
 // The testbench plays the CIM interface (one transaction at a time, fields held after ISSUE)
 // and replaces the three arrays with behavioural stubs whose sense / product outputs are X
@@ -15,7 +15,7 @@
 //     open wordline or write driver, controls off while quiescent / responding / in scan,
 //     write data still driven after the write wordline falls, weight lines stable during compute
 //
-// Run (Questa):  vlib work; vlog rtl/periph_ctrl.v tb/tb_periph_ctrl.v; vsim -c tb_periph_ctrl -do "run -all"
+// Run (Questa):  vlib work; vlog rtl/periph_ctrl.v tb/periph_ctrl/tb_periph_ctrl.v; vsim -c tb_periph_ctrl -do "run -all"
 //   add +define+SLOW to vlog to run with non-unit phase durations.
 `timescale 1ns/1ps
 `default_nettype none
@@ -43,28 +43,34 @@ module tb_periph_ctrl;
   wire        m_req_ready, m_idle, m_rsp_valid, m_rsp_error, m_quiescent;
   wire [127:0] m_rdata;
 
-  wire [31:0] ws_wl;   wire ws_pre, ws_sae, ws_wdrv_en;   wire [15:0] ws_wdata;  wire [15:0] ws_sensed;
-  wire [15:0] da_wwl;  wire da_wdrv_en, da_pre, da_eval;  wire [15:0] da_wdata;  wire [15:0] weight_lines;
+  wire [31:0] ws_wl;   wire ws_pre, ws_sae, ws_wdrv_en;   wire [15:0] ws_sensed;
+  wire [15:0] da_wwl;  wire da_wdrv_en, da_pre, da_eval;  wire [15:0] weight_lines;
   wire        grp_sel; wire [127:0] ccu_in;
-  wire [15:0] dm_wwl, dm_rwl; wire dm_pre, dm_sae, dm_wdrv_en; wire [15:0] dm_wdata; wire [15:0] dm_sensed;
+  wire [15:0] dm_wwl, dm_rwl; wire dm_pre, dm_sae, dm_wdrv_en; wire [15:0] dm_sensed;
 
+  // Parameters are overridden only for +define+SLOW: a synthesized netlist has none.
+`ifdef SLOW
   periph_ctrl #(.CW(4), .T_WS_RD(T_WS_RD), .T_WS_WR(T_WS_WR), .T_DA_WR(T_DA_WR),
                 .T_DA_CP(T_DA_CP), .T_DM_RD(T_DM_RD), .T_DM_WR(T_DM_WR)) dut (
+`else
+  periph_ctrl dut (
+`endif
     .CLK(CLK), .RST_N(RST_N), .TEST_SCAN(TEST_SCAN),
-    .m_req_valid(m_req_valid), .m_target(m_target), .m_op(m_op), .m_addr(m_addr), .m_wdata(m_wdata),
+    .m_req_valid(m_req_valid), .m_target(m_target), .m_op(m_op), .m_addr(m_addr),
     .m_req_ready(m_req_ready), .m_idle(m_idle), .m_rsp_valid(m_rsp_valid), .m_rsp_error(m_rsp_error),
     .m_quiescent(m_quiescent), .m_rdata(m_rdata), .m_rsp_ready(m_rsp_ready),
-    .ws_wl(ws_wl), .ws_pre(ws_pre), .ws_sae(ws_sae), .ws_wdrv_en(ws_wdrv_en), .ws_wdata(ws_wdata), .ws_sensed(ws_sensed),
-    .da_wwl(da_wwl), .da_wdrv_en(da_wdrv_en), .da_wdata(da_wdata), .da_pre(da_pre), .da_eval(da_eval),
+    .ws_wl(ws_wl), .ws_pre(ws_pre), .ws_sae(ws_sae), .ws_wdrv_en(ws_wdrv_en), .ws_sensed(ws_sensed),
+    .da_wwl(da_wwl), .da_wdrv_en(da_wdrv_en), .da_pre(da_pre), .da_eval(da_eval),
     .weight_lines(weight_lines), .grp_sel(grp_sel), .ccu_in(ccu_in),
     .dm_wwl(dm_wwl), .dm_rwl(dm_rwl), .dm_pre(dm_pre), .dm_sae(dm_sae), .dm_wdrv_en(dm_wdrv_en),
-    .dm_wdata(dm_wdata), .dm_sensed(dm_sensed)
+    .dm_sensed(dm_sensed)
   );
 
   integer errors = 0;
   task fail(input [8*96-1:0] msg); begin errors = errors + 1; $display("%0t ERROR: %0s", $time, msg); end endtask
 
   // ---------------- array stubs ----------------
+  // Write data comes straight from the CI's m_wdata, as at the top level (not through the DUT).
   reg [15:0] WS_MEM [0:31];
   reg [15:0] DA_MEM [0:15];
   reg [15:0] DM_MEM [0:15];
@@ -74,9 +80,9 @@ module tb_periph_ctrl;
   function integer ones(input [31:0] v); integer i; begin ones = 0; for (i = 0; i < 32; i = i + 1) ones = ones + v[i]; end endfunction
 
   always @(posedge CLK) begin
-    if (ws_wdrv_en && |ws_wl) WS_MEM[idx32(ws_wl)] <= ws_wdata;
-    if (da_wdrv_en && |da_wwl) DA_MEM[idx16(da_wwl)] <= da_wdata;
-    if (dm_wdrv_en && |dm_wwl) DM_MEM[idx16(dm_wwl)] <= dm_wdata;
+    if (ws_wdrv_en && |ws_wl) WS_MEM[idx32(ws_wl)] <= m_wdata;
+    if (da_wdrv_en && |da_wwl) DA_MEM[idx16(da_wwl)] <= m_wdata;
+    if (dm_wdrv_en && |dm_wwl) DM_MEM[idx16(dm_wwl)] <= m_wdata;
   end
 
   assign ws_sensed = (ws_sae && ones(ws_wl) == 1) ? WS_MEM[idx32(ws_wl)] : 16'hxxxx;
