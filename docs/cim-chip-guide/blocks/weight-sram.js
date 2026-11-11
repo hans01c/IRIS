@@ -6,7 +6,7 @@ CIM.block({
   owner: ['alex'],
   kind: 'layout',
   stage: 'design',
-  updated: '2026-11-02',
+  updated: '2026-11-11',
   ref: {
     no: '09', diagram: 'arch/09-weight-sram.svg', src: 'docs/architecture/09-weight-sram/',
     status: { zh: 'Hardware v1：32×16 與 8T feedback-cut cell 已由 Irene 確認。10/30 確認做安全功能：PUF 模式要回來。11/02：單一 cell（原理圖、TT）的 PUF 特性和一般模式讀寫裕度都已驗證，尺寸定為 FBC 400n／存取管 120n；sense、周邊與時序還沒驗證。', en: 'Hardware v1: 32×16 and the 8T feedback-cut cell confirmed by Irene. Security confirmed on 10/30: PUF mode returns. 11/02: single-cell (schematic, TT) PUF behaviour and normal-mode margins verified; sizing frozen at FBC 400n / access 120n. Sensing, periphery and timing not yet verified.' }
@@ -106,14 +106,14 @@ CIM.block({
     { zh: '權重 SRAM 不位移、不解讀正負、不做 MAC；q7 的負權重由 AGU／CCU 處理。乘法在 DAMEM。', en: 'The Weight SRAM does not shift, interpret sign or MAC; q7’s negative weight is handled by the AGU/CCU. Multiplication happens in DAMEM.' },
     { zh: '系統 CLK 打的是 B08 的 phase／capture 暫存器（含 W_HOLD），**不直接打 512 個 cell**。RST_N 只重設周邊控制和有效旗標，不清權重、不打開 feedback。', en: 'The system CLK clocks B08’s phase/capture registers (including W_HOLD), **not the 512 cells**. RST_N resets periphery control and validity; it neither erases weights nor opens the feedback.' },
     { zh: '不要偷換成標準的 read-isolated 8T 或 DOMEM 的雙埠 8T：電晶體數相同不代表拓樸相同。', en: 'Do not silently substitute a standard read-isolated 8T or DOMEM’s dual-port 8T: equal transistor counts are not equal topologies.' },
-    { zh: '**PUF 評估（10/30 確認做安全功能）**，一個 row 一次：① `puf_fbcut`=1 → CUTB=0，切斷兩個反相器之間的回授；② `puf_eval`=1 → 開選到的 WL、BL=BLB=0，把 QX／QBX 放到 0（Q、QB 都被推高，原本的資料也被清掉）；③ `puf_eval`=0 先關 WL，再 `puf_fbcut`=0 接回 FBC，cell 由失配決定倒向 0 或 1（模擬約 80 ps 穩定）；④ 用一般讀取讀出 16 bit 給 `puf_ctrl` 多數決。模擬時序：CUTB 低 1.4 ns、WL 脈衝 1.0 ns。', en: '**PUF evaluation (security confirmed 10/30)**, one row at a time: ① `puf_fbcut`=1 → CUTB=0, cutting the feedback between the two inverters; ② `puf_eval`=1 → selected WL on with BL=BLB=0, discharging QX/QBX to 0 (Q and QB both go high and the old data is lost); ③ `puf_eval`=0 turns the WL off first, then `puf_fbcut`=0 reconnects the FBC and mismatch decides 0 or 1 (about 80 ps to settle in simulation); ④ a normal read sends the 16 bits to `puf_ctrl` for voting. Simulated timing: CUTB low 1.4 ns, WL pulse 1.0 ns.' },
+    { zh: '**PUF 評估（10/30 確認做安全功能）**，一個 row 一次：① `puf_fbcut`=1 → CUTB=0，切斷兩個反相器之間的回授；② `puf_eval`=1 → 開選到的 WL、BL=BLB=0，把 QX／QBX 放到 0（Q、QB 都被推高，原本的資料也被清掉）；③ `puf_eval`=0 先關 WL，再 `puf_fbcut`=0 接回 FBC，cell 由失配決定倒向 0 或 1（模擬約 80 ps 穩定）；④ 用一般讀取讀出 16 bit 給 `puf_ctrl` 多數決。模擬時序：CUTB 低 1.4 ns、WL 脈衝 1.0 ns。11/11 起這個順序由 08 執行（07 的 PUF_EVAL 命令），PUF 經 07 拿回 16 bit。', en: '**PUF evaluation (security confirmed 10/30)**, one row at a time: ① `puf_fbcut`=1 → CUTB=0, cutting the feedback between the two inverters; ② `puf_eval`=1 → selected WL on with BL=BLB=0, discharging QX/QBX to 0 (Q and QB both go high and the old data is lost); ③ `puf_eval`=0 turns the WL off first, then `puf_fbcut`=0 reconnects the FBC and mismatch decides 0 or 1 (about 80 ps to settle in simulation); ④ a normal read sends the 16 bits to `puf_ctrl` for voting. Simulated timing: CUTB low 1.4 ns, WL pulse 1.0 ns. Since 11/11, 08 runs this sequence (the PUF_EVAL command from 07) and the PUF gets the 16 bits back through 07.' },
     { zh: 'PUF 評估會清掉 row 的內容，所以開機一定先做 PUF、再寫權重；金鑰做好後 CUTB 鎖在 1，不能再進 PUF 模式。', en: 'PUF evaluation wipes the row, so power-up always runs the PUF before weights are written; once the key is made, CUTB is locked at 1 and PUF mode cannot be re-entered.' }
   ],
   widgets: ['cell-fbc', 'bitmap-ws', 'board'],
   signals: [
     { name: 'ws_sensed', w: '16', from: 'weight-sram', to: 'wl-driver', zh: '恢復後的讀出 word，只在量好的讀取／capture 視窗內有效。', en: 'Restored read word, valid only inside the characterized read/capture window.' },
-    { name: 'puf_fbcut', w: '1', from: 'puf', to: 'weight-sram', zh: '1 = 切斷回授（CUTB=0）。一般模式和金鑰做好後固定為 0。', en: '1 = cut the feedback (CUTB=0). Held at 0 in normal mode and after the key is made.' },
-    { name: 'puf_eval', w: '1', from: 'puf', to: 'weight-sram', zh: '1 = PUF 預放電：開選到的 WL，BL、BLB 都拉到 0。只在 puf_fbcut=1 時有效。', en: '1 = PUF pre-discharge: selected WL on, BL and BLB both low. Valid only while puf_fbcut=1.' }
+    { name: 'puf_fbcut', w: '1', from: 'wl-driver', to: 'weight-sram', zh: '由 08 在 PUF_EVAL 時給（11/11，原本由 PUF 直接給）。1 = 切斷回授（CUTB=0）。一般模式和金鑰做好後固定為 0。', en: '1 = cut the feedback (CUTB=0). Held at 0 in normal mode and after the key is made.' },
+    { name: 'puf_eval', w: '1', from: 'wl-driver', to: 'weight-sram', zh: '由 08 在 PUF_EVAL 時給（11/11，原本由 PUF 直接給）。1 = PUF 預放電：開選到的 WL，BL、BLB 都拉到 0。只在 puf_fbcut=1 時有效。', en: '1 = PUF pre-discharge: selected WL on, BL and BLB both low. Valid only while puf_fbcut=1.' }
   ],
   params: {}
 });

@@ -10,20 +10,24 @@ CIM.block({
   },
   "kind": "rtl",
   "stage": "design",
-  "updated": "2026-11-09",
+  "updated": "2026-11-11",
   "ref": {
     "no": "07",
     "diagram": null,
     "src": "docs/architecture/07-cim-interface/",
     "status": {
-      "zh": "11/09：Ana 負責（11/08 接手）。RTL 完成並驗證；和 CCU 合成一塊 `ccu_ci`，APR、三個 corner（SS／TT／FF）都過，Calibre DRC 0、LVS CORRECT。結果和比較表在 `ana` 分支的 07 頁。",
-      "en": "11/09: owned by Ana (took over on 11/08). RTL done and verified; laid out as one block with the CCU (`ccu_ci`), APR and three corners (SS/TT/FF) pass, Calibre DRC 0, LVS CORRECT. Results and the comparison table are on the 07 page on branch `ana`."
+      "zh": "11/11：Ana 負責。RTL 完成並驗證（11/11 改版：weight 入口改接 ASCON、加 PUF 命令來源，RTL 待改）。07 和 CCU 合成一塊 `ccu_ci` 的 APR、三個 corner、DRC 0、LVS CORRECT 已完成；合成一塊的實驗結果（die 面積 −29%、接腳 −56%、不需要時序例外）是 11/11 提案的根據：整顆晶片的數位部分（01–07、11、13、14、PUF、ASCON、08 的 periph_ctrl）合成一個 digital top，一起合成、一起 APR（Hans 的 README，待全組確認）。確定的話，每個數位區塊做到 RTL 驗證、合成、schematic，APR 統一在 digital top 做。",
+      "en": "11/11: owned by Ana. RTL done and verified (11/11 update: weight input from ASCON, PUF as a command source; RTL to update). Laying out 07 with the CCU as one block, `ccu_ci`, is done: APR, three corners, DRC 0, LVS CORRECT. The merged result (die area −29%, pins −56%, no timing exception) is the basis of the 11/11 proposal: all digital logic on the chip (01–07, 11, 13, 14, PUF, ASCON and 08’s periph_ctrl) becomes one digital top, synthesized and placed and routed together (Hans’s README; team to confirm). If agreed, each digital block goes as far as verified RTL, synthesis and schematic, and APR is done once on the digital top."
     }
   },
   "changed": [
     {
       "zh": "10/26：恢復 raw256 → Group MUX128 → 16×8-bit CCU；其他新介面保留。",
       "en": "10/26: restore raw256 → Group MUX128 → 16×8-bit CCU; preserve compatible newer interfaces."
+    },
+    {
+      "zh": "11/11（Ana）：定位和規則寫清楚——07 是記憶體交易的櫃檯：三個記憶體陣列（09、10、12）的所有寫入、讀出和運算，都由 07 一次收一筆、交給 08 執行，再把結果交回 CCU、13 或 PUF；其他區塊都不能直接碰記憶體。介面要改（RTL 待改）：(1) weight 的入口改成 ASCON 解出的 16-bit 字 `asc_w_data`，拿掉 serial 直接進來的 `host_w_data`（沒有明文的寫入路，tag 檢查不能被繞過）；(2) 多一個命令來源 PUF（`puf_req`／`puf_rsp`），`boot = ~key_valid` 時給 PUF 用，之後回到 03；(3) 新命令 PUF_EVAL（target WS、op 11），只在開機、只從 PUF 來才接受。",
+      "en": "11/11 (Ana): role and rule made explicit — 07 is the front desk for memory transactions: every write, read and compute on the three memory arrays (09, 10, 12) is taken by 07 one at a time, run by 08, and its result handed back to the CCU, 13 or the PUF; no other block touches the arrays. Interface changes (RTL to update): (1) the weight input becomes ASCON’s decrypted 16-bit word `asc_w_data`, and `host_w_data` straight from serial is removed (no plaintext write path, so the tag check cannot be bypassed); (2) a second command source, the PUF (`puf_req` / `puf_rsp`), used while `boot = ~key_valid`, then back to 03; (3) a new command PUF_EVAL (target WS, op 11), accepted only at power-up and only from the PUF."
     }
   ],
   "name": {
@@ -35,10 +39,15 @@ CIM.block({
     "en": "07 CI"
   },
   "oneLine": {
-    "zh": "CI 保持一筆交易；DATA_REG 擴成128 bit，16-bit memory word 用低16位。",
-    "en": "CI holds one transaction; DATA_REG is widened to128 bits, with ordinary memory words in its low16 bits."
+    "zh": "記憶體交易的櫃檯：09、10、12 的所有讀、寫、運算都由它一次收一筆、交給 08，再把結果交回給 CCU、13 後處理或 PUF。DATA_REG 128 bit，16-bit 的字用低 16 位。",
+    "en": "The front desk for memory transactions: every read, write and compute on 09, 10 and 12 is taken by 07 one at a time, handed to 08, and its result handed back to the CCU, 13 (post-processing) or the PUF. DATA_REG is 128 bits; 16-bit words use the low 16."
   },
   "tasks": [
+    {
+      "zh": "11/11 改版（RTL）：weight 入口 `host_w_data` → `asc_w_data`（ASCON）；加 PUF 命令來源（`puf_req_valid`／`puf_req_row`／`puf_req_ready`、`puf_rsp_valid`／`puf_rsp_data`／`puf_rsp_ready`，`key_valid` 當 boot 切換）；新命令 PUF_EVAL（WS、op 11）：PUF 來的轉成 m_op = 11 給 08，03 送 op 11 一律本地拒絕，`key_valid` = 1 之後 PUF 的請求也拒絕；讀回的 16 bit 交給 PUF。testbench 加開機 PUF 流程和上鎖測試，再跑一次 RTL → 合成 → 合成後模擬 → schematic。",
+      "en": "11/11 update (RTL): weight input `host_w_data` → `asc_w_data` (ASCON); add the PUF as a command source (`puf_req_valid` / `puf_req_row` / `puf_req_ready`, `puf_rsp_valid` / `puf_rsp_data` / `puf_rsp_ready`, with `key_valid` as the boot switch); new command PUF_EVAL (WS, op 11): a PUF request becomes m_op = 11 for 08, op 11 from 03 is always rejected locally, and PUF requests are rejected once `key_valid` = 1; the 16 read bits go to the PUF. Add the power-up PUF flow and the lock to the testbench, then rerun RTL → synthesis → post-synthesis simulation → schematic.",
+      "done": false
+    },
     {
       "zh": "暫存器：`CMD_REG[8:0]`（TARGET2、OP2、ADDR5）、`DATA_REG[127:0]`、`LO_REG[15:0]`、`STATE_REG[2:0]`、`ERROR_REG`、`LOW_PENDING`、`RAW_VALID`（共 159 bit）。",
       "en": "Registers: `CMD_REG[8:0]` (TARGET2, OP2, ADDR5), `DATA_REG[127:0]`, `LO_REG[15:0]`, `STATE_REG[2:0]`, `ERROR_REG`, `LOW_PENDING`, `RAW_VALID` (159 bits).",
@@ -104,6 +113,14 @@ CIM.block({
     }
   ],
   "signals": [
+    {
+      "name": "puf_req_ready / puf_rsp_valid / puf_rsp_data",
+      "w": "1 / 1 / 16",
+      "from": "cim-interface",
+      "to": "puf",
+      "zh": "11/11：開機時 PUF 的請求和回覆；回覆是那一列這次評估的 16 bit。",
+      "en": "11/11: the PUF’s request and reply at power-up; the reply is that row’s 16 bits from this evaluation."
+    },
     {
       "name": "ci_req_ready / ci_idle",
       "w": "1 / 1",

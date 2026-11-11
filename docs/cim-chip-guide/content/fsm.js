@@ -1315,17 +1315,17 @@ CIM.set("fsm",{
           "en": "Read PUF"
         },
         "does": {
-          "zh": "權重 SRAM 進 PUF 模式：FBC 切斷再接回，重複讀幾次做多數決。",
-          "en": "The weight SRAM enters PUF mode: open and close FBC, then read several times for a majority vote."
+          "zh": "07 交給 PUF 用：PUF 經 07 發 PUF_EVAL，08 把 FBC 切斷再接回、讀出一列，每列重複 7 次做多數決。03 這段不發記憶體請求（11/11）。",
+          "en": "07 is lent to the PUF: the PUF sends PUF_EVAL through 07, and 08 opens and closes the FBC and reads a row, 7 times per row for a majority vote. 03 sends no memory request meanwhile (11/11)."
         },
         "exit": {
           "zh": "讀完 → KEY_RECON。",
           "en": "Reads done → KEY_RECON."
         },
         "sig": [
-          "puf_fbcut",
-          "puf_eval",
-          "puf_sample_valid"
+          "puf_start",
+          "puf_req / puf_rsp (via 07)",
+          "PUF_EVAL (07 → 08)"
         ]
       },
       {
@@ -1365,8 +1365,8 @@ CIM.set("fsm",{
           "en": "Decrypt"
         },
         "does": {
-          "zh": "ASCON 解密收到的密文，得到明文 row 才照原本的流程寫進權重 SRAM。",
-          "en": "ASCON decrypts the incoming ciphertext; only a plaintext row is written to the weight SRAM, as before."
+          "zh": "ASCON 解密收到的密文；每個解好的 16-bit 字（asc_w_valid）由 03 經 07 發 WS WRITE 寫進權重 SRAM（11/11）。",
+          "en": "ASCON decrypts the incoming ciphertext; for each decrypted 16-bit word (asc_w_valid) 03 sends a WS WRITE through 07 into the weight SRAM (11/11)."
         },
         "exit": {
           "zh": "明文 row 好了 → HOST_W_WAIT。",
@@ -1374,7 +1374,7 @@ CIM.set("fsm",{
         },
         "sig": [
           "asc_ct_valid",
-          "asc_pt_valid",
+          "asc_w_valid / asc_w_accept",
           "weight_valid = 0"
         ]
       },

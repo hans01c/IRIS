@@ -6,7 +6,7 @@ CIM.block({
   owner: ['alex'],
   kind: 'rtl',
   stage: 'plan',
-  updated: '2026-11-02',
+  updated: '2026-11-11',
   name:   { zh: 'PUF 控制與金鑰', en: 'PUF control and key' },
   short:  { zh: 'PUF 控制', en: 'PUF control' },
   oneLine: {
@@ -14,7 +14,7 @@ CIM.block({
     en: 'At power-up it reads PUF values from the weight SRAM, fixes errors, and makes a 128-bit key.'
   },
   tasks: [
-    { zh: '寫 `puf_ctrl` 狀態機：送 `puf_fbcut`、`puf_eval`，再讀出 row。', en: 'Write the `puf_ctrl` state machine: pulse `puf_fbcut` and `puf_eval`, then read a row.', done: false },
+    { zh: '寫 `puf_ctrl` 狀態機：向 07 要求評估第 r 列（`puf_req`），07 把 PUF_EVAL 交給 08，08 負責 `puf_fbcut`、`puf_eval` 和讀取，16 bit 經 07 回來（`puf_rsp`）。PUF 不直接碰 SRAM（11/11）。', en: 'Write the `puf_ctrl` state machine: ask 07 to evaluate row r (`puf_req`); 07 hands PUF_EVAL to 08, which drives `puf_fbcut`, `puf_eval` and the read, and the 16 bits come back through 07 (`puf_rsp`). The PUF never touches the SRAM itself (11/11).', done: false },
     { zh: '多數決一個 row 一個 row 做：每個 row 評估 E 次，只要 16 個計數器（整塊一起做要 512 個）。', en: 'Vote one row at a time: evaluate each row E times. That needs 16 counters instead of 512.', done: false },
     { zh: '選錯誤修正方式。先做一個簡單、能跑通的版本（例如重複碼），再換成更省位元的。', en: 'Pick an error-correction scheme. Start with a simple one that works (e.g. a repetition code), then switch to a more bit-efficient one.', done: false },
     { zh: '寫 KDF，把修正後的位元壓成 128-bit 金鑰。可以重用 ASCON 的核心。', en: 'Write the KDF that compresses the corrected bits into a 128-bit key. It can reuse the ASCON core.', done: false },
@@ -36,13 +36,13 @@ module puf_ctrl #(
   input  wire         clk,
   input  wire         rst_n,
   input  wire         start,          // one pulse from the controller after reset
-  // weight SRAM in PUF mode
-  output reg          ws_mode,        // 1 = PUF mode
-  output reg          puf_fbcut,
-  output reg          puf_eval,
-  output reg          ws_rd_en,
-  output reg  [4:0]   ws_addr,
-  input  wire [15:0]  ws_rdata,
+  // row evaluations through 07 (07 sends PUF_EVAL to 08; 11/11)
+  output wire         puf_req_valid,  // "evaluate row r"
+  output wire [4:0]   puf_req_row,
+  input  wire         puf_req_ready,
+  input  wire         puf_rsp_valid,  // 16 bits of row r are back
+  input  wire [15:0]  puf_rsp_data,
+  output wire         puf_rsp_ready,
   // helper data from serial
   input  wire         helper_valid,
   input  wire [15:0]  helper_data,
@@ -52,13 +52,14 @@ module puf_ctrl #(
   output reg          key_valid,
   output reg          ecc_fail
 );
-  // TODO 1: FSM  IDLE -> CUT -> EVAL -> READ -> COUNT -> (next eval / next row) -> ECC -> KDF -> DONE
+  // TODO 1: FSM  IDLE -> REQ -> WAIT -> COUNT -> (next eval / next row) -> ECC -> KDF -> DONE
   // TODO 2: 16 counters of $clog2(E+1) bits; vote for the current row
   // TODO 3: error correction with helper data, then KDF -> key; set key_valid or ecc_fail
 endmodule`,
   about: [
     { zh: '重複讀 E 次取多數決，丟掉不穩的 bit；剩下的錯誤用 helper data 修正，再壓成金鑰。', en: 'Read E times, take a majority vote and drop unstable bits. Fix the remaining errors with helper data, then compress into the key.' },
     { zh: 'helper data 可以公開，存在外部 Flash，開機時從 serial 送進來。', en: 'Helper data can be public. It sits in external Flash and comes in over serial at power-up.' },
+    { zh: '11/11：PUF 不直接操作 Weight SRAM。所有記憶體存取都由 07 下命令、08 執行：PUF 向 07 要求，07 發 PUF_EVAL 給 08，08 照 weight-sram 頁的順序操作 cell 再讀出。key 做好後 07 不再接受 PUF 的請求，08 也鎖住 PUF_EVAL。', en: '11/11: the PUF does not drive the weight SRAM itself. Every memory access is issued by 07 and run by 08: the PUF asks 07, 07 sends PUF_EVAL to 08, and 08 runs the cell sequence from the weight-SRAM page and reads the row. Once the key is made, 07 stops taking PUF requests and 08 locks PUF_EVAL.' },
     { zh: '金鑰只連到 ASCON，讀不出來；金鑰暫存器也不能接上掃描鏈。', en: 'The key goes only to ASCON and cannot be read out. Keep the key register off the scan chain.' },
     { zh: '參考論文把錯誤修正（BCH）放在片外；全部放片內的話，面積要另外估。', en: 'The reference paper does error correction (BCH) off-chip. Doing it all on-chip needs its own area estimate.' },
     { zh: '**位元夠不夠（11/02 模擬推算）**：512 個 cell 遮掉最慢的 15% 後約剩 438 位；128-bit 金鑰加 3 倍重複碼要 384 位，夠用。重複碼每 3 位取多數，所以單一金鑰位元錯的機率 p_bit = 3p²(1−p) + p³，整把金鑰失敗 P_fail = 1 − (1 − p_bit)^128。要 P_fail ≤ 10⁻³，遮罩後每位錯誤率 p 要 ≲ 0.1%（p = 0.1% 時 P_fail ≈ 4×10⁻⁴）。不遮罩只靠重複碼不夠（p ≈ 1% 時 P_fail ≈ 4%），所以遮罩是必需的。', en: '**Enough bits? (11/02 simulation estimate)**: masking the slowest 15% of 512 cells leaves about 438 bits; a 128-bit key with a 3× repetition code needs 384, so it fits. The code votes over 3 bits, so one key bit fails with p_bit = 3p²(1−p) + p³ and the whole key with P_fail = 1 − (1 − p_bit)^128. For P_fail ≤ 10⁻³ the per-bit error after masking must be p ≲ 0.1% (p = 0.1% gives P_fail ≈ 4×10⁻⁴). The repetition code alone is not enough (p ≈ 1% gives P_fail ≈ 4%), so masking is required.' }
@@ -66,7 +67,8 @@ endmodule`,
   widgets: ['puf-est'],
   signals: [
     { name: 'helper_valid / helper_data', w: '1 / 16', from: 'serial', to: 'puf', zh: 'helper data 進來。', en: 'Helper data in.' },
-    { name: 'puf_sample_valid', w: '1', from: 'weight-sram', to: 'puf', zh: '這拍讀到的是有效的 PUF 值。', en: 'This read is a valid PUF sample.' },
+    { name: 'puf_req_valid / puf_req_row', w: '1 / 5', from: 'puf', to: 'cim-interface', zh: '要求評估第 r 列；07 只在開機（key_valid = 0）時接受（11/11）。', en: 'Asks to evaluate row r; 07 accepts it only at power-up, while key_valid = 0 (11/11).' },
+    { name: 'puf_rsp_valid / puf_rsp_data', w: '1 / 16', from: 'cim-interface', to: 'puf', zh: '那一列這次評估的 16 bit（取代原本的 puf_sample_valid）。', en: 'The 16 bits of that row from this evaluation (replaces puf_sample_valid).' },
     { name: 'ecc_fail', w: '1', from: 'puf', to: 'controller', zh: '錯誤修不好，金鑰不能用。', en: 'Errors could not be fixed; the key is unusable.' },
     { name: 'key', w: '128', from: 'puf', to: 'ascon', zh: '金鑰。只有這一條線。', en: 'The key. This is its only wire.' },
     { name: 'key_valid', w: '1', from: 'puf', to: 'controller', zh: '金鑰做好了。', en: 'The key is ready.' }
