@@ -117,8 +117,8 @@ CIM.set("u1025",{
           "en": "LOAD_W sends ciphertext; ASCON decrypts and checks the tag"
         },
         {
-          "zh": "多 2 塊 RTL，改 01、02、03、09、15",
-          "en": "2 more RTL blocks; changes in 01, 02, 03, 09, 15"
+          "zh": "多 2 塊 RTL，改 01、02、03、09、15（11/11 起還要改 04、07、08）",
+          "en": "2 more RTL blocks; changes in 01, 02, 03, 09, 15 (and 04, 07, 08 since 11/11)"
         }
       ]
     }
@@ -324,8 +324,8 @@ CIM.set("u1025",{
     }
   ],
   "mappingNote": {
-    "zh": "Group MUX 由 Irene + Ana；05/06/07 在 10/30 分配給 Jiawei，ASCON 給 Alex；其他分工保留。",
-    "en": "Group MUX: Irene + Ana; 05/06/07 assigned to Jiawei and ASCON to Alex on 10/30; other ownership retained."
+    "zh": "Group MUX 由 Irene + Ana；05/06/07 在 10/30 分配給 Jiawei（07 在 11/08 改由 Ana），ASCON 給 Alex；其他分工保留。",
+    "en": "Group MUX: Irene + Ana; 05/06/07 assigned to Jiawei (07 moved to Ana on 11/08) and ASCON to Alex on 10/30; other ownership retained."
   },
   "open": [
     {
