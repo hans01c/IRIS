@@ -10,7 +10,7 @@ CIM.block({
   },
   "kind": "rtl",
   "stage": "design",
-  "updated": "2026-10-30",
+  "updated": "2026-11-11",
   "ref": {
     "no": "03",
     "diagram": null,
@@ -21,6 +21,10 @@ CIM.block({
     }
   },
   "changed": [
+    {
+      "zh": "11/11（Ana 提案，待 Jiawei 確認）：所有記憶體存取都經過 07，只有 07 能對 08 下命令。開機時 07 交給 PUF 用（`boot = ~key_valid`），controller 在 `PUF_EVAL`／`KEY_RECON` 不發 CI 請求，key 做好後才拿回 07。LOAD_W 的資料是密文，交給 ASCON；ASCON 每解出一個 16-bit 字（`asc_w_valid`），controller 才經 07 發 WS WRITE。`host_w_data` 不再直接進 07，沒有明文的權重寫入路。",
+      "en": "11/11 (Ana's proposal, Jiawei to confirm): every memory access goes through 07, and only 07 sends commands to 08. At power-up 07 is lent to the PUF (`boot = ~key_valid`): the controller sends no CI request in `PUF_EVAL` / `KEY_RECON` and takes 07 back after the key is ready. LOAD_W data is ciphertext and goes to ASCON; the controller sends a WS WRITE through 07 only when ASCON has a 16-bit plaintext word (`asc_w_valid`). `host_w_data` no longer goes straight to 07, so there is no plaintext weight path."
+    },
     {
       "zh": "10/30：確認做安全功能；原本「有安全時要多做」的項目併進工作清單。",
       "en": "10/30: security confirmed; the former “extra work with security” items are now regular tasks."
@@ -39,8 +43,8 @@ CIM.block({
     "en": "03 Controller"
   },
   "oneLine": {
-    "zh": "25-state controller：每個 slot 用 q7→q0，8 次 word update；一次一筆記憶體交易。",
-    "en": "25-state controller: q7→q0, eight word updates per slot; one memory transaction at a time."
+    "zh": "25-state controller：每個 slot 用 q7→q0，8 次 word update；一次一筆記憶體交易，全部經過 07。",
+    "en": "25-state controller: q7→q0, eight word updates per slot; one memory transaction at a time, always through 07."
   },
   "tasks": [
     {
@@ -64,8 +68,8 @@ CIM.block({
       "done": false
     },
     {
-      "zh": "LOAD_W：只在 IDLE、位址合法、CI ready 時接受 → HOST_W_WAIT；只有成功回應才發 `w_load_step`。LOAD_X 直接寫 input buffer，不需要等待狀態。",
-      "en": "LOAD_W: accepted only in IDLE with a legal address and CI ready → HOST_W_WAIT; only a successful response emits `w_load_step`. LOAD_X writes the input buffer directly and needs no wait state.",
+      "zh": "LOAD_W（16-bit 密文）：只在 IDLE、位址合法、ASCON 可以收時接受，資料交給 ASCON。ASCON 每湊滿 128 bit 解一塊、拆成 8 個 16-bit 字；每個字（`asc_w_valid`）在 CI ready 時發一筆 WS WRITE → HOST_W_WAIT，CI 收下那一拍發 `asc_w_accept`；只有成功回應才發 `w_load_step`。LOAD_X 直接寫 input buffer，不需要等待狀態。",
+      "en": "LOAD_W (16-bit ciphertext): accepted only in IDLE with a legal address while ASCON can take data; the data goes to ASCON. ASCON decrypts each 128-bit block into eight 16-bit words; for each word (`asc_w_valid`) the controller sends one WS WRITE when CI is ready → HOST_W_WAIT, and pulses `asc_w_accept` on the edge CI takes it; only a successful response emits `w_load_step`. LOAD_X writes the input buffer directly and needs no wait state.",
       "done": false
     },
     {
@@ -89,13 +93,13 @@ CIM.block({
       "done": false
     },
     {
-      "zh": "安全：開機：`PUF_EVAL` → `KEY_RECON` → IDLE；做不出金鑰 → FAULT。",
-      "en": "Security: Power-up: `PUF_EVAL` → `KEY_RECON` → IDLE; no key → FAULT.",
+      "zh": "安全：開機：`PUF_EVAL` → `KEY_RECON` → IDLE；做不出金鑰 → FAULT。這兩個狀態不發 CI 請求：07 由 PUF 使用（`boot = ~key_valid`），key_valid = 1 之後才回到 controller。",
+      "en": "Security: Power-up: `PUF_EVAL` → `KEY_RECON` → IDLE; no key → FAULT. No CI request in these two states: the PUF uses 07 (`boot = ~key_valid`), and 07 returns to the controller once key_valid = 1.",
       "done": false
     },
     {
-      "zh": "安全：LOAD_W：先 ASCON 解密再寫；32 個 row 寫完做 `AUTH`，tag 不符 → `ZEROIZE`。",
-      "en": "Security: LOAD_W: ASCON decrypts before each write; after 32 rows `AUTH` checks the tag, mismatch → `ZEROIZE`.",
+      "zh": "安全：權重只能從 ASCON 經 07 寫進 Weight SRAM（沒有明文的寫入路）；32 個 row 寫完做 `AUTH`，tag 不符 → `ZEROIZE`（一樣經 07 把 32 個 row 清成 0）。",
+      "en": "Security: weights reach the Weight SRAM only from ASCON through 07 (no plaintext write path); after 32 rows `AUTH` checks the tag, mismatch → `ZEROIZE` (also through 07, clearing all 32 rows).",
       "done": false
     },
     {
@@ -118,6 +122,10 @@ CIM.block({
     {
       "zh": "RTL 仍有 TODO，不能當作已完成實作。",
       "en": "RTL retains TODOs and is an implementation template, not verified hardware."
+    },
+    {
+      "zh": "11/11 提案（ASCON 和 PUF 都經過 07、沒有明文權重寫入路）要和 Jiawei、Alex、Hans 確認。",
+      "en": "The 11/11 proposal (ASCON and the PUF both go through 07; no plaintext weight path) needs agreement from Jiawei, Alex and Hans."
     }
   ],
   "tables": [],
@@ -141,8 +149,8 @@ CIM.block({
       "w": "1 / 1",
       "from": "controller",
       "to": "serial",
-      "zh": "LOAD_W 同拍接受／錯誤（跳號、超範圍）。",
-      "en": "Same-edge LOAD_W accept / error (out of order, out of range)."
+      "zh": "LOAD_W（密文）同拍接受／錯誤（跳號、超範圍、ASCON 還不能收）。",
+      "en": "Same-edge LOAD_W (ciphertext) accept / error (out of order, out of range, ASCON not ready)."
     },
     {
       "name": "host_x_ready / host_x_error",
@@ -213,8 +221,8 @@ CIM.block({
       "w": "1 / 2 / 2",
       "from": "controller",
       "to": "cim-interface",
-      "zh": "一次一筆邏輯記憶體操作。",
-      "en": "One logical memory operation at a time."
+      "zh": "一次一筆邏輯記憶體操作；所有記憶體存取都經過 07。`PUF_EVAL`／`KEY_RECON` 期間不送（07 給 PUF 用）。",
+      "en": "One logical memory operation at a time; every memory access goes through 07. Not sent during `PUF_EVAL` / `KEY_RECON` (07 belongs to the PUF)."
     },
     {
       "name": "ci_rsp_ready",
@@ -263,6 +271,14 @@ CIM.block({
       "to": "formatter",
       "zh": "DA_REQ 時讀 byte；CI 收下 row 的那一拍。",
       "en": "Read bytes in DA_REQ; the edge CI takes the row."
+    },
+    {
+      "name": "asc_w_accept",
+      "w": "1",
+      "from": "controller",
+      "to": "ascon",
+      "zh": "CI 收下 ASCON 這個 16-bit 字的那一拍；ASCON 換下一個字。",
+      "en": "The edge CI takes this 16-bit ASCON word; ASCON moves to the next word."
     },
     {
       "name": "input_lock / input_release",

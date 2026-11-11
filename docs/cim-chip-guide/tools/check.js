@@ -236,7 +236,7 @@ if (D.diagram) {
   const wid = new Set(Object.keys(G.wires || {}));
   Object.entries(G.wires || {}).forEach(([id, w]) => {
     const k = `wires.${id}`;
-    if (!['r', 'b', 'g', 'k', 'd'].includes(w.c)) err(f, `${k}.c 要是 r、b、g、k、d 之一`);
+    if (!['r', 'b', 'g', 'p', 'k', 'd'].includes(w.c)) err(f, `${k}.c 要是 r、b、g、p、k、d 之一`);
     ['from', 'to'].forEach(e => { if (!rid.has(w[e])) err(f, `${k}.${e} = '${w[e]}' 不是 regions 的 id`); });
     if (!Array.isArray(w.p) || !w.p.length) err(f, `${k}.p 至少一條折線 / needs a polyline`);
     else w.p.forEach((pl, j) => { if (!Array.isArray(pl) || pl.length < 2 || !pl.every(pt => Array.isArray(pt) && num(pt[0]) && num(pt[1]) && pt[0] >= X0 && pt[0] <= X0 + G.w && pt[1] >= Y0 && pt[1] <= Y0 + G.h)) err(f, `${k}.p[${j}] 要是至少兩個圖內的點`); });

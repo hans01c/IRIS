@@ -59,11 +59,11 @@ node tools/sync-arch.js
 `node tools/check.js` 發現 `arch/` 和 `docs/architecture/` 不一樣時會提醒。
 `node tools/check.js` warns when `arch/` and `docs/architecture/` differ.
 
-**Block diagram（團隊簡報那張）｜ Block diagram (the team slide)**
+**Block diagram（11/11 版，全黑）｜ Block diagram (11/11 version, all black)**
 
-簡報改了以後：在 PowerPoint 把那頁存成 SVG，覆蓋 `docs/architecture/block-diagram/src/powerpoint-export.svg`，在 repo 根目錄執行下面兩行。`block-diagram.py` 會加上 viewBox，並內嵌和 Calibri 同寬的 Carlito 字型（只留圖上用到的字），沒有 Calibri 的電腦也不會擠在一起。圖上的分區塊說明、動畫和例子數字在 `content/diagram.js`，座標用圖本身的單位（6376 × 4781）；圖的位置改了要一起改座標。
+圖由 `docs/architecture/block-diagram/block-diagram.py` 直接畫出（和 `SRAM_CIM_block_diagram_v6.pptx` 第 1 頁同一張），內嵌和 Calibri 同寬的 Carlito 字型（只留圖上用到的字）。要改圖：改 `block-diagram.py` 裡的 `BOXES`、`LINES`（單位是 20 × 15 吋投影片上的吋），在 repo 根目錄執行下面兩行。圖上的分區塊說明、16 個步驟的動畫和例子數字在 `content/diagram.js`；座標用圖的單位（每吋 300，圖寬 5910 × 3795），`block-diagram.py --json` 會印出每個方塊和每條線的座標，改了圖要一起更新。
 
-After the slide changes: save that slide as SVG from PowerPoint over `docs/architecture/block-diagram/src/powerpoint-export.svg` and run the two lines below from the repo root. `block-diagram.py` adds a viewBox and embeds Carlito, which has the same letter widths as Calibri (only the characters the figure uses), so labels do not run into each other on computers without Calibri. The block notes, the animation and the example numbers live in `content/diagram.js`, in the figure's own units (6376 × 4781); if blocks move on the slide, update the coordinates too.
+The figure is drawn by `docs/architecture/block-diagram/block-diagram.py` (the same drawing as slide 1 of `SRAM_CIM_block_diagram_v6.pptx`) and embeds Carlito, which has Calibri’s letter widths (only the characters the figure uses). To change it, edit `BOXES` and `LINES` in `block-diagram.py` (inches on the 20 × 15 inch slide) and run the two lines below from the repo root. The block notes, the 16-step animation and the example numbers live in `content/diagram.js`, in the figure’s units (300 per inch, 5910 × 3795); `block-diagram.py --json` prints every box and line in those units, so update both together.
 
 ```bash
 python3 docs/architecture/block-diagram/block-diagram.py   # needs fontTools and the Carlito font
