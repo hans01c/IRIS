@@ -5,12 +5,13 @@ CIM.block({
   owner: ['hans'],
   kind: 'layout',
   stage: 'design',
-  updated: '2026-10-25',
+  updated: '2026-11-11',
   ref: {
     no: '12', diagram: 'arch/12-domem.svg', src: 'docs/architecture/12-domem/',
     status: { zh: 'Hardware v1 **提案**：16×16、8 個 S32、循序操作已確認；**cell 還沒定**——提案用論文 Fig. 4(b) 的 8T，A 埠寫、B 埠讀。電性／RTL／時序都沒驗證。', en: 'Hardware v1 **proposal**: 16×16, eight S32 and sequential operation confirmed; **cell still open**—proposed paper Fig. 4(b) 8T with port A write / port B read. Electrical/RTL/timing unverified.' }
   },
   changed: [
+    { zh: '11/11（Ana）：照 Hans 11/10 的 periph_ctrl.v，4→16 解碼在 08 裡，08 直接給 `dm_wwl[15:0]`（A 埠寫）和 `dm_rwl[15:0]`（B 埠讀），DOMEM 不再收位址。', en: '11/11 (Ana): as in Hans’s 11/10 periph_ctrl.v, the 4→16 decode is inside 08, which drives `dm_wwl[15:0]` (port-A write) and `dm_rwl[15:0]` (port-B read) directly; DOMEM no longer takes an address.' },
     { zh: '不再有獨立的讀／寫解碼器：一個 4→16 解碼供兩組分開閘控的 WL（WL_A 寫、WL_B 讀），因為一次只做一個操作。', en: 'No separate read/write decoders: one 4→16 decode feeds two separately gated WL banks (WL_A write, WL_B read), since only one access happens at a time.' },
     { zh: '**不允許** A 寫／B 讀重疊（就算不同位址）；舊頁面的「同時讀寫、讀到舊值」規則不需要了。', en: '**No** A-write/B-read overlap (even at different addresses); the old “simultaneous read/write returns old value” rule is unnecessary.' },
     { zh: '拿掉部分和讀回 CCU（psum）：MVP 只有 16 項，DOMEM 只給最後的後處理讀。寫入資料直接來自 CI 選的 CCU 半字，不經結果緩衝。', en: 'No partial-sum readback to the CCU (psum): with 16 terms DOMEM is read only for final post-processing. Write data comes straight from the CCU half selected by CI, no result buffer.' },
@@ -42,16 +43,15 @@ CIM.block({
     w: 470, h: 270,
     boxes: [
       { x: 60, y: 0, w: 320, h: 24, k: 'periph', t: { zh: 'A 埠：16 對寫入驅動', en: 'Port A: 16 write-driver pairs' } },
-      { x: 0, y: 30, w: 54, h: 180, k: 'periph', t: { zh: '共用解碼', en: 'Shared dec' }, s: '4 → 16' },
+      { x: 0, y: 30, w: 54, h: 180, k: 'periph', t: { zh: '共用解碼', en: 'Shared dec' }, s: { zh: '在 08', en: 'in 08' } },
       { x: 60, y: 30, w: 320, h: 180, k: 'array', grid: [16, 16], t: { zh: '8T 陣列 16 × 16（提案）', en: '8T array 16 × 16 (proposed)' }, s: { zh: 'row 2s = 低 16 · 2s+1 = 高 16', en: 'row 2s = low 16 · 2s+1 = high 16' } },
       { x: 386, y: 30, w: 84, h: 180, k: 'periph', t: { zh: 'WL_A / WL_B', en: 'WL_A / WL_B' }, s: { zh: '16 + 16 driver', en: '16 + 16 drivers' } },
       { x: 60, y: 216, w: 320, h: 54, k: 'periph', t: { zh: 'B 埠：16 對 precharge／sense', en: 'Port B: 16 precharge / sense' }, s: '→ dm_sensed → RET_HOLD' }
     ],
     pins: [
       { side: 'top', at: 0.5, t: 'dm_wdata[15:0]', dir: 'in' },
-      { side: 'left', at: 0.3, t: 'dm_addr[3:0]', dir: 'in' },
-      { side: 'right', at: 0.2, t: 'dm_wwl_en', dir: 'in' },
-      { side: 'right', at: 0.36, t: 'dm_rwl_en', dir: 'in' },
+      { side: 'right', at: 0.2, t: 'dm_wwl[15:0]', dir: 'in' },
+      { side: 'right', at: 0.36, t: 'dm_rwl[15:0]', dir: 'in' },
       { side: 'top', at: 0.86, t: 'dm_wdrv_en', dir: 'in' },
       { side: 'left', at: 0.86, t: 'dm_pre / dm_sae', dir: 'in' },
       { side: 'bottom', at: 0.5, t: 'dm_sensed[15:0]', dir: 'out' }
@@ -70,7 +70,7 @@ CIM.block({
       head: [{ zh: '元件', en: 'Element' }, { zh: '大小／角色', en: 'Size / role' }],
       rows: [
         [{ zh: '提案的論文 8T cell', en: 'Proposed paper 8T cells' }, { zh: '16 × 16；256 bit；每 cell 4 儲存 + 4 存取', en: '16 × 16; 256 bits; 4 latch + 4 access per cell' }],
-        [{ zh: '共用 row 解碼', en: 'Shared row decoder' }, { zh: '一個 4→16，沒有新的位址暫存器', en: 'One 4→16, no new address register' }],
+        [{ zh: '共用 row 解碼', en: 'Shared row decoder' }, { zh: '一個 4→16，在 08 的 periph_ctrl（解碼 07 保持住的 m_addr），沒有新的位址暫存器', en: 'One 4→16 in 08’s periph_ctrl (of the m_addr 07 holds), no new address register' }],
         [{ zh: 'A 寫入 WL driver', en: 'A write-WL drivers' }, { zh: '16 條，各帶 16 個 A 存取 gate', en: '16, each with 16 A access gates' }],
         [{ zh: 'B 讀取 WL driver', en: 'B read-WL drivers' }, { zh: '16 條，各帶 16 個 B 存取 gate', en: '16, each with 16 B access gates' }],
         [{ zh: 'A 寫入 bitline／驅動', en: 'A write bitlines / drivers' }, { zh: '16 對 BL_A/BLB_A，整個 row', en: '16 BL_A/BLB_A pairs, full row' }],

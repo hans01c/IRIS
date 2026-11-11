@@ -21,19 +21,21 @@ CIM.set("fsm",{
         "en": "Idle"
       },
       "does": {
-        "zh": "判定 START 或主機載入。LOAD_X 在 input buffer 同拍完成；LOAD_W 被接受就去等實體寫入。權重寫齊後可以重用給下一個 job。",
-        "en": "Qualifies START or a host load. LOAD_X completes in the input buffer on the same edge; an accepted LOAD_W waits for its physical write. Loaded weights can serve the next job."
+        "zh": "判定 START 或主機載入。LOAD_X 在 input buffer 同拍完成；LOAD_W 的密文交給 ASCON（不寫記憶體，`ct_step`）；ASCON 解出一個字（`asc_w_valid`）才經 07 發 WS WRITE、去等實體寫入（11/11）。權重寫齊後可以重用給下一個 job。",
+        "en": "Qualifies START or a host load. LOAD_X completes in the input buffer on the same edge; LOAD_W ciphertext goes to ASCON (no memory write, `ct_step`); only when ASCON has a word (`asc_w_valid`) does a WS WRITE go out through 07 and wait for its physical write (11/11). Loaded weights can serve the next job."
       },
       "exit": {
-        "zh": "START（start_ready）→ DA_REQ；接受的 LOAD_W → HOST_W_WAIT。",
-        "en": "START (start_ready) → DA_REQ; accepted LOAD_W → HOST_W_WAIT."
+        "zh": "START（start_ready）→ DA_REQ；`asc_w_valid` 的 WS WRITE 被 CI 收下 → HOST_W_WAIT。",
+        "en": "START (start_ready) → DA_REQ; a WS WRITE for `asc_w_valid` taken by CI → HOST_W_WAIT."
       },
       "sig": [
         "start_ready",
         "host_w_ready",
         "host_x_ready",
         "in_write_valid",
-        "w_load_restart"
+        "w_load_restart",
+        "ct_step",
+        "asc_w_valid / asc_w_accept"
       ]
     },
     {
@@ -621,7 +623,7 @@ CIM.set("fsm",{
           140
         ]
       ],
-      "l": "LOAD_W",
+      "l": "asc_w_valid",
       "at": [
         40,
         110
@@ -1400,8 +1402,8 @@ CIM.set("fsm",{
           "en": "Erase weights"
         },
         "does": {
-          "zh": "把 32 個 row 全部寫 0。",
-          "en": "Writes 0 to all 32 rows."
+          "zh": "`w_load_restart` 把 W_COUNT 清 0，拉 `zeroize`，經 07 → 08 把 32 個 row 全部寫 0（11/11）。",
+          "en": "`w_load_restart` clears W_COUNT and `zeroize` is raised; 32 rows are written to 0 through 07 → 08 (11/11)."
         },
         "exit": {
           "zh": "寫完 → FAULT（auth_error）。",

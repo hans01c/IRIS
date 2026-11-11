@@ -10,7 +10,7 @@ CIM.block({
   },
   "kind": "layout",
   "stage": "design",
-  "updated": "2026-10-26",
+  "updated": "2026-11-11",
   "ref": {
     "no": "10",
     "diagram": "arch/10-damem.svg",
@@ -21,6 +21,10 @@ CIM.block({
     }
   },
   "changed": [
+    {
+      "zh": "11/11（Ana）：照 Hans 11/10 的 periph_ctrl.v，DAMEM 的寫入 WL 由 08 解碼好再給（`da_wwl[15:0]`），不再給 row 位址；運算視窗叫 `da_eval`。",
+      "en": "11/11 (Ana): as in Hans’s 11/10 periph_ctrl.v, 08 decodes the DAMEM write WL and drives `da_wwl[15:0]` instead of sending a row address; the compute window is `da_eval`."
+    },
     {
       "zh": "10/26：恢復 raw256 → Group MUX128 → 16×8-bit CCU；其他新介面保留。",
       "en": "10/26: restore raw256 → Group MUX128 → 16×8-bit CCU; preserve compatible newer interfaces."
@@ -45,8 +49,8 @@ CIM.block({
       "done": false
     },
     {
-      "zh": "建立 4→16 寫入解碼和 16 組 BL/BLB 驅動；MVP 全 row 寫入。",
-      "en": "Build the 4→16 write decoder and sixteen differential write drivers; MVP writes full rows.",
+      "zh": "4→16 寫入解碼在 08 的 periph_ctrl（給 `da_wwl[15:0]`）；這裡建 16 條寫入 WL driver 和 16 組 BL/BLB 驅動（和 08 同一組實體）；MVP 全 row 寫入。",
+      "en": "The 4→16 write decode lives in 08’s periph_ctrl (driving `da_wwl[15:0]`); build the 16 write-WL drivers and sixteen differential write drivers here (one physical set with 08); MVP writes full rows.",
       "done": false
     },
     {
@@ -142,7 +146,7 @@ CIM.block({
       {
         "side": "right",
         "at": 0.4,
-        "t": "da_row[3:0], write enable",
+        "t": "da_wwl[15:0] / da_wdrv_en / da_eval",
         "dir": "in"
       },
       {
