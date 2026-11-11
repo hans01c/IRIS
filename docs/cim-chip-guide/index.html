@@ -210,20 +210,21 @@
       <p class="small" data-en-html="<b>Symbols</b>: one job computes Y = A·Wᵀ, with A = 2 × 16 U8, W = 4 × 16 S8 and Y = 2 × 4 = 8 results. <b>g</b> = which activation vector (0 = A0, 1 = A1); <b>k</b> = which element, which is also the DAMEM row (0–15); <b>p</b> = which activation bit (0–7); <b>j</b> = which weight vector, which is also the output channel (0–3); <b>q</b> = which weight bit (q7 down to q0, one plane at a time). So DOUT = A[g,k,p] AND W[j,k,q] is bit p of A<sub>g</sub>[k] times bit q of W<sub>j</sub>[k]."><b>符號</b>：一個 job 算 Y = A·Wᵀ，A 是 2 × 16 個 U8，W 是 4 × 16 個 S8，Y 是 2 × 4 = 8 個結果。<b>g</b> = 第幾組 activation（0 = A0，1 = A1）；<b>k</b> = 第幾個元素，也是 DAMEM 第幾個 row（0–15）；<b>p</b> = activation 的第幾個 bit（0–7）；<b>j</b> = 第幾組 weight，也是輸出 channel（0–3）；<b>q</b> = weight 的第幾個 bit（從 q7 做到 q0，一次一個 plane）。所以 DOUT = A[g,k,p] AND W[j,k,q] 就是「A<sub>g</sub>[k] 的第 p 個 bit」乘「W<sub>j</sub>[k] 的第 q 個 bit」。</p>
       <p class="small muted" data-en-html="Source: <code>docs/architecture/block-diagram/block-diagram.py</code> (draws the figure, all black; the same drawing is slide 1 of <code>SRAM_CIM_block_diagram_v6.pptx</code>). Solid = data, dashed = control. CLK, RST_N, TEST_SCAN and the scan chain reach every block and are not drawn.">來源：<code>docs/architecture/block-diagram/block-diagram.py</code>（直接畫出這張圖，全黑；和 <code>SRAM_CIM_block_diagram_v6.pptx</code> 第 1 頁相同）。實線 = 資料，虛線 = 控制。CLK、RST_N、TEST_SCAN 和 scan chain 接到每一塊，沒有畫。</p>
     </div>
-  <details class="more"><summary data-en="CIM-only final diagram — inputs, outputs and widths">CIM 核心整合圖：輸入、輸出與寬度</summary>
+  <details class="more"><summary data-en="CIM-only diagram (old, 10/26) — inputs, outputs and widths">CIM 核心整合圖（10/26 舊版）：輸入、輸出與寬度</summary>
+    <p class="small muted" data-en="The old 10/26 drawing, for reference only: it has no 07 and no security, the controller drives the memories directly, and the weight SRAM is in normal mode only. The block diagram above and the block pages are current (the three memories take commands only from 07, run by 08).">10/26 的舊圖，只供參考：裡面沒有 07 和安全功能，controller 直接控制記憶體，權重 SRAM 也只用一般模式。現在以上面的方塊圖和各區塊頁為準（三個記憶體只由 07 下命令、08 執行）。</p>
     <a href="arch/cim-block-diagram.svg" target="_blank" rel="noopener"><img src="arch/cim-block-diagram.svg" data-img="arch/cim-block-diagram.svg" alt="CIM-only word-parallel block diagram" style="display:block;width:100%;height:auto"></a>
   </details>
 
     <details class="more">
       <summary data-en="How the architecture moved: 10/18 sketch → 10/19 page → 10/25 Irene">架構怎麼變的：10/18 草圖 → 10/19 頁面 → 10/25 Irene</summary>
       <div class="scroll"><table class="tbl">
-        <thead><tr><th></th><th data-en="10/18 sketch">10/18 草圖</th><th data-en="10/19 page">10/19 頁面</th><th data-en="10/26 current revision">10/26目前修訂</th></tr></thead>
+        <thead><tr><th></th><th data-en="10/18 sketch">10/18 草圖</th><th data-en="10/19 page">10/19 頁面</th><th data-en="Now (11/11)">目前（11/11）</th></tr></thead>
         <tbody>
           <tr><td>DAMEM</td><td class="mono">32×32</td><td class="mono">16×16</td><td data-en="16×16; raw256 → Group MUX128">16×16；raw256 → Group MUX128</td></tr>
           <tr><td>CCU</td><td data-en="4">4 個</td><td data-en="1 + group MUX, 2A ± S, +C">1 個＋group MUX、2A ± S、+C</td><td data-en="1;16×8-bit tree → 2A−S → A−4080; synthesized">1 個；16×8-bit tree → 2A−S → A−4080；合成</td></tr>
-          <tr><td data-en="Weight SRAM">權重 SRAM</td><td class="mono">64×32</td><td data-en="32×16, also the PUF">32×16，兼 PUF</td><td data-en="32×16 8T FBC, normal mode only">32×16 8T FBC，只用一般模式</td></tr>
+          <tr><td data-en="Weight SRAM">權重 SRAM</td><td class="mono">64×32</td><td data-en="32×16, also the PUF">32×16，兼 PUF</td><td data-en="32×16 8T FBC; the PUF at power-up (10/30)">32×16 8T FBC；開機當 PUF（10/30）</td></tr>
           <tr><td>DOMEM</td><td class="mono">32×32b</td><td data-en="16×16, INT32 = 2 writes">16×16，INT32 寫兩次</td><td data-en="16×16, A write / B read, cell open">16×16，A 寫／B 讀，cell 未定</td></tr>
-          <tr><td data-en="Security">安全</td><td>—</td><td>PUF + ASCON</td><td data-en="10/30: PUF + ASCON (go)">10/30：PUF + ASCON（go）</td></tr>
+          <tr><td data-en="Security">安全</td><td>—</td><td>PUF + ASCON</td><td data-en="10/30: PUF + ASCON (go); 11/11: both reach memory only through 07 → 08">10/30：PUF + ASCON（go）；11/11：兩個都只經 07 → 08 碰記憶體</td></tr>
           <tr><td data-en="Interface">介面</td><td>—</td><td>SPI + SCLK</td><td data-en="single-CLK serial, 96 clocks">單 CLK serial，96 拍</td></tr>
           <tr><td data-en="Cycles">拍數</td><td>21／168</td><td data-en="from the old model">舊模型算</td><td data-en="from the new controller-level model (Timing)">由新的 controller 層模型算（時序）</td></tr>
         </tbody></table></div>

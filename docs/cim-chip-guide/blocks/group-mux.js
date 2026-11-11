@@ -80,8 +80,8 @@ CIM.block({
       "en": "**Irene/Hans**: what is the load on each `ccu_in` bit (RET_HOLD128 input + wire)? The testbench assumes 5 fF."
     },
     {
-      "zh": "**Jiawei／Hans**：`grp_sel` 由哪顆 cell 推、在 PREP 什麼時候切？目前假設標準元件輸出、在 PREP 就切好。",
-      "en": "**Jiawei/Hans**: which cell drives `grp_sel`, and when does it switch in PREP? The testbench assumes a standard-cell output that switches during PREP."
+      "zh": "**Hans（08）**：`grp_sel` 由哪顆 cell 推、在 PREP 什麼時候切？目前假設標準元件輸出、在 PREP 就切好。（Hans 11/10 的 periph_ctrl.v：`grp_sel = m_addr[0]`，07 從 ISSUE 起一直保持住，所以在 PREP 之前就穩定。）",
+      "en": "**Hans (08)**: which cell drives `grp_sel`, and when does it switch in PREP? The testbench assumes a standard-cell output that switches during PREP. (In Hans’s 11/10 periph_ctrl.v `grp_sel = m_addr[0]`, which 07 holds from ISSUE on, so it is stable before PREP.)"
     },
     {
       "zh": "具體 layout 分工和位置待 Irene/Ana 確認。",
