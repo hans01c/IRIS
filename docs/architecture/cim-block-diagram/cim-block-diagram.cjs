@@ -33,10 +33,10 @@ io(90,260,460,480,'Weight SRAM','32 × 16 bits · 8T normal mode',[
  'ws_pre[1], ws_sae[1], ws_we[1]'],['ws_rdata[16]'],'alex');
 io(660,260,430,480,'Weight holder / driver','16-bit enabled register + drivers',[
  'ws_rdata[16]','CLK[1], RST_N[1]','wdrv_load[1]'],['weight_lines[16]'],'irene');
-io(1220,260,710,480,'DAMEM','16 × 16 cells · 9T = 6T store + 3T NAND',[
+io(1220,260,710,480,'DAMEM','16 × 16 cells · 9T = 6T store + 3T AND',[
  'da_wdata[16]','da_row[4]','weight_lines[16]',
- 'da_wdrv_en[1], da_wwl_en[1]'],['dout[256] (raw NAND)'],'irene');
-io(1220,930,710,265,'Group MUX','128 × 2:1 multiplexers',[
+ 'da_wdrv_en[1], da_wwl_en[1]'],['dout[256] (A AND W)'],'irene');
+io(1220,930,710,265,'Group MUX','128 × 2:1 inverting multiplexers',[
  'dout[256]','grp_sel[1]'],['words[128] (sixteen NAND bytes)'],'mix');
 io(1220,1360,710,440,'CCU','16 × 8-bit adder tree; 1 × ACC32',[
  'ci_prod_data[128] (captured words)','ci_prod_valid[1]',

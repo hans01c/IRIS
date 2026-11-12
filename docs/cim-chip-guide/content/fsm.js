@@ -21,19 +21,21 @@ CIM.set("fsm",{
         "en": "Idle"
       },
       "does": {
-        "zh": "判定 START 或主機載入。LOAD_X 在 input buffer 同拍完成；LOAD_W 被接受就去等實體寫入。權重寫齊後可以重用給下一個 job。",
-        "en": "Qualifies START or a host load. LOAD_X completes in the input buffer on the same edge; an accepted LOAD_W waits for its physical write. Loaded weights can serve the next job."
+        "zh": "判定 START 或主機載入。LOAD_X 在 input buffer 同拍完成；LOAD_W 的密文交給 ASCON（不寫記憶體，`ct_step`）；ASCON 解出一個字（`asc_w_valid`）才經 07 發 WS WRITE、去等實體寫入（11/11）。權重寫齊後可以重用給下一個 job。",
+        "en": "Qualifies START or a host load. LOAD_X completes in the input buffer on the same edge; LOAD_W ciphertext goes to ASCON (no memory write, `ct_step`); only when ASCON has a word (`asc_w_valid`) does a WS WRITE go out through 07 and wait for its physical write (11/11). Loaded weights can serve the next job."
       },
       "exit": {
-        "zh": "START（start_ready）→ DA_REQ；接受的 LOAD_W → HOST_W_WAIT。",
-        "en": "START (start_ready) → DA_REQ; accepted LOAD_W → HOST_W_WAIT."
+        "zh": "START（start_ready）→ DA_REQ；`asc_w_valid` 的 WS WRITE 被 CI 收下 → HOST_W_WAIT。",
+        "en": "START (start_ready) → DA_REQ; a WS WRITE for `asc_w_valid` taken by CI → HOST_W_WAIT."
       },
       "sig": [
         "start_ready",
         "host_w_ready",
         "host_x_ready",
         "in_write_valid",
-        "w_load_restart"
+        "w_load_restart",
+        "ct_step",
+        "asc_w_valid / asc_w_accept"
       ]
     },
     {
@@ -217,8 +219,8 @@ CIM.set("fsm",{
       },
       "cyc": true,
       "does": {
-        "zh": "On successful response acceptance: q7 loads A=S; q6..0 update A=2A-S. S is the sum of sixteen raw NAND bytes. Advance q once only.",
-        "en": "On successful response acceptance: q7 loads A=S; q6..0 update A=2A-S. S is the sum of sixteen raw NAND bytes. Advance q once only."
+        "zh": "On successful response acceptance: q7 loads A=S; q6..0 update A=2A-S. S is the sum of sixteen NAND bytes. Advance q once only.",
+        "en": "On successful response acceptance: q7 loads A=S; q6..0 update A=2A-S. S is the sum of sixteen NAND bytes. Advance q once only."
       },
       "exit": {
         "zh": "q>0 → decrement q, W_REQ; q=0 → LO_WREQ; error → FAULT without arithmetic.",
@@ -621,7 +623,7 @@ CIM.set("fsm",{
           140
         ]
       ],
-      "l": "LOAD_W",
+      "l": "asc_w_valid",
       "at": [
         40,
         110
@@ -1315,17 +1317,17 @@ CIM.set("fsm",{
           "en": "Read PUF"
         },
         "does": {
-          "zh": "權重 SRAM 進 PUF 模式：FBC 切斷再接回，重複讀幾次做多數決。",
-          "en": "The weight SRAM enters PUF mode: open and close FBC, then read several times for a majority vote."
+          "zh": "07 交給 PUF 用：PUF 經 07 發 PUF_EVAL，08 把 FBC 切斷再接回、讀出一列，每列重複 7 次做多數決。03 這段不發記憶體請求（11/11）。",
+          "en": "07 is lent to the PUF: the PUF sends PUF_EVAL through 07, and 08 opens and closes the FBC and reads a row, 7 times per row for a majority vote. 03 sends no memory request meanwhile (11/11)."
         },
         "exit": {
           "zh": "讀完 → KEY_RECON。",
           "en": "Reads done → KEY_RECON."
         },
         "sig": [
-          "puf_fbcut",
-          "puf_eval",
-          "puf_sample_valid"
+          "puf_start",
+          "puf_req / puf_rsp (via 07)",
+          "PUF_EVAL (07 → 08)"
         ]
       },
       {
@@ -1365,8 +1367,8 @@ CIM.set("fsm",{
           "en": "Decrypt"
         },
         "does": {
-          "zh": "ASCON 解密收到的密文，得到明文 row 才照原本的流程寫進權重 SRAM。",
-          "en": "ASCON decrypts the incoming ciphertext; only a plaintext row is written to the weight SRAM, as before."
+          "zh": "ASCON 解密收到的密文；每個解好的 16-bit 字（asc_w_valid）由 03 經 07 發 WS WRITE 寫進權重 SRAM（11/11）。",
+          "en": "ASCON decrypts the incoming ciphertext; for each decrypted 16-bit word (asc_w_valid) 03 sends a WS WRITE through 07 into the weight SRAM (11/11)."
         },
         "exit": {
           "zh": "明文 row 好了 → HOST_W_WAIT。",
@@ -1374,7 +1376,7 @@ CIM.set("fsm",{
         },
         "sig": [
           "asc_ct_valid",
-          "asc_pt_valid",
+          "asc_w_valid / asc_w_accept",
           "weight_valid = 0"
         ]
       },
@@ -1400,8 +1402,8 @@ CIM.set("fsm",{
           "en": "Erase weights"
         },
         "does": {
-          "zh": "把 32 個 row 全部寫 0。",
-          "en": "Writes 0 to all 32 rows."
+          "zh": "`w_load_restart` 把 W_COUNT 清 0，拉 `zeroize`，經 07 → 08 把 32 個 row 全部寫 0（11/11）。",
+          "en": "`w_load_restart` clears W_COUNT and `zeroize` is raised; 32 rows are written to 0 through 07 → 08 (11/11)."
         },
         "exit": {
           "zh": "寫完 → FAULT（auth_error）。",

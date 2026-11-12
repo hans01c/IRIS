@@ -44,6 +44,7 @@
   <span class="eyebrow" id="courseLine">ECE1388 · 65 nm digital CIM</span>
   <h1 data-en="65nm SRAM CIM Chip">65nm SRAM CIM 晶片</h1>
   <p class="sub" data-en="A small chip for neural-network multiply-accumulate: SRAM cells make the bit products, one CCU adds them up.">做神經網路乘加的小晶片：SRAM cell 做 bit 乘法，一個 CCU 把它們加起來。</p>
+  <p class="row small"><a class="btn" href="https://docs.google.com/presentation/d/1gd-g-u3gBw1EekWAkCFO3PiXC1dnC7m0/edit?usp=sharing&amp;ouid=100641506544317201696&amp;rtpof=true&amp;sd=true" target="_blank" rel="noopener" data-en="Team slides (Google Slides) ↗">團隊簡報（Google Slides）↗</a></p>
   <div class="modebar">
     <span class="mb-l" data-en="Security">安全功能</span>
     <span class="small" data-en="PUF key + ASCON weight decryption (confirmed 10/30)">PUF 金鑰＋ASCON 權重解密（10/30 確認）</span>
@@ -65,6 +66,10 @@
 <details class="sec" id="u1025" open>
   <summary><div class="sec-h"><span class="eyebrow" data-en="Architecture revisions and decisions">架構版本與決定</span><h2 data-en="10/26 datapath update">10/26 資料路徑更新</h2><p class="lede" data-en="The architecture is now Irene’s; the whole page follows it.">10/26：恢復128-bit word資料路徑；其餘新版控制介面保留。</p></div><span class="tg"><span class="tg-open" data-en="Hide">收起</span><span class="tg-closed" data-en="Show">展開</span></span></summary>
   <div class="sec-body">
+    <div class="note key small stack" id="fix1106">
+      <p data-en-html="<b>11/06 correction: the DAMEM 9T cell outputs AND, not NAND.</b> Confirmed with the first author, Yuhao Ju. <b>Decision:</b> the CCU stays the same and the Group MUX becomes inverting. <b>Why:</b> an inverting mux is the smallest (one gate stage) and also isolates the load; speed is the same as the other options, which are under Extensions."><b>11/06 更正：DAMEM 9T cell 的輸出是 AND，不是 NAND。</b>已向原作者 Yuhao Ju 確認。<b>決定：</b>CCU 不變，Group MUX 改成反相。<b>理由：</b>反相 mux 最小（只有一級閘），也能隔開負載，速度和其他做法一樣；其他做法放在「延伸」。</p>
+      <p data-en-html="<b>Author’s reply:</b> “You can consider to use as AND, which is totally fine since this is a design choice sometimes we may add a layer of delay cells for the load balancing and delay sync considering the layout backend simulation when we did the tapeout. But for your chip, I think you can choose whichever you prefer but make sure the final Boolean logic is correct. The impact for total efficiency should be negligible.”"><b>作者回信：</b>“You can consider to use as AND, which is totally fine since this is a design choice sometimes we may add a layer of delay cells for the load balancing and delay sync considering the layout backend simulation when we did the tapeout. But for your chip, I think you can choose whichever you prefer but make sure the final Boolean logic is correct. The impact for total efficiency should be negligible.”</p>
+    </div>
     <div class="gonogo stack" id="gonogo">
       <div class="row" style="justify-content:space-between;align-items:center">
         <h3 id="ggTitle"></h3>
@@ -187,26 +192,39 @@
   </div>
 </details>
 
-<!-- ============ BLOCK DIAGRAM (data flow) ============ -->
+<!-- ============ BLOCK DIAGRAM (team slide + animation, content/diagram.js) ============ -->
 <details class="sec" id="arch" open>
-  <summary><div class="sec-h"><span class="eyebrow" data-en="What goes where?">資料怎麼走？</span><h2 data-en="Block diagram">Block diagram（方塊圖）</h2><p class="lede" data-en="The whole chip as a data flow: 0 key at power-up → 1 encrypted weights → 2 inputs + START → 3 compute → 4 read out. Positions follow the flow, not the layout.">整顆晶片的資料流程：0 開機做金鑰 → 1 載入加密權重 → 2 輸入＋START → 3 運算 → 4 讀出。位置照流程排，不是實際擺放。</p></div><span class="tg"><span class="tg-open" data-en="Hide">收起</span><span class="tg-closed" data-en="Show">展開</span></span></summary>
+  <summary><div class="sec-h"><span class="eyebrow" data-en="What goes where?">資料怎麼走？</span><h2 data-en="Block diagram">Block diagram（方塊圖）</h2><p class="lede" data-en="The whole chip in three layers: the blocks that use 07 on top, 07 (CIM interface) and 08 (memory periphery) in the middle, the memory arrays at the bottom. Every write, read and compute on the arrays 09, 10 and 12 is issued by 07 and run by 08; no other block touches them. Press play to follow all 16 steps in execution order, from reset to READ_OUT; click a block for its note. Positions follow the flow, not the layout.">整顆晶片分三層：上面是使用 07 的區塊，中間是 07（CIM interface）和 08（memory periphery），下面是記憶體陣列。三個記憶體陣列（09、10、12）的所有寫入、讀出和運算，都由 07 下命令、08 執行；其他區塊都不能直接碰記憶體。按播放照執行順序看 16 個步驟，從 reset 到 READ_OUT；點方塊看說明。位置照流程排，不是實際擺放。</p></div><span class="tg"><span class="tg-open" data-en="Hide">收起</span><span class="tg-closed" data-en="Show">展開</span></span></summary>
   <div class="sec-body">
-    <figure class="archfig"><a href="arch/cim-workflow.svg" target="_blank" rel="noopener"><img class="clear" src="arch/cim-workflow.svg" data-img="arch/cim-workflow.svg" alt="Block diagram: host, serial, PUF key, ASCON, weight SRAM, WL driver, DAMEM, Group MUX, CCU, DOMEM, post-processing, output buffer" loading="lazy"></a>
-      <figcaption data-en="Click to open full size. Source: docs/architecture/cim-workflow/ (node script). Numbers on arrows are bits; dashed = control.">點圖開新分頁看原尺寸。來源：<code>docs/architecture/cim-workflow/</code>（node 腳本產生）。箭頭上的數字是 bit 數；虛線 = 控制。</figcaption></figure>
-  <details class="more"><summary data-en="CIM-only final diagram — inputs, outputs and widths">CIM 核心整合圖：輸入、輸出與寬度</summary>
+    <div class="dg" id="dg">
+      <div class="dg-fig" id="dgFig">
+        <img id="dgImg" src="arch/block-diagram.svg" data-img="arch/block-diagram.svg" width="1920" height="1233" alt="Block diagram in three layers: host, serial I/F and control (configuration/status, controller, address generation) on top; PUF key generation, ASCON-AEAD128, input buffer, row formatter, CCU, post-processing and output buffer; then 07 CIM interface and 08 memory periphery; then weight SRAM, Group MUX over DAMEM, and DOMEM">
+        <svg class="dg-ov" id="dgOv" viewBox="0 0 5910 3795" preserveAspectRatio="none" role="group"></svg>
+      </div>
+      <div class="dg-bar">
+        <button type="button" class="btn primary" id="dgPlay">▶</button>
+        <div class="seg" id="dgSteps" role="group" aria-label="Steps"></div>
+        <button type="button" class="btn" id="dgClear" data-en="Clear">清除</button>
+      </div>
+      <div class="dg-cap" id="dgCap" aria-live="polite"></div>
+      <p class="small" data-en-html="<b>Symbols</b>: one job computes Y = A·Wᵀ, with A = 2 × 16 U8, W = 4 × 16 S8 and Y = 2 × 4 = 8 results. <b>g</b> = which activation vector (0 = A0, 1 = A1); <b>k</b> = which element, which is also the DAMEM row (0–15); <b>p</b> = which activation bit (0–7); <b>j</b> = which weight vector, which is also the output channel (0–3); <b>q</b> = which weight bit (q7 down to q0, one plane at a time). So DOUT = A[g,k,p] AND W[j,k,q] is bit p of A<sub>g</sub>[k] times bit q of W<sub>j</sub>[k]."><b>符號</b>：一個 job 算 Y = A·Wᵀ，A 是 2 × 16 個 U8，W 是 4 × 16 個 S8，Y 是 2 × 4 = 8 個結果。<b>g</b> = 第幾組 activation（0 = A0，1 = A1）；<b>k</b> = 第幾個元素，也是 DAMEM 第幾個 row（0–15）；<b>p</b> = activation 的第幾個 bit（0–7）；<b>j</b> = 第幾組 weight，也是輸出 channel（0–3）；<b>q</b> = weight 的第幾個 bit（從 q7 做到 q0，一次一個 plane）。所以 DOUT = A[g,k,p] AND W[j,k,q] 就是「A<sub>g</sub>[k] 的第 p 個 bit」乘「W<sub>j</sub>[k] 的第 q 個 bit」。</p>
+      <p class="small muted" data-en-html="Source: <code>docs/architecture/block-diagram/block-diagram.py</code> (draws the figure, all black; the same drawing is slide 1 of <code>SRAM_CIM_block_diagram_v6.pptx</code>). Solid = data, dashed = control. CLK, RST_N, TEST_SCAN and the scan chain reach every block and are not drawn.">來源：<code>docs/architecture/block-diagram/block-diagram.py</code>（直接畫出這張圖，全黑；和 <code>SRAM_CIM_block_diagram_v6.pptx</code> 第 1 頁相同）。實線 = 資料，虛線 = 控制。CLK、RST_N、TEST_SCAN 和 scan chain 接到每一塊，沒有畫。</p>
+    </div>
+  <details class="more"><summary data-en="CIM-only diagram (old, 10/26) — inputs, outputs and widths">CIM 核心整合圖（10/26 舊版）：輸入、輸出與寬度</summary>
+    <p class="small muted" data-en="The old 10/26 drawing, for reference only: it has no 07 and no security, the controller drives the memories directly, and the weight SRAM is in normal mode only. The block diagram above and the block pages are current (the three memories take commands only from 07, run by 08).">10/26 的舊圖，只供參考：裡面沒有 07 和安全功能，controller 直接控制記憶體，權重 SRAM 也只用一般模式。現在以上面的方塊圖和各區塊頁為準（三個記憶體只由 07 下命令、08 執行）。</p>
     <a href="arch/cim-block-diagram.svg" target="_blank" rel="noopener"><img src="arch/cim-block-diagram.svg" data-img="arch/cim-block-diagram.svg" alt="CIM-only word-parallel block diagram" style="display:block;width:100%;height:auto"></a>
   </details>
 
     <details class="more">
       <summary data-en="How the architecture moved: 10/18 sketch → 10/19 page → 10/25 Irene">架構怎麼變的：10/18 草圖 → 10/19 頁面 → 10/25 Irene</summary>
       <div class="scroll"><table class="tbl">
-        <thead><tr><th></th><th data-en="10/18 sketch">10/18 草圖</th><th data-en="10/19 page">10/19 頁面</th><th data-en="10/26 current revision">10/26目前修訂</th></tr></thead>
+        <thead><tr><th></th><th data-en="10/18 sketch">10/18 草圖</th><th data-en="10/19 page">10/19 頁面</th><th data-en="Now (11/11)">目前（11/11）</th></tr></thead>
         <tbody>
           <tr><td>DAMEM</td><td class="mono">32×32</td><td class="mono">16×16</td><td data-en="16×16; raw256 → Group MUX128">16×16；raw256 → Group MUX128</td></tr>
           <tr><td>CCU</td><td data-en="4">4 個</td><td data-en="1 + group MUX, 2A ± S, +C">1 個＋group MUX、2A ± S、+C</td><td data-en="1;16×8-bit tree → 2A−S → A−4080; synthesized">1 個；16×8-bit tree → 2A−S → A−4080；合成</td></tr>
-          <tr><td data-en="Weight SRAM">權重 SRAM</td><td class="mono">64×32</td><td data-en="32×16, also the PUF">32×16，兼 PUF</td><td data-en="32×16 8T FBC, normal mode only">32×16 8T FBC，只用一般模式</td></tr>
+          <tr><td data-en="Weight SRAM">權重 SRAM</td><td class="mono">64×32</td><td data-en="32×16, also the PUF">32×16，兼 PUF</td><td data-en="32×16 8T FBC; the PUF at power-up (10/30)">32×16 8T FBC；開機當 PUF（10/30）</td></tr>
           <tr><td>DOMEM</td><td class="mono">32×32b</td><td data-en="16×16, INT32 = 2 writes">16×16，INT32 寫兩次</td><td data-en="16×16, A write / B read, cell open">16×16，A 寫／B 讀，cell 未定</td></tr>
-          <tr><td data-en="Security">安全</td><td>—</td><td>PUF + ASCON</td><td data-en="10/30: PUF + ASCON (go)">10/30：PUF + ASCON（go）</td></tr>
+          <tr><td data-en="Security">安全</td><td>—</td><td>PUF + ASCON</td><td data-en="10/30: PUF + ASCON (go); 11/11: both reach memory only through 07 → 08">10/30：PUF + ASCON（go）；11/11：兩個都只經 07 → 08 碰記憶體</td></tr>
           <tr><td data-en="Interface">介面</td><td>—</td><td>SPI + SCLK</td><td data-en="single-CLK serial, 96 clocks">單 CLK serial，96 拍</td></tr>
           <tr><td data-en="Cycles">拍數</td><td>21／168</td><td data-en="from the old model">舊模型算</td><td data-en="from the new controller-level model (Timing)">由新的 controller 層模型算（時序）</td></tr>
         </tbody></table></div>
@@ -214,9 +232,9 @@
   </div>
 </details>
 
-<!-- ============ FLOOR PLAN SKETCH ============ -->
+<!-- ============ FLOOR PLAN ============ -->
 <details class="sec" id="floor" open>
-  <summary><div class="sec-h"><span class="eyebrow" data-en="Roughly where?">大概擺在哪？</span><h2 data-en="Floor plan sketch">Floor plan 草圖</h2><p class="lede" data-en="Not to scale: relative position, power domains (VDD_CIM / VDD_DIG) and the padframe only. Click a block for its tasks; colour = owner. Real sizes: Hans’s floor plan.">不按比例：只表示區塊的相對位置、電源區（VDD_CIM／VDD_DIG）和 padframe。點一塊看它的工作；顏色 = 負責人。實際尺寸看 Hans 的 floor plan。</p></div><span class="tg"><span class="tg-open" data-en="Hide">收起</span><span class="tg-closed" data-en="Show">展開</span></span></summary>
+  <summary><div class="sec-h"><span class="eyebrow" data-en="Where does it sit?">擺在哪？</span><h2 data-en="Floor plan">Floor plan</h2><p class="lede" data-en="The report’s core layout drawn to scale (355 × 270 µm): block sizes, power domains (VDD_CIM / VDD_DIG) and the padframe. Click a block for its tasks; colour = owner. “Estimate” is the report; “Actual” and “After merge” use the APR sizes of 07, the CCU and ccu_ci and move the neighbours to fit. Pressing “After merge” plays estimate → actual → merged. Merging 07 and the CCU saved 29% area and 56% of the pins: the same idea applied to all digital blocks is the 11/11 proposal of one digital top, synthesized and placed and routed together; the floor plan would then show one digital area plus the memory arrays and custom circuits (team to confirm).">照報告的 core layout 按比例畫（355 × 270 µm）：區塊大小、電源區（VDD_CIM／VDD_DIG）和 padframe。點一塊看它的工作；顏色 = 負責人。「預估」是報告的數字；「實際」和「合併後」用 07、CCU、ccu_ci 的 APR 大小，旁邊的區塊跟著移。按「合併後」會播：預估 → 實際 → 合併。07 和 CCU 合併省了 29% 面積、56% 接腳；同樣的做法用到全部數位區塊，就是 11/11 提案的 digital top：一起合成、一起 APR，floor plan 會變成一大塊數位區，加上記憶體陣列和客製電路（待全組確認）。</p></div><span class="tg"><span class="tg-open" data-en="Hide">收起</span><span class="tg-closed" data-en="Show">展開</span></span></summary>
   <div class="sec-body">
     <div class="row" style="justify-content:space-between">
       <div class="seg" id="flowSeg" role="group" aria-label="Paths">
@@ -227,10 +245,15 @@
         <button type="button" data-f="mac" aria-pressed="false" data-en="Compute + write-back">運算＋寫回</button>
         <button type="button" data-f="out" aria-pressed="false" data-en="Post + output">後處理＋輸出</button>
       </div>
-      <label class="chk"><input type="checkbox" id="impToggle" checked> <span data-en="Mark blocks new on 10/25">標出 10/25 新增的區塊</span></label>
+      <div class="seg" id="fpSeg" role="group" aria-label="07 + CCU">
+        <button type="button" data-m="est" aria-pressed="false" data-en="Estimate">預估</button>
+        <button type="button" data-m="act" aria-pressed="false" data-en="Actual (separate)">實際（分開）</button>
+        <button type="button" data-m="mrg" aria-pressed="true" data-en="After merge ▶">合併後 ▶</button>
+      </div>
     </div>
     <p class="small muted" id="flowText"></p>
-    <div class="svgwrap"><svg id="archSvg" viewBox="0 0 1000 640" width="1000" style="min-width:860px;width:100%;height:auto" role="img" aria-label="Floor plan sketch"></svg></div>
+    <div class="svgwrap"><svg id="archSvg" viewBox="0 0 1000 820" width="1000" style="min-width:780px;width:90%;height:auto;margin:0 auto" role="img" aria-label="Floor plan"></svg></div>
+    <div class="fpdiff" id="fpDiff"></div>
   </div>
 </details>
 
@@ -428,7 +451,7 @@ tools/build.js          <span data-en="single-file build">打包成單一檔案<
   <ol>
     <li data-en-html="Irene, <code>docs/architecture/</code> (commits 85a5565, f4a08a8, 0328052, 10/25) — historical baseline; the current10/26 word-parallel revision supersedes its compute interface, built on <code>without_security.docx</code> (course directory, not in the repo)">Irene，<code>docs/architecture/</code>（commit 85a5565、f4a08a8、0328052，10/25）— 歷史基準，運算介面以10/26 word-parallel修訂優先；依據 <code>without_security.docx</code>（課程資料夾，不在 repo 裡）</li>
     <li><a href="https://doi.org/10.1109/JSSC.2024.3453114" target="_blank" rel="noopener">A 65 nm General-Purpose Compute-in-Memory Processor…</a> (JSSC) — <span data-en="9T DAMEM, CCU and 8T DOMEM (Figs. 3, 4, 8)">9T DAMEM、CCU、8T DOMEM（Fig. 3、4、8）</span></li>
-    <li><a href="https://doi.org/10.1109/JSSC.2025.3534753" target="_blank" rel="noopener">Digital In-Memory Compute … With Input and Model Security</a> (JSSC 2025) — <span data-en="feedback-cut SRAM-PUF and ASCON (security)">feedback-cut SRAM-PUF 與 ASCON（安全功能）</span></li>
+    <li><a href="https://doi.org/10.1109/JSSC.2025.3534753" target="_blank" rel="noopener">Digital In-Memory Compute … With Input and Model Security</a> (JSSC 2025) — <span data-en="feedback-cut SRAM-PUF and ASCON (security)">feedback-cut SRAM-PUF 與 ASCON（安全功能）</span> · <a href="https://cics.mit.edu/wp-content/uploads/2024/05/11-Maitreyi-Ashok-A-Secure-Digital-In-Memory.pdf" target="_blank" rel="noopener"><span data-en="talk slides">投影片</span></a> (M. Ashok, MIT CICS 2024)</li>
     <li><a href="https://csrc.nist.gov/pubs/sp/800/232/final" target="_blank" rel="noopener">NIST SP 800-232</a> — Ascon-AEAD128 <span data-en="(security)">（安全功能）</span></li>
   </ol>
   <span data-en="Area, clock speed, energy and pulse widths are not verified yet.">面積、頻率、能量與脈衝寬度都還沒驗證。</span>
@@ -441,7 +464,7 @@ tools/build.js          <span data-en="single-file build">打包成單一檔案<
 
   <div class="widget stack" id="w-ccu-math">
     <div class="grid3">
-      <div class="card idea"><b>1</b><h4 data-en="Select sixteen NAND bytes">選16個 NAND byte</h4><p data-en="DAMEM raw256 → Group MUX128. Select group g, retaining all8 bits per row. No NAND-to-AND normalization.">DAMEM raw256 → Group MUX128；選 group g，每個 row 保留全部8位元，不反轉成 AND。</p></div>
+      <div class="card idea"><b>1</b><h4 data-en="Select sixteen NAND bytes">選16個 NAND byte</h4><p data-en="DAMEM raw256 (A AND W) → inverting Group MUX128. Select group g, keep all 8 bits per row, and invert them into NAND bytes.">DAMEM raw256（A AND W）→ 反相 Group MUX128；選 group g，每個 row 保留全部8位元，反相成 NAND byte。</p></div>
       <div class="card idea"><b>2</b><h4 data-en="Sum words, MSB first">加 word，MSB先</h4><p data-en="S[q]=sum of16 NAND bytes. At q7 load A=S7; at q6..0 update A=2A−S[q].">S[q]是16個 NAND byte 的和；q7：A=S7；q6..0：A=2A−S[q]。</p></div>
       <div class="card idea"><b>3</b><h4 data-en="Correct once">修正一次</h4><p data-en="For16 U8 activations and S8 weights, final result=A−4080. Eight accepted updates per result; clock count includes memory phases.">16項 U8×S8 的結果=A−4080；每個結果8次接受更新，clock數還包含記憶體phase。</p></div>
     </div>
@@ -473,9 +496,9 @@ tools/build.js          <span data-en="single-file build">打包成單一檔案<
     <p id="stExplain"></p>
     <div class="grid2" style="align-items:start">
       <div class="stack">
-        <div class="dl-h" data-en="DAMEM row k:16 cells, weight line, selected group and raw NAND byte">DAMEM 第k個row：16個cell、權重線、group、raw NAND byte</div>
+        <div class="dl-h" data-en="DAMEM row k:16 cells, weight line, selected group and NAND byte (after the inverting Group MUX)">DAMEM 第k個row：16個cell、權重線、group、NAND byte（反相 Group MUX 之後）</div>
         <div class="scroll"><table class="bt" id="bitTbl"></table></div>
-        <p class="small muted" data-en="The selected group contains8 columns per row. The output is a raw8-bit NAND word; correction is in the CCU.">選中的group包含每row的8個column；輸出為raw8-bit NAND word，由CCU做修正。</p>
+        <p class="small muted" data-en="The selected group contains8 columns per row. The cells give A AND W; the inverting Group MUX turns it into an 8-bit NAND word; correction is in the CCU.">選中的group包含每row的8個column；cell 輸出 A AND W，反相 Group MUX 把它變成 8-bit NAND word，由CCU做修正。</p>
       </div>
       <div class="stack">
         <div class="dl-h" data-en="Word adder tree (16×8-bit →12-bit sum)">Word加法樹（16×8-bit→12-bit sum）</div>
@@ -509,7 +532,7 @@ tools/build.js          <span data-en="single-file build">打包成單一檔案<
       <rect x="30" y="52" width="232" height="128" rx="8" class="region"/>
       <rect x="282" y="86" width="132" height="94" rx="8" class="region"/>
       <text x="112" y="172" class="t-mut" font-size="11">6T</text>
-      <text x="290" y="104" class="t-mut" font-size="11">3T NAND</text>
+      <text x="290" y="104" class="t-mut" font-size="11">3T AND</text>
       <line x1="20" y1="30" x2="276" y2="30" stroke="var(--ink)" stroke-width="1.4"/><text x="22" y="22" class="t-ink t-mono" font-size="11">WWL</text>
       <line x1="48" y1="40" x2="48" y2="214" stroke="var(--ink)" stroke-width="1.4"/><text x="38" y="226" class="t-ink t-mono" font-size="11">BL</text>
       <line x1="244" y1="40" x2="244" y2="214" stroke="var(--ink)" stroke-width="1.4"/><text x="232" y="226" class="t-ink t-mono" font-size="11">BLB</text>
@@ -525,33 +548,65 @@ tools/build.js          <span data-en="single-file build">打包成單一檔案<
       <circle cx="188" cy="123" r="3" fill="var(--ink)"/><text x="192" y="96" class="t-ink t-mono" font-size="11">QB</text>
       <polyline points="104,142 104,196 300,196 300,150 316,150" fill="none" stroke="var(--accent)" stroke-width="1.6"/>
       <line x1="268" y1="128" x2="316" y2="128" stroke="var(--alex)" stroke-width="2"/><text x="250" y="122" class="t-mono" fill="var(--alex)" font-size="10.5">weight_lines[k]</text>
-      <path d="M316 118 L340 118 A21 21 0 0 1 340 160 L316 160 Z" fill="var(--irene-bg)" stroke="var(--irene)" stroke-width="1.4"/><circle cx="364" cy="139" r="3.5" fill="var(--surface)" stroke="var(--irene)"/>
-      <line x1="368" y1="139" x2="410" y2="139" stroke="var(--irene)" stroke-width="1.6"/><text x="372" y="132" class="t-mono" fill="var(--irene)" font-size="11">DOUT</text>
+      <path d="M316 118 L340 118 A21 21 0 0 1 340 160 L316 160 Z" fill="var(--irene-bg)" stroke="var(--irene)" stroke-width="1.4"/>
+      <line x1="361" y1="139" x2="410" y2="139" stroke="var(--irene)" stroke-width="1.6"/><text x="372" y="132" class="t-mono" fill="var(--irene)" font-size="11">DOUT</text>
     </svg></div>
-    <p class="small" data-en="The 6T part stores one activation bit like a normal SRAM. The 3T part outputs Q NAND weight_lines[k] on this cell’s own DOUT: 256 independent outputs, never shorted; a Group MUX selects eight columns per row and preserves NAND polarity.">6T 照一般 SRAM 存一個 activation bit；3T 把 Q 和 weight_lines[k] 做 NAND，從這個 cell 自己的 DOUT 出去：256 條獨立、不能短接；Group MUX選每row的8個column，保留NAND極性。</p>
+    <p class="small" data-en="The 6T part stores one activation bit like a normal SRAM. The 3T part outputs Q AND weight_lines[k] on this cell’s own DOUT: 256 independent outputs, never shorted; the inverting Group MUX selects eight columns per row and gives the CCU NAND bytes.">6T 照一般 SRAM 存一個 activation bit；3T 把 Q 和 weight_lines[k] 做 AND，從這個 cell 自己的 DOUT 出去：256 條獨立、不能短接；反相 Group MUX 選每row的8個column，給 CCU NAND byte。</p>
   </div>
 
   <div class="widget stack" id="w-cell-fbc">
-    <div class="dl-h" data-en="8T feedback-cut cell (function only)">8T feedback-cut cell（只表示功能）</div>
-    <div class="scroll"><svg viewBox="0 0 440 200" width="440" style="max-width:100%;height:auto;display:block" role="img" aria-label="Feedback-cut cell">
-      <line x1="20" y1="24" x2="420" y2="24" stroke="var(--ink)" stroke-width="1.4"/><text x="22" y="16" class="t-ink t-mono" font-size="11">WL</text>
-      <line x1="48" y1="34" x2="48" y2="190" stroke="var(--ink)" stroke-width="1.4"/>
-      <line x1="392" y1="34" x2="392" y2="190" stroke="var(--ink)" stroke-width="1.4"/>
-      <rect x="62" y="92" width="26" height="22" rx="3" fill="var(--surface-2)" stroke="var(--ink)"/><line x1="75" y1="24" x2="75" y2="92" stroke="var(--ink)"/><line x1="48" y1="103" x2="62" y2="103" stroke="var(--ink)"/><line x1="88" y1="103" x2="130" y2="103" stroke="var(--ink)"/>
-      <rect x="352" y="92" width="26" height="22" rx="3" fill="var(--surface-2)" stroke="var(--ink)"/><line x1="365" y1="24" x2="365" y2="92" stroke="var(--ink)"/><line x1="378" y1="103" x2="392" y2="103" stroke="var(--ink)"/><line x1="310" y1="103" x2="352" y2="103" stroke="var(--ink)"/>
-      <path d="M196 64 L196 94 L224 79 Z" fill="none" stroke="var(--ink)" stroke-width="1.3"/><circle cx="227" cy="79" r="3" fill="var(--surface)" stroke="var(--ink)"/>
-      <polyline points="130,103 130,79 196,79" fill="none" stroke="var(--ink)"/><polyline points="230,79 310,79 310,103" fill="none" stroke="var(--ink)"/>
-      <path d="M244 130 L244 160 L216 145 Z" fill="none" stroke="var(--ink)" stroke-width="1.3"/><circle cx="213" cy="145" r="3" fill="var(--surface)" stroke="var(--ink)"/>
-      <polyline points="310,103 310,145 244,145" fill="none" stroke="var(--ink)"/><line x1="210" y1="145" x2="150" y2="145" stroke="var(--ink)"/>
-      <circle cx="176" cy="145" r="2.5" fill="var(--accent)"/><circle cx="150" cy="145" r="2.5" fill="var(--accent)"/>
-      <polyline points="150,145 130,145 130,103" fill="none" stroke="var(--ink)"/>
-      <text x="128" y="176" class="t-acc t-mono" font-size="11">FBC_RUN</text>
-      <circle cx="130" cy="103" r="3" fill="var(--ink)"/><text x="112" y="94" class="t-ink t-mono" font-size="11">Q</text>
-      <circle cx="310" cy="103" r="3" fill="var(--ink)"/><text x="316" y="94" class="t-ink t-mono" font-size="11">QB</text>
+    <div class="dl-h" data-en="8T feedback-cut cell (transistor connections, sizes frozen 11/01)">8T feedback-cut cell（電晶體連接，尺寸 11/01 定案）</div>
+    <div class="scroll"><svg viewBox="0 0 560 290" width="560" style="max-width:100%;height:auto;display:block" role="img" aria-label="8T feedback-cut cell: M0–M7, Q/QB/QX/QBX">
+      <line x1="20" y1="40" x2="540" y2="40" stroke="var(--ink)" stroke-width="1.4"/><text x="22" y="32" class="t-ink t-mono" font-size="11">WL</text>
+      <line x1="40" y1="50" x2="40" y2="262" stroke="var(--p-load)" stroke-width="2"/><text x="31" y="278" class="t-mono" fill="var(--p-load)" font-size="12">BL</text>
+      <line x1="520" y1="50" x2="520" y2="262" stroke="var(--bad)" stroke-width="2"/><text x="506" y="278" class="t-mono" fill="var(--bad)" font-size="12">BLB</text>
+      <!-- top wire: BL - M7 - QX - M4 - Q -->
+      <polyline points="40,110 78,110" fill="none" stroke="var(--p-load)" stroke-width="1.6"/>
+      <rect x="78" y="99" width="26" height="22" rx="3" fill="var(--surface-2)" stroke="var(--ink)"/><line x1="91" y1="40" x2="91" y2="99" stroke="var(--ink)"/>
+      <text x="74" y="136" class="t-ink t-mono" font-size="10.5">M7</text><text x="74" y="148" class="t-mut t-mono" font-size="9.5">120n</text>
+      <polyline points="104,110 250,110" fill="none" stroke="var(--p-load)" stroke-width="1.6"/>
+      <rect x="250" y="99" width="26" height="22" rx="3" fill="var(--surface-2)" stroke="var(--accent)" stroke-width="1.4"/><line x1="263" y1="80" x2="263" y2="99" stroke="var(--accent)"/>
+      <text x="246" y="74" class="t-acc t-mono" font-size="10.5">CUTB</text>
+      <text x="246" y="136" class="t-ink t-mono" font-size="10.5">M4</text><text x="246" y="148" class="t-mut t-mono" font-size="9.5">400n</text>
+      <polyline points="276,110 400,110" fill="none" stroke="var(--p-load)" stroke-width="1.6"/>
+      <circle cx="160" cy="110" r="3.5" fill="var(--p-load)"/><text x="166" y="102" class="t-mono" fill="var(--p-load)" font-size="12">QX</text>
+      <circle cx="400" cy="110" r="3.5" fill="var(--p-load)"/><text x="406" y="102" class="t-mono" fill="var(--p-load)" font-size="12">Q</text>
+      <!-- INV1: QX -> QB (pointing down) -->
+      <line x1="160" y1="110" x2="160" y2="132" stroke="var(--p-load)" stroke-width="1.6"/>
+      <path d="M144 132 L176 132 L160 158 Z" fill="var(--surface)" stroke="var(--ink)" stroke-width="1.3"/><circle cx="160" cy="161.5" r="3.5" fill="var(--surface)" stroke="var(--ink)"/>
+      <line x1="160" y1="165" x2="160" y2="190" stroke="var(--bad)" stroke-width="1.6"/>
+      <text x="138" y="146" text-anchor="end" class="t-ink t-mono" font-size="10.5">INV1</text><text x="138" y="158" text-anchor="end" class="t-mut t-mono" font-size="9.5">M2/M3</text>
+      <!-- INV2: QBX -> Q (pointing up) -->
+      <line x1="400" y1="190" x2="400" y2="164" stroke="var(--bad)" stroke-width="1.6"/>
+      <path d="M384 164 L416 164 L400 138 Z" fill="var(--surface)" stroke="var(--ink)" stroke-width="1.3"/><circle cx="400" cy="134.5" r="3.5" fill="var(--surface)" stroke="var(--ink)"/>
+      <line x1="400" y1="131" x2="400" y2="110" stroke="var(--p-load)" stroke-width="1.6"/>
+      <text x="424" y="146" class="t-ink t-mono" font-size="10.5">INV2</text><text x="424" y="158" class="t-mut t-mono" font-size="9.5">M1/M0</text>
+      <!-- bottom wire: QB - M5 - QBX - M6 - BLB -->
+      <polyline points="160,190 284,190" fill="none" stroke="var(--bad)" stroke-width="1.6"/>
+      <rect x="284" y="179" width="26" height="22" rx="3" fill="var(--surface-2)" stroke="var(--accent)" stroke-width="1.4"/><line x1="297" y1="201" x2="297" y2="220" stroke="var(--accent)"/>
+      <text x="280" y="234" class="t-acc t-mono" font-size="10.5">CUTB</text>
+      <text x="280" y="172" class="t-ink t-mono" font-size="10.5">M5</text><text x="310" y="172" class="t-mut t-mono" font-size="9.5">400n</text>
+      <polyline points="310,190 456,190" fill="none" stroke="var(--bad)" stroke-width="1.6"/>
+      <rect x="456" y="179" width="26" height="22" rx="3" fill="var(--surface-2)" stroke="var(--ink)"/><line x1="469" y1="40" x2="469" y2="179" stroke="var(--ink)"/>
+      <text x="452" y="216" class="t-ink t-mono" font-size="10.5">M6</text><text x="452" y="228" class="t-mut t-mono" font-size="9.5">120n</text>
+      <polyline points="482,190 520,190" fill="none" stroke="var(--bad)" stroke-width="1.6"/>
+      <circle cx="160" cy="190" r="3.5" fill="var(--bad)"/><text x="132" y="208" class="t-mono" fill="var(--bad)" font-size="12">QB</text>
+      <circle cx="400" cy="190" r="3.5" fill="var(--bad)"/><text x="406" y="208" class="t-mono" fill="var(--bad)" font-size="12">QBX</text>
+      <text x="280" y="262" text-anchor="middle" class="t-mut t-mono" font-size="10">PU 120n · PD 300n · L 60n（TSMC 65 nm）</text>
     </svg></div>
-    <p class="small" data-en="In the 10/25 baseline the FBC switch is always closed (FBC_RUN, fixed levels), so the cell is an ordinary SRAM storing weights. Opening and closing it is the PUF trick—security was confirmed on 10/30, so it is used at power-up to make the key. The real transistor netlist is still to be verified.">10/25 基準裡 FBC 開關一直接著（FBC_RUN，固定電位），cell 就是一般存權重的 SRAM。把開關打開再接回是 PUF 的作法——10/30 確認做安全功能，開機時就用這個方法產生金鑰。實際電晶體 netlist 還要驗證。</p>
+    <p class="small" data-en="The inverter inputs are QX and QBX; their outputs are QB and Q. BL reaches the inverter input QX directly through M7, so writes are easy, but during a read the bitline disturb lands on the inverter input—hence the narrow access devices (120n) and wide FBC devices (400n). In normal mode CUTB = 1 and the FBC devices stay on, so it is an ordinary SRAM. For the PUF: CUTB = 0, WL on with BL = BLB = 0 to discharge QX/QBX, WL off, then CUTB = 1; mismatch decides 0 or 1. 08 runs this sequence when 07 sends it the PUF_EVAL command (11/11).">反相器的輸入是 QX、QBX，輸出是 QB、Q。BL 經 M7 直接接到反相器輸入 QX，所以很好寫；但讀的時候位元線的擾動也直接加在反相器輸入上，所以存取管做窄（120n）、FBC 管做寬（400n）。一般模式 CUTB = 1，FBC 管一直開著，就是普通 SRAM。PUF：CUTB = 0 → 開 WL、BL = BLB = 0 把 QX/QBX 放到 0 → 關 WL → CUTB = 1，由失配決定 0 或 1。這個順序由 08 執行，命令是 07 送來的 PUF_EVAL（11/11）。</p>
   </div>
 
+  <div class="widget panel stack" id="w-puf-est">
+    <h4 data-en="Enough PUF bits for a 128-bit key?">PUF 位元夠做 128-bit 金鑰嗎？</h4>
+    <p class="small muted" data-en="Usable bits ≈ cells × (1 − masked) × code rate. Simulation (11/02): masking the slowest 15% gives 0 flips; a 3× repetition code has rate 0.33.">可用位元 ≈ cell 數 ×（1 − 遮掉比例）× 碼率。模擬（11/02）：遮掉最慢的 15% 後 0 翻轉；3 倍重複碼的碼率是 0.33。</p>
+    <div class="grid2">
+      <div class="ctl"><span data-en="Cells">cell 數</span><select id="pufN"><option value="512" selected>512 (32×16)</option><option value="1024">1,024 (64×16)</option><option value="2048">2,048 (64×32)</option></select></div>
+      <div class="ctl"><span><span data-en="Masked share">遮掉的比例</span> <output id="pufMo">15%</output></span><input type="range" id="pufM" min="0" max="40" value="15"></div>
+      <div class="ctl"><span><span data-en="Code rate">碼率</span> <output id="pufRo">0.33</output></span><input type="range" id="pufR" min="5" max="60" value="33"></div>
+      <div class="ctl"><span data-en="Result">結果</span><output id="pufOut" style="font-size:15px"></output></div>
+    </div>
+  </div>
   <div class="widget row" id="w-link-ctrl"><button class="btn" type="button" data-open="#ctrl" data-en="Open the state machine (Control flow)">打開狀態機（控制流程）</button></div>
   <div class="widget row" id="w-link-timing"><button class="btn" type="button" data-open="#timing" data-en="Open the waveforms (Timing)">打開波形（時序）</button></div>
 </div>
@@ -564,6 +619,7 @@ tools/build.js          <span data-en="single-file build">打包成單一檔案<
 <script src="content/fsm.js"></script>
 <script src="content/improve.js"></script>
 <script src="content/extensions.js"></script>
+<script src="content/diagram.js"></script>
 <!--BLOCKS-->
 <script src="site/app.js"></script>
 <!--/SCRIPTS-->

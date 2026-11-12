@@ -47,8 +47,8 @@ CIM.block({
     "en": "11 CCU"
   },
   "oneLine": {
-    "zh": "Sum sixteen raw NAND bytes; q7 loads A=S, q6..0 update A=2A-S; corrected S32 result=A-4080.",
-    "en": "Sum sixteen raw NAND bytes; q7 loads A=S, q6..0 update A=2A-S; corrected S32 result=A-4080."
+    "zh": "Sum sixteen NAND bytes (from the inverting Group MUX); q7 loads A=S, q6..0 update A=2A-S; corrected S32 result=A-4080.",
+    "en": "Sum sixteen NAND bytes (from the inverting Group MUX); q7 loads A=S, q6..0 update A=2A-S; corrected S32 result=A-4080."
   },
   "tasks": [
     {
@@ -106,8 +106,8 @@ CIM.block({
       "en": "**Jiawei (controller)**: after the last `mac_fire`, keep `acc_clear` and `mac_en` low until `dot_commit` (E+18 at the earliest), so `ccu_acc` stays stable. `model.js` already does this."
     },
     {
-      "zh": "**Jiawei（CI）**：(1) `ci_prod_data` 在 clock 之後多久穩定（取代目前暫定的 30%）；APR 後最緊的路徑就是從 `ci_prod_data` 進來的，CCU 內部還有約 1.9 ns 餘裕；(2) 先寫 `ccu_acc[15:0]`、再寫 `ccu_acc[31:16]`；(3) 輸出正反器最快的 clock-to-Q 不要小於 0.05 ns。",
-      "en": "**Jiawei (CI)**: (1) how long after the clock `ci_prod_data` is stable (to replace the 30% placeholder); after APR the tightest path starts at `ci_prod_data`, while paths inside the CCU have about 1.9 ns to spare; (2) write `ccu_acc[15:0]` first, then `ccu_acc[31:16]`; (3) the fastest clock-to-Q of the output flops should not be below 0.05 ns."
+      "zh": "**已解決（11/08）**：原本問 Jiawei（CI）的三點——(1) `ci_prod_data` 多久穩定、(2) 先寫 `ccu_acc[15:0]` 再寫 `[31:16]`、(3) 輸出正反器的 clock-to-Q——07 改由 Ana 負責、和 CCU 合成 `ccu_ci` 後都定了：`ci_prod_data` 變成內部線，直接從 07 的 DATA_REG 出來，不用再假設 30%；`cim_if.v` 先低半、再高半。",
+      "en": "**Resolved (11/08)**: the three points once asked of Jiawei (CI) — (1) when `ci_prod_data` is stable, (2) writing `ccu_acc[15:0]` before `[31:16]`, (3) the output flops' clock-to-Q — were settled when 07 moved to Ana and was merged with the CCU as `ccu_ci`: `ci_prod_data` is now an internal net straight from 07's DATA_REG, so the 30% assumption is gone, and `cim_if.v` writes the low half before the high half."
     },
     {
       "zh": "**Hans（top／padframe）**：在 top 放一個 reset 同步器（2 顆正反器），`RST_N` 從那裡出來再給各區塊。",
