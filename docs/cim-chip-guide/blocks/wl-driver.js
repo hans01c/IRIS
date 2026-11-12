@@ -1,4 +1,4 @@
-// Word-parallel revision; the code header follows Hans's periph_ctrl.v (hans branch, 11/10).
+// Word-parallel revision; the code header follows Hans's periph_ctrl.v (hans branch, 11/11, with PUF_EVAL).
 CIM.block({
   "id": "wl-driver",
   "owner": [
@@ -17,11 +17,15 @@ CIM.block({
     "diagram": null,
     "src": "docs/architecture/08-wl-driver/",
     "status": {
-      "zh": "11/10（Hans）：`rtl/periph_ctrl.v`（hans 分支）行為 RTL 和自我檢查 testbench 在 Questa PASS：6 種命令、7 個 phase、`CTRL_Q[6:0]`、`W_HOLD`／`RET_HOLD`，WL 在 08 裡解碼；phase 拍數先都是 1，客製 WL／precharge／sense 電路還沒做。11/11：要加 PUF_EVAL（見工作）。",
-      "en": "11/10 (Hans): `rtl/periph_ctrl.v` (hans branch) behavioural RTL and its self-checking testbench pass in Questa: 6 commands, 7 phases, `CTRL_Q[6:0]`, `W_HOLD`/`RET_HOLD`, with the WL decode inside 08; every phase is 1 clock for now, and the custom WL/precharge/sense circuits are not built yet. 11/11: PUF_EVAL to add (see tasks)."
+      "zh": "11/11（Hans）：`rtl/periph_ctrl.v`（hans 分支）加上 PUF_EVAL：7 種命令、11 個 phase（7 個一般 + 4 個 PUF）、`CTRL_Q[8:0]`、`W_HOLD`／`RET_HOLD`、`PF_LOCK`，WL 在 08 裡解碼。自我檢查 testbench 在 Questa PASS（每個 phase 1 拍，以及 2–3 拍的 `+define+SLOW`），另外故意做的 4 種 PUF 錯誤都抓得到。區塊合成腳本在 `scripts/periph_ctrl/`（還沒在 UG 跑；APR 跟 digital top 一起）。客製電路：WL buffer schematic 完成、初步功能驗證通過，待負載與時序驗證；其他客製電路還沒開始。phase 拍數都是暫定的 1 拍。說明文件：`reports/periph_ctrl/README.md`。",
+      "en": "11/11 (Hans): `rtl/periph_ctrl.v` (hans branch) now has PUF_EVAL: 7 commands, 11 phases (7 normal + 4 PUF), `CTRL_Q[8:0]`, `W_HOLD`/`RET_HOLD`, `PF_LOCK`, with the WL decode inside 08. The self-checking testbench passes in Questa (1 clock per phase, and 2–3 clocks with `+define+SLOW`) and catches four deliberately injected PUF bugs. Block synthesis scripts are in `scripts/periph_ctrl/` (not yet run on UG; APR goes with the digital top). Custom circuits: the WL buffer schematic is done and passes a first functional check, with loaded and timing verification next; the other custom circuits are not started. Every phase is a 1-clock placeholder. Write-up: `reports/periph_ctrl/README.md`."
     }
   },
   "changed": [
+    {
+      "zh": "11/11（Hans）：PUF_EVAL 照第 1、2 項做進 RTL：4 個 PUF phase（PF_CUT → PF_EVAL → PF_HOLD → PF_JOIN）後接一般讀取；新輸出 `puf_fbcut`、`puf_eval`；新參數 `T_WS_PF`；PUF 值放 `RET_HOLD[15:0]`、不進 `W_HOLD`，收下時清 `W_VALID`；`PF_LOCK` 擋住非 PUF 命令之後的 PUF_EVAL。儲存從 157 + CW 變 160 + CW。PUF_EVAL 共 15 拍（含 07 的 REQ、RESP）。phase 順序照 Ana 的提案，還要 Irene 確認。WL buffer schematic 完成、初步功能驗證通過。",
+      "en": "11/11 (Hans): PUF_EVAL added to the RTL per tasks 1–2: four PUF phases (PF_CUT → PF_EVAL → PF_HOLD → PF_JOIN) before a normal read; new outputs `puf_fbcut`, `puf_eval`; new parameter `T_WS_PF`; the PUF bits go to `RET_HOLD[15:0]`, never `W_HOLD`, and accepting the command clears `W_VALID`; `PF_LOCK` rejects PUF_EVAL after any other command. Storage grows from 157 + CW to 160 + CW. PUF_EVAL takes 15 clocks including 07’s REQ and RESP. The phase order follows Ana’s proposal and still needs Irene’s confirmation. WL buffer schematic done; first functional check passes."
+    },
     {
       "zh": "11/11（Ana）：網頁照 Hans 11/10 的 periph_ctrl.v 更新：狀態、程式的接腳、訊號表（WL 在 08 解碼成 `ws_wl[31:0]`、`da_wwl[15:0]`、`dm_wwl`／`dm_rwl[15:0]`，不再分開給位址和致能；`da_eval` 取代 `da_compute`，多一條 `da_pre`；寫入資料不經 periph_ctrl，頂層把 07 的 `m_wdata` 直接接到三組寫入驅動）。",
       "en": "11/11 (Ana): page updated to Hans’s 11/10 periph_ctrl.v: status, code ports and signal table (08 decodes the WLs into `ws_wl[31:0]`, `da_wwl[15:0]`, `dm_wwl`/`dm_rwl[15:0]` instead of an address plus enable; `da_eval` replaces `da_compute` and `da_pre` is added; write data skips periph_ctrl, as the top wires 07’s `m_wdata` straight to the three write drivers)."
@@ -49,18 +53,18 @@ CIM.block({
   },
   "tasks": [
     {
-      "zh": "11/11：加命令 PUF_EVAL（target 00、op 11、addr = row）。讀取前多 4 個階段：PF_CUT（`puf_fbcut` = 1，CUTB = 0）→ PF_EVAL（開 `ws_wl`，`puf_eval` = 1 讓寫入驅動 BL、BLB 同時拉 0；`ws_wdrv_en` 不開）→ PF_HOLD（先關 WL）→ PF_JOIN（`puf_fbcut` = 0，接回），再接原本的 PREP…CAPTURE。拍數多一組 `T_WS_PF`，先每階段 1 拍，之後照 Alex 的模擬改（CUTB 低 1.4 ns、WL 1.0 ns）。CTRL_Q 從 7 bit 變 9 bit。",
-      "en": "11/11: add the command PUF_EVAL (target 00, op 11, addr = row). Four phases before the read: PF_CUT (`puf_fbcut` = 1, CUTB = 0) → PF_EVAL (`ws_wl` on, `puf_eval` = 1 so the write drivers pull BL and BLB both low; `ws_wdrv_en` stays off) → PF_HOLD (WL off first) → PF_JOIN (`puf_fbcut` = 0, reconnect), then the usual PREP…CAPTURE. One more duration table `T_WS_PF`, 1 clock per phase for now, later from Alex’s simulation (CUTB low 1.4 ns, WL 1.0 ns). CTRL_Q grows from 7 to 9 bits.",
-      "done": false
+      "zh": "11/11：加命令 PUF_EVAL（target 00、op 11、addr = row）。讀取前多 4 個階段：PF_CUT（`puf_fbcut` = 1，CUTB = 0）→ PF_EVAL（開 `ws_wl`，`puf_eval` = 1 讓寫入驅動 BL、BLB 同時拉 0；`ws_wdrv_en` 不開）→ PF_HOLD（先關 WL）→ PF_JOIN（`puf_fbcut` = 0，接回），再接原本的 PREP…CAPTURE。拍數多一組 `T_WS_PF`，先每階段 1 拍，之後照 Alex 的模擬改（CUTB 低 1.4 ns、WL 1.0 ns）。CTRL_Q 從 7 bit 變 9 bit。（11/11 Hans 完成：`rtl/periph_ctrl.v`，hans 分支）",
+      "en": "11/11: add the command PUF_EVAL (target 00, op 11, addr = row). Four phases before the read: PF_CUT (`puf_fbcut` = 1, CUTB = 0) → PF_EVAL (`ws_wl` on, `puf_eval` = 1 so the write drivers pull BL and BLB both low; `ws_wdrv_en` stays off) → PF_HOLD (WL off first) → PF_JOIN (`puf_fbcut` = 0, reconnect), then the usual PREP…CAPTURE. One more duration table `T_WS_PF`, 1 clock per phase for now, later from Alex’s simulation (CUTB low 1.4 ns, WL 1.0 ns). CTRL_Q grows from 7 to 9 bits. (Done by Hans on 11/11: `rtl/periph_ctrl.v`, hans branch)",
+      "done": true
     },
     {
-      "zh": "11/11：PUF_EVAL 讀出的 16 bit 存 `RET_HOLD[15:0]`，`m_rdata` 回 `{112'b0, RET_HOLD[15:0]}`（不要寫進 W_HOLD）；接受 PUF_EVAL 時清 `W_VALID`（那一列被洗掉）。建議加 1 bit `PF_LOCK`：收過任何非 PUF 命令之後 PUF_EVAL 一律報錯，只有 reset 能解開（07 也會擋，兩層保險）。testbench 加：階段順序、W_VALID 被清、上鎖後報錯、op 11 配其他 target 不合法。",
-      "en": "11/11: PUF_EVAL keeps its 16 bits in `RET_HOLD[15:0]` and returns `{112'b0, RET_HOLD[15:0]}` on `m_rdata` (never into W_HOLD); accepting PUF_EVAL clears `W_VALID` (the row is wiped). Suggested: a 1-bit `PF_LOCK` — after any non-PUF command, PUF_EVAL always errors until reset (07 blocks it too, so there are two locks). Testbench: phase order, W_VALID cleared, error after the lock, op 11 with any other target is illegal.",
-      "done": false
+      "zh": "11/11：PUF_EVAL 讀出的 16 bit 存 `RET_HOLD[15:0]`，`m_rdata` 回 `{112'b0, RET_HOLD[15:0]}`（不要寫進 W_HOLD）；接受 PUF_EVAL 時清 `W_VALID`（那一列被洗掉）。建議加 1 bit `PF_LOCK`：收過任何非 PUF 命令之後 PUF_EVAL 一律報錯，只有 reset 能解開（07 也會擋，兩層保險）。testbench 加：階段順序、W_VALID 被清、上鎖後報錯、op 11 配其他 target 不合法。（11/11 Hans 完成，含 `PF_LOCK` 和上述 testbench 檢查）",
+      "en": "11/11: PUF_EVAL keeps its 16 bits in `RET_HOLD[15:0]` and returns `{112'b0, RET_HOLD[15:0]}` on `m_rdata` (never into W_HOLD); accepting PUF_EVAL clears `W_VALID` (the row is wiped). Suggested: a 1-bit `PF_LOCK` — after any non-PUF command, PUF_EVAL always errors until reset (07 blocks it too, so there are two locks). Testbench: phase order, W_VALID cleared, error after the lock, op 11 with any other target is illegal. (Done by Hans on 11/11, including `PF_LOCK` and these testbench checks)",
+      "done": true
     },
     {
-      "zh": "行為 Verilog：`PH_STATE[3:0]`（11 狀態）、`PH_COUNT[CW-1:0]`、暫存的 `CTRL_Q[6:0]` = {CAP, EVAL, SAE, RWL, WWL, WDRV, PRE}；duration 用符號常數，先接陣列 stub 測排序。（11/10 Hans 完成：`rtl/periph_ctrl.v`、`tb/periph_ctrl/`，hans 分支）",
-      "en": "Behavioural Verilog: `PH_STATE[3:0]` (11 states), `PH_COUNT[CW-1:0]`, registered `CTRL_Q[6:0]` = {CAP, EVAL, SAE, RWL, WWL, WDRV, PRE}; symbolic durations and array stubs to test sequencing first. (Done by Hans on 11/10: `rtl/periph_ctrl.v`, `tb/periph_ctrl/`, hans branch)",
+      "zh": "行為 Verilog：`PH_STATE[3:0]`（11 狀態）、`PH_COUNT[CW-1:0]`、暫存的 `CTRL_Q[6:0]` = {CAP, EVAL, SAE, RWL, WWL, WDRV, PRE}；duration 用符號常數，先接陣列 stub 測排序。（11/10 Hans 完成：`rtl/periph_ctrl.v`、`tb/periph_ctrl/`，hans 分支）（11/11 加 PUF_EVAL 後：15 個狀態、`CTRL_Q[8:0]`）",
+      "en": "Behavioural Verilog: `PH_STATE[3:0]` (11 states), `PH_COUNT[CW-1:0]`, registered `CTRL_Q[6:0]` = {CAP, EVAL, SAE, RWL, WWL, WDRV, PRE}; symbolic durations and array stubs to test sequencing first. (Done by Hans on 11/10: `rtl/periph_ctrl.v`, `tb/periph_ctrl/`, hans branch) (After PUF_EVAL on 11/11: 15 states, `CTRL_Q[8:0]`)",
       "done": true
     },
     {
@@ -69,13 +73,13 @@ CIM.block({
       "done": false
     },
     {
-      "zh": "`RET_HOLD[127:0]`：DOMEM READ／DAMEM COMPUTE 在**關掉 evaluation／sensing 之前** capture，保持到 cleanup 和 CI 接受。",
-      "en": "`RET_HOLD[127:0]`: DOMEM READ / DAMEM COMPUTE capture **before** evaluation/sensing turns off, held through cleanup and CI acceptance.",
-      "done": false
+      "zh": "`RET_HOLD[127:0]`：DOMEM READ／DAMEM COMPUTE 在**關掉 evaluation／sensing 之前** capture，保持到 cleanup 和 CI 接受。（RTL 部分 11/10 完成：在 CAPTURE 那拍存，testbench 的陣列模型在 sense／eval 窗外輸出 X，抓錯拍會失敗）",
+      "en": "`RET_HOLD[127:0]`: DOMEM READ / DAMEM COMPUTE capture **before** evaluation/sensing turns off, held through cleanup and CI acceptance. (RTL part done on 11/10: captured in CAPTURE; the testbench's array models output X outside the sense/eval window, so a wrong capture clock fails)",
+      "done": true
     },
     {
-      "zh": "客製電路：WL buffer、寫入驅動、precharge／equalization、sense、capture／restoration；跟三塊記憶體的頁面對齊（同一組實體，不要做兩份）。",
-      "en": "Custom circuits: WL buffers, write drivers, precharge/equalization, sensing, capture/restoration—aligned with the three memory sheets (one physical set, not two).",
+      "zh": "客製電路：WL buffer、寫入驅動、precharge／equalization、sense、capture／restoration；跟三塊記憶體的頁面對齊（同一組實體，不要做兩份）。（11/11：WL buffer schematic 完成、初步功能驗證通過，待負載與時序驗證；其他還沒開始）",
+      "en": "Custom circuits: WL buffers, write drivers, precharge/equalization, sensing, capture/restoration—aligned with the three memory sheets (one physical set, not two). (11/11: WL buffer schematic done, first functional check passes; loaded and timing verification next. The others are not started)",
       "done": false
     },
     {
@@ -84,8 +88,8 @@ CIM.block({
       "done": false
     },
     {
-      "zh": "RTL assertion：一個請求一個完成、一次 capture、共用路徑上 PRE 不和寫入／存取重疊、每個 target 的 WL onehot0、未選陣列不動、WL 降下後寫入資料還在、p 運算期間 W_HOLD 不變、回應保持時存取控制全關、權重 capture 前不能 COMPUTE。",
-      "en": "RTL assertions: one request one completion, one capture, no PRE with active write/access on a shared path, onehot0 WL per target, non-selected arrays inactive, write data held after WL falls, W_HOLD stable through word capture/response, access controls off while a response is held, no COMPUTE before weight capture.",
+      "zh": "RTL assertion：一個請求一個完成、一次 capture、共用路徑上 PRE 不和寫入／存取重疊、每個 target 的 WL onehot0、未選陣列不動、WL 降下後寫入資料還在、p 運算期間 W_HOLD 不變、回應保持時存取控制全關、權重 capture 前不能 COMPUTE。（11/10–11/11：除了「一次 capture」，其他都已寫成 testbench 每拍的檢查，不是 SVA）",
+      "en": "RTL assertions: one request one completion, one capture, no PRE with active write/access on a shared path, onehot0 WL per target, non-selected arrays inactive, write data held after WL falls, W_HOLD stable through word capture/response, access controls off while a response is held, no COMPUTE before weight capture. (11/10–11/11: all except “one capture” are per-clock testbench checks, not SVA)",
       "done": false
     },
     {
@@ -94,9 +98,9 @@ CIM.block({
       "done": false
     },
     {
-      "zh": "10/26：檢查128-bit資料與 group/q metadata、沒有bit p迴圈，NAND極性和修正只做一次。",
-      "en": "10/26: verify128-bit data with group/q metadata, no bit-p loop, NAND polarity and exactly one correction.",
-      "done": false
+      "zh": "10/26：檢查128-bit資料與 group/q metadata、沒有bit p迴圈，NAND極性和修正只做一次。（11/10 RTL 層級完成：testbench 跑 8 個完整 U8×S8 點積，經 NAND／Group MUX 路徑和 CCU 遞迴，和直接相乘比對一致）",
+      "en": "10/26: verify128-bit data with group/q metadata, no bit-p loop, NAND polarity and exactly one correction. (Done at RTL level on 11/10: the testbench runs eight full U8×S8 dot products through the NAND/Group MUX path and the CCU recurrence and matches the direct sum)",
+      "done": true
     }
   ],
   "deliver": [
@@ -111,8 +115,8 @@ CIM.block({
   ],
   "questions": [
     {
-      "zh": "網頁的程式只列 Hans 11/10 periph_ctrl.v 的接腳；完整檔案在 hans 分支的 `rtl/periph_ctrl.v`、testbench 在 `tb/periph_ctrl/`，還沒合進 main。phase 拍數都是暫定的 1 拍，要等客製電路量完再定。",
-      "en": "The page shows only the ports of Hans’s 11/10 periph_ctrl.v; the full file is `rtl/periph_ctrl.v` on the hans branch, with its testbench in `tb/periph_ctrl/`, not yet merged into main. Every phase is a 1-clock placeholder until the custom circuits are measured."
+      "zh": "網頁的程式只列 Hans 11/11 periph_ctrl.v 的參數和接腳；完整檔案在 hans 分支的 `rtl/periph_ctrl.v`、testbench 在 `tb/periph_ctrl/`、說明在 `reports/periph_ctrl/README.md`，還沒合進 main。phase 拍數（含 `T_WS_PF`）都是暫定的 1 拍，要等客製電路量完再定。",
+      "en": "The page shows only the parameters and ports of Hans’s 11/11 periph_ctrl.v; the full file is `rtl/periph_ctrl.v` on the hans branch, with its testbench in `tb/periph_ctrl/` and a write-up in `reports/periph_ctrl/README.md`, not yet merged into main. Every phase count (including `T_WS_PF`) is a 1-clock placeholder until the custom circuits are measured."
     },
     {
       "zh": "11/11：Hans 的 README 寫整顆晶片的數位部分（含 periph_ctrl）會合成一個 digital top 一起 APR。確定的話，08 的控制邏輯在 digital top 裡，WL 驅動、寫入驅動、precharge、sense 是客製電路、放在記憶體旁邊；要決定 periph_ctrl 的擺放範圍，讓 weight line、WL 解碼和 128-bit 的 Group MUX 輸出不要拉太長。",
@@ -184,7 +188,7 @@ CIM.block({
     ]
   },
   "tables": [],
-  "code": "// periph_ctrl.v — port list from Hans's 11/10 RTL (hans branch: rtl/periph_ctrl.v, tb/periph_ctrl/).\n// Behavioural RTL + self-checking testbench pass in Questa; phase durations are 1-clock placeholders.\n// Write data does not pass through this block: the top wires cim_if.m_wdata straight to the three write drivers.\n// 11/11: PUF_EVAL (target WS, op 11) still to add: PF_CUT -> PF_EVAL -> PF_HOLD -> PF_JOIN, outputs puf_fbcut / puf_eval.\nmodule periph_ctrl #(\n  parameter integer CW = 4,                     // phase counter width; every duration must be 1..2^CW\n  // Phase durations in clocks, one nibble per phase: {RECOVER, RELEASE, SENSE, ACCESS, GAP, PREP}.\n  // CAPTURE is always 1 clock. SENSE is ignored for writes. Placeholders until characterization.\n  parameter [23:0] T_WS_RD = 24'h111111,\n  parameter [23:0] T_WS_WR = 24'h111111,\n  parameter [23:0] T_DA_WR = 24'h111111,\n  parameter [23:0] T_DA_CP = 24'h111111,\n  parameter [23:0] T_DM_RD = 24'h111111,\n  parameter [23:0] T_DM_WR = 24'h111111\n)(\n  input  wire         CLK,\n  input  wire         RST_N,                    // synchronous, active-low (top-level synchronizer)\n  input  wire         TEST_SCAN,                // enter only while idle or in reset\n\n  // ---- CI side (cim_if.v) ----\n  input  wire         m_req_valid,              // ISSUE: one-clock offer\n  input  wire [1:0]   m_target,                 // held for the whole transaction\n  input  wire [1:0]   m_op,\n  input  wire [4:0]   m_addr,\n  output wire         m_req_ready,\n  output wire         m_idle,\n  output wire         m_rsp_valid,              // held in RESP until m_rsp_ready\n  output wire         m_rsp_error,\n  output wire         m_quiescent,              // recovery done, every qualifier off\n  output wire [127:0] m_rdata,                  // {112'b0, W_HOLD} | RET_HOLD | 0\n  input  wire         m_rsp_ready,\n\n  // ---- Weight SRAM local periphery (B09) ----\n  output wire [31:0]  ws_wl,                    // one-hot0 row wordline (read or write)\n  output wire         ws_pre,                   // bitline precharge / equalize\n  output wire         ws_sae,                   // sense enable\n  output wire         ws_wdrv_en,               // BL/BLB write drivers\n  input  wire [15:0]  ws_sensed,                // sense-amp outputs, valid while ws_sae\n\n  // ---- DAMEM local periphery (B10) ----\n  output wire [15:0]  da_wwl,                   // one-hot0 write wordline\n  output wire         da_wdrv_en,\n  output wire         da_pre,                   // only if the 3T NAND path needs a precharge\n  output wire         da_eval,                  // compute window (da_compute); never writes storage\n  output wire [15:0]  weight_lines,             // W_HOLD through 16 buffers, masked if !W_VALID\n  output wire         grp_sel,                  // Group MUX select = held m_addr[0]\n  input  wire [127:0] ccu_in,                   // Group MUX output, valid while da_eval\n\n  // ---- DOMEM local periphery (B12) ----\n  output wire [15:0]  dm_wwl,                   // port-A write wordline\n  output wire [15:0]  dm_rwl,                   // port-B read wordline\n  output wire         dm_pre,                   // port-B precharge\n  output wire         dm_sae,\n  output wire         dm_wdrv_en,\n  input  wire [15:0]  dm_sensed\n);\n\n  // ---------------- encodings ----------------\n  localparam [1:0] TGT_WS = 2'b00, TGT_DA = 2'b01, TGT_DM = 2'b10;\n  localparam [1:0] OP_RD  = 2'b00, OP_WR  = 2'b01, OP_CP  = 2'b10;\n\n  localparam [3:0] BOOT = 4'd0, IDLE = 4'd1, PREP = 4'd2, GAP = 4'd3, ACCESS = 4'd4, SENSE = 4'd5,\n                   CAPTURE = 4'd6, RELEASE = 4'd7, RECOVER = 4'd8, RESP = 4'd9, HALT = 4'd10;\n\n  // CTRL_Q bit positions: {CAP, EVAL, SAE, RWL, WWL, WDRV, PRE}\n  localparam integer B_PRE = 0, B_WDRV = 1, B_WWL = 2, B_RWL = 3, B_SAE = 4, B_EVAL = 5, B_CAP = 6;\n  // ... full file: rtl/periph_ctrl.v (hans branch)\nendmodule",
+  "code": "// periph_ctrl.v — parameters and ports from Hans's 11/11 RTL (hans branch: rtl/periph_ctrl.v, tb/periph_ctrl/).\n// Behavioural RTL + self-checking testbench pass in Questa, including PUF_EVAL; phase durations are 1-clock placeholders.\n// Write data does not pass through this block: the top wires cim_if.m_wdata straight to the three write drivers.\nmodule periph_ctrl #(\n  parameter integer CW = 4,                     // phase counter width; every duration must be 1..2^CW\n  // Phase durations in clocks, one nibble per phase: {RECOVER, RELEASE, SENSE, ACCESS, GAP, PREP}.\n  // CAPTURE is always 1 clock. SENSE is ignored for writes. Placeholders until characterization.\n  parameter [23:0] T_WS_RD = 24'h111111,        // also the read part of PUF_EVAL\n  parameter [23:0] T_WS_WR = 24'h111111,\n  parameter [23:0] T_DA_WR = 24'h111111,\n  parameter [23:0] T_DA_CP = 24'h111111,\n  parameter [23:0] T_DM_RD = 24'h111111,\n  parameter [23:0] T_DM_WR = 24'h111111,\n  // PUF phases, one nibble each: {PF_JOIN, PF_HOLD, PF_EVAL, PF_CUT}. Placeholders; Alex's cell\n  // simulation needs CUTB low for about 1.4 ns and WL on for about 1.0 ns.\n  parameter [15:0] T_WS_PF = 16'h1111\n)(\n  input  wire         CLK,\n  input  wire         RST_N,                    // synchronous, active-low (top-level synchronizer)\n  input  wire         TEST_SCAN,                // enter only while idle or in reset\n\n  // ---- CI side (cim_if.v) ----\n  input  wire         m_req_valid,              // ISSUE: one-clock offer\n  input  wire [1:0]   m_target,                 // held for the whole transaction\n  input  wire [1:0]   m_op,\n  input  wire [4:0]   m_addr,\n  output wire         m_req_ready,\n  output wire         m_idle,\n  output wire         m_rsp_valid,              // held in RESP until m_rsp_ready\n  output wire         m_rsp_error,\n  output wire         m_quiescent,              // recovery done, every qualifier off\n  output wire [127:0] m_rdata,                  // {112'b0, W_HOLD} | RET_HOLD | 0\n  input  wire         m_rsp_ready,\n\n  // ---- Weight SRAM local periphery (B09) ----\n  output wire [31:0]  ws_wl,                    // one-hot0 row wordline (read, write or PUF eval)\n  output wire         ws_pre,                   // bitline precharge / equalize\n  output wire         ws_sae,                   // sense enable\n  output wire         ws_wdrv_en,               // BL/BLB write drivers\n  output wire         puf_fbcut,                // 1 = cut the cell feedback (CUTB = 0); PUF_EVAL only\n  output wire         puf_eval,                 // 1 = write drivers pull BL and BLB low; only with puf_fbcut\n  input  wire [15:0]  ws_sensed,                // sense-amp outputs, valid while ws_sae\n\n  // ---- DAMEM local periphery (B10) ----\n  output wire [15:0]  da_wwl,                   // one-hot0 write wordline\n  output wire         da_wdrv_en,\n  output wire         da_pre,                   // only if the 3T NAND path needs a precharge\n  output wire         da_eval,                  // compute window (da_compute); never writes storage\n  output wire [15:0]  weight_lines,             // W_HOLD through 16 buffers, masked if !W_VALID\n  output wire         grp_sel,                  // Group MUX select = held m_addr[0]\n  input  wire [127:0] ccu_in,                   // Group MUX output, valid while da_eval\n\n  // ---- DOMEM local periphery (B12) ----\n  output wire [15:0]  dm_wwl,                   // port-A write wordline\n  output wire [15:0]  dm_rwl,                   // port-B read wordline\n  output wire         dm_pre,                   // port-B precharge\n  output wire         dm_sae,\n  output wire         dm_wdrv_en,\n  input  wire [15:0]  dm_sensed\n);\n\n  // ---------------- encodings ----------------\n  localparam [1:0] TGT_WS = 2'b00, TGT_DA = 2'b01, TGT_DM = 2'b10;\n  localparam [1:0] OP_RD  = 2'b00, OP_WR  = 2'b01, OP_CP  = 2'b10, OP_PF = 2'b11;\n\n  localparam [3:0] BOOT = 4'd0, IDLE = 4'd1, PREP = 4'd2, GAP = 4'd3, ACCESS = 4'd4, SENSE = 4'd5,\n                   CAPTURE = 4'd6, RELEASE = 4'd7, RECOVER = 4'd8, RESP = 4'd9, HALT = 4'd10,\n                   PF_CUT = 4'd11, PF_EVAL = 4'd12, PF_HOLD = 4'd13, PF_JOIN = 4'd14;\n\n  // CTRL_Q bit positions: {PEVAL, FBCUT, CAP, EVAL, SAE, RWL, WWL, WDRV, PRE}\n  localparam integer B_PRE = 0, B_WDRV = 1, B_WWL = 2, B_RWL = 3, B_SAE = 4, B_EVAL = 5, B_CAP = 6,\n                     B_FBCUT = 7, B_PEVAL = 8;\n  // ... full file: rtl/periph_ctrl.v (hans branch); write-up: reports/periph_ctrl/README.md\nendmodule",
   "about": [
     {
       "zh": "RET_HOLD128 在 evaluation 關閉前 capture，RESP 保持到 CI 接受。",
@@ -199,8 +203,8 @@ CIM.block({
       "en": "W_HOLD retains a plane through group-word capture/completion; no p loop."
     },
     {
-      "zh": "儲存成本157+CW bits；比原先多112 capture bits。",
-      "en": "Logical storage157+CW bits, up112 capture bits; physical area and timing remain unmeasured."
+      "zh": "儲存成本 160 + CW bits（157 + CW，加上 2 個 PUF qualifier 和 `PF_LOCK`）。",
+      "en": "Logical storage 160 + CW bits (157 + CW plus the two PUF qualifiers and `PF_LOCK`); physical area and timing remain unmeasured."
     }
   ],
   "widgets": [
@@ -236,8 +240,16 @@ CIM.block({
       "w": "32 / 1 / 1 / 1",
       "from": "wl-driver",
       "to": "weight-sram",
-      "zh": "08 解碼好的 one-hot row WL（讀、寫都用）、precharge、sense、寫入驅動致能（照 Hans 11/10 的 periph_ctrl.v）。PUF_EVAL 另外用 `puf_fbcut`／`puf_eval`（列在 09 頁）。",
-      "en": "The one-hot row WL decoded by 08 (read and write), precharge, sense and write-driver enable (as in Hans’s 11/10 periph_ctrl.v). PUF_EVAL also uses `puf_fbcut`/`puf_eval` (listed on the 09 page)."
+      "zh": "08 解碼好的 one-hot row WL（讀、寫、PUF_EVAL 共用）、precharge、sense、寫入驅動致能（照 Hans 的 periph_ctrl.v）。",
+      "en": "The one-hot row WL decoded by 08 (shared by read, write and PUF_EVAL), precharge, sense and write-driver enable (as in Hans’s periph_ctrl.v)."
+    },
+    {
+      "name": "puf_fbcut / puf_eval",
+      "w": "1 / 1",
+      "from": "wl-driver",
+      "to": "weight-sram",
+      "zh": "只在 PUF_EVAL：`puf_fbcut` = 1 切斷回授（CUTB = 0，PF_CUT 到 PF_HOLD）；`puf_eval` = 1 讓寫入驅動把 BL、BLB 都拉到 0（PF_EVAL，WL 同時開），只在 `puf_fbcut` = 1 時出現；WL 先關，回授才接回。",
+      "en": "PUF_EVAL only: `puf_fbcut` = 1 cuts the feedback (CUTB = 0, PF_CUT through PF_HOLD); `puf_eval` = 1 makes the write drivers pull BL and BLB both low (PF_EVAL, with the WL on), only while `puf_fbcut` = 1; the WL falls before the feedback rejoins."
     },
     {
       "name": "ws_wdata",

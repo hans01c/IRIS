@@ -11,9 +11,15 @@
 //     recurrence (ACC = S7, ACC = 2*ACC - Sq, Y = ACC - 4080) against the direct sum
 //   - illegal commands and COMPUTE before a weight capture: error, no array activity, HALT
 //   - response backpressure, TEST_SCAN gating, weight write clears the weight lines
+//   - PUF_EVAL on all 32 rows at power-up: the Weight SRAM stub wipes the row while puf_eval and
+//     the WL are on, and resolves it to a fixed per-chip fingerprint only when the feedback rejoins,
+//     so a wrong PUF phase order reads X or the old weights; the bits come back in m_rdata[15:0],
+//     the weight lines stay masked, and PUF_EVAL errors after any other command (PF_LOCK)
 //   - per-clock invariants: one-hot0 wordlines, one target at a time, no precharge with an
 //     open wordline or write driver, controls off while quiescent / responding / in scan,
-//     write data still driven after the write wordline falls, weight lines stable during compute
+//     write data still driven after the write wordline falls, weight lines stable during compute,
+//     puf_eval only inside puf_fbcut, never with a write driver, precharge or sense enable, and the
+//     wordline off before the feedback rejoins
 //
 // Run (Questa):  vlib work; vlog rtl/periph_ctrl.v tb/periph_ctrl/tb_periph_ctrl.v; vsim -c tb_periph_ctrl -do "run -all"
 //   add +define+SLOW to vlog to run with non-unit phase durations.
@@ -25,13 +31,15 @@ module tb_periph_ctrl;
 `ifdef SLOW
   localparam [23:0] T_WS_RD = 24'h213231, T_WS_WR = 24'h121312, T_DA_WR = 24'h311221,
                     T_DA_CP = 24'h122132, T_DM_RD = 24'h132213, T_DM_WR = 24'h212131;
+  localparam [15:0] T_WS_PF = 16'h2131;
 `else
   localparam [23:0] T_WS_RD = 24'h111111, T_WS_WR = 24'h111111, T_DA_WR = 24'h111111,
                     T_DA_CP = 24'h111111, T_DM_RD = 24'h111111, T_DM_WR = 24'h111111;
+  localparam [15:0] T_WS_PF = 16'h1111;
 `endif
 
   localparam [1:0] WS = 2'b00, DA = 2'b01, DM = 2'b10;
-  localparam [1:0] RD = 2'b00, WR = 2'b01, CP = 2'b10;
+  localparam [1:0] RD = 2'b00, WR = 2'b01, CP = 2'b10, PF = 2'b11;
 
   reg CLK = 1'b0, RST_N = 1'b0, TEST_SCAN = 1'b0;
   always #5 CLK = ~CLK;
@@ -43,7 +51,7 @@ module tb_periph_ctrl;
   wire        m_req_ready, m_idle, m_rsp_valid, m_rsp_error, m_quiescent;
   wire [127:0] m_rdata;
 
-  wire [31:0] ws_wl;   wire ws_pre, ws_sae, ws_wdrv_en;   wire [15:0] ws_sensed;
+  wire [31:0] ws_wl;   wire ws_pre, ws_sae, ws_wdrv_en;   wire [15:0] ws_sensed;   wire puf_fbcut, puf_eval;
   wire [15:0] da_wwl;  wire da_wdrv_en, da_pre, da_eval;  wire [15:0] weight_lines;
   wire        grp_sel; wire [127:0] ccu_in;
   wire [15:0] dm_wwl, dm_rwl; wire dm_pre, dm_sae, dm_wdrv_en; wire [15:0] dm_sensed;
@@ -51,7 +59,7 @@ module tb_periph_ctrl;
   // Parameters are overridden only for +define+SLOW: a synthesized netlist has none.
 `ifdef SLOW
   periph_ctrl #(.CW(4), .T_WS_RD(T_WS_RD), .T_WS_WR(T_WS_WR), .T_DA_WR(T_DA_WR),
-                .T_DA_CP(T_DA_CP), .T_DM_RD(T_DM_RD), .T_DM_WR(T_DM_WR)) dut (
+                .T_DA_CP(T_DA_CP), .T_DM_RD(T_DM_RD), .T_DM_WR(T_DM_WR), .T_WS_PF(T_WS_PF)) dut (
 `else
   periph_ctrl dut (
 `endif
@@ -60,6 +68,7 @@ module tb_periph_ctrl;
     .m_req_ready(m_req_ready), .m_idle(m_idle), .m_rsp_valid(m_rsp_valid), .m_rsp_error(m_rsp_error),
     .m_quiescent(m_quiescent), .m_rdata(m_rdata), .m_rsp_ready(m_rsp_ready),
     .ws_wl(ws_wl), .ws_pre(ws_pre), .ws_sae(ws_sae), .ws_wdrv_en(ws_wdrv_en), .ws_sensed(ws_sensed),
+    .puf_fbcut(puf_fbcut), .puf_eval(puf_eval),
     .da_wwl(da_wwl), .da_wdrv_en(da_wdrv_en), .da_pre(da_pre), .da_eval(da_eval),
     .weight_lines(weight_lines), .grp_sel(grp_sel), .ccu_in(ccu_in),
     .dm_wwl(dm_wwl), .dm_rwl(dm_rwl), .dm_pre(dm_pre), .dm_sae(dm_sae), .dm_wdrv_en(dm_wdrv_en),
@@ -78,6 +87,17 @@ module tb_periph_ctrl;
   function integer idx32(input [31:0] v); integer i; begin idx32 = 0; for (i = 0; i < 32; i = i + 1) if (v[i]) idx32 = i; end endfunction
   function integer idx16(input [15:0] v); integer i; begin idx16 = 0; for (i = 0; i < 16; i = i + 1) if (v[i]) idx16 = i; end endfunction
   function integer ones(input [31:0] v); integer i; begin ones = 0; for (i = 0; i < 32; i = i + 1) ones = ones + v[i]; end endfunction
+
+  // PUF model of the 8T FBC cell: puf_eval with the WL on wipes the row (QX/QBX pulled to 0);
+  // when the feedback rejoins, every cell falls to its mismatch value PUF_MEM (fixed per chip).
+  reg [15:0] PUF_MEM [0:31];
+  reg        prev_fbcut = 1'b0, pf_armed = 1'b0;
+  integer    pf_row = 0;
+  always @(posedge CLK) begin
+    prev_fbcut <= puf_fbcut;
+    if (puf_eval && |ws_wl) begin WS_MEM[idx32(ws_wl)] <= 16'hxxxx; pf_row <= idx32(ws_wl); pf_armed <= 1'b1; end
+    if (prev_fbcut && !puf_fbcut && pf_armed) begin WS_MEM[pf_row] <= PUF_MEM[pf_row]; pf_armed <= 1'b0; end
+  end
 
   always @(posedge CLK) begin
     if (ws_wdrv_en && |ws_wl) WS_MEM[idx32(ws_wl)] <= m_wdata;
@@ -99,7 +119,7 @@ module tb_periph_ctrl;
   assign ccu_in = da_eval ? gm : {128{1'bx}};
 
   // ---------------- per-clock invariants (sampled mid-cycle) ----------------
-  wire ws_any = |ws_wl || ws_pre || ws_sae || ws_wdrv_en;
+  wire ws_any = |ws_wl || ws_pre || ws_sae || ws_wdrv_en || puf_fbcut || puf_eval;
   wire da_any = |da_wwl || da_wdrv_en || da_pre || da_eval;
   wire dm_any = |dm_wwl || |dm_rwl || dm_pre || dm_sae || dm_wdrv_en;
   wire any_ctrl = ws_any || da_any || dm_any;
@@ -108,6 +128,7 @@ module tb_periph_ctrl;
   reg        prev_wwl = 1'b0;
   reg        prev_eval = 1'b0;
   reg [15:0] eval_lines = 16'd0;
+  reg        prev_fb_n = 1'b0, prev_pe_n = 1'b0;   // PUF qualifiers one clock earlier
 
   always @(negedge CLK) if (RST_N) begin
     if (ones(ws_wl) > 1 || ones({16'd0, da_wwl}) > 1 || ones({16'd0, dm_wwl}) > 1 || ones({16'd0, dm_rwl}) > 1)
@@ -124,6 +145,12 @@ module tb_periph_ctrl;
     if (prev_wwl && !(|ws_wl || |da_wwl || |dm_wwl) && !(ws_wdrv_en || da_wdrv_en || dm_wdrv_en))
       fail("write driver released with the wordline");
     if (da_eval && prev_eval && weight_lines !== eval_lines) fail("weight lines changed during compute");
+    if (puf_eval && !puf_fbcut) fail("puf_eval without puf_fbcut");
+    if (puf_eval && (ws_wdrv_en || ws_pre || ws_sae)) fail("puf_eval with a write driver, precharge or sense");
+    if (puf_eval && ones(ws_wl) != 1) fail("puf_eval without exactly one wordline");
+    if (prev_fb_n && !puf_fbcut && (prev_pe_n || |ws_wl)) fail("feedback rejoined before the wordline fell");
+    prev_fb_n  <= puf_fbcut;
+    prev_pe_n  <= puf_eval;
     prev_wwl   <= (|ws_wl && ws_wdrv_en) || |da_wwl || |dm_wwl;
     prev_eval  <= da_eval;
     eval_lines <= weight_lines;
@@ -135,6 +162,9 @@ module tb_periph_ctrl;
       dsum = t[3:0] + t[7:4] + t[11:8] + t[19:16] + t[23:20] + 1;
       if (!wr) dsum = dsum + t[15:12] + 1;              // SENSE + CAPTURE
     end
+  endfunction
+  function integer pfsum(input [15:0] t);            // the four PUF phases before the read
+    pfsum = t[3:0] + t[7:4] + t[11:8] + t[15:12];
   endfunction
   function [23:0] tsel(input [1:0] tgt, input [1:0] opc);
     tsel = (tgt == WS) ? ((opc == WR) ? T_WS_WR : T_WS_RD)
@@ -170,7 +200,7 @@ module tb_periph_ctrl;
       @(posedge CLK);                                    // response accepted
       @(negedge CLK); m_rsp_ready = 1'b0; expect_quiet = 1'b0;
       lat = n;
-      exp_lat = exp_err ? 1 + hold : dsum(tsel(tgt, opc), opc == WR) + hold;
+      exp_lat = exp_err ? 1 + hold : dsum(tsel(tgt, opc), opc == WR) + hold + ((opc == PF) ? pfsum(T_WS_PF) : 0);
       if (lat != exp_lat) begin
         $display("%0t ERROR: latency %0d, expected %0d (tgt %0d op %0d)", $time, lat, exp_lat, tgt, opc);
         errors = errors + 1;
@@ -200,6 +230,20 @@ module tb_periph_ctrl;
 
     // TEST_SCAN in IDLE: nothing accepted, nothing driven
     @(negedge CLK); TEST_SCAN = 1'b1; repeat (3) @(negedge CLK); TEST_SCAN = 1'b0;
+
+    // ---- power-up PUF: PUF_EVAL on every weight row, before any other command ----
+    for (i = 0; i < 32; i = i + 1) begin PUF_MEM[i] = $random; WS_MEM[i] = 16'h5a5a; end
+    for (i = 0; i < 32; i = i + 1) begin
+      op(WS, PF, i, 16'd0, 1'b0, (i == 3) ? 2 : 0);   // one under backpressure
+      if (rd !== {112'd0, PUF_MEM[i]}) fail("PUF_EVAL bits mismatch");
+      @(negedge CLK); if (weight_lines !== 16'd0) fail("weight lines driven after PUF_EVAL");
+    end
+    op(WS, RD, 5'd7, 16'd0, 1'b0, 0);                  // the row now holds its PUF value
+    if (rd !== {112'd0, PUF_MEM[7]}) fail("row does not keep its PUF value");
+    op(WS, PF, 5'd0, 16'd0, 1'b1, 0); expect_halt; reset;   // PF_LOCK: PUF after any other command
+    op(DA, PF, 5'd0, 16'd0, 1'b1, 0); expect_halt; reset;   // op 11 is legal only for the Weight SRAM
+    op(DM, PF, 5'd0, 16'd0, 1'b1, 0); expect_halt; reset;
+    op(2'b11, PF, 5'd0, 16'd0, 1'b1, 0); expect_halt; reset;
 
     // COMPUTE straight after reset: no weight captured yet
     op(DA, CP, 5'd0, 16'd0, 1'b1, 0); expect_halt; reset;
@@ -261,7 +305,6 @@ module tb_periph_ctrl;
     op(DA, RD, 5'd0, 16'd0, 1'b1, 0); expect_halt; reset;
     op(DM, CP, 5'd0, 16'd0, 1'b1, 0); expect_halt; reset;
     op(2'b11, RD, 5'd0, 16'd0, 1'b1, 2); expect_halt; reset;   // error response under backpressure
-    op(WS, 2'b11, 5'd0, 16'd0, 1'b1, 0); expect_halt; reset;
     op(DA, WR, 5'h10, 16'd0, 1'b1, 0); expect_halt; reset;
     op(DM, RD, 5'h10, 16'd0, 1'b1, 0); expect_halt; reset;
     op(WS, RD, 5'd1, 16'd0, 1'b0, 0);                          // valid weight, then a bad group address
