@@ -67,12 +67,27 @@ CIM.set("extensions",[
       "en": "Restoring buffer per DOUT"
     },
     "gain": {
-      "zh": "9T NAND 輸出不夠全擺幅時讓選擇器可靠。",
-      "en": "Makes the selectors reliable if 9T NAND outputs are not full swing."
+      "zh": "9T 的 DOUT 不夠全擺幅時讓選擇器可靠（反相 Group MUX 本身已是一級有驅動力的閘）。",
+      "en": "Makes the selectors reliable if the 9T DOUT is not full swing (the inverting Group MUX is already one driving gate stage)."
     },
     "cost": {
       "zh": "256 個通道的面積和能量，要重新評估可行性。",
       "en": "256 channels of area and energy; feasibility must be re-checked."
+    }
+  },
+  {
+    "when": "circuit",
+    "name": {
+      "zh": "不反相 Group MUX ＋ AND 版 CCU",
+      "en": "Non-inverting Group MUX + AND-domain CCU"
+    },
+    "gain": {
+      "zh": "CCU 不用最後的 −4080；速度和現在一樣（作者也說兩種做法對效率的影響可以忽略）。",
+      "en": "The CCU drops the final −4080; same speed as now (the author also says the efficiency impact is negligible)."
+    },
+    "cost": {
+      "zh": "不反相又要有驅動力的 mux 每 bit 要多一級反相器（8 → 10 顆電晶體），不然就是沒有驅動力的 TG mux；CCU 改成 q7 減、q6～q0 加。",
+      "en": "A non-inverting mux that still drives needs an extra inverter per bit (8 → 10 transistors), or else a TG mux that does not drive; the CCU changes to subtract at q7 and add at q6..q0."
     }
   },
   {
@@ -112,12 +127,27 @@ CIM.set("extensions",[
       "en": "Weight-plane reuse across inputs (two ACCs)"
     },
     "gain": {
-      "zh": "權重讀取 64 → 32。",
-      "en": "Weight reads 64 → 32."
+      "zh": "權重讀取 64 → 32；模型估計 job 9.73 → 7.93 µs，一次推論（權重已在晶片上）30.1 → 28.1 µs。",
+      "en": "Weight reads 64 → 32; the model estimates a job at 9.73 → 7.93 µs and one inference (weights on chip) at 30.1 → 28.1 µs."
     },
     "cost": {
-      "zh": "多一個 ACC32、迴圈和寫回順序改變；Irene 刻意不放進 MVP。",
-      "en": "Another ACC32, new loops and write-back order; Irene keeps it out of the MVP."
+      "zh": "多一個 ACC32（約 +300 µm²，估計）、迴圈和寫回順序改變；Irene 刻意不放進 MVP。",
+      "en": "Another ACC32 (about +300 µm², estimated), new loops and write-back order; Irene keeps it out of the MVP."
+    }
+  },
+  {
+    "when": "later",
+    "name": {
+      "zh": "兩個 CCU、不用 Group MUX",
+      "en": "Two CCUs, no Group MUX"
+    },
+    "gain": {
+      "zh": "DAMEM 每次算出的 256 個乘積都用到（DAMEM 計算 64 → 32 次）；模型估計 job 9.73 → 6.17 µs，一次推論 30.1 → 26.2 µs。",
+      "en": "All 256 products of each DAMEM compute are used (DAMEM computes 64 → 32); the model estimates a job at 9.73 → 6.17 µs and one inference at 30.1 → 26.2 µs."
+    },
+    "cost": {
+      "zh": "多約 8,000 µm²（填充率約 72% → 82%，估計）；RET_HOLD 和 CI DATA 變 256 bit，controller 和 floorplan 要改；一次推論大部分時間在 serial 傳輸，所以整體只快約 13%。",
+      "en": "About +8,000 µm² (fill about 72% → 82%, estimated); RET_HOLD and CI DATA grow to 256 bits, and the controller and floorplan change; most of an inference is serial transfer, so the whole is only about 13% faster."
     }
   },
   {

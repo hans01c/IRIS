@@ -1,4 +1,4 @@
-> **2026-10-26:** Current compute contract is raw256 → Group MUX128 → sixteen-byte CCU, q7→0, result=A−4080. Newer shared-clock serial/controller/CI infrastructure remains. Block diagram (data flow, with security): `arch/cim-workflow.svg`; port-level CIM diagram: `arch/cim-block-diagram.svg`. Historical 10/25 references do not override this revision.
+> **2026-10-26:** Current compute contract is raw256 → Group MUX128 → sixteen-byte CCU, q7→0, result=A−4080. Newer shared-clock serial/controller/CI infrastructure remains. Block diagram (team slide, with the step-by-step animation): `arch/block-diagram.svg`, source `docs/architecture/block-diagram/`; port-level CIM diagram: `arch/cim-block-diagram.svg`. Historical 10/25 references do not override this revision.
 
 # 65nm SRAM CIM 晶片導覽（ECE1388）｜ 65nm SRAM CIM Chip Guide (ECE1388)
 
@@ -58,6 +58,17 @@ node tools/sync-arch.js
 
 `node tools/check.js` 發現 `arch/` 和 `docs/architecture/` 不一樣時會提醒。
 `node tools/check.js` warns when `arch/` and `docs/architecture/` differ.
+
+**Block diagram（11/11 版，全黑）｜ Block diagram (11/11 version, all black)**
+
+圖由 `docs/architecture/block-diagram/block-diagram.py` 直接畫出（和 `SRAM_CIM_block_diagram_v6.pptx` 第 1 頁同一張），內嵌和 Calibri 同寬的 Carlito 字型（只留圖上用到的字）。要改圖：改 `block-diagram.py` 裡的 `BOXES`、`LINES`（單位是 20 × 15 吋投影片上的吋），在 repo 根目錄執行下面兩行。圖上的分區塊說明、16 個步驟的動畫和例子數字在 `content/diagram.js`；座標用圖的單位（每吋 300，圖寬 5910 × 3795），`block-diagram.py --json` 會印出每個方塊和每條線的座標，改了圖要一起更新。
+
+The figure is drawn by `docs/architecture/block-diagram/block-diagram.py` (the same drawing as slide 1 of `SRAM_CIM_block_diagram_v6.pptx`) and embeds Carlito, which has Calibri’s letter widths (only the characters the figure uses). To change it, edit `BOXES` and `LINES` in `block-diagram.py` (inches on the 20 × 15 inch slide) and run the two lines below from the repo root. The block notes, the 16-step animation and the example numbers live in `content/diagram.js`, in the figure’s units (300 per inch, 5910 × 3795); `block-diagram.py --json` prints every box and line in those units, so update both together.
+
+```bash
+python3 docs/architecture/block-diagram/block-diagram.py   # needs fontTools and the Carlito font
+node docs/cim-chip-guide/tools/sync-arch.js
+```
 
 ## 安全功能和舊檔案 ｜ Security and old files
 

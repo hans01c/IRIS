@@ -10,7 +10,7 @@ CIM.block({
   },
   "kind": "rtl",
   "stage": "design",
-  "updated": "2026-10-30",
+  "updated": "2026-11-11",
   "ref": {
     "no": "03",
     "diagram": null,
@@ -21,6 +21,10 @@ CIM.block({
     }
   },
   "changed": [
+    {
+      "zh": "11/11（Ana 提案，待 Jiawei 確認）：所有記憶體存取都經過 07，只有 07 能對 08 下命令。開機時 07 交給 PUF 用（`boot = ~key_valid`），controller 在 `PUF_EVAL`／`KEY_RECON` 不發 CI 請求，key 做好後才拿回 07。LOAD_W 的資料是密文，交給 ASCON；ASCON 每解出一個 16-bit 字（`asc_w_valid`），controller 才經 07 發 WS WRITE。`host_w_data` 不再直接進 07，沒有明文的權重寫入路。寫入位址改用 AGU 的 `W_COUNT`（`w_wr_sel`），LOAD_W 的順序用 `CT_COUNT` 檢查（`ct_step`）；ZEROIZE 拉 `zeroize`，讓 07 的寫入資料變 0。",
+      "en": "11/11 (Ana's proposal, Jiawei to confirm): every memory access goes through 07, and only 07 sends commands to 08. At power-up 07 is lent to the PUF (`boot = ~key_valid`): the controller sends no CI request in `PUF_EVAL` / `KEY_RECON` and takes 07 back after the key is ready. LOAD_W data is ciphertext and goes to ASCON; the controller sends a WS WRITE through 07 only when ASCON has a 16-bit plaintext word (`asc_w_valid`). `host_w_data` no longer goes straight to 07, so there is no plaintext weight path. The write address now comes from the AGU's `W_COUNT` (`w_wr_sel`) and LOAD_W order is checked with `CT_COUNT` (`ct_step`); ZEROIZE raises `zeroize` so 07 writes 0."
+    },
     {
       "zh": "10/30：確認做安全功能；原本「有安全時要多做」的項目併進工作清單。",
       "en": "10/30: security confirmed; the former “extra work with security” items are now regular tasks."
@@ -39,8 +43,8 @@ CIM.block({
     "en": "03 Controller"
   },
   "oneLine": {
-    "zh": "25-state controller：每個 slot 用 q7→q0，8 次 word update；一次一筆記憶體交易。",
-    "en": "25-state controller: q7→q0, eight word updates per slot; one memory transaction at a time."
+    "zh": "25-state controller：每個 slot 用 q7→q0，8 次 word update；一次一筆記憶體交易，全部經過 07。",
+    "en": "25-state controller: q7→q0, eight word updates per slot; one memory transaction at a time, always through 07."
   },
   "tasks": [
     {
@@ -64,8 +68,8 @@ CIM.block({
       "done": false
     },
     {
-      "zh": "LOAD_W：只在 IDLE、位址合法、CI ready 時接受 → HOST_W_WAIT；只有成功回應才發 `w_load_step`。LOAD_X 直接寫 input buffer，不需要等待狀態。",
-      "en": "LOAD_W: accepted only in IDLE with a legal address and CI ready → HOST_W_WAIT; only a successful response emits `w_load_step`. LOAD_X writes the input buffer directly and needs no wait state.",
+      "zh": "LOAD_W（16-bit 密文）：只在 IDLE、位址合法（= `CT_COUNT`，AGU 檢查）、ASCON 可以收時接受，資料交給 ASCON，同一拍發 `ct_step`。ASCON 每湊滿 128 bit 解一塊、拆成 8 個 16-bit 字；每個字（`asc_w_valid`）在 CI ready 時發一筆 WS WRITE（位址 `W_COUNT`，`w_wr_sel` = 1）→ HOST_W_WAIT，CI 收下那一拍發 `asc_w_accept`；只有成功回應才發 `w_load_step`。LOAD_X 直接寫 input buffer，不需要等待狀態。",
+      "en": "LOAD_W (16-bit ciphertext): accepted only in IDLE with a legal address (= `CT_COUNT`, checked by the AGU) while ASCON can take data; the data goes to ASCON and `ct_step` pulses on the same edge. ASCON decrypts each 128-bit block into eight 16-bit words; for each word (`asc_w_valid`) the controller sends one WS WRITE when CI is ready (address `W_COUNT`, `w_wr_sel` = 1) → HOST_W_WAIT, and pulses `asc_w_accept` on the edge CI takes it; only a successful response emits `w_load_step`. LOAD_X writes the input buffer directly and needs no wait state.",
       "done": false
     },
     {
@@ -85,17 +89,17 @@ CIM.block({
     },
     {
       "zh": "10/26：檢查128-bit資料與 group/q metadata、沒有bit p迴圈，NAND極性和修正只做一次。",
-      "en": "10/26: verify128-bit data with group/q metadata, no bit-p loop, raw NAND polarity and exactly one correction.",
+      "en": "10/26: verify128-bit data with group/q metadata, no bit-p loop, NAND polarity and exactly one correction.",
       "done": false
     },
     {
-      "zh": "安全：開機：`PUF_EVAL` → `KEY_RECON` → IDLE；做不出金鑰 → FAULT。",
-      "en": "Security: Power-up: `PUF_EVAL` → `KEY_RECON` → IDLE; no key → FAULT.",
+      "zh": "安全：開機：reset 後一個 `puf_start` 脈衝 → `PUF_EVAL` → `KEY_RECON` → IDLE；做不出金鑰 → FAULT。這兩個狀態不發 CI 請求：07 由 PUF 使用（`boot = ~key_valid`），key_valid = 1 之後才回到 controller。",
+      "en": "Security: Power-up: one `puf_start` pulse after reset → `PUF_EVAL` → `KEY_RECON` → IDLE; no key → FAULT. No CI request in these two states: the PUF uses 07 (`boot = ~key_valid`), and 07 returns to the controller once key_valid = 1.",
       "done": false
     },
     {
-      "zh": "安全：LOAD_W：先 ASCON 解密再寫；32 個 row 寫完做 `AUTH`，tag 不符 → `ZEROIZE`。",
-      "en": "Security: LOAD_W: ASCON decrypts before each write; after 32 rows `AUTH` checks the tag, mismatch → `ZEROIZE`.",
+      "zh": "安全：權重只能從 ASCON 經 07 寫進 Weight SRAM（沒有明文的寫入路）；32 個 row 寫完做 `AUTH`，tag 不符 → `ZEROIZE`：`w_load_restart` 把 `W_COUNT` 清 0，拉 `zeroize` 讓 07 的寫入資料變 0，經 07 → 08 寫 32 個 row，再進 FAULT。",
+      "en": "Security: weights reach the Weight SRAM only from ASCON through 07 (no plaintext write path); after 32 rows `AUTH` checks the tag, mismatch → `ZEROIZE`: `w_load_restart` clears `W_COUNT`, `zeroize` makes 07 write 0, 32 rows are written through 07 → 08, then FAULT.",
       "done": false
     },
     {
@@ -118,10 +122,14 @@ CIM.block({
     {
       "zh": "RTL 仍有 TODO，不能當作已完成實作。",
       "en": "RTL retains TODOs and is an implementation template, not verified hardware."
+    },
+    {
+      "zh": "11/11 提案（ASCON 和 PUF 都經過 07、沒有明文權重寫入路）要和 Jiawei、Alex、Hans 確認。",
+      "en": "The 11/11 proposal (ASCON and the PUF both go through 07; no plaintext weight path) needs agreement from Jiawei, Alex and Hans."
     }
   ],
   "tables": [],
-  "code": "// controller.v — 25-state accelerator controller (Irene 10/25 hardware proposal v1; not simulated)\nmodule controller (\n  input  wire       CLK, RST_N, TEST_SCAN,\n  // CSR\n  input  wire       start_fire, done_flag, error_flag,\n  output wire       start_ready, job_active, service_busy, job_done, error_event, dot_commit, wait_tick,\n  output wire [7:0] state_code,          // {3'b000, STATE_REG}\n  output wire       input_ready, weights_ready, output_ready,\n  // serial routing (payloads go straight to their existing targets)\n  input  wire       host_w_valid, host_x_valid,\n  input  wire [7:0] host_w_addr, host_x_addr,\n  output wire       host_w_ready, host_w_error, host_x_ready, host_x_error, in_write_valid,\n  // AGU\n  input  wire       weights_complete, w_load_addr_ok, last_row, first_q, last_q, last_slot,\n  output wire       job_init, row_step, plane_init, q_step, slot_step, post_init,\n  output wire       w_load_restart, w_load_step, invalidate_job, half_sel, host_w_sel, host_out_sel,\n  // input buffer / formatter\n  input  wire       input_bank_ready, in_write_ready, in_write_error, fmt_row_valid,\n  output wire       input_lock, input_release, format_en, row_accept,\n  // CIM interface\n  input  wire       ci_req_ready, ci_rsp_valid, ci_rsp_error, ci_idle, raw_valid,\n  output wire       ci_req_valid, ci_rsp_ready,\n  output wire [1:0] ci_target, ci_op,    // 00 WS / 01 DAMEM / 10 DOMEM ; 00 READ / 01 WRITE / 10 COMPUTE\n  // CCU (routed through CI control)\n  input  wire       ccu_prod_ready, mac_fire,\n  output wire       acc_clear, mac_en, ccu_first, ccu_sub,\n  // post-processing / output buffer\n  input  wire       post_req_ready, post_rsp_valid, post_rsp_error, out_can_start, out_publish_ready,\n  output wire       post_req_valid, post_rsp_ready, out_begin_job, out_publish_valid, out_invalidate,\n  output wire       DONE_IRQ\n);\n  localparam IDLE=5'd0, HOST_W_WAIT=5'd1, DA_REQ=5'd2, DA_WAIT=5'd3, DOT_INIT=5'd4, W_REQ=5'd5, W_WAIT=5'd6,\n             P_REQ=5'd7, MAC_WAIT=5'd8, LO_WREQ=5'd9, LO_WWAIT=5'd10, HI_WREQ=5'd11, HI_WWAIT=5'd12,\n             DOT_NEXT=5'd13, POST_INIT=5'd14, LO_RREQ=5'd15, LO_RWAIT=5'd16, HI_RREQ=5'd17, HI_RWAIT=5'd18,\n             POST_REQ=5'd19, POST_WAIT=5'd20, POST_NEXT=5'd21, PUBLISH=5'd22, FINISH=5'd23, FAULT=5'd24;\n  reg [4:0] STATE_REG;\n  assign state_code   = {3'b000, STATE_REG};\n  assign job_active   = (STATE_REG >= DA_REQ) && (STATE_REG <= FINISH);\n  assign service_busy = (STATE_REG == HOST_W_WAIT);\n  assign start_ready  = (STATE_REG == IDLE) && RST_N && !TEST_SCAN && ci_idle &&\n                        weights_complete && input_bank_ready && out_can_start;\n  assign mac_en       = (STATE_REG == MAC_WAIT);            // state permission, not mac_fire\n  wire   in_wait      = (STATE_REG == HOST_W_WAIT) || (STATE_REG == DA_WAIT) || (STATE_REG == W_WAIT) ||\n                        (STATE_REG == LO_WWAIT) || (STATE_REG == HI_WWAIT) || (STATE_REG == LO_RWAIT) || (STATE_REG == HI_RWAIT);\n  assign ci_rsp_ready = (STATE_REG == MAC_WAIT) ? (ci_rsp_error | ccu_prod_ready) : in_wait;\n  assign row_accept   = (STATE_REG == DA_REQ) && ci_req_valid && ci_req_ready;\n  assign DONE_IRQ     = (done_flag | error_flag) & ~TEST_SCAN;\n\n  assign ccu_first=first_q; // q==7; stable until accepted\n  assign ccu_sub=~first_q; // raw NAND recurrence subtracts q6..0\n  // TODO 1: next-state logic from the 25-state table; error responses override success\n  // TODO 2: request/response handshakes; hold command/address until ci_req_fire\n  // TODO 3: DOT_INIT sets q=7; MAC_WAIT success: q>0 -> decrement q and W_REQ; q==0 -> LO_WREQ. No p loop.\n  // TODO 4: wait_tick = blocked REQ / WAIT without completion / blocked PUBLISH (0 on acceptance edges)\nendmodule",
+  "code": "// controller.v — 25-state accelerator controller (Irene 10/25 hardware proposal v1; not simulated)\nmodule controller (\n  input  wire       CLK, RST_N, TEST_SCAN,\n  // CSR\n  input  wire       start_fire, done_flag, error_flag,\n  output wire       start_ready, job_active, service_busy, job_done, error_event, dot_commit, wait_tick,\n  output wire [7:0] state_code,          // {3'b000, STATE_REG}\n  output wire       input_ready, weights_ready, output_ready,\n  // serial routing (payloads go straight to their existing targets)\n  input  wire       host_w_valid, host_x_valid,\n  input  wire [7:0] host_w_addr, host_x_addr,\n  output wire       host_w_ready, host_w_error, host_x_ready, host_x_error, in_write_valid,\n  // AGU\n  input  wire       weights_complete, w_load_addr_ok, last_row, first_q, last_q, last_slot,\n  output wire       job_init, row_step, plane_init, q_step, slot_step, post_init,\n  output wire       w_load_restart, w_load_step, ct_step, invalidate_job, half_sel, w_wr_sel, host_out_sel,\n  // input buffer / formatter\n  input  wire       input_bank_ready, in_write_ready, in_write_error, fmt_row_valid,\n  output wire       input_lock, input_release, format_en, row_accept,\n  // CIM interface\n  input  wire       ci_req_ready, ci_rsp_valid, ci_rsp_error, ci_idle, raw_valid,\n  output wire       ci_req_valid, ci_rsp_ready,\n  output wire [1:0] ci_target, ci_op,    // 00 WS / 01 DAMEM / 10 DOMEM ; 00 READ / 01 WRITE / 10 COMPUTE\n  // CCU (data through 07; these controls come straight from here)\n  input  wire       ccu_prod_ready, mac_fire,\n  output wire       acc_clear, mac_en, ccu_first, ccu_sub,\n  // post-processing / output buffer\n  input  wire       post_req_ready, post_rsp_valid, post_rsp_error, out_can_start, out_publish_ready,\n  output wire       post_req_valid, post_rsp_ready, out_begin_job, out_publish_valid, out_invalidate,\n  output wire       DONE_IRQ\n  // security (11/11 proposal): puf_start, key_valid, ecc_fail, asc_start, asc_ad_valid, asc_ct_valid,\n  // asc_ct_last, asc_w_valid, asc_w_accept, tag_ok, zeroize -- ports still to be added\n);\n  localparam IDLE=5'd0, HOST_W_WAIT=5'd1, DA_REQ=5'd2, DA_WAIT=5'd3, DOT_INIT=5'd4, W_REQ=5'd5, W_WAIT=5'd6,\n             P_REQ=5'd7, MAC_WAIT=5'd8, LO_WREQ=5'd9, LO_WWAIT=5'd10, HI_WREQ=5'd11, HI_WWAIT=5'd12,\n             DOT_NEXT=5'd13, POST_INIT=5'd14, LO_RREQ=5'd15, LO_RWAIT=5'd16, HI_RREQ=5'd17, HI_RWAIT=5'd18,\n             POST_REQ=5'd19, POST_WAIT=5'd20, POST_NEXT=5'd21, PUBLISH=5'd22, FINISH=5'd23, FAULT=5'd24;\n  reg [4:0] STATE_REG;\n  assign state_code   = {3'b000, STATE_REG};\n  assign job_active   = (STATE_REG >= DA_REQ) && (STATE_REG <= FINISH);\n  assign service_busy = (STATE_REG == HOST_W_WAIT);\n  assign start_ready  = (STATE_REG == IDLE) && RST_N && !TEST_SCAN && ci_idle &&\n                        weights_complete && input_bank_ready && out_can_start;\n  assign mac_en       = (STATE_REG == MAC_WAIT);            // state permission, not mac_fire\n  wire   in_wait      = (STATE_REG == HOST_W_WAIT) || (STATE_REG == DA_WAIT) || (STATE_REG == W_WAIT) ||\n                        (STATE_REG == LO_WWAIT) || (STATE_REG == HI_WWAIT) || (STATE_REG == LO_RWAIT) || (STATE_REG == HI_RWAIT);\n  assign ci_rsp_ready = (STATE_REG == MAC_WAIT) ? (ci_rsp_error | ccu_prod_ready) : in_wait;\n  assign row_accept   = (STATE_REG == DA_REQ) && ci_req_valid && ci_req_ready;\n  assign DONE_IRQ     = (done_flag | error_flag) & ~TEST_SCAN;\n\n  assign ccu_first=first_q; // q==7; stable until accepted\n  assign ccu_sub=~first_q; // NAND-byte recurrence subtracts q6..0\n  // TODO 1: next-state logic from the 25-state table; error responses override success\n  // TODO 2: request/response handshakes; hold command/address until ci_req_fire\n  // TODO 3: DOT_INIT sets q=7; MAC_WAIT success: q>0 -> decrement q and W_REQ; q==0 -> LO_WREQ. No p loop.\n  // TODO 4: wait_tick = blocked REQ / WAIT without completion / blocked PUBLISH (0 on acceptance edges)\nendmodule",
   "about": [],
   "widgets": [
     "link-ctrl",
@@ -141,8 +149,8 @@ CIM.block({
       "w": "1 / 1",
       "from": "controller",
       "to": "serial",
-      "zh": "LOAD_W 同拍接受／錯誤（跳號、超範圍）。",
-      "en": "Same-edge LOAD_W accept / error (out of order, out of range)."
+      "zh": "LOAD_W（密文）同拍接受／錯誤（跳號、超範圍、ASCON 還不能收）。",
+      "en": "Same-edge LOAD_W (ciphertext) accept / error (out of order, out of range, ASCON not ready)."
     },
     {
       "name": "host_x_ready / host_x_error",
@@ -213,8 +221,8 @@ CIM.block({
       "w": "1 / 2 / 2",
       "from": "controller",
       "to": "cim-interface",
-      "zh": "一次一筆邏輯記憶體操作。",
-      "en": "One logical memory operation at a time."
+      "zh": "一次一筆邏輯記憶體操作；所有記憶體存取都經過 07。`PUF_EVAL`／`KEY_RECON` 期間不送（07 給 PUF 用）。",
+      "en": "One logical memory operation at a time; every memory access goes through 07. Not sent during `PUF_EVAL` / `KEY_RECON` (07 belongs to the PUF)."
     },
     {
       "name": "ci_rsp_ready",
@@ -233,12 +241,12 @@ CIM.block({
       "en": "0 = low 16, 1 = high 16; derived from LO/HI states, not a counter."
     },
     {
-      "name": "host_w_sel / host_out_sel",
+      "name": "w_wr_sel / host_out_sel",
       "w": "1 / 1",
       "from": "controller",
       "to": "agu",
-      "zh": "位址 MUX 選主機的 LOAD_W／READ_OUT 位址。",
-      "en": "Address mux selects for host LOAD_W / READ_OUT."
+      "zh": "位址 MUX：`w_wr_sel` = 1 時權重寫入用 `W_COUNT`（ASCON 的字、ZEROIZE；11/11 取代 host_w_sel）；`host_out_sel` = 1 時用 READ_OUT 的位址。",
+      "en": "Address muxes: `w_wr_sel` = 1 makes weight writes use `W_COUNT` (ASCON words, ZEROIZE; replaces host_w_sel on 11/11); `host_out_sel` = 1 uses the READ_OUT address."
     },
     {
       "name": "job_init / row_step / plane_init / q_step / slot_step / post_init",
@@ -249,12 +257,12 @@ CIM.block({
       "en": "Initialise or advance indices, only on defined successful events."
     },
     {
-      "name": "w_load_restart / w_load_step / invalidate_job",
+      "name": "w_load_restart / w_load_step / ct_step / invalidate_job",
       "w": "1 each",
       "from": "controller",
       "to": "agu",
-      "zh": "重新開始／完成一個權重 row；錯誤時作廢 metadata（也送 buffer 與 CI）。",
-      "en": "Restart / complete a weight row; invalidate metadata on faults (also to buffers and CI)."
+      "zh": "重新開始（清 `W_COUNT`、`CT_COUNT`）／完成一個權重 row／收下一個 LOAD_W 密文字（11/11）；錯誤時作廢 metadata（也送 buffer 與 CI）。",
+      "en": "Restart (clears `W_COUNT` and `CT_COUNT`) / complete a weight row / accept one LOAD_W ciphertext word (11/11); invalidate metadata on faults (also to buffers and CI)."
     },
     {
       "name": "format_en / row_accept",
@@ -263,6 +271,30 @@ CIM.block({
       "to": "formatter",
       "zh": "DA_REQ 時讀 byte；CI 收下 row 的那一拍。",
       "en": "Read bytes in DA_REQ; the edge CI takes the row."
+    },
+    {
+      "name": "asc_w_accept",
+      "w": "1",
+      "from": "controller",
+      "to": "ascon",
+      "zh": "CI 收下 ASCON 這個 16-bit 字的那一拍；ASCON 換下一個字。",
+      "en": "The edge CI takes this 16-bit ASCON word; ASCON moves to the next word."
+    },
+    {
+      "name": "zeroize",
+      "w": "1",
+      "from": "controller",
+      "to": "cim-interface",
+      "zh": "ZEROIZE 期間 = 1：07 的 WS WRITE 資料改成 0（tag 不符時清掉 32 個 row；11/11）。",
+      "en": "1 during ZEROIZE: 07's WS WRITE data becomes 0 (clears all 32 rows after a tag mismatch; 11/11)."
+    },
+    {
+      "name": "puf_start",
+      "w": "1",
+      "from": "controller",
+      "to": "puf",
+      "zh": "reset 後一個脈衝：PUF 開始一列一列評估（11/11 補上）。",
+      "en": "One pulse after reset: the PUF starts evaluating row by row (added 11/11)."
     },
     {
       "name": "input_lock / input_release",

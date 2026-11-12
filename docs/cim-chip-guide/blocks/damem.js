@@ -10,7 +10,7 @@ CIM.block({
   },
   "kind": "layout",
   "stage": "design",
-  "updated": "2026-10-26",
+  "updated": "2026-11-11",
   "ref": {
     "no": "10",
     "diagram": "arch/10-damem.svg",
@@ -21,6 +21,10 @@ CIM.block({
     }
   },
   "changed": [
+    {
+      "zh": "11/11（Ana）：照 Hans 11/10 的 periph_ctrl.v，DAMEM 的寫入 WL 由 08 解碼好再給（`da_wwl[15:0]`），不再給 row 位址；運算視窗叫 `da_eval`。",
+      "en": "11/11 (Ana): as in Hans’s 11/10 periph_ctrl.v, 08 decodes the DAMEM write WL and drives `da_wwl[15:0]` instead of sending a row address; the compute window is `da_eval`."
+    },
     {
       "zh": "10/26：恢復 raw256 → Group MUX128 → 16×8-bit CCU；其他新介面保留。",
       "en": "10/26: restore raw256 → Group MUX128 → 16×8-bit CCU; preserve compatible newer interfaces."
@@ -35,18 +39,18 @@ CIM.block({
     "en": "10 DAMEM"
   },
   "oneLine": {
-    "zh": "256 independent raw NAND outputs; two activation vectors resident; no per-bit column serializer.",
-    "en": "256 independent raw NAND outputs; two activation vectors resident; no per-bit column serializer."
+    "zh": "256 independent AND outputs (1-bit products); two activation vectors resident; no per-bit column serializer.",
+    "en": "256 independent AND outputs (1-bit products); two activation vectors resident; no per-bit column serializer."
   },
   "tasks": [
     {
       "zh": "驗證 6T storage + paper 3T compute 組成的 9T cell。",
-      "en": "Verify the paper-derived 6T storage + 3T compute cell: write/hold, NAND truth, voltage levels and storage disturb.",
+      "en": "Verify the paper-derived 6T storage + 3T compute cell: write/hold, AND truth table, voltage levels and storage disturb.",
       "done": false
     },
     {
-      "zh": "建立 4→16 寫入解碼和 16 組 BL/BLB 驅動；MVP 全 row 寫入。",
-      "en": "Build the 4→16 write decoder and sixteen differential write drivers; MVP writes full rows.",
+      "zh": "4→16 寫入解碼在 08 的 periph_ctrl（給 `da_wwl[15:0]`）；這裡建 16 條寫入 WL driver 和 16 組 BL/BLB 驅動（和 08 同一組實體）；MVP 全 row 寫入。",
+      "en": "The 4→16 write decode lives in 08’s periph_ctrl (driving `da_wwl[15:0]`); build the 16 write-WL drivers and sixteen differential write drivers here (one physical set with 08); MVP writes full rows.",
       "done": false
     },
     {
@@ -142,7 +146,7 @@ CIM.block({
       {
         "side": "right",
         "at": 0.4,
-        "t": "da_row[3:0], write enable",
+        "t": "da_wwl[15:0] / da_wdrv_en / da_eval",
         "dir": "in"
       },
       {
@@ -160,12 +164,12 @@ CIM.block({
       "en": "Row k = {A1[k],A0[k]}; all sixteen cells of row k share weight_lines[k]."
     },
     {
-      "zh": "dout[16*k+8*g+p]=~(A[g][k][p]&weight_lines[k])。",
-      "en": "dout[16*k+8*g+p]=~(A[g][k][p]&weight_lines[k])."
+      "zh": "dout[16*k+8*g+p]=A[g][k][p]&weight_lines[k]。",
+      "en": "dout[16*k+8*g+p]=A[g][k][p]&weight_lines[k]."
     },
     {
-      "zh": "不在 DAMEM 邊緣轉 AND；NAND 修正由 CCU 做。",
-      "en": "Do not normalize NAND to AND; the CCU performs the matching NAND correction."
+      "zh": "DAMEM 邊緣不加反相；反相 Group MUX 把 AND 變成 NAND byte，修正由 CCU 做。",
+      "en": "No inverter at the DAMEM edge; the inverting Group MUX turns AND into NAND bytes and the CCU does the matching correction."
     },
     {
       "zh": "16:1 selectors 和 bit p 迴圈不在此版本。",
@@ -182,8 +186,8 @@ CIM.block({
       "w": "256",
       "from": "damem",
       "to": "group-mux",
-      "zh": "256 個獨立 raw NAND outputs。",
-      "en": "256 independent raw NAND outputs; no output shorting."
+      "zh": "256 個獨立 AND outputs。",
+      "en": "256 independent AND outputs; no output shorting."
     }
   ],
   "params": {}

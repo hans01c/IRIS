@@ -6,14 +6,14 @@ CIM.block({
   ownerFrom: { zh: '10/25 新增區塊；10/30 分配給 Jiawei', en: 'New on 10/25; assigned to Jiawei on 10/30' },
   kind: 'rtl',
   stage: 'design',
-  updated: '2026-10-25',
+  updated: '2026-11-11',
   ref: {
     no: '06', diagram: 'arch/06-formatter.svg', src: 'docs/architecture/06-formatter/',
     status: { zh: 'Hardware v1：兩個 8-bit 暫存器、2-bit 三狀態序列器、共 18 個儲存 bit。還沒有 RTL。', en: 'Hardware v1: two 8-bit registers, a 2-bit three-state sequencer, 18 stored bits. No RTL yet.' }
   },
   changed: [
     { zh: '新的區塊。保留原名「Bit Serializer & Data Formatter」，但固定 8-bit 的 MVP 裡它只是 row packer：沒有第二個移位器、沒有可設定精度或量化。', en: 'New block. It keeps the name “Bit Serializer & Data Formatter”, but in the fixed-8 MVP it is only a row packer: no second shifter, no configurable precision or quantizer.' },
-    { zh: '運算時的 bit-serial 由 AGU 的 p 選 DAMEM column 完成，不是重新串列化 activation。', en: 'Bit-serial computation comes from the AGU’s p selecting DAMEM columns, not from re-serializing activations.' }
+    { zh: '10/26 起沒有 activation 的 bit-serial：DAMEM 一次把整組 g 的 8 個 bit 一起和 weight bit 做 AND，formatter 也不用重新串列化 activation。（10/25 版寫的「AGU 的 p 選 DAMEM column」已拿掉；11/11 更新）', en: 'Since 10/26 there is no activation bit-serial step: DAMEM ANDs all 8 bits of group g with the weight bit at once, and the formatter never re-serializes activations. (The 10/25 text “the AGU’s p selects DAMEM columns” is gone; updated 11/11)' }
   ],
   name:   { zh: '06 資料格式器（row packer）', en: '06 Data formatter (row packer)' },
   short:  { zh: '06 Formatter', en: '06 Formatter' },
@@ -80,7 +80,7 @@ endmodule`,
   about: [
     { zh: 'controller 在 DA_REQ 用 `ci_req_valid = in_DA_REQ && fmt_row_valid` 發 DAMEM 寫入；`row_accept = in_DA_REQ && ci_req_valid && ci_req_ready`。', en: 'In DA_REQ the controller issues the DAMEM write with `ci_req_valid = in_DA_REQ && fmt_row_valid`; `row_accept = in_DA_REQ && ci_req_valid && ci_req_ready`.' },
     { zh: '在 E3，CI 要存**邊緣前**的 16-bit word，之後自己保持到實體寫入完成；週邊不能在接受後還依賴 formatter 的輸出。', en: 'At E3 CI must sample the **pre-edge** 16-bit word and hold its own copy through the physical write; the periphery must not rely on the live formatter output after acceptance.' },
-    { zh: '例子：k = 12，byte 12 = A0[12] = 0x35、byte 28 = A1[12] = 0xA2 → DAMEM row 12 寫 0xA235。之後 g = 1、p = 3 選 column 11，讀到 0xA2 的 bit 3 = 0。', en: 'Example: k = 12, byte 12 = A0[12] = 0x35, byte 28 = A1[12] = 0xA2 → DAMEM row 12 gets 0xA235. Later g = 1, p = 3 selects column 11 = bit 3 of 0xA2 = 0.' },
+    { zh: '例子：k = 12，byte 12 = A0[12] = 0x35、byte 28 = A1[12] = 0xA2 → DAMEM row 12 寫 0xA235。計算時 g = 1 選 A1[12] = 0xA2 的 8 個 bit（dout[16·12+8 … 16·12+15]），8 個 bit 同時和 weight bit 做 AND，沒有一個一個選 bit p。', en: 'Example: k = 12, byte 12 = A0[12] = 0x35, byte 28 = A1[12] = 0xA2 → DAMEM row 12 gets 0xA235. In compute, g = 1 selects the 8 bits of A1[12] = 0xA2 (dout[16·12+8 … 16·12+15]), all ANDed with the weight bit at once; no bit p is picked one at a time.' },
     { zh: '不做乘法、加總、權重轉置、最後量化或實體 WL 時序——這些都有各自的區塊。', en: 'No multiplication, reduction, weight transpose, final quantization or physical WL timing—those have their own owners.' }
   ],
   signals: [
