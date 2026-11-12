@@ -1,6 +1,6 @@
 # B08 WL drivers, phase sequencing and memory periphery (periph_ctrl)
 
-Owners: Hans, Irene (the guide says the split is still to be confirmed). Last updated: 2026-11-11.
+Owners: Hans, Irene (the guide says the split is still to be confirmed). Last updated: 2026-11-12.
 
 Spec sources: `docs/cim-chip-guide/blocks/wl-driver.js` (B08), `weight-sram.js` (PUF sequence),
 `damem.js`, `domem.js`; the phase table is `CIMModel.PH` / `CIMModel.CTRL` in `site/model.js`.
@@ -16,8 +16,9 @@ Files: see [Files and locations](#files-and-locations).
 | 11/10 | `periph_ctrl.v` RTL + testbench | Done; passes in Questa |
 | 11/11 | PUF_EVAL (guide B08 tasks 1 and 2) | Done; passes in Questa |
 | 11/11 | **WL buffer schematic** | **Schematic done, first functional check passes; loaded and timing verification next** (see [8](#8-wl-buffer-schematic-1111)) |
+| 11/12 | **Write driver schematic** | **Schematic done; drive, high-Z and release checks pass with 20 fF loads; PUF mode (BL = BLB = 0) not yet added** (see [9](#9-write-driver-schematic-1112)) |
 | — | Synthesis (`scripts/periph_ctrl/`) | Not yet run on UG |
-| — | Write drivers, precharge, sense amps, weight-line buffers, CUTB driver | Not started |
+| — | Precharge, sense amps, weight-line buffers, CUTB driver | Not started |
 
 ## Files and locations
 
@@ -31,7 +32,8 @@ Files: see [Files and locations](#files-and-locations).
 | `scripts/periph_ctrl/setup.csh` | Course `setup.csh` with `DESIGN_NAME = periph_ctrl` |
 | `scripts/periph_ctrl/install.sh` | Copies the files above into a fresh course flow; steps in `scripts/periph_ctrl/README.md` |
 | `reports/periph_ctrl/README.md` | This page |
-| `reports/periph_ctrl/*.png` | WL buffer schematic, testbench and waveform (section 8) |
+| `reports/periph_ctrl/wl_buffer/*.png` | WL buffer schematic, testbench and waveform (section 8) |
+| `reports/periph_ctrl/write_driver/*.png` | Write driver schematic, testbenches and waveforms (section 9) |
 | `reports/periph_ctrl/*.rpt` | Synthesis reports, once run on UG (area, constraints, setup, hold, power) |
 
 No block-level APR: periph_ctrl is placed and routed with the whole digital top (proposal).
@@ -278,7 +280,9 @@ Synthesis scripts are in `scripts/periph_ctrl/`; **not yet run on UG**.
 3. **Every phase duration**: waits for the custom circuit measurements.
 4. **Whether DAMEM compute needs a precharge**: depends on the 9T cell's compute path (`da_pre` kept for now).
 5. **Digital top** and where periph_ctrl sits in it (proposal).
-6. Digital (VDD_DIG) to custom (VDD_CIM) interface: both supplies are nominally 1.0 V, so no level
+6. **Write driver PUF mode**: the Weight SRAM copy needs BL = BLB = 0 while `puf_eval` = 1; the 11/12
+   schematic does not have it yet (section 9).
+7. Digital (VDD_DIG) to custom (VDD_CIM) interface: both supplies are nominally 1.0 V, so no level
    shifters, but this must be confirmed with the PDK.
 
 ---
@@ -329,7 +333,8 @@ The decode is already done in periph_ctrl (its outputs are one-hot WLs), so the 
 1. **Schematic + loaded simulation**: one WL (16 cells + wire) and one bitline pair (32 or 16 cells
    + parasitics). Start with **the sense amp and the WL driver**: they set the read speed.
    (11/11: WL buffer schematic done and passes a first functional check; next, attach the load of
-   16 cells plus wire and measure rise/fall time and delay.)
+   16 cells plus wire and measure rise/fall time and delay. 11/12: write driver schematic done, see
+   section 9.)
 2. **Measure** the minimum time each phase needs and the maximum it may last (table below), across
    corners and mismatch.
 3. **Convert to clock counts**, put them in the section 2 parameters, rerun RTL simulation and synthesis.
@@ -365,15 +370,15 @@ First custom circuit of B08. Schematic only; a first functional check, **not yet
 | 1: IN → X | 1 µm / 60 nm | 500 nm / 60 nm |
 | 2: X → WL | 4 µm / 60 nm | 2 µm / 60 nm |
 
-![WL buffer schematic](wl_buffer.png)
+![WL buffer schematic](wl_buffer/wl_buffer.png)
 
 **Testbench** (`tb_wl_buffer`): VDD = 1 V, IN is a 0 → 1 V pulse with 50 ps edges, WL loaded by a 20 fF capacitor.
 
-![WL buffer testbench](tb_wl_buffer.png)
+![WL buffer testbench](wl_buffer/tb_wl_buffer.png)
 
 **Result**: over 15 ns, WL follows IN between 0 and 1 V with no visible delay at this time scale.
 
-![WL buffer transient](tb_waveform_wl_buffer.png)
+![WL buffer transient](wl_buffer/tb_waveform_wl_buffer.png)
 
 **Next (loaded and timing verification)**:
 1. Replace the 20 fF capacitor with the real load: the access gates of one row (16 cells in the Weight
@@ -383,3 +388,87 @@ First custom circuit of B08. Schematic only; a first functional check, **not yet
 3. Run the corners (at least SS / high temperature and FF).
 4. Check the buffer height against the cell row height (pitch match) before layout.
 5. Feed the WL delay into the ACCESS count (section 7.5).
+
+---
+
+## 9. Write driver schematic (11/12)
+
+Second custom circuit of B08: one write driver per BL/BLB column pair. Schematic only, simulated with
+20 fF lumped loads; **not yet tested against a real cell or bitline**.
+
+**Circuit** (`write_driver`, `final_project_lib`; pins `DIN`, `WE`, `BL`, `BLB`, `VDD`, `VSS`; 12 transistors,
+all L = 60 nm):
+
+| Part | Devices | W | Function |
+|---|---|---|---|
+| Input inverters | `MP_DIN` / `MN_DIN`, `MP_WE` / `MN_WE` | P 1 µm, N 500 nm | Make `DIN_B` and `WE_B` |
+| BL tri-state inverter | `MP_BL_EN` (gate `WE_B`) + `MP_BL_DATA` (gate `DIN_B`) in series to VDD; `MN_BL_DATA` (gate `DIN_B`) + `MN_BL_EN` (gate `WE`) in series to VSS | P 2 µm each, N 1 µm each | `BL = DIN` while `WE` = 1 |
+| BLB tri-state inverter | Same, with the data gates on `DIN` | Same | `BLB = DIN_B` while `WE` = 1 |
+
+With `WE` = 0 both enable devices in each stack are off, so BL and BLB float (high-Z) and the precharge
+and the cell can drive them during reads.
+
+| Pin | Connects to (top level) |
+|---|---|
+| `WE` | `ws_wdrv_en`, `da_wdrv_en` or `dm_wdrv_en` from periph_ctrl (one line shared by the 16 columns of an array) |
+| `DIN` | `m_wdata[k]` from 07, column k |
+| `BL`, `BLB` | Column k bitline pair of the array |
+
+![Write driver schematic](write_driver/write_driver.png)
+
+### 9.1 Test 1: drive (WE = 1)
+
+`tb_write_driver`: VDD = 1 V, `WE` = 1 V DC, `DIN` a 0 → 1 V pulse (50 ps edges, 5 ns period, 1 ns delay),
+20 fF on each of BL and BLB.
+
+![Write driver testbench](write_driver/tb_write_driver.png)
+
+**Result**: BL follows DIN and BLB is its complement, full 0 to 1 V swing, over 15 ns.
+
+![Drive waveform, WE = 1](write_driver/tb_write_driver_waveform_we1.png)
+
+### 9.2 Test 2: high-Z (WE = 0)
+
+Same sources with `WE` = 0 V; BL is held up by 100 kΩ to VDD and BLB held down by 100 kΩ to ground
+(weak keepers standing in for a precharged line), plus the 20 fF loads.
+
+![High-Z testbench](write_driver/tb_write_buffer_hi-z.png)
+
+**Result**: the driver does not pull the lines: BL stays near 1 V and BLB near 0 V. On every DIN edge
+there is a small spike (BL about 0.93 to 1.03 V, BLB about −25 to +50 mV, read off the plot) that
+decays with τ = 100 kΩ × 20 fF = 2 ns. The likely cause is gate-drain coupling from the data
+transistors, which sit next to BL/BLB in the stack.
+
+![High-Z waveform, WE = 0](write_driver/tb_write_driver_waveform_hi-z_we0.png)
+
+### 9.3 Test 3: write against the resting level, then release (DIN = 0)
+
+`DIN` = 0 V DC; `WE` pulses high from 5 to 10 ns; same 100 kΩ keepers and 20 fF loads.
+
+![Dynamic testbench, DIN = 0](write_driver/tb_write_driver_dynamic_din0.png)
+
+**Result**: while WE = 1 the driver pulls BL from 1 V to 0 and BLB from 0 to 1 V, overpowering the keepers.
+After WE falls it lets go and the lines return through the 100 kΩ resistors (τ = 2 ns; back at the
+rails by about 20 ns). This is the behaviour periph_ctrl expects: drive during PREP, GAP, ACCESS and
+RELEASE of a write, then release in RECOVER.
+
+![Dynamic waveform, DIN = 0](write_driver/tb_write_driver_waveform_dynamic_din0.png)
+
+### 9.4 Next
+
+1. **Real load**: replace the 20 fF with one bitline (32 cells in the Weight SRAM, 16 in DAMEM and
+   DOMEM, plus wire), and add one real cell with the WL buffer from section 8.
+2. **Write check**: the cell must flip while the WL is on (ACCESS) and keep the value after the WL falls
+   with the data still driven (RELEASE), across corners (SS / high temperature, FF) and mismatch.
+   Feed the times into the write ACCESS and RELEASE counts (section 7.5).
+3. **Measure** WE → BL delay and BL/BLB rise and fall times (10%–90%).
+4. **PUF mode for the Weight SRAM copy** (proposal): BL and BLB must both go to 0 while `puf_eval` = 1,
+   which this topology cannot do (BL and BLB are always complementary when enabled). One option is an
+   identical NMOS pull-down on each of BL and BLB gated by `puf_eval`; they must match exactly to keep the
+   BL/BLB loads symmetric (Alex's PUF requirement). Agree with Alex before drawing.
+5. **Coupling** (suggestion): during a read, a changing `m_wdata` couples tens of mV into a precharged
+   bitline (test 2). Either keep `m_wdata` stable while any read is in SENSE, or swap each stack so the
+   enable transistors sit next to BL/BLB (their gate `WE` does not move during reads). Check against the
+   sense amp margin once it exists.
+6. **Sharing**: the `WE` → `WE_B` inverter can be one per array instead of one per column; size it for 16
+   loads.

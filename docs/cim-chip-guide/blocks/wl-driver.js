@@ -11,17 +11,21 @@ CIM.block({
   },
   "kind": "both",
   "stage": "design",
-  "updated": "2026-11-11",
+  "updated": "2026-11-12",
   "ref": {
     "no": "08",
     "diagram": null,
     "src": "docs/architecture/08-wl-driver/",
     "status": {
-      "zh": "11/11（Hans）：`rtl/periph_ctrl.v`（hans 分支）加上 PUF_EVAL：7 種命令、11 個 phase（7 個一般 + 4 個 PUF）、`CTRL_Q[8:0]`、`W_HOLD`／`RET_HOLD`、`PF_LOCK`，WL 在 08 裡解碼。自我檢查 testbench 在 Questa PASS（每個 phase 1 拍，以及 2–3 拍的 `+define+SLOW`），另外故意做的 4 種 PUF 錯誤都抓得到。區塊合成腳本在 `scripts/periph_ctrl/`（還沒在 UG 跑；APR 跟 digital top 一起）。客製電路：WL buffer schematic 完成、初步功能驗證通過，待負載與時序驗證；其他客製電路還沒開始。phase 拍數都是暫定的 1 拍。說明文件：`reports/periph_ctrl/README.md`。",
-      "en": "11/11 (Hans): `rtl/periph_ctrl.v` (hans branch) now has PUF_EVAL: 7 commands, 11 phases (7 normal + 4 PUF), `CTRL_Q[8:0]`, `W_HOLD`/`RET_HOLD`, `PF_LOCK`, with the WL decode inside 08. The self-checking testbench passes in Questa (1 clock per phase, and 2–3 clocks with `+define+SLOW`) and catches four deliberately injected PUF bugs. Block synthesis scripts are in `scripts/periph_ctrl/` (not yet run on UG; APR goes with the digital top). Custom circuits: the WL buffer schematic is done and passes a first functional check, with loaded and timing verification next; the other custom circuits are not started. Every phase is a 1-clock placeholder. Write-up: `reports/periph_ctrl/README.md`."
+      "zh": "11/11（Hans）：`rtl/periph_ctrl.v`（hans 分支）加上 PUF_EVAL：7 種命令、11 個 phase（7 個一般 + 4 個 PUF）、`CTRL_Q[8:0]`、`W_HOLD`／`RET_HOLD`、`PF_LOCK`，WL 在 08 裡解碼。自我檢查 testbench 在 Questa PASS（每個 phase 1 拍，以及 2–3 拍的 `+define+SLOW`），另外故意做的 4 種 PUF 錯誤都抓得到。區塊合成腳本在 `scripts/periph_ctrl/`（還沒在 UG 跑；APR 跟 digital top 一起）。客製電路：WL buffer schematic 完成、初步功能驗證通過，待負載與時序驗證；11/12 寫入驅動 schematic 完成（20 fF 負載下驅動、高阻抗、放開三項測試通過，還沒有 PUF 的 BL = BLB = 0 模式）；precharge、sense 等其他客製電路還沒開始。phase 拍數都是暫定的 1 拍。說明文件：`reports/periph_ctrl/README.md`。",
+      "en": "11/11 (Hans): `rtl/periph_ctrl.v` (hans branch) now has PUF_EVAL: 7 commands, 11 phases (7 normal + 4 PUF), `CTRL_Q[8:0]`, `W_HOLD`/`RET_HOLD`, `PF_LOCK`, with the WL decode inside 08. The self-checking testbench passes in Questa (1 clock per phase, and 2–3 clocks with `+define+SLOW`) and catches four deliberately injected PUF bugs. Block synthesis scripts are in `scripts/periph_ctrl/` (not yet run on UG; APR goes with the digital top). Custom circuits: the WL buffer schematic is done and passes a first functional check, with loaded and timing verification next; on 11/12 the write driver schematic was done (drive, high-Z and release tests pass with 20 fF loads; no PUF BL = BLB = 0 mode yet); precharge, sense and the other custom circuits are not started. Every phase is a 1-clock placeholder. Write-up: `reports/periph_ctrl/README.md`."
     }
   },
   "changed": [
+    {
+      "zh": "11/12（Hans）：寫入驅動 schematic（`write_driver`）：DIN、WE 各一個反相器，BL、BLB 各一個三態反相器（P 2 µm × 2 串聯、N 1 µm × 2 串聯，L 60 nm），WE = 1 時 BL = DIN、BLB = DIN_B，WE = 0 時高阻抗。20 fF 負載下三項測試通過：WE = 1 跟著 DIN 全擺幅；WE = 0 不拉 BL／BLB（DIN 切換時只有幾十 mV 的耦合）；寫入相反值後 WE 放開，線回到原本電位。還沒做：真實 bitline 與 cell 負載、角落、Weight SRAM 那一份要的 PUF 模式（BL = BLB = 0，提案：BL、BLB 各加一顆相同、由 `puf_eval` 控制的 NMOS 下拉，待 Alex 確認）。說明在 `reports/periph_ctrl/README.md` 第 9 節。",
+      "en": "11/12 (Hans): write driver schematic (`write_driver`): one inverter each for DIN and WE, and a tri-state inverter each for BL and BLB (P 2 µm × 2 in series, N 1 µm × 2 in series, L 60 nm); WE = 1 gives BL = DIN and BLB = DIN_B, WE = 0 is high-Z. Three tests pass with 20 fF loads: with WE = 1 the lines follow DIN rail to rail; with WE = 0 they are not pulled (only tens of mV of coupling on DIN edges); after writing the opposite value, WE falls and the lines return. Still to do: real bitline and cell load, corners, and the PUF mode the Weight SRAM copy needs (BL = BLB = 0; proposal: one identical NMOS pull-down on each of BL and BLB gated by `puf_eval`, to confirm with Alex). Write-up: section 9 of `reports/periph_ctrl/README.md`."
+    },
     {
       "zh": "11/11（Hans）：PUF_EVAL 照第 1、2 項做進 RTL：4 個 PUF phase（PF_CUT → PF_EVAL → PF_HOLD → PF_JOIN）後接一般讀取；新輸出 `puf_fbcut`、`puf_eval`；新參數 `T_WS_PF`；PUF 值放 `RET_HOLD[15:0]`、不進 `W_HOLD`，收下時清 `W_VALID`；`PF_LOCK` 擋住非 PUF 命令之後的 PUF_EVAL。儲存從 157 + CW 變 160 + CW。PUF_EVAL 共 15 拍（含 07 的 REQ、RESP）。phase 順序照 Ana 的提案，還要 Irene 確認。WL buffer schematic 完成、初步功能驗證通過。",
       "en": "11/11 (Hans): PUF_EVAL added to the RTL per tasks 1–2: four PUF phases (PF_CUT → PF_EVAL → PF_HOLD → PF_JOIN) before a normal read; new outputs `puf_fbcut`, `puf_eval`; new parameter `T_WS_PF`; the PUF bits go to `RET_HOLD[15:0]`, never `W_HOLD`, and accepting the command clears `W_VALID`; `PF_LOCK` rejects PUF_EVAL after any other command. Storage grows from 157 + CW to 160 + CW. PUF_EVAL takes 15 clocks including 07’s REQ and RESP. The phase order follows Ana’s proposal and still needs Irene’s confirmation. WL buffer schematic done; first functional check passes."
@@ -78,8 +82,8 @@ CIM.block({
       "done": true
     },
     {
-      "zh": "客製電路：WL buffer、寫入驅動、precharge／equalization、sense、capture／restoration；跟三塊記憶體的頁面對齊（同一組實體，不要做兩份）。（11/11：WL buffer schematic 完成、初步功能驗證通過，待負載與時序驗證；其他還沒開始）",
-      "en": "Custom circuits: WL buffers, write drivers, precharge/equalization, sensing, capture/restoration—aligned with the three memory sheets (one physical set, not two). (11/11: WL buffer schematic done, first functional check passes; loaded and timing verification next. The others are not started)",
+      "zh": "客製電路：WL buffer、寫入驅動、precharge／equalization、sense、capture／restoration；跟三塊記憶體的頁面對齊（同一組實體，不要做兩份）。（11/11：WL buffer schematic 完成、初步功能驗證通過，待負載與時序驗證。11/12：寫入驅動 schematic 完成，20 fF 負載下驅動／高阻抗／放開測試通過，還缺 PUF 的 BL = BLB = 0 模式。其他還沒開始）",
+      "en": "Custom circuits: WL buffers, write drivers, precharge/equalization, sensing, capture/restoration—aligned with the three memory sheets (one physical set, not two). (11/11: WL buffer schematic done, first functional check passes; loaded and timing verification next. 11/12: write driver schematic done; drive, high-Z and release tests pass with 20 fF loads; the PUF BL = BLB = 0 mode is still missing. The others are not started)",
       "done": false
     },
     {
