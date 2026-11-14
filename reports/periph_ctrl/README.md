@@ -1,6 +1,6 @@
 # B08 WL drivers, phase sequencing and memory periphery (periph_ctrl)
 
-Owners: Hans, Irene (the guide says the split is still to be confirmed). Last updated: 2026-11-12.
+Owners: Hans, Irene (the guide says the split is still to be confirmed). Last updated: 2026-11-13.
 
 Spec sources: `docs/cim-chip-guide/blocks/wl-driver.js` (B08), `weight-sram.js` (PUF sequence),
 `damem.js`, `domem.js`; the phase table is `CIMModel.PH` / `CIMModel.CTRL` in `site/model.js`.
@@ -17,8 +17,13 @@ Files: see [Files and locations](#files-and-locations).
 | 11/11 | PUF_EVAL (guide B08 tasks 1 and 2) | Done; passes in Questa |
 | 11/11 | **WL buffer schematic** | **Schematic done, first functional check passes; loaded and timing verification next** (see [8](#8-wl-buffer-schematic-1111)) |
 | 11/12 | **Write driver schematic** | **Schematic done; drive, high-Z and release checks pass with 20 fF loads; PUF mode (BL = BLB = 0) not yet added** (see [9](#9-write-driver-schematic-1112)) |
+| 11/12 | **Bitline precharge / equalize** | Schematic done; precharges both lines with 20 fF loads (see [10](#10-bitline-precharge-1112)) |
+| 11/12 | **Precharge + write driver on one bitline pair** | Write after precharge and re-precharge pass (see [11](#11-precharge-and-write-driver-together-1112)) |
+| 11/13 | **Weight-line buffer** | Schematic done, first functional check passes (see [12](#12-weight-line-buffer-1113)) |
+| 11/13 | **CUTB driver** | Schematic done, first functional check passes (see [13](#13-cutb-driver-1113)) |
+| 11/13 | **Sense amp** | Schematic done; resolves a 50 mV input in one direction (see [14](#14-sense-amp-1113)) |
 | — | Synthesis (`scripts/periph_ctrl/`) | Not yet run on UG |
-| — | Precharge, sense amps, weight-line buffers, CUTB driver | Not started |
+| — | Real loads (cells, bitlines, wires), corners, layout | Not started for any custom circuit |
 
 ## Files and locations
 
@@ -34,6 +39,11 @@ Files: see [Files and locations](#files-and-locations).
 | `reports/periph_ctrl/README.md` | This page |
 | `reports/periph_ctrl/wl_buffer/*.png` | WL buffer schematic, testbench and waveform (section 8) |
 | `reports/periph_ctrl/write_driver/*.png` | Write driver schematic, testbenches and waveforms (section 9) |
+| `reports/periph_ctrl/bl_precharge/*.png` | Precharge schematic, testbench, waveform (section 10) |
+| `reports/periph_ctrl/bitline_ctrl/*.png` | Precharge + write driver testbench and waveform (section 11) |
+| `reports/periph_ctrl/weight_line_buffer/*.png` | Weight-line buffer schematic, testbench, waveform (section 12) |
+| `reports/periph_ctrl/cutb_driver/*.png` | CUTB driver schematic, testbench, waveform (section 13) |
+| `reports/periph_ctrl/sense_amp/*.png` | Sense amp schematic, testbench, waveform (section 14) |
 | `reports/periph_ctrl/*.rpt` | Synthesis reports, once run on UG (area, constraints, setup, hold, power) |
 
 No block-level APR: periph_ctrl is placed and routed with the whole digital top (proposal).
@@ -282,7 +292,12 @@ Synthesis scripts are in `scripts/periph_ctrl/`; **not yet run on UG**.
 5. **Digital top** and where periph_ctrl sits in it (proposal).
 6. **Write driver PUF mode**: the Weight SRAM copy needs BL = BLB = 0 while `puf_eval` = 1; the 11/12
    schematic does not have it yet (section 9).
-7. Digital (VDD_DIG) to custom (VDD_CIM) interface: both supplies are nominally 1.0 V, so no level
+7. **Precharge polarity**: `bl_precharge` takes an active-low `PRE_B`, but periph_ctrl drives an
+   active-high `ws_pre` / `dm_pre`; one inverter per array is needed between them (section 10).
+8. **DOMEM sense amp**: the sense amp in section 14 is differential (BL vs BLB). If DOMEM uses a
+   single-ended read port (8T cell, still open), it needs a reference on the BLB input or a different
+   sense circuit.
+9. Digital (VDD_DIG) to custom (VDD_CIM) interface: both supplies are nominally 1.0 V, so no level
    shifters, but this must be confirmed with the PDK.
 
 ---
@@ -333,8 +348,9 @@ The decode is already done in periph_ctrl (its outputs are one-hot WLs), so the 
 1. **Schematic + loaded simulation**: one WL (16 cells + wire) and one bitline pair (32 or 16 cells
    + parasitics). Start with **the sense amp and the WL driver**: they set the read speed.
    (11/11: WL buffer schematic done and passes a first functional check; next, attach the load of
-   16 cells plus wire and measure rise/fall time and delay. 11/12: write driver schematic done, see
-   section 9.)
+   16 cells plus wire and measure rise/fall time and delay. 11/12–11/13: write driver, precharge,
+   weight-line buffer, CUTB driver and sense amp schematics done, see sections 9–14; every one is
+   still tested with lumped loads only.)
 2. **Measure** the minimum time each phase needs and the maximum it may last (table below), across
    corners and mismatch.
 3. **Convert to clock counts**, put them in the section 2 parameters, rerun RTL simulation and synthesis.
@@ -356,6 +372,21 @@ The decode is already done in periph_ctrl (its outputs are one-hot WLs), so the 
 | CUTB low, WL on, WL off first, settling after the feedback rejoins | PF_CUT … PF_JOIN | `T_WS_PF` |
 
 These measurements are also the deliverable of guide B08 task 7 (Tclk and the clock count of each phase).
+
+---
+
+## Summary of the custom circuits (11/13)
+
+All are schematics in `final_project_lib`, L = 60 nm, VDD = 1 V, tested with lumped capacitors only.
+
+| Circuit | Section | Input from periph_ctrl | Output | Transistors | Status |
+|---|---|---|---|---|---|
+| `wl_buffer` | 8 | `ws_wl[k]`, `da_wwl[k]`, `dm_wwl[k]`, `dm_rwl[k]` | WL | 4 | Function OK, 20 fF |
+| `write_driver` | 9 | `*_wdrv_en` (WE), `m_wdata[k]` from 07 (DIN) | BL, BLB | 12 | Function OK, 20 fF; no PUF mode |
+| `bl_precharge` | 10 | `ws_pre`, `dm_pre` (through an inverter) | BL, BLB | 3 | Function OK, 20 fF |
+| `weight_line_buffer` | 12 | `weight_lines[k]` | Weight line to 16 DAMEM cells | 4 | Function OK, 20 fF |
+| `cutb_driver` | 13 | `puf_fbcut` | CUTB to all 512 FBC switches | 6 | Function OK, load `cload` |
+| `sense_amp` | 14 | `ws_sae`, `dm_sae` | `ws_sensed[k]`, `dm_sensed[k]` | 15 | 50 mV, one polarity, 5 fF |
 
 ---
 
@@ -472,3 +503,158 @@ RELEASE of a write, then release in RECOVER.
    sense amp margin once it exists.
 6. **Sharing**: the `WE` → `WE_B` inverter can be one per array instead of one per column; size it for 16
    loads.
+
+---
+
+## 10. Bitline precharge (11/12)
+
+**Circuit** (`bl_precharge`; pins `PRE_B`, `BL`, `BLB`, `VDD`): three PMOS, all 1 µm / 60 nm, gates on `PRE_B`.
+
+| Device | Between | Function |
+|---|---|---|
+| `MP_PRE_BL` | VDD and BL | Pulls BL to VDD |
+| `MP_PRE_BLB` | VDD and BLB | Pulls BLB to VDD |
+| `MP_EQ` | BL and BLB | Equalizes the pair |
+
+`PRE_B` is **active low** (0 = precharge on). periph_ctrl's `ws_pre` / `dm_pre` are active high, so one
+inverter per array goes between them (open item 7).
+
+![Precharge schematic](bl_precharge/bl_precharge.png)
+
+**Testbench** (`tb_bl_precharge`): `PRE_B` low from 5 to 10 ns; BL and BLB each have 20 fF and a 100 kΩ
+resistor to ground, so they start at 0 V and leak back down after the precharge turns off.
+
+![Precharge testbench](bl_precharge/tb_bl_precharge.png)
+
+**Result**: when `PRE_B` falls, BL and BLB both rise from 0 to about 1 V almost at once on this 26 ns scale
+and stay there while `PRE_B` is low; after it rises they decay through the 100 kΩ (τ = 2 ns).
+
+![Precharge waveform](bl_precharge/tb_bl_precharge_waveform.png)
+
+**Next**: real bitline load (32 cells in the Weight SRAM, 16 in DOMEM, plus wire); measure the time to
+restore and equalize after a full-swing write, which sets PREP (`[3:0]` of `T_WS_RD`, `T_DM_RD`).
+
+---
+
+## 11. Precharge and write driver together (11/12)
+
+**Testbench** (`tb_bitline_ctrl`): one `bl_precharge` and one `write_driver` on the same BL/BLB pair,
+20 fF on each line, no resistors. `DIN` = 0. `PRE_B` is low (precharge on) until 5 ns, high from 5 to
+12 ns, low again after 12 ns. `WE` is high from 6 to 10 ns. The precharge and the write driver never
+overlap, with 1 ns and 2 ns gaps, like GAP and RECOVER in periph_ctrl.
+
+![Bitline testbench](bitline_ctrl/tb_bitline_ctrl.png)
+
+**Result** (levels read off the plot):
+
+| Time | Event | BL | BLB |
+|---|---|---|---|
+| 0–5 ns | Precharge on | 1 V | 1 V |
+| 5 ns | Precharge off | Small bump to about 1.02 V (coupling from `PRE_B`) | Same |
+| 6 ns | WE on, DIN = 0 | Pulled to 0 | Stays about 1 V |
+| 10 ns | WE off | Floats, holds 0 | Floats, holds about 1 V |
+| 12 ns | Precharge on again | Back to 1 V | Dips to about 0.86 V (equalizer shares charge with BL), then back to 1 V |
+
+So the two circuits work on the same pair without fighting, and the precharge restores a full-swing
+write.
+
+![Bitline waveform](bitline_ctrl/tb_bitline_ctrl_waveform.png)
+
+---
+
+## 12. Weight-line buffer (11/13)
+
+**Circuit** (`weight_line_buffer`; pins `W_IN`, `W_OUT`, `VDD`, `VSS`): two inverters, same sizes as the WL
+buffer (stage 1 P 1 µm / N 500 nm, stage 2 P 4 µm / N 2 µm), so `W_OUT` follows `W_IN`. 16 copies, one per
+DAMEM row, driven by `weight_lines[15:0]`.
+
+![Weight-line buffer schematic](weight_line_buffer/weight_line_buffer.png)
+
+**Testbench** (`tb_weight_line_buffer`): `W_IN` a 0 → 1 V pulse (50 ps edges, high 1 to 3 ns, 5 ns period),
+20 fF on `W_OUT`.
+
+![Weight-line buffer testbench](weight_line_buffer/tb_weight_line_buffer.png)
+
+**Result**: `W_OUT` follows `W_IN` rail to rail with no visible delay on the 15 ns scale.
+
+![Weight-line buffer waveform](weight_line_buffer/tb_weight_line_buffer_waveform.png)
+
+**Next**: the real load is the compute inputs of the 16 cells in one DAMEM row plus the wire (ask Irene
+for the 9T cell's input capacitance). The weight line changes only after a WS READ (CAPTURE), never
+during COMPUTE, so speed matters less than for the WL; check it settles before the next COMPUTE's
+ACCESS. Since the sizes match `wl_buffer`, one cell could serve both if the loads are similar.
+
+---
+
+## 13. CUTB driver (11/13)
+
+**Circuit** (`cutb_driver`; pins `FBCUT`, `CUTB`, `VDD`, `VSS`): three inverters in a chain, so
+`CUTB = NOT FBCUT` (`FBCUT` = 1 cuts the feedback with CUTB = 0, as periph_ctrl's `puf_fbcut` expects).
+
+| Stage | PMOS | NMOS |
+|---|---|---|
+| 1: `FBCUT` → net6 | 1 µm | 500 nm |
+| 2: net6 → net11 | 4 µm | 2 µm |
+| 3: net11 → `CUTB` | 4 µm, fingers = 4 | 2 µm, fingers = 4 |
+
+Check in the PDK whether `w` on the last stage is the total width or the width per finger.
+
+![CUTB driver schematic](cutb_driver/cutb_driver.png)
+
+**Testbench** (`tb_cutb_driver`): `FBCUT` high from 2 to 4 ns and from 12 to 14 ns (10 ns period);
+`CUTB` loaded by a capacitor set by the ADE variable `cload` (record its value here).
+
+![CUTB driver testbench](cutb_driver/tb_cutb_driver.png)
+
+**Result**: `CUTB` is 1 V at rest and goes to 0 V exactly while `FBCUT` is high. The 2 ns low pulse is
+longer than the about 1.4 ns Alex's PUF simulation needs; with 1-clock phases, periph_ctrl holds
+`puf_fbcut` high for PF_CUT + PF_EVAL + PF_HOLD = 15 ns.
+
+![CUTB driver waveform](cutb_driver/tb_cutb_driver_waveform.png)
+
+**Next**: set `cload` to the real load (gates of all 512 FBC switches plus the wire across the 32 × 16
+array; get the switch size from Alex) and measure CUTB fall and rise times. CUTB is 1 whenever the chip
+is in reset or scan, because periph_ctrl forces `puf_fbcut` to 0 then, so it never floats.
+
+---
+
+## 14. Sense amp (11/13)
+
+**Circuit** (`sense_amp`; pins `BL`, `BLB`, `SAE`, `DOUT`, `DOUTB`, `VDD`, `VSS`; 15 transistors): a
+StrongARM-style latch.
+
+| Part | Devices | W | Function |
+|---|---|---|---|
+| Input pair | `MN_IN_L` (gate BL), `MN_IN_R` (gate BLB) | 500 nm | Turn the BL/BLB difference into a current difference |
+| Tail | `MN_TAIL` (gate `SAE`) | 1 µm | Starts the comparison when `SAE` rises |
+| Cross-coupled latch | `MP_LAT_L/R`, `MN_LAT_L/R`; internal nodes SL, SR | P 1 µm, N 500 nm | Regenerates the small difference to full swing |
+| Reset | `MP_RST_NL`, `MP_RST_NR`, `MP_RST_SL`, `MP_RST_SR` (gates `SAE`) | 500 nm | `SAE` = 0 pulls NL, NR, SL, SR to VDD |
+| Output inverters | `MP_OUT`/`MN_OUT` on SL → `DOUT`, `MP_OUTB`/`MN_OUTB` on SR → `DOUTB` | P 1 µm, N 500 nm | Buffer the latch |
+
+With `SAE` = 0 both outputs are 0. When `SAE` rises, the side with the higher bitline discharges faster:
+BL > BLB gives `DOUT` = 1, BLB > BL gives `DOUTB` = 1. When `SAE` falls both outputs return to 0.
+
+![Sense amp schematic](sense_amp/sense_amp.png)
+
+**Testbench** (`tb_sense_amp`): BL = 1.00 V and BLB = 0.95 V DC (50 mV difference near VDD, like a
+precharged pair after a short access), `SAE` high from 2 to 4 ns and 7 to 9 ns, 5 fF on each output.
+
+![Sense amp testbench](sense_amp/tb_sense_amp.png)
+
+**Result**: `DOUT` rises to 1 V right after each `SAE` rising edge and returns to 0 when `SAE` falls;
+`DOUTB` stays at 0 with only a spike of about ±10–15 mV at the `SAE` edges.
+
+![Sense amp waveform](sense_amp/tb_sense_amp_waveform.png)
+
+**What this means for periph_ctrl**: the output is valid only while `SAE` is high and resets when it
+falls. periph_ctrl keeps SAE on through SENSE and CAPTURE and loads `W_HOLD` / `RET_HOLD` on the clock edge
+that leaves CAPTURE, while `SAE` is still high, so the timing fits; the remaining check is that `DOUT` stays
+valid for the flip-flop hold time after that edge (SAE falls one clock-to-Q later). `ws_sensed[k]` /
+`dm_sensed[k]` = `DOUT` if a stored 1 leaves BL high; confirm with the cell owners.
+
+**Next**:
+1. Opposite polarity (BLB > BL) and smaller differences, to find the minimum ΔV it resolves.
+2. Monte Carlo for input offset; the bitline difference at the end of ACCESS must exceed it with margin.
+3. Connect to a real bitline pair and check kickback (the latch disturbing BL/BLB when `SAE` fires).
+4. Measure `SAE` → `DOUT` delay, which sets SENSE (`[15:12]`).
+5. DOMEM: see open item 8 (single-ended read port).
