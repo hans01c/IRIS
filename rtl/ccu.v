@@ -1,6 +1,5 @@
 // ============================================================================
 // ccu.v -- Central Compute Unit (CCU), ECE1388 65-nm secure CIM chip
-// Owner : Ana (CCU)
 //
 // What it does (team architecture 2026-10-26, docs/architecture/11-ccu):
 //   * Each accepted "plane" brings 16 raw NAND bytes from DAMEM via the

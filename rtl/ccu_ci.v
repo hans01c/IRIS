@@ -1,6 +1,5 @@
 // ============================================================================
 // ccu_ci.v -- one physical block = CIM interface (block 07) + CCU (block 11)
-// Owner : Ana
 //
 // cim_if.v and ccu.v stay separate modules with their own testbenches; this
 // wrapper only joins them so synthesis and APR see one block. The two widest

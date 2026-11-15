@@ -1,5 +1,5 @@
 # ============================================================
-# constraints.sdc -- cim_if (CIM interface, block 07) stand-alone synthesis
+# constraints.sdc -- cim_if (CIM interface, block 07, version 2) synthesis
 # ECE1388 course flow. All times in ns. Copy to synth/sdc/constraints.sdc.
 # Same rules as constraints/ccu.sdc and constraints/ccu_ci.sdc, so the
 # stand-alone pair (cim_if + ccu) and the merged block (ccu_ci) can be compared.
@@ -51,5 +51,6 @@ set_load 0.005 [all_outputs]
 
 # ------------------------------------------------------------
 # 3. SYNCHRONOUS RESET (team spec)
-# RST_N is a normal synchronous input in IN_PORTS; it drives the 159 CI flops.
+# RST_N is a normal synchronous input in IN_PORTS; it drives the 160 CI flops
+# (version 2 adds SRC_REG).
 # ------------------------------------------------------------
