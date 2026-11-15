@@ -1,8 +1,7 @@
 # ============================================================
 # constraints.sdc -- cim_if (CIM interface, block 07, version 2) synthesis
 # ECE1388 course flow. All times in ns. Copy to synth/sdc/constraints.sdc.
-# Same rules as constraints/ccu.sdc and constraints/ccu_ci.sdc, so the
-# stand-alone pair (cim_if + ccu) and the merged block (ccu_ci) can be compared.
+# Same rules as constraints/ccu.sdc.
 # ============================================================
 
 # ------------------------------------------------------------
@@ -30,7 +29,7 @@ set_output_delay -min 0.0                  -clock CLK [all_outputs]
 #     30%, so the CI must deliver them by 30% (output delay = 70%).
 #   CCU -> CI (ccu_acc): the CCU only promises them by 70% (its output delay
 #     is 30%), so the CI sees them at 70% (input delay = 70%).
-# In the merged block ccu_ci these are one real flop-to-flop path instead.
+# In the digital top these become one real flop-to-flop path.
 set_output_delay -max [expr 0.7 * $PERIOD] -clock CLK [get_ports {ci_prod_data* ci_prod_valid}]
 set_input_delay  -max [expr 0.7 * $PERIOD] -clock CLK [get_ports ccu_acc*]
 
@@ -40,12 +39,11 @@ set_input_delay  -max [expr 0.7 * $PERIOD] -clock CLK [get_ports ccu_acc*]
 # time at all. The path is false: whenever RST_N or TEST_SCAN changes, the
 # CCU blocks the update by itself (ccu_prod_ready = RST_N & ~TEST_SCAN &
 # mac_en & ~acc_clear, and RST_N clears A), so ci_prod_data in that cycle is
-# never stored. In ccu_ci this path is internal and meets timing without an
-# exception.
+# never stored.
 set_false_path -from [get_ports {RST_N TEST_SCAN}] -to [get_ports {ci_prod_data* ci_prod_valid}]
 
-# Light, realistic drive and load (same as ccu_ci.sdc: INVD1 taken from the
-# library of each analysis corner).
+# Light, realistic drive and load (INVD1 taken from the library of each
+# analysis corner).
 set_driving_cell -lib_cell INVD1 -pin ZN $IN_PORTS
 set_load 0.005 [all_outputs]
 
