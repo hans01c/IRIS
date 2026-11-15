@@ -15,7 +15,7 @@
 //   finally the 8 results are read back (low, then high) and raw_data is
 //   compared with the direct sum  sum_k A_g[k] (U8) * W_j[k] (S8).
 // periph_stub.v plays block 08 and the arrays (DAMEM AND + inverting Group
-// MUX); with +define+REAL_PERIPH it is Hans's periph_ctrl.v (periph_real.v).
+// MUX); with +define+REAL_PERIPH it is block 08's periph_ctrl.v (periph_real.v).
 //
 // Job 0 is directed (no stalls): slot 0 = 16 x 255 x (-128) = -522240 and
 // slot 1 = 16 x 255 x 127 = 518160 (the two extremes). Jobs 1..N_JOBS are
@@ -103,7 +103,7 @@ module tb_ccu_ci;
     );
 
 `ifdef REAL_PERIPH
-    periph_real U_PERIPH (                          // Hans's periph_ctrl.v + array models
+    periph_real U_PERIPH (                          // block 08 periph_ctrl.v + array models
 `else
     periph_stub #(.SEED(SEED + 1)) U_PERIPH (       // behavioural block 08 with random waits
 `endif

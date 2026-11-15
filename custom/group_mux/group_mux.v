@@ -1,6 +1,5 @@
 // ============================================================================
 // group_mux.v -- behavioural model of the Group MUX (DAMEM edge), simulation only
-// Owner : Ana
 //
 // The real block is the transistor-level schematic group_mux in
 // AL_1388_final_project: 128 inverting 2:1 muxes (grp_mux_bit) plus the

@@ -12,12 +12,18 @@
 // Array models (logical, no timing):
 //   WS    32 x 16 : WRITE stores m_wdata and clears W_VALID; READ loads
 //                   W_HOLD (the 16 weight lines) and sets W_VALID.
+//                   PUF_EVAL (op 11, version 2): the row resolves to its
+//                   PUF value puf_pat(row) (the old data is gone), the
+//                   reply is that value, and W_VALID is cleared.
+//                   PF_LOCK: after any non-PUF command, PUF_EVAL errors
+//                   until reset (same rule as periph_ctrl.v).
 //   DAMEM 16 x 16 : row k = {A1[k], A0[k]}; WRITE stores m_wdata.
 //                   COMPUTE (g = m_addr[0]) returns 16 NAND bytes,
 //                   byte k = ~(Ag[k] & {8{W_HOLD[k]}}); needs W_VALID.
 //   DOMEM 16 x 16 : WRITE stores m_wdata; READ returns it in m_rdata[15:0].
 // Errors: inject_err = 1 when a request is accepted, COMPUTE without W_VALID,
-// or an illegal command. An error changes no array and clears W_VALID.
+// PUF_EVAL after PF_LOCK, or an illegal command. An error changes no array
+// and clears W_VALID.
 // Protocol checks (perr counts them, each prints a PERR line):
 //   m_req_valid dropped or command changed before acceptance; command not
 //   held until the response is accepted; a new request while busy;
@@ -52,13 +58,24 @@ module periph_stub #(
 
     localparam [1:0] S_IDLE = 2'd0, S_BUSY = 2'd1, S_RESP = 2'd2, S_CLEAN = 2'd3;
     localparam [1:0] T_WS = 2'b00, T_DA = 2'b01, T_DM = 2'b10;
-    localparam [1:0] OP_RD = 2'b00, OP_WR = 2'b01, OP_CMP = 2'b10;
+    localparam [1:0] OP_RD = 2'b00, OP_WR = 2'b01, OP_CMP = 2'b10, OP_PF = 2'b11;
+
+    // power-up value of each weight-SRAM row (a fixed, made-up PUF)
+    function [15:0] puf_pat;
+        input [4:0] r;
+        reg   [31:0] t;
+        begin
+            t       = (32'd40503 * ({27'd0, r} + 32'd1)) ^ (32'h0000_3F0F >> r[3:0]);
+            puf_pat = t[15:0] ^ {t[7:0], t[15:8]};
+        end
+    endfunction
 
     reg [15:0]  ws_mem [0:31];
     reg [15:0]  da_mem [0:15];
     reg [15:0]  dm_mem [0:15];
     reg [15:0]  W_HOLD;
     reg         W_VALID;
+    reg         PF_LOCK;
 
     reg [1:0]   st;
     reg [2:0]   cnt;
@@ -80,6 +97,7 @@ module periph_stub #(
     integer     perr;               // protocol errors seen
     integer     n_req;              // accepted requests
     integer     n_rsp;              // accepted responses
+    integer     n_puf;              // accepted PUF_EVAL requests
     integer     k;
     reg [127:0] word;
 
@@ -94,7 +112,7 @@ module periph_stub #(
 
     wire req_fire = m_req_valid & m_req_ready;
     wire rsp_fire = m_rsp_valid & m_rsp_ready;
-    wire legal = ((m_target == T_WS) & ((m_op == OP_RD) | (m_op == OP_WR)))  |
+    wire legal = ((m_target == T_WS) & ((m_op == OP_RD) | (m_op == OP_WR) | (m_op == OP_PF))) |
                  ((m_target == T_DA) & ((m_op == OP_WR) | (m_op == OP_CMP))) |
                  ((m_target == T_DM) & ((m_op == OP_RD) | (m_op == OP_WR)));
 
@@ -103,6 +121,7 @@ module periph_stub #(
         perr  = 0;
         n_req = 0;
         n_rsp = 0;
+        n_puf = 0;
         for (k = 0; k < 32; k = k + 1) ws_mem[k] = 16'd0;
         for (k = 0; k < 16; k = k + 1) begin
             da_mem[k] = 16'd0;
@@ -117,6 +136,7 @@ module periph_stub #(
             req_stall <= 1'b0;
             W_HOLD    <= 16'd0;
             W_VALID   <= 1'b0;
+            PF_LOCK   <= 1'b0;
             rsp_err   <= 1'b0;
             rdata     <= 128'd0;
             p_pend    <= 1'b0;
@@ -157,7 +177,10 @@ module periph_stub #(
                         c_addr  <= m_addr;
                         c_wdata <= m_wdata;
                         c_err   <= inject_err | ~legal |
-                                   ((m_target == T_DA) & (m_op == OP_CMP) & ~W_VALID);
+                                   ((m_target == T_DA) & (m_op == OP_CMP) & ~W_VALID) |
+                                   ((m_target == T_WS) & (m_op == OP_PF) & PF_LOCK);
+                        if (m_op == OP_PF) n_puf = n_puf + 1;
+                        else               PF_LOCK <= 1'b1;
                         if (!legal) begin
                             perr = perr + 1;
                             $display("PERR t=%0t illegal command reached the periphery", $time);
@@ -184,6 +207,11 @@ module periph_stub #(
                                     W_HOLD  <= ws_mem[c_addr];
                                     W_VALID <= 1'b1;
                                     word    = {112'd0, ws_mem[c_addr]};
+                                end
+                                {T_WS, OP_PF}: begin
+                                    ws_mem[c_addr] <= puf_pat(c_addr);
+                                    W_VALID        <= 1'b0;
+                                    word           = {112'd0, puf_pat(c_addr)};
                                 end
                                 {T_DA, OP_WR}: begin
                                     da_mem[c_addr[3:0]] <= c_wdata;
