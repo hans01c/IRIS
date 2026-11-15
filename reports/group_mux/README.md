@@ -52,6 +52,12 @@ The corners use the same PVT as the standard-cell libraries.
 
 SF and FS were run with 33 phases (4224 checks). The worst data delay is 82 ps (SS), 1.6% of the 5 ns clock. The glitch on a steady output is under 3% of VDD at every corner (1-bit test).
 
+TT run in Virtuoso: `grp_sel` rises at 16 ns, falls at 32 ns and rises again at 35 ns; S follows it and SB is the opposite. `ccu_in<0>` and `ccu_in<8>` show the patterns of the inputs they select (the last four phases are all-0 and all-1), and `err` stays at 0 for the whole run.
+
+![tb_group_mux TT waveform](gm_tb_wave.png)
+
+![tb_group_mux TT results](gm_tb_outputs.png)
+
 ## Why 8T and not 6T (11/15)
 
 We also tried a 6T mux (two transmission gates and an inverter, lecture 11, slide 26). It has 25% less gate width and is faster with ideal inputs. Then we tested both with the real DAMEM row (`damem_row16`) driving 8 mux bits (one CCU byte), with separate supplies for the weight-line driver, the cells and the muxes, and 192 self-checks per run (`custom/group_mux/gm_byte_tbgen.va`).
