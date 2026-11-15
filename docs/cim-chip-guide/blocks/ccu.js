@@ -1,4 +1,4 @@
-// 2026-11-09: laid out with the CIM interface as one block (ccu_ci): three corners, ECO, DRC 0, LVS CORRECT.
+// 2026-11-15: synthesized for the digital top (11/13) like the other digital blocks; report page reports/ccu/README.md.
 CIM.block({
   "id": "ccu",
   "owner": [
@@ -6,14 +6,14 @@ CIM.block({
   ],
   "kind": "rtl",
   "stage": "verify",
-  "updated": "2026-11-11",
+  "updated": "2026-11-15",
   "ref": {
     "no": "11",
     "diagram": "arch/11-ccu.svg",
     "src": "docs/architecture/11-ccu/",
     "status": {
-      "zh": "11/11：CCU 的 RTL 驗證、合成、APR 都完成。和 07 CIM interface 合成一塊 `ccu_ci` 的實驗（APR、三個 corner、ECO、APR 後模擬都過，Calibre DRC 0、LVS CORRECT）比分開做小 29%、接腳少 56%，是 11/11 提案「整顆晶片的數位部分合成一個 digital top、一起 APR」的根據（待全組確認）。確定的話，CCU 交 RTL 和 schematic，APR 在 digital top 做。",
-      "en": "11/11: CCU RTL verification, synthesis and APR are done. The experiment of laying it out with the 07 CIM interface as one block, `ccu_ci` (APR, three corners, ECO and post-APR simulation pass, Calibre DRC 0, LVS CORRECT), came out 29% smaller with 56% fewer pins than two separate blocks; it is the basis of the 11/11 proposal to synthesize and place and route all digital logic on the chip as one digital top (team to confirm). If agreed, the CCU hands over RTL and a schematic, and APR happens on the digital top."
+      "zh": "11/15：CCU 的 RTL 驗證和合成完成（11/13 用和其他數位區塊同一套流程重新合成，netlist 已匯入 Virtuoso 給 top schematic）。晶片用 digital top，CCU 和其他數位區塊一起做 APR。報告頁：`reports/ccu/README.md`。",
+      "en": "11/15: CCU RTL verification and synthesis are done (re-synthesized on 11/13 with the same flow as the other digital blocks; the netlist is in Virtuoso for the top schematic). The chip uses one digital top, so the CCU is placed and routed with the other digital blocks. Report page: `reports/ccu/README.md`."
     }
   },
   "changed": [
@@ -42,16 +42,12 @@ CIM.block({
       "en": "11/08 (Ana): added three corners, SS (0.9 V, 125 °C), TT (1.0 V, 25 °C) and FF (1.1 V, 0 °C): setup, hold, DRV and power. The TT/FF libraries have a tighter max_transition than SS, and `RST_N` and `ccu_first` (about 32 gates each) went over it, so an ECO with the same SDC added 2 CKBD1 cells to split the load. After the ECO, DRV is 0 in all three corners; SS setup +0.007 → +0.006 ns; FF hold +0.018 ns unchanged. Post-APR simulation PASS; Calibre DRC 0, LVS CORRECT (3,214 nets, 3,951 instances, 172 ports). The pre-ECO database is kept for rollback. Background and what an ECO is: see the \"11/08 update\" table."
     },
     {
-      "zh": "11/08（Ana）：和 07 CIM interface 合成同一塊 `ccu_ci`（`rtl/ccu_ci.v`）。DC：4,023 µm²、191 個正反器，動態功耗 218 µW，比 CCU 單獨（249 µW）低 12%；最差路徑不再從 `ci_prod_data` 開始。整條路徑 488 個 dot product 在 RTL 和合成後都 0 錯。數字見 07 頁。",
-      "en": "11/08 (Ana): synthesized as one block with the 07 CIM interface, `ccu_ci` (`rtl/ccu_ci.v`). DC: 4,023 µm², 191 flip-flops, 218 µW dynamic power, 12% below the CCU alone (249 µW); the worst path no longer starts at `ci_prod_data`. 488 dot products through the whole path: 0 errors in RTL and post-synthesis. Numbers on the 07 page."
+      "zh": "11/13：照其他數位區塊的流程重新合成（netlist 攤平）：RTL 和合成後模擬 PASS，10,025 個 dot product；整顆數位晶片用這份 netlist 模擬 PASS（755 frames、853 checks）；DC 3,122.64 µm²、setup 0.00 ns（MET）、hold +0.01 ns；匯入 Virtuoso（`AL_ccu`）給 top schematic。",
+      "en": "11/13: re-synthesized with the same flow as the other digital blocks (flattened netlist): RTL and post-synthesis simulation PASS, 10,025 dot products; the whole digital chip passes with this netlist (755 frames, 853 checks); DC 3,122.64 µm², setup 0.00 ns (met), hold +0.01 ns; imported into Virtuoso (`AL_ccu`) for the top schematic."
     },
     {
-      "zh": "11/09（Ana）：`ccu_ci`（07 + CCU）做完 APR 和 signoff：88.2 × 87.6 µm、260 個接腳、std cell 4,479 µm²；三個 corner 的 setup、hold 都 ≥ 0，DRV 0；ECO 只加 89 µm²（+2.0%）；APR 後模擬 488 個 dot product 0 錯；Calibre DRC 0、LVS CORRECT（ports 262、nets 4,039）。和 07、CCU 分開做的比較表在 07 頁。",
-      "en": "11/09 (Ana): `ccu_ci` (07 + CCU) finished APR and signoff: 88.2 × 87.6 µm, 260 pins, std cell 4,479 µm²; setup and hold ≥ 0 at all three corners, DRV 0; the ECO added only 89 µm² (+2.0%); post-APR simulation 488 dot products, 0 errors; Calibre DRC 0, LVS CORRECT (ports 262, nets 4,039). The comparison with 07 and the CCU done separately is on the 07 page."
-    },
-    {
-      "zh": "11/11（Ana）：`ccu_ci` 改寫成 digital top 的根據，不再寫成「上晶片的版本」：區塊切開做，邊界要付接腳、時序預算和 hold buffer 的代價；全部數位電路一起合成、APR 就沒有這些邊界。CCU 的資料進出都經過 07，控制直接來自 03（和新的方塊圖一致）。",
-      "en": "11/11 (Ana): `ccu_ci` is now presented as the case for a digital top, not as the chip version: cutting blocks apart costs pins, timing budget and hold buffers at every boundary, and synthesizing and placing and routing all digital logic together removes those boundaries. The CCU’s data goes in and out through 07 and its controls come straight from 03 (matching the new block diagram)."
+      "zh": "11/15：新增報告頁 `reports/ccu/README.md`；區塊單獨 APR 的檔案拿掉（晶片改用 digital top）。",
+      "en": "11/15: report page `reports/ccu/README.md` added; the block-level APR files are removed (the chip uses a digital top)."
     }
   ],
   "name": {
@@ -103,23 +99,23 @@ CIM.block({
       "done": true
     },
     {
-      "zh": "和 07 一起做 APR、三個 corner、DRC／LVS、匯入（`ccu_ci`）。",
-      "en": "APR, three corners, DRC/LVS and import together with block 07 (`ccu_ci`).",
-      "done": true
+      "zh": "和其他數位區塊一起在 digital top 做 APR、corner、DRC／LVS。",
+      "en": "APR, corners and DRC/LVS together with the other digital blocks in the digital top.",
+      "done": false
     }
   ],
   "deliver": [
     {
-      "zh": "在 branch `ana`：`rtl/ccu.v`、`rtl/ccu_ci.v`、`constraints/ccu_ci.sdc`、`scripts/ccu_ci/`、`scripts/apr/`、`tb/ccu/`、`tb/ccu_ci/`。結果在本頁的「結果」表。",
-      "en": "On branch `ana`: `rtl/ccu.v`, `rtl/ccu_ci.v`, `constraints/ccu_ci.sdc`, `scripts/ccu_ci/`, `scripts/apr/`, `tb/ccu/`, `tb/ccu_ci/`. Results are in the \"Results\" table on this page."
+      "zh": "在 branch `ana`：`rtl/ccu.v`、`tb/ccu/`、`constraints/ccu.sdc`、`scripts/ccu/`；報告頁 `reports/ccu/README.md`。",
+      "en": "On branch `ana`: `rtl/ccu.v`, `tb/ccu/`, `constraints/ccu.sdc`, `scripts/ccu/`; report page `reports/ccu/README.md`."
     },
     {
       "zh": "介面和範本相同：12 個訊號，名稱、寬度、握手都沒有改。",
       "en": "Ports match the template: 12 signals, with no change to names, widths or handshake."
     },
     {
-      "zh": "給晶片 floorplan（11/11：如果改成 digital top，這一條就不需要，CCU 會和其他數位區塊一起擺）：目前的版本是 `ccu_ci`，88.2 × 87.6 µm，照實際大小放（見 Floor plan 的「合併後」）。接腳：左 `m_*` 160 個（往 08）、上 controller／AGU／Fmt／host 和 CCU 控制 64 個、下 `raw_data`／`raw_valid` 33 個（往後處理）、右 `CLK`／`RST_N`／`TEST_SCAN`。",
-      "en": "For the chip floorplan (11/11: with a digital top this item goes away; the CCU is placed with the other digital blocks): the current version is `ccu_ci`, 88.2 × 87.6 µm, placed at its real size (see \"After merge\" in the Floor plan). Pins: left `m_*` 160 (to block 08), top controller/AGU/Fmt/host and CCU control 64, bottom `raw_data`/`raw_valid` 33 (to post-processing), right `CLK`/`RST_N`/`TEST_SCAN`."
+      "zh": "給晶片 floorplan：晶片用 digital top，CCU 和其他數位區塊一起擺，不需要自己的區塊大小。",
+      "en": "For the chip floorplan: the chip uses one digital top, so the CCU is placed with the other digital blocks and needs no block size of its own."
     }
   ],
   "questions": [
@@ -132,8 +128,8 @@ CIM.block({
       "en": "**Jiawei (controller)**: after the last `mac_fire`, keep `acc_clear` and `mac_en` low until `dot_commit` (E+18 at the earliest), so `ccu_acc` stays stable. `model.js` already does this."
     },
     {
-      "zh": "**已解決（11/08）**：原本問 Jiawei（CI）的三點——(1) `ci_prod_data` 多久穩定、(2) 先寫 `ccu_acc[15:0]` 再寫 `[31:16]`、(3) 輸出正反器的 clock-to-Q——07 改由 Ana 負責、和 CCU 合成 `ccu_ci` 後都定了：`ci_prod_data` 變成內部線，直接從 07 的 DATA_REG 出來，不用再假設 30%；`cim_if.v` 先低半、再高半。",
-      "en": "**Resolved (11/08)**: the three points once asked of Jiawei (CI) — (1) when `ci_prod_data` is stable, (2) writing `ccu_acc[15:0]` before `[31:16]`, (3) the output flops' clock-to-Q — were settled when 07 moved to Ana and was merged with the CCU as `ccu_ci`: `ci_prod_data` is now an internal net straight from 07's DATA_REG, so the 30% assumption is gone, and `cim_if.v` writes the low half before the high half."
+      "zh": "**已解決（11/08）**：07 這邊原本待定的三點——(1) `ci_prod_data` 多久穩定、(2) 先寫 `ccu_acc[15:0]` 再寫 `[31:16]`、(3) 輸出正反器的 clock-to-Q——在寫 `cim_if.v` 時都定了：`ci_prod_data` 直接從 07 的 DATA_REG 出來，在 digital top 裡是內部線，不用再假設 30%；`cim_if.v` 先低半、再高半。",
+      "en": "**Resolved (11/08)**: the three open points on the 07 side — (1) when `ci_prod_data` is stable, (2) writing `ccu_acc[15:0]` before `[31:16]`, (3) the output flops' clock-to-Q — were settled when `cim_if.v` was written: `ci_prod_data` comes straight from 07's DATA_REG and is an internal net in the digital top, so the 30% assumption is not needed, and `cim_if.v` writes the low half before the high half."
     },
     {
       "zh": "**Hans（top／padframe）**：在 top 放一個 reset 同步器（2 顆正反器），`RST_N` 從那裡出來再給各區塊。",
@@ -151,82 +147,8 @@ CIM.block({
   "tables": [
     {
       "title": {
-        "zh": "結果：ccu_ci（07 + CCU 合成一塊，digital top 的小規模驗證），APR + ECO 後（2026-11-09）",
-        "en": "Results: ccu_ci (07 + CCU as one block, a small-scale test of the digital top), after APR + ECO (2026-11-09)"
-      },
-      "figs": [
-        {
-          "src": "img/ccu-ci-layout-regions.png",
-          "clear": true,
-          "caption": {
-            "zh": "合併版 `ccu_ci` 的 layout（Innovus，APR + ECO 後，88.2 × 87.6 µm）。左邊 `m_*` 160 個接腳（M3）接 08；上面 64 個（M2）接 controller、AGU、Fmt、host 和 CCU 控制；下面 `raw_data[31:0]`、`raw_valid` 33 個（M2）往後處理；右邊 `CLK`、`RST_N`、`TEST_SCAN`。藍色是 07 的 cell、橘色是 CCU 的 cell（Innovus 依每顆 cell 的連線分類，16 × 16 格；07 2,428 µm²、CCU 1,986 µm²）：07 靠近自己的接腳，圍在左、上、下三邊，CCU 的加法樹在中間偏右。白色叉叉是上層金屬的低密度視窗，可以忽略。點圖看原尺寸。",
-            "en": "Merged `ccu_ci` layout (Innovus, after APR + ECO, 88.2 × 87.6 µm). Left: `m_*`, 160 pins (M3) to block 08; top: 64 pins (M2) for the controller, AGU, Fmt, host and CCU control; bottom: `raw_data[31:0]`, `raw_valid`, 33 pins (M2) to post-processing; right: `CLK`, `RST_N`, `TEST_SCAN`. Blue = 07 cells, orange = CCU cells (Innovus sorts every cell by what it drives, 16 × 16 tiles; 07 2,428 µm², CCU 1,986 µm²): 07 sits near its own pins on the left, top and bottom, and the CCU adder tree is in the middle-right. The white crosses are low-density windows on the upper metals and can be ignored. Click for full size."
-          }
-        }
-      ],
-      "head": [
-        {
-          "zh": "項目",
-          "en": "Item"
-        },
-        "SS · 0.9 V · 125 °C",
-        "TT · 1.0 V · 25 °C",
-        "FF · 1.1 V · 0 °C"
-      ],
-      "rows": [
-        [
-          {
-            "zh": "setup slack",
-            "en": "Setup slack"
-          },
-          "+0.134 ns",
-          "+1.112 ns",
-          "+1.361 ns"
-        ],
-        [
-          {
-            "zh": "最差 setup 路徑",
-            "en": "Worst setup path"
-          },
-          "`ccu_first` → `u_ccu_acc_q_reg_31_/D`",
-          "`RST_N` → `mac_fire`",
-          "`RST_N` → `mac_fire`"
-        ],
-        [
-          {
-            "zh": "hold slack",
-            "en": "Hold slack"
-          },
-          "+0.091 ns",
-          "+0.009 ns",
-          "+0.000 ns"
-        ],
-        [
-          "DRV",
-          "0",
-          "0",
-          "0"
-        ],
-        [
-          {
-            "zh": "功耗",
-            "en": "Power"
-          },
-          "0.636 mW",
-          "0.760 mW",
-          "1.092 mW"
-        ]
-      ],
-      "note": {
-        "zh": "die 88.2 × 87.6 µm、core 76.2 × 75.6 µm；std cell 4,479.1 µm²（合成 4,023.4）、密度 77.75%、線長 25,597 µm；ECO 加 89.3 µm²。功耗是 vectorless，只能看趨勢。DRC 0、LVS CORRECT。和 07、CCU 分開做的比較見 07 頁。",
-        "en": "Die 88.2 × 87.6 µm, core 76.2 × 75.6 µm; std cell 4,479.1 µm² (synthesis 4,023.4), density 77.75%, wire length 25,597 µm; the ECO added 89.3 µm². Power is vectorless, so it shows only the trend. DRC 0, LVS CORRECT. The comparison with 07 and the CCU done separately is on the 07 page."
-      },
-      "open": true
-    },
-    {
-      "title": {
-        "zh": "驗證（2026-11-09）",
-        "en": "Verification (2026-11-09)"
+        "zh": "驗證（2026-11-13）",
+        "en": "Verification (2026-11-13)"
       },
       "head": [
         {
@@ -251,25 +173,28 @@ CIM.block({
         ],
         [
           {
-            "zh": "ccu_ci 整條",
-            "en": "ccu_ci, whole path"
+            "zh": "合成（11/13，DC，WC，5 ns）",
+            "en": "Synthesis (11/13, DC, WC, 5 ns)"
           },
           {
-            "zh": "`tb/ccu_ci/`：RTL、合成後、APR + ECO 後 PASS，488 個 dot product，0 錯",
-            "en": "`tb/ccu_ci/`: RTL, post-synthesis and post-APR + ECO PASS, 488 dot products, 0 errors"
+            "zh": "3,122.64 µm²；setup 0.00 ns（MET）；hold +0.01 ns；netlist 匯入 Virtuoso（`AL_ccu`）",
+            "en": "3,122.64 µm²; setup 0.00 ns (met); hold +0.01 ns; netlist imported into Virtuoso (`AL_ccu`)"
           }
         ],
         [
-          "Calibre",
           {
-            "zh": "`AL_1388_final_project` 裡的 `ccu_ci`：DRC 0（區塊層級，密度檢查關閉）；LVS CORRECT，ports 262、nets 4,039",
-            "en": "`ccu_ci` in `AL_1388_final_project`: DRC 0 (block level, density checks off); LVS CORRECT, ports 262, nets 4,039"
+            "zh": "整顆數位晶片",
+            "en": "Whole digital chip"
+          },
+          {
+            "zh": "用合成後的 CCU netlist（其他區塊用 RTL）：PASS，755 frames、853 checks",
+            "en": "With the post-synthesis CCU netlist (other blocks in RTL): PASS, 755 frames, 853 checks"
           }
         ]
       ],
       "note": {
-        "zh": "APR 後模擬只檢查功能（零延遲、沒有 SDF）。Calibre 報告留在 EECG（依保密協議不拷出）。",
-        "en": "Post-APR simulation checks function only (zero delay, no SDF). The Calibre reports stay on EECG (NDA)."
+        "zh": "模擬只檢查功能（零延遲、沒有 SDF）。",
+        "en": "Simulation checks function only (zero delay, no SDF)."
       }
     },
     {
@@ -483,49 +408,30 @@ CIM.block({
           }
         ],
         [
+          "`constraints/ccu.sdc`, `scripts/ccu/`",
           {
-            "zh": "`rtl/ccu_ci.v`、`constraints/ccu_ci.sdc`、`scripts/ccu_ci/`",
-            "en": "`rtl/ccu_ci.v`, `constraints/ccu_ci.sdc`, `scripts/ccu_ci/`"
-          },
-          {
-            "zh": "07 + CCU 合成一塊：外殼、時序限制、合成腳本",
-            "en": "07 + CCU as one block: wrapper, constraints, synthesis scripts"
+            "zh": "限制檔和合成腳本（和其他數位區塊同一套流程）",
+            "en": "Constraints and synthesis scripts (same flow as the other digital blocks)"
           }
         ],
         [
+          "`reports/ccu/README.md`",
           {
-            "zh": "`tb/ccu_ci/`",
-            "en": "`tb/ccu_ci/`"
-          },
-          {
-            "zh": "合併版 testbench（整個 job，RTL 和合成後共用）",
-            "en": "Merged testbench (whole jobs; shared by RTL and post-synthesis)"
+            "zh": "報告頁",
+            "en": "Report page"
           }
         ],
         [
+          "`docs/cim-chip-guide/img/ccu-paper-fig8.png`",
           {
-            "zh": "`scripts/apr/`",
-            "en": "`scripts/apr/`"
-          },
-          {
-            "zh": "三個 corner 報告（`three_corners.tcl`）、post-route ECO（`eco.tcl`），07 和 `ccu_ci` 共用",
-            "en": "Three-corner reports (`three_corners.tcl`) and post-route ECO (`eco.tcl`), shared by 07 and `ccu_ci`"
-          }
-        ],
-        [
-          {
-            "zh": "`docs/cim-chip-guide/img/ccu-ci-layout-regions.png`、`ccu-paper-fig8.png`",
-            "en": "`docs/cim-chip-guide/img/ccu-ci-layout-regions.png`, `ccu-paper-fig8.png`"
-          },
-          {
-            "zh": "本頁的圖：`ccu_ci` 的 layout（接腳、07／CCU 的區域）、論文 Fig. 8",
-            "en": "Pictures on this page: the `ccu_ci` layout (pins, 07 / CCU regions) and paper Fig. 8"
+            "zh": "本頁的圖：論文 Fig. 8",
+            "en": "Picture on this page: paper Fig. 8"
           }
         ]
       ],
       "note": {
-        "zh": "模擬 log 不放 git（repo 的 `.gitignore` 忽略 `*.log`）。Calibre 報告也不放 git：裡面有 TSMC 規則檔的內容，依保密協議不能拷出 ECE 的電腦；報告留在 EECG 的 `~/CRN65GP/CalibreDRC_ccu_ci_final/`、`~/CRN65GP/CalibreLVS_ccu_ci_final/`，結果記在上面的表。",
-        "en": "Simulation logs are not in git (the repo `.gitignore` skips `*.log`). Calibre reports are not in git either: they contain TSMC rule-deck content that may not leave the ECE machines (NDA); they stay on EECG in `~/CRN65GP/CalibreDRC_ccu_ci_final/` and `~/CRN65GP/CalibreLVS_ccu_ci_final/`, and the results are in the tables above."
+        "zh": "模擬 log 不放 git（repo 的 `.gitignore` 忽略 `*.log`）。Calibre 報告也不放 git（依保密協議留在 EECG）。",
+        "en": "Simulation logs are not in git (the repo `.gitignore` skips `*.log`). Calibre reports are not in git either (NDA: they stay on EECG)."
       }
     }
   ],

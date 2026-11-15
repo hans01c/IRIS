@@ -18,6 +18,16 @@ Status (11/15): schematic done and checked at 5 corners. The 8T mux is kept afte
 | `grp_sel_drv` | Makes S and SB from `grp_sel` with standard cells: S = 4 inverters (INVD1, INVD3, INVD8, INVD24), SB = 3 inverters (INVD1, INVD4, INVD24) |
 | `group_mux` | 128 × `grp_mux_bit` (iterated `I1<0:127>`) + `grp_sel_drv`. Ports: `dout<0:255>` and `grp_sel` in, `ccu_in<0:127>` out, VDD, VSS |
 
+Virtuoso schematics:
+
+| `grp_mux_bit` | `grp_sel_drv` |
+|---|---|
+| ![grp_mux_bit schematic](gm_bit_sch.png) | ![grp_sel_drv schematic](gm_seldrv_sch.png) |
+
+![group_mux schematic](gm_top_sch.png)
+
+The same 1-bit circuit, redrawn:
+
 ![8T mux bit](gm_bit_8t.png)
 
 The data transistors (P1, N1, P3, N3) sit at the rails and the select transistors (P2, N2, P4, N4) sit next to Y. So the unselected input is cut off from Y, and DOUT only drives transistor gates.
