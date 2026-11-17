@@ -32,7 +32,7 @@ PUF 评估：CUTB 拉低切断反馈 → WL 打开、BL = BLB = 0 把 QX、QBX �
 | E | 电压 / 温度角（0.9–1.1 V，−20–85 °C） | 每角 $U$ 48.5–49.2%，翻转 0.6–1.8% | 通过 | `results_stage_E.md`、`results_stage_B_resize.md` |
 | F | 一般模式读写裕度 | hold SNM 333 mV，read SNM 161.9 mV（6T 161.8），写入裕度 446 mV（6T 361） | 通过 | `results_stage_F.md` |
 | G | 注册 (enrollment) 时挑弱位 | 1.0 V 读 3 次 + 0.85 / 1.15 V 各 1 次，不一致就屏蔽：屏蔽 6.4%，剩约 479 位，留出测试出错率 $1.8\times10^{-4}$ | 通过 | `results_stage_G.md` |
-| P | 工艺角 | SS：$U$ = 49.0%，$t_{res}$ 最大 2.637 ns；FF：13 点没有 $t_{res}$ | SS 通过，FF 待重跑 | — |
+| P | 工艺角（TT/SS/FF/FS/SF） | PUF：SS $U$ = 49.0%，FF 48.6%（剔除 13 个模型假象点）；read SNM 最差 FS 110.2 mV，FS / 0.9 V / 85 °C 100.2 mV（6T 100.6）；hold SNM 最差 FF 289.5 mV；写入裕度最差 SS 390.8 mV | 通过，8T 每个角都和 6T 相当 | `results_stage_P.md` |
 
 D、E 的报告文件主体是旧尺寸的数据，新尺寸的 D、E 结果写在 `results_stage_B_resize.md` 里。
 
@@ -48,7 +48,6 @@ $p=1.8\times10^{-4}$ 时 $P_{fail}\approx10^{-5}$。只靠重复码不屏蔽（$
 
 ## 还没做的
 
-- FF 角重跑（13 点缺 $t_{res}$，疑似 PF_HOLD 期间浮空的 QX / QBX 被漏电抬高）。
 - `thold` 扫描 0.2 / 5 / 10 ns：08 的 PF_HOLD 至少 1 拍（200 MHz 下 5 ns），单 cell 仿真只用了 0.2 ns。
 - 数据残留 (data remanence) 测试：决定是否要加论文 Fig. 7(b) 的 Write Reset 周期。
 - 带列负载的阵列仿真、cell 版图、PEX 后重跑 B。
@@ -69,5 +68,7 @@ $p=1.8\times10^{-4}$ 时 $P_{fail}\approx10^{-5}$。只靠重复码不屏蔽（$
 | `results_stage_E.md` | 电压 / 温度角（旧尺寸） |
 | `results_stage_F.md` | 读写裕度和尺寸扫描 |
 | `results_stage_G.md` | 注册规则 |
+| `results_stage_P.md` | 工艺角：PUF（SS、FF）、SNM 和写入裕度（5 个角），FF 模型假象的诊断 |
+| `setup/testbench_setup.md` | 共用测试平台 `fbc8t_tb`、MC 设置、各阶段的改动和常见坑 |
 | `setup/stage_F_setup.md` | F 的测试平台搭法（断环 SNM、写入裕度） |
 | `setup/stage_G_enrollment_setup.md` | G 的仿真设置 |
