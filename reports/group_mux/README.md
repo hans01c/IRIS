@@ -13,7 +13,7 @@ Status (11/18):
 - Schematic done and checked at 5 corners.
 - The 8T mux is kept after a 6T comparison with the real DAMEM row (11/15).
 - Bit-cell layout done (11/10): DRC 0, LVS CORRECT, PEX re-simulated.
-- 08's custom cell `final_project_lib/b08_arrays` already uses `AL_1388_final_project/group_mux`.
+- 08's custom cell `b08_arrays` already uses this `group_mux`.
 - Next: the full block layout.
 
 ## Circuit
@@ -124,7 +124,7 @@ Hold glitch is smaller after PEX (low side 26.5 → 16.4 mV), and power is 1.65 
 1. Extract with the N-well of the neighbours, as in the array: rise loss 24.8% → 17.0%.
 2. Move the N-well bottom edge to the middle between the PMOS and NMOS rows: rise loss 17.0% → 13.3%, fall only +0.3 ps.
 
-What is left is mostly wire capacitance. The full study is on the `ana` branch (`reports/experiments/group_mux_wpe/`).
+What is left is mostly wire capacitance. The full study is on the `ana` branch (`reports/group_mux/wpe_study.md`).
 
 **S/SB load.** S and SB have 1.1–1.4 fF of wire per bit (mostly S–SB coupling), so about 145–185 fF more on S and SB over 128 bits than the first estimate. `grp_sel` switches in PREP, not in the compute path, so this only slows S/SB edges. It will be re-checked with the block PEX.
 

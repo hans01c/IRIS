@@ -1,4 +1,4 @@
-# 07 alone vs 07 + CCU merged (ccu_ci)
+# 07 study: 07 alone vs 07 + CCU merged (ccu_ci)
 
 Dates: 11/08–11/09. Status: study only. The chip now uses one digital top, where 07, the CCU and the other digital blocks are synthesized and placed together. This study is the data behind that choice.
 

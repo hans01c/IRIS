@@ -1,4 +1,4 @@
-# 16T full adder for the CCU: does it really save power?
+# CCU study: does the 16T full adder really save power?
 
 Pre-layout Spectre study, 15–16 November 2026. Status: study only; the CCU in the chip stays synthesized with standard cells (digital top).
 

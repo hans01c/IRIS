@@ -1,4 +1,4 @@
-// 2026-11-18: Cadence cell AL_1388_final_project/ccu (synthesized netlist, used by the top schematic); report page reports/ccu/README.md.
+// 2026-11-15: synthesized for the digital top (11/13) like the other digital blocks; report page reports/ccu/README.md.
 CIM.block({
   "id": "ccu",
   "owner": [
@@ -6,14 +6,14 @@ CIM.block({
   ],
   "kind": "rtl",
   "stage": "verify",
-  "updated": "2026-11-18",
+  "updated": "2026-11-15",
   "ref": {
     "no": "11",
     "diagram": "arch/11-ccu.svg",
     "src": "docs/architecture/11-ccu/",
     "status": {
-      "zh": "11/15：CCU 的 RTL 驗證和合成完成（11/13 用和其他數位區塊同一套流程重新合成，netlist 已匯入 Virtuoso 給 top schematic）。晶片用 digital top，CCU 和其他數位區塊一起做 APR。報告頁：`reports/ccu/README.md`。 11/17：Virtuoso 的 cell 在 `AL_1388_final_project/ccu`（合成版 netlist，沒有電源腳），組員可以讀；怎麼加到自己的 cds.lib 見 `reports/cadence_libs/README.md`。",
-      "en": "11/15: CCU RTL verification and synthesis are done (re-synthesized on 11/13 with the same flow as the other digital blocks; the netlist is in Virtuoso for the top schematic). The chip uses one digital top, so the CCU is placed and routed with the other digital blocks. Report page: `reports/ccu/README.md`. 11/17: the Virtuoso cell is `AL_1388_final_project/ccu` (synthesized netlist, no power pins), readable by the team; how to add it to your cds.lib: `reports/cadence_libs/README.md`."
+      "zh": "11/15：CCU 的 RTL 驗證和合成完成（11/13 用和其他數位區塊同一套流程重新合成，netlist 已匯入 Virtuoso 給 top schematic）。晶片用 digital top，CCU 和其他數位區塊一起做 APR。報告頁：`reports/ccu/README.md`。",
+      "en": "11/15: CCU RTL verification and synthesis are done (re-synthesized on 11/13 with the same flow as the other digital blocks; the netlist is in Virtuoso for the top schematic). The chip uses one digital top, so the CCU is placed and routed with the other digital blocks. Report page: `reports/ccu/README.md`."
     }
   },
   "changed": [
@@ -48,10 +48,6 @@ CIM.block({
     {
       "zh": "11/15：新增報告頁 `reports/ccu/README.md`；區塊單獨 APR 的檔案拿掉（晶片改用 digital top）。",
       "en": "11/15: report page `reports/ccu/README.md` added; the block-level APR files are removed (the chip uses a digital top)."
-    },
-    {
-      "zh": "11/17：合成版 `ccu` 搬進 `AL_1388_final_project`（舊的私人 library `AL_ccu` 刪掉），top schematic 的 u_ccu 指向這裡。組員在 cds.lib 加一行 DEFINE 就能讀（`reports/cadence_libs/README.md`）。",
-      "en": "11/17: the synthesized `ccu` moved into `AL_1388_final_project` (the old private library `AL_ccu` is deleted), and u_ccu in the top schematic points there. Add one DEFINE line to your cds.lib to read it (`reports/cadence_libs/README.md`)."
     }
   ],
   "name": {
