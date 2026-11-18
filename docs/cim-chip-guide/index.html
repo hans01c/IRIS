@@ -234,7 +234,7 @@
 
 <!-- ============ FLOOR PLAN ============ -->
 <details class="sec" id="floor" open>
-  <summary><div class="sec-h"><span class="eyebrow" data-en="Where does it sit?">擺在哪？</span><h2 data-en="Floor plan">Floor plan</h2><p class="lede" data-en="The report’s core layout drawn to scale (355 × 270 µm): block sizes, power domains (VDD_CIM / VDD_DIG) and the padframe. Click a block for its tasks; colour = owner. “Estimate” is the report; “Actual” and “After merge” use the APR sizes of 07, the CCU and ccu_ci and move the neighbours to fit. Pressing “After merge” plays estimate → actual → merged. Merging 07 and the CCU saved 29% area and 56% of the pins: the same idea applied to all digital blocks is the 11/11 proposal of one digital top, synthesized and placed and routed together; the floor plan would then show one digital area plus the memory arrays and custom circuits (team to confirm).">照報告的 core layout 按比例畫（355 × 270 µm）：區塊大小、電源區（VDD_CIM／VDD_DIG）和 padframe。點一塊看它的工作；顏色 = 負責人。「預估」是報告的數字；「實際」和「合併後」用 07、CCU、ccu_ci 的 APR 大小，旁邊的區塊跟著移。按「合併後」會播：預估 → 實際 → 合併。07 和 CCU 合併省了 29% 面積、56% 接腳；同樣的做法用到全部數位區塊，就是 11/11 提案的 digital top：一起合成、一起 APR，floor plan 會變成一大塊數位區，加上記憶體陣列和客製電路（待全組確認）。</p></div><span class="tg"><span class="tg-open" data-en="Hide">收起</span><span class="tg-closed" data-en="Show">展開</span></span></summary>
+  <summary><div class="sec-h"><span class="eyebrow" data-en="Where does it sit?">擺在哪？</span><h2 data-en="Floor plan">Floor plan</h2><p class="lede" data-en="The report’s core layout drawn to scale (355 × 270 µm): block sizes, power domains (VDD_CIM / VDD_DIG) and the padframe. Click a block for its tasks; colour = owner. The chip uses one digital top: all digital blocks are synthesized and placed and routed together, so their final places come from that APR; the sizes here are the report’s estimates.">照報告的 core layout 按比例畫（355 × 270 µm）：區塊大小、電源區（VDD_CIM／VDD_DIG）和 padframe。點一塊看它的工作；顏色 = 負責人。晶片用 digital top：全部數位區塊一起合成、一起 APR，最後的位置以那次 APR 為準；這裡的大小是報告的估計。</p></div><span class="tg"><span class="tg-open" data-en="Hide">收起</span><span class="tg-closed" data-en="Show">展開</span></span></summary>
   <div class="sec-body">
     <div class="row" style="justify-content:space-between">
       <div class="seg" id="flowSeg" role="group" aria-label="Paths">
@@ -245,15 +245,9 @@
         <button type="button" data-f="mac" aria-pressed="false" data-en="Compute + write-back">運算＋寫回</button>
         <button type="button" data-f="out" aria-pressed="false" data-en="Post + output">後處理＋輸出</button>
       </div>
-      <div class="seg" id="fpSeg" role="group" aria-label="07 + CCU">
-        <button type="button" data-m="est" aria-pressed="false" data-en="Estimate">預估</button>
-        <button type="button" data-m="act" aria-pressed="false" data-en="Actual (separate)">實際（分開）</button>
-        <button type="button" data-m="mrg" aria-pressed="true" data-en="After merge ▶">合併後 ▶</button>
-      </div>
     </div>
     <p class="small muted" id="flowText"></p>
     <div class="svgwrap"><svg id="archSvg" viewBox="0 0 1000 820" width="1000" style="min-width:780px;width:90%;height:auto;margin:0 auto" role="img" aria-label="Floor plan"></svg></div>
-    <div class="fpdiff" id="fpDiff"></div>
   </div>
 </details>
 
