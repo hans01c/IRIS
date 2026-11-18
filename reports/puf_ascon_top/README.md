@@ -1,113 +1,121 @@
-# puf_ascon_top for the v4 controller (enrollment)
+# PUF + ASCON (puf_ascon_top)
 
-Date: 2026-11-18. Cadence library list: `reports/cadence_libs/README.md`.
+This block makes the chip's 128-bit key from the weight SRAM (SRAM PUF) at power-up, and then decrypts the encrypted weights with Ascon-AEAD128 (NIST SP 800-232), with a tag check. The key never leaves the block. It is plain RTL and is synthesized with the other digital blocks (digital top).
 
-## What changed and where
+Since 11/18 it also has the enrollment mode of the v4 controller: no key, only raw PUF reads.
 
-`puf_ascon_top` now supports the v4 enrollment mode. You can get it in two places:
+## How it works
 
-- **Cadence:** `AL_1388_final_project/puf_ascon_top`, re-imported on 11/18 from the new DC netlist. It has 20 inputs and 16 outputs (before: 17 and 13), and no power pins.
-- **RTL:** `rtl/puf_ascon_top.v`. It uses `puf_ascon`, `puf_ctrl`, `ascon_dec` and `ascon_round`, which are not in this repo yet.
+**Power-up key (normal mode).**
 
-`puf_ctrl` is not changed. The raw read is done inside `puf_ascon_top`, so the PUF side does not need a new port. `cim_if` is not changed either.
+1. After reset, the controller pulses `puf_start`.
+2. The host sends 64 helper words with LOAD_H: for each row r, a mask M_r (1 = stable cell) and an offset W_r. The helper data is public.
+3. For each of the 32 rows, the block asks 07 for 7 PUF evaluations (PUF_EVAL, through 07 and 08) and counts the ones of every cell (temporal majority vote, TMV).
+4. Vote v = (count ≥ 4). Then x = (v XOR W_r) AND M_r. Every 3 selected bits give one key bit by majority (3× repetition code). After the last row, 128 bits must have been made, or `ecc_fail` = 1.
+5. KDF: the ASCON core runs once with these 128 bits as the key, a fixed KDF nonce and one zero block. Its first key-stream block is the key K. Then `key_valid` = 1, and `puf_start` is ignored until the next reset.
 
-## Answers to the v4 README (section 4)
+**Weight decryption.**
 
-| Item | Answer |
-|---|---|
-| Wire `enroll_mode` / `puf_raw_*` into `puf_ascon_top` | Done. Same names and widths as the `digital_ctrl` ports. |
-| Reset wins over TEST_SCAN | Yes, in `cim_if`, `ccu`, `puf_ascon_top`, and inside it in `puf_ascon`, `puf_ctrl` and `ascon_dec`. All of them use `if (!RST_N) ... else if (!TEST_SCAN)`, or `else if (run)` where `run` already includes `~TEST_SCAN`. |
-| `dtop_sim_jw.v` with v4 | Used. I only replaced the raw-read tie-offs with 6 nets to `puf_ascon_top` (see the end of this file). |
-| `cim_if` | No change needed (see below). |
-| Integration top | Connect the 6 nets between `digital_ctrl` and `puf_ascon_top`. Nothing else is needed: TEST_SCAN already goes to `digital_ctrl`. |
+- LOAD_W address 0 (`asc_restart`) starts a batch with the nonce from 02 and one 16-byte AD block "ECE1388 CIM W v1".
+- Every LOAD_W word (`ct_step`, `host_w_data`) is one 16-bit ciphertext word. 8 words make one block, and 4 blocks (64 bytes, 32 words) make one batch.
+- Each plaintext block comes back as 8 words on `asc_w_valid` / `asc_w_data`. 07 writes them to the weight SRAM, and `asc_w_accept` moves to the next word.
+- At the end, `asc_done` = 1 and `tag_ok` tells if the tag matched. The plaintext is written before the tag is known, so the controller zeroizes all 32 rows when `tag_ok` = 0.
+- Timing: the tag is ready 22 clocks after the last ciphertext word, or 75 clocks after `asc_start` when there is no waiting.
 
-## New ports
+**Byte order.** The host side is a big-endian byte string (the v2 controller rule, `sw/cim_regs.vh`): `asc_nonce[127:120]` = N0, and a 16-bit word is {earlier byte, later byte}. The core loads bytes little-endian as in SP 800-232. This top reverses the 16 bytes of the nonce and the tag and swaps the two bytes of every word. This is wiring only, with no gates.
 
-| Port | Dir | Width | Meaning |
-|---|---|---|---|
-| `enroll_mode` | in | 1 | From `digital_ctrl`. Stays the same until the next reset. |
-| `puf_raw_req` | in | 1 | One clock: read row `puf_raw_row` once. Only taken when `puf_raw_ready` = 1. |
-| `puf_raw_row` | in | 5 | Row 0 to 31. |
-| `puf_raw_ready` | out | 1 | `enroll_mode` and not busy and not `ecc_fail` and not TEST_SCAN. |
-| `puf_raw_valid` | out | 1 | One clock: `puf_raw_data` holds the row's 16 bits. |
-| `puf_raw_data` | out | 16 | The last raw row. It stays until the next raw read. |
+**Enrollment (`enroll_mode` = 1, v4 controller).**
 
-Port name map for the v4 controller (same as before): `asc_start` = `asc_restart`, `asc_ct_valid` = `ct_step`, `asc_ct_ready` = `asc_in_ready`, `helper_*` = `host_h_*` (`host_h_addr = {2'b00, helper_addr}`). `asc_ct_last` is not used.
+- The controller sets `enroll_mode` when TEST_SCAN is held high during reset. It stays the same until the next reset.
+- No key is made: `puf_start` is ignored, LOAD_H is refused, `puf_ctrl` stays idle and the key register stays 0, so ASCON never opens.
+- The 07 PUF port switches to the raw-read path. One `puf_raw_req` sends one PUF_EVAL of row `puf_raw_row` and returns the row's 16 bits once on `puf_raw_valid` / `puf_raw_data`.
+- There is no voting. The host reads each row several times and does the masking off chip.
+- A raw read takes 16 clocks with 1-clock 08 phases.
+- If 07 returns an error, `ecc_fail` goes to 1 and `puf_raw_ready` stays 0, so the controller goes to FAULT.
 
-## Behaviour
+**Reset and test.** RST_N is a synchronous, active-low reset, and it wins over TEST_SCAN. TEST_SCAN = 1 holds every register and forces every valid and ready output low.
 
-**Enrollment (`enroll_mode` = 1)**
+## Ports
 
-- No key is made:
-  - `puf_start` is ignored.
-  - LOAD_H is refused here too (`host_h_ready` = 0, `host_h_error` = 1).
-  - `puf_ctrl` stays idle and the key register stays 0.
-  - `asc_ct_ready` stays 0, so ASCON never opens.
-- The 07 PUF port is switched from `puf_ctrl` to the raw-read path.
-- **One RD_PUF = one PUF_EVAL of one row, with no voting.** This matches `sec_stub.v` and the host steps in the v4 README. The host reads each row several times and does the masking off chip.
-- From `puf_raw_req` to `puf_raw_valid` takes 16 clocks with 1-clock 08 phases, and longer with longer 08 phases.
-- If 07 returns an error, `ecc_fail` goes to 1 and stays at 1, and `puf_raw_ready` stays 0. The controller then goes to FAULT, the same as at boot.
+20 inputs and 16 outputs, with no power pins.
 
-**Normal mode (`enroll_mode` = 0)**
+| Group | Port | Dir | Width | Meaning |
+|---|---|---|---|---|
+| Global | `CLK`, `RST_N`, `TEST_SCAN` | in | 1 | Clock, synchronous active-low reset, test mode |
+| Controller: PUF | `puf_start` | in | 1 | Make the key (once after reset) |
+| | `key_valid` | out | 1 | Key is ready |
+| | `ecc_fail` | out | 1 | Key could not be made, or 07 returned an error |
+| | `puf_kdf` | out | 1 | KDF started (KEY_RECON) |
+| 07: PUF_EVAL | `puf_req_valid`, `puf_req_row[4:0]` | out | 1, 5 | Evaluate row r |
+| | `puf_req_ready` | in | 1 | 07 takes the request |
+| | `puf_rsp_valid`, `puf_rsp_error`, `puf_rsp_data[15:0]` | in | 1, 1, 16 | The 16 cells of the row |
+| | `puf_rsp_ready` | out | 1 | Block takes the response |
+| Serial: helper data | `host_h_valid`, `host_h_addr[7:0]`, `host_h_data[15:0]` | in | 1, 8, 16 | LOAD_H word 0..63 (`host_h_addr = {2'b00, helper_addr}`) |
+| | `host_h_ready`, `host_h_error` | out | 1 | Taken / refused (wrong order, key already made, enrollment) |
+| Controller: ASCON | `host_w_data[15:0]` | in | 16 | Ciphertext word (LOAD_W DATA[15:0]) |
+| | `ct_step` | in | 1 | A LOAD_W word was accepted (v2 name `asc_ct_valid`) |
+| | `asc_restart` | in | 1 | LOAD_W address 0, new batch (v2 name `asc_start`) |
+| | `asc_in_ready` | out | 1 | A ciphertext word can be taken (v2 name `asc_ct_ready`) |
+| | `asc_nonce[127:0]`, `asc_tag_in[127:0]` | in | 128 | Nonce and tag from 02 |
+| | `asc_w_valid`, `asc_w_data[15:0]` | out | 1, 16 | Plaintext weight word to 07 |
+| | `asc_w_accept` | in | 1 | 07 took the word |
+| | `asc_done`, `tag_ok` | out | 1 | Batch done, tag matched (held until the next start) |
+| Controller: enrollment | `enroll_mode` | in | 1 | Enrollment mode, fixed from reset to reset |
+| | `puf_raw_req`, `puf_raw_row[4:0]` | in | 1, 5 | One clock: read row r once |
+| | `puf_raw_ready` | out | 1 | A raw read can start |
+| | `puf_raw_valid`, `puf_raw_data[15:0]` | out | 1, 16 | One clock: the row's 16 bits |
 
-- Everything works as before.
-- `puf_raw_ready` = 0, and `puf_raw_req` is ignored.
+The v4 controller's `asc_ct_last` is not used, because the block counts the 32 words itself.
 
-If we later want a voted raw read (E reads per command), only the inside of `puf_ascon_top` changes. The ports stay the same.
+## Verification
 
-**Cost:** 24 more flip-flops (RAW_BUSY, RAW_RSP, RAW_ROW 5 bits, RAW_VLD, RAW_DATA 16 bits) and a 2:1 mux on the 07 PUF port. With the yosys count the block goes from 898 to 922 flip-flops.
+**ASCON core.** The core matches all 1,089 official Ascon-AEAD128 test vectors (`LWC_AEAD_KAT_128_128.txt`). The core test `tb_puf_ascon` passes with 81,214 checks and 0 errors.
 
-## Why cim_if needs no change
+**Whole digital chip, host side only (3 serial pins).** The top has the v4 `digital_ctrl`, 07 v2, the CCU, this block, and 08 (`periph_ctrl`) with array models. The test parts:
 
-- While `key_valid` = 0, the 07 PUF port takes any number of PUF_EVAL requests, for any row, in any order.
-- In enrollment `key_valid` stays 0, so every RD_PUF is served.
-- `ci_idle` = `idle_free & key_valid` stays 0, so the controller never uses the CI port in enrollment.
-- Only PUF_EVAL reaches 08, so 08's PF_LOCK is never set.
+- S1: power-up with helper data → key.
+- S2–S4: weights, then jobs; results checked.
+- S5: wrong tag → AUTH_ERROR and ZEROIZE.
+- S6: reset and again.
+- S7–S9: the official KAT key and nonce through the serial pins (Key 00..0F, Nonce 10..1F, PT 20..5F, tag C7B98E84...CF2C); one wrong tag bit or one wrong ciphertext bit gives AUTH_ERROR and all 32 rows erased.
+- S10: enrollment, all 32 rows read twice, no key.
+- S11: normal boot after enrollment.
 
-## Test and results
+ASCON handshake monitors check every clock.
 
-This is the whole-chip test from the v2 answer, using only the 3 serial pins. The top is `dtop_sim_jw.v` (v4), with `digital_ctrl` v4, `cim_if` v2, `ccu`, `puf_ascon_top`, and the 08 model (`periph_ctrl` 11/16 with per-row `ws_fbcut[31:0]`). S1 to S9 are the same as before. Two parts are new:
-
-- **S10, enrollment.** TEST_SCAN is held high through the reset pulse and dropped 2 clocks later. The test checks:
-  - STATUS shows ENROLL_MODE = 1, state 30, and no key.
-  - LOAD_H, LOAD_W, START and RD_PUF for row 32 each return ERROR.
-  - All 32 rows are read twice (RD_PUF, then poll STATUS bit 19, then RD_CSR 0x07). Every read must equal {row, that row's PUF value}.
-  - After the 64 reads it is still state 30, there is no key and no PUF_ERROR, and the key register is still 0.
-- **S11, normal boot after enrollment.**
-  - A reset with TEST_SCAN = 0 boots normally and makes the key from the helper data.
-  - RD_PUF now returns ERROR.
-  - Raising TEST_SCAN after the reset does not open enrollment.
-
-| Run (Icarus Verilog 12) | Result |
+| Run | Result |
 |---|---|
 | RTL | PASS: 1500 frames, 1651 checks, 0 errors |
 | RTL, slow 08 phases | PASS: 1582 frames, 1712 checks, 0 errors |
-| Gate level (`puf_ascon_top` as a yosys netlist; S7 to S9 skipped because they force the key) | PASS: 1058 frames, 1195 checks, 0 errors |
-| Same test on the full chip-core top, with the `b08_arrays` verilog view (final_project_lib) | PASS: 1500 frames, 1651 checks, 0 errors |
+| Gate level, generic netlist (S7–S9 skipped: they force the key) | PASS: 1058 frames, 1195 checks, 0 errors |
+| Chip-core top with the `b08_arrays` verilog view instead of the array models | PASS: 1500 frames, 1651 checks, 0 errors |
+| Before enrollment (11/17, ug136, DC netlist): RTL / slow / post-synthesis | PASS: 1197 / 1278 / 755 frames, 0 errors |
 
-The test also catches broken versions of the block:
+The test catches broken versions of the enrollment path: a wrong raw data bit, a raw read of the wrong row, the raw row not sent to 07, and a missing valid pulse.
 
-| Broken version | Caught? |
+## Synthesis
+
+Design Compiler, WC library, 5 ns, flattened like the other digital blocks.
+
+| Run | Area | Setup slack | Hold slack | Violations |
+|---|---|---|---|---|
+| 11/18, with enrollment (this version) | 20,158.92 µm² | +0.11 ns | +0.01 ns | none |
+| 11/15, before enrollment (898 flip-flops) | 19,867.32 µm² | +0.63 ns | +0.01 ns | none |
+
+The enrollment path costs 291.6 µm² (+1.5%): 24 flip-flops (922 in the generic netlist) and a 2:1 mux on the 07 PUF port. Setup is still met at 5 ns.
+
+The Virtuoso cell is `AL_1388_final_project/puf_ascon_top` (re-imported 11/18, 20 inputs, 16 outputs). How to read it: `reports/cadence_libs/README.md`.
+
+## Files
+
+| File | What |
 |---|---|
-| One wrong raw data bit | yes |
-| Raw read of the wrong row | yes |
-| Raw row not sent to 07 | yes |
-| No valid pulse | yes |
-| `puf_start` not blocked | no, and it is harmless: LOAD_H is still refused, so `puf_ctrl` never gets the helper data and never makes a key |
+| `rtl/puf_ascon_top.v` | This block's top: width conversion, byte order, sequencing, enrollment raw reads |
 
-## Change in `dtop_sim_jw.v` (v4)
+It uses `puf_ascon.v` (PUF control + ASCON core), `puf_ctrl.v` (TMV, mask, repetition code, KDF), `ascon_dec.v` and `ascon_round.v` (Ascon-AEAD128). These are not in this repo yet.
 
-The raw-read tie-offs on `u_dc` became nets, and the same 6 nets go to `u_sec`:
+## Integration notes (v4 controller)
 
-```verilog
-    wire enroll_mode, puf_raw_req, puf_raw_ready, puf_raw_valid;
-    wire [4:0] puf_raw_row; wire [15:0] puf_raw_data;
-
-    // u_dc (digital_ctrl), replaces the tie-offs:
-        .enroll_mode(enroll_mode), .puf_raw_req(puf_raw_req), .puf_raw_row(puf_raw_row),
-        .puf_raw_ready(puf_raw_ready), .puf_raw_valid(puf_raw_valid), .puf_raw_data(puf_raw_data)
-
-    // u_sec (puf_ascon_top), added after .tag_ok(tag_ok):
-        .enroll_mode(enroll_mode), .puf_raw_req(puf_raw_req), .puf_raw_row(puf_raw_row),
-        .puf_raw_ready(puf_raw_ready), .puf_raw_valid(puf_raw_valid), .puf_raw_data(puf_raw_data)
-```
+- Connect `enroll_mode`, `puf_raw_req`, `puf_raw_row`, `puf_raw_ready`, `puf_raw_valid` and `puf_raw_data` between `digital_ctrl` and this block. Nothing else is needed, because TEST_SCAN already goes to `digital_ctrl`.
+- 07 needs no change for enrollment (`reports/cim_if/README.md`).
+- In a test top, the raw-read tie-offs on `digital_ctrl` become these 6 nets, and the same nets go to this block.
