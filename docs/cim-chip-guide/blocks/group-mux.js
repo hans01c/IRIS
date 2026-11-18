@@ -25,8 +25,8 @@ CIM.block({
     "diagram": "arch/10-damem.svg",
     "src": "docs/architecture/10-damem/",
     "status": {
-      "zh": "11/18：schematic 五個 corner 都通過；和 6T 比較後保留 8T（11/15，用真的 DAMEM 列測試）；單一 bit 的 layout 完成（11/10：2.54 × 2.62 µm，DRC 0、LVS CORRECT；PEX 後 TT 最慢 59.6 ps）。08 的 `final_project_lib/b08_arrays` 已經用 `AL_1388_final_project/group_mux`。整塊 layout 約 12/04。報告頁：`reports/group_mux/README.md`。組合邏輯；不是 16:1 bit selector。",
-      "en": "11/18: schematic passes in five corners; 8T kept after the 6T comparison (11/15, tested with the real DAMEM row); bit-cell layout done (11/10: 2.54 × 2.62 µm, DRC 0, LVS CORRECT; slowest delay after PEX 59.6 ps at TT). 08's `final_project_lib/b08_arrays` already uses `AL_1388_final_project/group_mux`. Full block layout by about 12/04. Report page: `reports/group_mux/README.md`. Combinational selection; not a per-row 16:1 bit selector."
+      "zh": "11/18：schematic 五個 corner 都通過；和 6T 比較後保留 8T（11/15，用真的 DAMEM 列測試）；單一 bit 的 layout 完成（11/10：2.54 × 2.62 µm，DRC 0、LVS CORRECT；PEX 後 TT 最慢 59.6 ps）。08 的 `b08_arrays` 已經用這個 `group_mux`。整塊 layout 約 12/04。報告頁：`reports/group_mux/README.md`。組合邏輯；不是 16:1 bit selector。",
+      "en": "11/18: schematic passes in five corners; 8T kept after the 6T comparison (11/15, tested with the real DAMEM row); bit-cell layout done (11/10: 2.54 × 2.62 µm, DRC 0, LVS CORRECT; slowest delay after PEX 59.6 ps at TT). 08's `b08_arrays` already uses this `group_mux`. Full block layout by about 12/04. Report page: `reports/group_mux/README.md`. Combinational selection; not a per-row 16:1 bit selector."
     }
   },
   "changed": [
@@ -45,10 +45,6 @@ CIM.block({
     {
       "zh": "11/15（Ana）：和 6T（2 個 TG + 反相器）比較，用真的 DAMEM 列（`damem_row16`）推 8 個 bit、五個 corner：6T 把 DOUT 拉掉 34–40% VDD（我們的上限 10%），8T 不到 1%；SS 時 6T 慢 8.8%。保留 8T。",
       "en": "11/15 (Ana): compared with a 6T mux (2 TGs + inverter), with the real DAMEM row (`damem_row16`) driving 8 bits, five corners: the 6T pulls DOUT by 34–40% of VDD (our limit is 10%), the 8T by less than 1%; the 6T is 8.8% slower at SS. The 8T is kept."
-    },
-    {
-      "zh": "11/17（Ana）：`group_mux`、`grp_mux_bit`、`grp_sel_drv`、`gm_tap` 和 testbench 都在 `AL_1388_final_project`，組員可以讀（`reports/cadence_libs/README.md`）；6T 等研究用的 cell 搬到私人 library。08 的 `b08_arrays` 已經放了 `group_mux`。",
-      "en": "11/17 (Ana): `group_mux`, `grp_mux_bit`, `grp_sel_drv`, `gm_tap` and the testbenches are in `AL_1388_final_project`, readable by the team (`reports/cadence_libs/README.md`); the 6T and other study cells moved to a private library. 08's `b08_arrays` already contains `group_mux`."
     }
   ],
   "tasks": [

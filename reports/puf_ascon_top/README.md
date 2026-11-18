@@ -104,7 +104,7 @@ Design Compiler, WC library, 5 ns, flattened like the other digital blocks.
 
 The enrollment path costs 291.6 µm² (+1.5%): 24 flip-flops (922 in the generic netlist) and a 2:1 mux on the 07 PUF port. Setup is still met at 5 ns.
 
-The Virtuoso cell is `AL_1388_final_project/puf_ascon_top` (re-imported 11/18, 20 inputs, 16 outputs). How to read it: `reports/cadence_libs/README.md`.
+The same netlist is in Virtuoso (Verilog-In) for the top schematic (re-imported 11/18, 20 inputs, 16 outputs).
 
 ## Files
 
