@@ -39,8 +39,6 @@ The v4 controller enters enrollment when TEST_SCAN is held high during reset. 07
 - Only PUF_EVAL reaches 08, so 08's PF_LOCK is never set.
 - Reset wins over TEST_SCAN (`if (!RST_N) ... else if (!TEST_SCAN)`).
 
-The Virtuoso cell is `AL_1388_final_project/cim_if` (synthesized netlist, no power pins). How to read it: `reports/cadence_libs/README.md`.
-
 ## Ports
 
 | Group | Ports |

@@ -1,4 +1,4 @@
-# Group MUX bit cell: N-well edge effect (WPE)
+# Group MUX study: N-well edge effect (WPE) in the bit cell
 
 Date: 11/10. Result: moving one N-well edge, with no area cost, cuts the rise-delay loss after PEX from 17.0% to 13.3% (array conditions). Adopted in the layout script.
 
@@ -56,7 +56,7 @@ Hold and power are the same in all three runs (hold low 16.4 mV, hold high 980.7
 
 | Schematic | Run 0 | A | B |
 |---|---|---|---|
-| ![schematic](sim_schematic.png) | ![run 0](pex_run0.png) | ![A](pex_runA.png) | ![B](pex_runB.png) |
+| ![schematic](wpe_sim_schematic.png) | ![run 0](wpe_pex_run0.png) | ![A](wpe_pex_runA.png) | ![B](wpe_pex_runB.png) |
 
 The delay follows sca: PMOS sca 12 → 8 → 2.3, rise loss 24.8% → 17.0% → 13.3%; NMOS sca 5.1 → 4.0 → 5.2, fall loss 11.2% → 10.4% → 11.0%.
 
