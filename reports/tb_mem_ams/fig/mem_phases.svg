@@ -1,0 +1,260 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1130" viewBox="0 0 1920 1130"><title>periph_ctrl phases</title><defs>
+<marker id="m_data" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#008000"/></marker>
+<marker id="m_address" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#004dff"/></marker>
+<marker id="m_control" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#d00000"/></marker>
+<marker id="m_status" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#111111"/></marker>
+</defs><rect width="1920" height="1130" fill="white"/>
+<text x="960" y="34" font-family="Arial,Helvetica,sans-serif" font-size="25" font-weight="700" text-anchor="middle" fill="#111"><tspan x="960" dy="0">periph_ctrl: what each command does, clock by clock (every phase 1 clock = 5 ns now)</tspan></text>
+<text x="960" y="60" font-family="Arial,Helvetica,sans-serif" font-size="14.5" font-weight="400" text-anchor="middle" fill="#111"><tspan x="960" dy="0">RTL outputs as logic levels; the grey name under each is the net it drives after the B08 buffer. Controls are registered (CTRL_Q): each starts on the edge that enters its phase. Times measured in Questa.</tspan></text>
+<rect x="20" y="85" width="925" height="448" rx="0" fill="#fcfcfc" stroke="#888" stroke-width="1.5"/>
+<text x="32" y="111" font-family="Arial,Helvetica,sans-serif" font-size="18" font-weight="700" text-anchor="start" fill="#111"><tspan x="32" dy="0">WS READ (row r)</tspan></text>
+<text x="32" y="131" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="400" text-anchor="start" fill="#111"><tspan x="32" dy="0">also each bit plane of a dot product (weight load)</tspan></text>
+<line x1="225" y1="143" x2="225" y2="475" stroke="#ddd" stroke-width="1" stroke-linecap="round"/>
+<line x1="275" y1="143" x2="275" y2="475" stroke="#ddd" stroke-width="1" stroke-linecap="round"/>
+<line x1="325" y1="143" x2="325" y2="475" stroke="#ddd" stroke-width="1" stroke-linecap="round"/>
+<line x1="375" y1="143" x2="375" y2="475" stroke="#ddd" stroke-width="1" stroke-linecap="round"/>
+<line x1="425" y1="143" x2="425" y2="475" stroke="#ddd" stroke-width="1" stroke-linecap="round"/>
+<line x1="475" y1="143" x2="475" y2="475" stroke="#ddd" stroke-width="1" stroke-linecap="round"/>
+<line x1="525" y1="143" x2="525" y2="475" stroke="#ddd" stroke-width="1" stroke-linecap="round"/>
+<line x1="575" y1="143" x2="575" y2="475" stroke="#ddd" stroke-width="1" stroke-linecap="round"/>
+<line x1="625" y1="143" x2="625" y2="475" stroke="#ddd" stroke-width="1" stroke-linecap="round"/>
+<line x1="675" y1="143" x2="675" y2="475" stroke="#ddd" stroke-width="1" stroke-linecap="round"/>
+<line x1="725" y1="143" x2="725" y2="475" stroke="#ddd" stroke-width="1" stroke-linecap="round"/>
+<line x1="775" y1="143" x2="775" y2="475" stroke="#ddd" stroke-width="1" stroke-linecap="round"/>
+<line x1="825" y1="143" x2="825" y2="475" stroke="#ddd" stroke-width="1" stroke-linecap="round"/>
+<line x1="875" y1="143" x2="875" y2="475" stroke="#ddd" stroke-width="1" stroke-linecap="round"/>
+<line x1="925" y1="143" x2="925" y2="475" stroke="#ddd" stroke-width="1" stroke-linecap="round"/>
+<text x="250" y="153" font-family="Arial,Helvetica,sans-serif" font-size="10.5" font-weight="400" text-anchor="middle" fill="#333"><tspan x="250" dy="0">IDLE</tspan></text>
+<text x="300" y="153" font-family="Arial,Helvetica,sans-serif" font-size="10.5" font-weight="400" text-anchor="middle" fill="#333"><tspan x="300" dy="0">PREP</tspan></text>
+<text x="350" y="153" font-family="Arial,Helvetica,sans-serif" font-size="10.5" font-weight="400" text-anchor="middle" fill="#333"><tspan x="350" dy="0">GAP</tspan></text>
+<text x="400" y="153" font-family="Arial,Helvetica,sans-serif" font-size="10.5" font-weight="400" text-anchor="middle" fill="#333"><tspan x="400" dy="0">ACCESS</tspan></text>
+<text x="450" y="153" font-family="Arial,Helvetica,sans-serif" font-size="10.5" font-weight="400" text-anchor="middle" fill="#333"><tspan x="450" dy="0">SENSE</tspan></text>
+<text x="500" y="153" font-family="Arial,Helvetica,sans-serif" font-size="10.5" font-weight="400" text-anchor="middle" fill="#333"><tspan x="500" dy="0">CAPT</tspan></text>
+<text x="550" y="153" font-family="Arial,Helvetica,sans-serif" font-size="9.5" font-weight="400" text-anchor="middle" fill="#333"><tspan x="550" dy="0">RELEASE</tspan></text>
+<text x="600" y="153" font-family="Arial,Helvetica,sans-serif" font-size="9.5" font-weight="400" text-anchor="middle" fill="#333"><tspan x="600" dy="0">RECOVER</tspan></text>
+<text x="650" y="153" font-family="Arial,Helvetica,sans-serif" font-size="10.5" font-weight="400" text-anchor="middle" fill="#333"><tspan x="650" dy="0">RESP</tspan></text>
+<text x="700" y="153" font-family="Arial,Helvetica,sans-serif" font-size="10.5" font-weight="400" text-anchor="middle" fill="#333"><tspan x="700" dy="0">IDLE</tspan></text>
+<text x="750" y="153" font-family="Arial,Helvetica,sans-serif" font-size="10.5" font-weight="400" text-anchor="middle" fill="#333"><tspan x="750" dy="0">IDLE</tspan></text>
+<text x="800" y="153" font-family="Arial,Helvetica,sans-serif" font-size="10.5" font-weight="400" text-anchor="middle" fill="#333"><tspan x="800" dy="0">IDLE</tspan></text>
+<text x="850" y="153" font-family="Arial,Helvetica,sans-serif" font-size="10.5" font-weight="400" text-anchor="middle" fill="#333"><tspan x="850" dy="0">IDLE</tspan></text>
+<text x="900" y="153" font-family="Arial,Helvetica,sans-serif" font-size="10.5" font-weight="400" text-anchor="middle" fill="#333"><tspan x="900" dy="0">IDLE</tspan></text>
+<text x="30" y="181" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="700" text-anchor="start" fill="#111111"><tspan x="30" dy="0">CLK</tspan></text>
+<polyline points="225,193 225,171 250,171 250,193 275,193 275,193 275,171 300,171 300,193 325,193 325,193 325,171 350,171 350,193 375,193 375,193 375,171 400,171 400,193 425,193 425,193 425,171 450,171 450,193 475,193 475,193 475,171 500,171 500,193 525,193 525,193 525,171 550,171 550,193 575,193 575,193 575,171 600,171 600,193 625,193 625,193 625,171 650,171 650,193 675,193 675,193 675,171 700,171 700,193 725,193 725,193 725,171 750,171 750,193 775,193 775,193 775,171 800,171 800,193 825,193 825,193 825,171 850,171 850,193 875,193 875,193 875,171 900,171 900,193 925,193" fill="none" stroke="#111111" stroke-width="1.8" stroke-linejoin="round"/>
+<text x="30" y="221" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="700" text-anchor="start" fill="#004dff"><tspan x="30" dy="0">m_req_valid</tspan></text>
+<polyline points="225,211 275,211 275,211 275,233 325,233 325,233 375,233 375,233 425,233 425,233 475,233 475,233 525,233 525,233 575,233 575,233 625,233 625,233 675,233 675,233 725,233 725,233 775,233 775,233 825,233 825,233 875,233 875,233 925,233" fill="none" stroke="#004dff" stroke-width="2.2" stroke-linejoin="round"/>
+<text x="30" y="261" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="700" text-anchor="start" fill="#d00000"><tspan x="30" dy="0">ws_pre</tspan></text>
+<text x="30" y="276" font-family="Arial,Helvetica,sans-serif" font-size="11.5" font-weight="400" text-anchor="start" fill="#555"><tspan x="30" dy="0">→ WS_PREB = NOT ws_pre</tspan></text>
+<polyline points="225,273 275,273 275,273 275,251 325,251 325,251 325,273 375,273 375,273 425,273 425,273 475,273 475,273 525,273 525,273 575,273 575,273 625,273 625,273 675,273 675,273 725,273 725,273 775,273 775,273 825,273 825,273 875,273 875,273 925,273" fill="none" stroke="#d00000" stroke-width="2.2" stroke-linejoin="round"/>
+<text x="30" y="301" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="700" text-anchor="start" fill="#d00000"><tspan x="30" dy="0">ws_wl[r]</tspan></text>
+<text x="30" y="316" font-family="Arial,Helvetica,sans-serif" font-size="11.5" font-weight="400" text-anchor="start" fill="#555"><tspan x="30" dy="0">→ WS_WLB&lt;r&gt; (WL)</tspan></text>
+<polyline points="225,313 275,313 275,313 325,313 325,313 375,313 375,313 375,291 425,291 425,291 475,291 475,291 525,291 525,291 525,313 575,313 575,313 625,313 625,313 675,313 675,313 725,313 725,313 775,313 775,313 825,313 825,313 875,313 875,313 925,313" fill="none" stroke="#d00000" stroke-width="2.2" stroke-linejoin="round"/>
+<text x="30" y="341" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="700" text-anchor="start" fill="#d00000"><tspan x="30" dy="0">ws_sae</tspan></text>
+<text x="30" y="356" font-family="Arial,Helvetica,sans-serif" font-size="11.5" font-weight="400" text-anchor="start" fill="#555"><tspan x="30" dy="0">→ WS_SAE</tspan></text>
+<polyline points="225,353 275,353 275,353 325,353 325,353 375,353 375,353 425,353 425,353 425,331 475,331 475,331 525,331 525,331 525,353 575,353 575,353 625,353 625,353 675,353 675,353 725,353 725,353 775,353 775,353 825,353 825,353 875,353 875,353 925,353" fill="none" stroke="#d00000" stroke-width="2.2" stroke-linejoin="round"/>
+<text x="30" y="381" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="700" text-anchor="start" fill="#008000"><tspan x="30" dy="0">ws_sensed</tspan></text>
+<text x="30" y="396" font-family="Arial,Helvetica,sans-serif" font-size="11.5" font-weight="400" text-anchor="start" fill="#555"><tspan x="30" dy="0">sense-amp DOUT</tspan></text>
+<polyline points="225,382 425,382" fill="none" stroke="#999" stroke-width="1.6" stroke-linejoin="round"/>
+<polyline points="525,382 925,382" fill="none" stroke="#999" stroke-width="1.6" stroke-linejoin="round"/>
+<polyline points="425,382 430,371 520,371 525,382 520,393 430,393 425,382" fill="#eaf6ea" stroke="#008000" stroke-width="1.8" stroke-linejoin="round"/>
+<text x="475" y="386" font-family="Arial,Helvetica,sans-serif" font-size="11.5" font-weight="400" text-anchor="middle" fill="#008000"><tspan x="475" dy="0">resolving / valid</tspan></text>
+<text x="921" y="377" font-family="Arial,Helvetica,sans-serif" font-size="10.5" font-weight="400" text-anchor="end" fill="#777"><tspan x="921" dy="0">0 (reset)</tspan></text>
+<text x="30" y="421" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="700" text-anchor="start" fill="#008000"><tspan x="30" dy="0">W_HOLD</tspan></text>
+<text x="30" y="436" font-family="Arial,Helvetica,sans-serif" font-size="11.5" font-weight="400" text-anchor="start" fill="#555"><tspan x="30" dy="0">→ weight_lines</tspan></text>
+<polyline points="225,422 525,422" fill="none" stroke="#999" stroke-width="1.6" stroke-linejoin="round"/>
+<polyline points="925,422 925,422" fill="none" stroke="#999" stroke-width="1.6" stroke-linejoin="round"/>
+<polyline points="525,422 530,411 920,411 925,422 920,433 530,433 525,422" fill="#eaf6ea" stroke="#008000" stroke-width="1.8" stroke-linejoin="round"/>
+<text x="725" y="426" font-family="Arial,Helvetica,sans-serif" font-size="11.5" font-weight="400" text-anchor="middle" fill="#008000"><tspan x="725" dy="0">row r bits (until the next WS READ)</tspan></text>
+<text x="30" y="461" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="700" text-anchor="start" fill="#111111"><tspan x="30" dy="0">m_rsp_valid</tspan></text>
+<polyline points="225,473 275,473 275,473 325,473 325,473 375,473 375,473 425,473 425,473 475,473 475,473 525,473 525,473 575,473 575,473 625,473 625,473 625,451 675,451 675,451 675,473 725,473 725,473 775,473 775,473 825,473 825,473 875,473 875,473 925,473" fill="none" stroke="#111111" stroke-width="2.2" stroke-linejoin="round"/>
+<line x1="525" y1="143" x2="525" y2="475" stroke="#008000" stroke-width="1.6" stroke-dasharray="5 4" stroke-linecap="round"/>
+<text x="529" y="489" font-family="Arial,Helvetica,sans-serif" font-size="12" font-weight="400" text-anchor="start" fill="#008000"><tspan x="529" dy="0">sample</tspan></text>
+<text x="32" y="519" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="400" text-anchor="start" fill="#222"><tspan x="32" dy="0">PREP precharges, GAP keeps precharge and WL apart, WL on 3 clocks, SAE 2 clocks; accept → response 40 ns.</tspan></text>
+<rect x="975" y="85" width="925" height="408" rx="0" fill="#fcfcfc" stroke="#888" stroke-width="1.5"/>
+<text x="987" y="111" font-family="Arial,Helvetica,sans-serif" font-size="18" font-weight="700" text-anchor="start" fill="#111"><tspan x="987" dy="0">WS / DA / DM WRITE (row r)</tspan></text>
+<text x="987" y="131" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="400" text-anchor="start" fill="#111"><tspan x="987" dy="0">DOMEM: port-A WL; DAMEM: write WL</tspan></text>
+<line x1="1180" y1="143" x2="1180" y2="435" stroke="#ddd" stroke-width="1" stroke-linecap="round"/>
+<line x1="1230" y1="143" x2="1230" y2="435" stroke="#ddd" stroke-width="1" stroke-linecap="round"/>
+<line x1="1280" y1="143" x2="1280" y2="435" stroke="#ddd" stroke-width="1" stroke-linecap="round"/>
+<line x1="1330" y1="143" x2="1330" y2="435" stroke="#ddd" stroke-width="1" stroke-linecap="round"/>
+<line x1="1380" y1="143" x2="1380" y2="435" stroke="#ddd" stroke-width="1" stroke-linecap="round"/>
+<line x1="1430" y1="143" x2="1430" y2="435" stroke="#ddd" stroke-width="1" stroke-linecap="round"/>
+<line x1="1480" y1="143" x2="1480" y2="435" stroke="#ddd" stroke-width="1" stroke-linecap="round"/>
+<line x1="1530" y1="143" x2="1530" y2="435" stroke="#ddd" stroke-width="1" stroke-linecap="round"/>
+<line x1="1580" y1="143" x2="1580" y2="435" stroke="#ddd" stroke-width="1" stroke-linecap="round"/>
+<line x1="1630" y1="143" x2="1630" y2="435" stroke="#ddd" stroke-width="1" stroke-linecap="round"/>
+<line x1="1680" y1="143" x2="1680" y2="435" stroke="#ddd" stroke-width="1" stroke-linecap="round"/>
+<line x1="1730" y1="143" x2="1730" y2="435" stroke="#ddd" stroke-width="1" stroke-linecap="round"/>
+<line x1="1780" y1="143" x2="1780" y2="435" stroke="#ddd" stroke-width="1" stroke-linecap="round"/>
+<line x1="1830" y1="143" x2="1830" y2="435" stroke="#ddd" stroke-width="1" stroke-linecap="round"/>
+<line x1="1880" y1="143" x2="1880" y2="435" stroke="#ddd" stroke-width="1" stroke-linecap="round"/>
+<text x="1205" y="153" font-family="Arial,Helvetica,sans-serif" font-size="10.5" font-weight="400" text-anchor="middle" fill="#333"><tspan x="1205" dy="0">IDLE</tspan></text>
+<text x="1255" y="153" font-family="Arial,Helvetica,sans-serif" font-size="10.5" font-weight="400" text-anchor="middle" fill="#333"><tspan x="1255" dy="0">PREP</tspan></text>
+<text x="1305" y="153" font-family="Arial,Helvetica,sans-serif" font-size="10.5" font-weight="400" text-anchor="middle" fill="#333"><tspan x="1305" dy="0">GAP</tspan></text>
+<text x="1355" y="153" font-family="Arial,Helvetica,sans-serif" font-size="10.5" font-weight="400" text-anchor="middle" fill="#333"><tspan x="1355" dy="0">ACCESS</tspan></text>
+<text x="1405" y="153" font-family="Arial,Helvetica,sans-serif" font-size="9.5" font-weight="400" text-anchor="middle" fill="#333"><tspan x="1405" dy="0">RELEASE</tspan></text>
+<text x="1455" y="153" font-family="Arial,Helvetica,sans-serif" font-size="9.5" font-weight="400" text-anchor="middle" fill="#333"><tspan x="1455" dy="0">RECOVER</tspan></text>
+<text x="1505" y="153" font-family="Arial,Helvetica,sans-serif" font-size="10.5" font-weight="400" text-anchor="middle" fill="#333"><tspan x="1505" dy="0">RESP</tspan></text>
+<text x="1555" y="153" font-family="Arial,Helvetica,sans-serif" font-size="10.5" font-weight="400" text-anchor="middle" fill="#333"><tspan x="1555" dy="0">IDLE</tspan></text>
+<text x="1605" y="153" font-family="Arial,Helvetica,sans-serif" font-size="10.5" font-weight="400" text-anchor="middle" fill="#333"><tspan x="1605" dy="0">IDLE</tspan></text>
+<text x="1655" y="153" font-family="Arial,Helvetica,sans-serif" font-size="10.5" font-weight="400" text-anchor="middle" fill="#333"><tspan x="1655" dy="0">IDLE</tspan></text>
+<text x="1705" y="153" font-family="Arial,Helvetica,sans-serif" font-size="10.5" font-weight="400" text-anchor="middle" fill="#333"><tspan x="1705" dy="0">IDLE</tspan></text>
+<text x="1755" y="153" font-family="Arial,Helvetica,sans-serif" font-size="10.5" font-weight="400" text-anchor="middle" fill="#333"><tspan x="1755" dy="0">IDLE</tspan></text>
+<text x="1805" y="153" font-family="Arial,Helvetica,sans-serif" font-size="10.5" font-weight="400" text-anchor="middle" fill="#333"><tspan x="1805" dy="0">IDLE</tspan></text>
+<text x="1855" y="153" font-family="Arial,Helvetica,sans-serif" font-size="10.5" font-weight="400" text-anchor="middle" fill="#333"><tspan x="1855" dy="0">IDLE</tspan></text>
+<text x="985" y="181" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="700" text-anchor="start" fill="#111111"><tspan x="985" dy="0">CLK</tspan></text>
+<polyline points="1180,193 1180,171 1205,171 1205,193 1230,193 1230,193 1230,171 1255,171 1255,193 1280,193 1280,193 1280,171 1305,171 1305,193 1330,193 1330,193 1330,171 1355,171 1355,193 1380,193 1380,193 1380,171 1405,171 1405,193 1430,193 1430,193 1430,171 1455,171 1455,193 1480,193 1480,193 1480,171 1505,171 1505,193 1530,193 1530,193 1530,171 1555,171 1555,193 1580,193 1580,193 1580,171 1605,171 1605,193 1630,193 1630,193 1630,171 1655,171 1655,193 1680,193 1680,193 1680,171 1705,171 1705,193 1730,193 1730,193 1730,171 1755,171 1755,193 1780,193 1780,193 1780,171 1805,171 1805,193 1830,193 1830,193 1830,171 1855,171 1855,193 1880,193" fill="none" stroke="#111111" stroke-width="1.8" stroke-linejoin="round"/>
+<text x="985" y="221" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="700" text-anchor="start" fill="#004dff"><tspan x="985" dy="0">m_req_valid</tspan></text>
+<polyline points="1180,211 1230,211 1230,211 1230,233 1280,233 1280,233 1330,233 1330,233 1380,233 1380,233 1430,233 1430,233 1480,233 1480,233 1530,233 1530,233 1580,233 1580,233 1630,233 1630,233 1680,233 1680,233 1730,233 1730,233 1780,233 1780,233 1830,233 1830,233 1880,233" fill="none" stroke="#004dff" stroke-width="2.2" stroke-linejoin="round"/>
+<text x="985" y="261" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="700" text-anchor="start" fill="#008000"><tspan x="985" dy="0">m_wdata</tspan></text>
+<text x="985" y="276" font-family="Arial,Helvetica,sans-serif" font-size="11.5" font-weight="400" text-anchor="start" fill="#555"><tspan x="985" dy="0">→ DIN (from 07)</tspan></text>
+<polyline points="1180,262 1180,262" fill="none" stroke="#999" stroke-width="1.6" stroke-linejoin="round"/>
+<polyline points="1880,262 1880,262" fill="none" stroke="#999" stroke-width="1.6" stroke-linejoin="round"/>
+<polyline points="1180,262 1185,251 1875,251 1880,262 1875,273 1185,273 1180,262" fill="#eaf6ea" stroke="#008000" stroke-width="1.8" stroke-linejoin="round"/>
+<text x="1530" y="266" font-family="Arial,Helvetica,sans-serif" font-size="11.5" font-weight="400" text-anchor="middle" fill="#008000"><tspan x="1530" dy="0">held by 07 until the next command</tspan></text>
+<text x="985" y="301" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="700" text-anchor="start" fill="#d00000"><tspan x="985" dy="0">ws_wdrv_en</tspan></text>
+<text x="985" y="316" font-family="Arial,Helvetica,sans-serif" font-size="11.5" font-weight="400" text-anchor="start" fill="#555"><tspan x="985" dy="0">→ WS_WE</tspan></text>
+<polyline points="1180,313 1230,313 1230,313 1230,291 1280,291 1280,291 1330,291 1330,291 1380,291 1380,291 1430,291 1430,291 1430,313 1480,313 1480,313 1530,313 1530,313 1580,313 1580,313 1630,313 1630,313 1680,313 1680,313 1730,313 1730,313 1780,313 1780,313 1830,313 1830,313 1880,313" fill="none" stroke="#d00000" stroke-width="2.2" stroke-linejoin="round"/>
+<text x="985" y="341" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="700" text-anchor="start" fill="#d00000"><tspan x="985" dy="0">ws_wl[r]</tspan></text>
+<text x="985" y="356" font-family="Arial,Helvetica,sans-serif" font-size="11.5" font-weight="400" text-anchor="start" fill="#555"><tspan x="985" dy="0">→ WS_WLB&lt;r&gt; (WL)</tspan></text>
+<polyline points="1180,353 1230,353 1230,353 1280,353 1280,353 1330,353 1330,353 1330,331 1380,331 1380,331 1380,353 1430,353 1430,353 1480,353 1480,353 1530,353 1530,353 1580,353 1580,353 1630,353 1630,353 1680,353 1680,353 1730,353 1730,353 1780,353 1780,353 1830,353 1830,353 1880,353" fill="none" stroke="#d00000" stroke-width="2.2" stroke-linejoin="round"/>
+<text x="985" y="381" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="700" text-anchor="start" fill="#008000"><tspan x="985" dy="0">BL / BLB</tspan></text>
+<text x="985" y="396" font-family="Arial,Helvetica,sans-serif" font-size="11.5" font-weight="400" text-anchor="start" fill="#555"><tspan x="985" dy="0">write driver outputs</tspan></text>
+<polyline points="1180,382 1230,382" fill="none" stroke="#999" stroke-width="1.6" stroke-linejoin="round"/>
+<polyline points="1430,382 1880,382" fill="none" stroke="#999" stroke-width="1.6" stroke-linejoin="round"/>
+<polyline points="1230,382 1235,371 1425,371 1430,382 1425,393 1235,393 1230,382" fill="#eaf6ea" stroke="#008000" stroke-width="1.8" stroke-linejoin="round"/>
+<text x="1330" y="386" font-family="Arial,Helvetica,sans-serif" font-size="11.5" font-weight="400" text-anchor="middle" fill="#008000"><tspan x="1330" dy="0">BL = DIN, BLB = NOT DIN</tspan></text>
+<text x="1876" y="377" font-family="Arial,Helvetica,sans-serif" font-size="10.5" font-weight="400" text-anchor="end" fill="#777"><tspan x="1876" dy="0">float</tspan></text>
+<text x="985" y="421" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="700" text-anchor="start" fill="#111111"><tspan x="985" dy="0">m_rsp_valid</tspan></text>
+<polyline points="1180,433 1230,433 1230,433 1280,433 1280,433 1330,433 1330,433 1380,433 1380,433 1430,433 1430,433 1480,433 1480,433 1480,411 1530,411 1530,411 1530,433 1580,433 1580,433 1630,433 1630,433 1680,433 1680,433 1730,433 1730,433 1780,433 1780,433 1830,433 1830,433 1880,433" fill="none" stroke="#111111" stroke-width="2.2" stroke-linejoin="round"/>
+<text x="987" y="479" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="400" text-anchor="start" fill="#222"><tspan x="987" dy="0">Data on the bitlines one clock before and after the WL pulse; no precharge, no sense; 30 ns.</tspan></text>
+<rect x="20" y="551" width="925" height="448" rx="0" fill="#fcfcfc" stroke="#888" stroke-width="1.5"/>
+<text x="32" y="577" font-family="Arial,Helvetica,sans-serif" font-size="18" font-weight="700" text-anchor="start" fill="#111"><tspan x="32" dy="0">WS PUF_EVAL (row r), only before any other command</tspan></text>
+<text x="32" y="597" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="400" text-anchor="start" fill="#111"><tspan x="32" dy="0">PUF phases, then a normal read of the same row</tspan></text>
+<line x1="225" y1="609" x2="225" y2="941" stroke="#ddd" stroke-width="1" stroke-linecap="round"/>
+<line x1="275" y1="609" x2="275" y2="941" stroke="#ddd" stroke-width="1" stroke-linecap="round"/>
+<line x1="325" y1="609" x2="325" y2="941" stroke="#ddd" stroke-width="1" stroke-linecap="round"/>
+<line x1="375" y1="609" x2="375" y2="941" stroke="#ddd" stroke-width="1" stroke-linecap="round"/>
+<line x1="425" y1="609" x2="425" y2="941" stroke="#ddd" stroke-width="1" stroke-linecap="round"/>
+<line x1="475" y1="609" x2="475" y2="941" stroke="#ddd" stroke-width="1" stroke-linecap="round"/>
+<line x1="525" y1="609" x2="525" y2="941" stroke="#ddd" stroke-width="1" stroke-linecap="round"/>
+<line x1="575" y1="609" x2="575" y2="941" stroke="#ddd" stroke-width="1" stroke-linecap="round"/>
+<line x1="625" y1="609" x2="625" y2="941" stroke="#ddd" stroke-width="1" stroke-linecap="round"/>
+<line x1="675" y1="609" x2="675" y2="941" stroke="#ddd" stroke-width="1" stroke-linecap="round"/>
+<line x1="725" y1="609" x2="725" y2="941" stroke="#ddd" stroke-width="1" stroke-linecap="round"/>
+<line x1="775" y1="609" x2="775" y2="941" stroke="#ddd" stroke-width="1" stroke-linecap="round"/>
+<line x1="825" y1="609" x2="825" y2="941" stroke="#ddd" stroke-width="1" stroke-linecap="round"/>
+<line x1="875" y1="609" x2="875" y2="941" stroke="#ddd" stroke-width="1" stroke-linecap="round"/>
+<line x1="925" y1="609" x2="925" y2="941" stroke="#ddd" stroke-width="1" stroke-linecap="round"/>
+<text x="250" y="619" font-family="Arial,Helvetica,sans-serif" font-size="10.5" font-weight="400" text-anchor="middle" fill="#333"><tspan x="250" dy="0">IDLE</tspan></text>
+<text x="300" y="619" font-family="Arial,Helvetica,sans-serif" font-size="10.5" font-weight="400" text-anchor="middle" fill="#333"><tspan x="300" dy="0">PF_CUT</tspan></text>
+<text x="350" y="619" font-family="Arial,Helvetica,sans-serif" font-size="9.5" font-weight="400" text-anchor="middle" fill="#333"><tspan x="350" dy="0">PF_EVAL</tspan></text>
+<text x="400" y="619" font-family="Arial,Helvetica,sans-serif" font-size="9.5" font-weight="400" text-anchor="middle" fill="#333"><tspan x="400" dy="0">PF_HOLD</tspan></text>
+<text x="450" y="619" font-family="Arial,Helvetica,sans-serif" font-size="9.5" font-weight="400" text-anchor="middle" fill="#333"><tspan x="450" dy="0">PF_JOIN</tspan></text>
+<text x="500" y="619" font-family="Arial,Helvetica,sans-serif" font-size="10.5" font-weight="400" text-anchor="middle" fill="#333"><tspan x="500" dy="0">PREP</tspan></text>
+<text x="550" y="619" font-family="Arial,Helvetica,sans-serif" font-size="10.5" font-weight="400" text-anchor="middle" fill="#333"><tspan x="550" dy="0">GAP</tspan></text>
+<text x="600" y="619" font-family="Arial,Helvetica,sans-serif" font-size="10.5" font-weight="400" text-anchor="middle" fill="#333"><tspan x="600" dy="0">ACCESS</tspan></text>
+<text x="650" y="619" font-family="Arial,Helvetica,sans-serif" font-size="10.5" font-weight="400" text-anchor="middle" fill="#333"><tspan x="650" dy="0">SENSE</tspan></text>
+<text x="700" y="619" font-family="Arial,Helvetica,sans-serif" font-size="10.5" font-weight="400" text-anchor="middle" fill="#333"><tspan x="700" dy="0">CAPT</tspan></text>
+<text x="750" y="619" font-family="Arial,Helvetica,sans-serif" font-size="9.5" font-weight="400" text-anchor="middle" fill="#333"><tspan x="750" dy="0">RELEASE</tspan></text>
+<text x="800" y="619" font-family="Arial,Helvetica,sans-serif" font-size="9.5" font-weight="400" text-anchor="middle" fill="#333"><tspan x="800" dy="0">RECOVER</tspan></text>
+<text x="850" y="619" font-family="Arial,Helvetica,sans-serif" font-size="10.5" font-weight="400" text-anchor="middle" fill="#333"><tspan x="850" dy="0">RESP</tspan></text>
+<text x="900" y="619" font-family="Arial,Helvetica,sans-serif" font-size="10.5" font-weight="400" text-anchor="middle" fill="#333"><tspan x="900" dy="0">IDLE</tspan></text>
+<text x="30" y="647" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="700" text-anchor="start" fill="#111111"><tspan x="30" dy="0">CLK</tspan></text>
+<polyline points="225,659 225,637 250,637 250,659 275,659 275,659 275,637 300,637 300,659 325,659 325,659 325,637 350,637 350,659 375,659 375,659 375,637 400,637 400,659 425,659 425,659 425,637 450,637 450,659 475,659 475,659 475,637 500,637 500,659 525,659 525,659 525,637 550,637 550,659 575,659 575,659 575,637 600,637 600,659 625,659 625,659 625,637 650,637 650,659 675,659 675,659 675,637 700,637 700,659 725,659 725,659 725,637 750,637 750,659 775,659 775,659 775,637 800,637 800,659 825,659 825,659 825,637 850,637 850,659 875,659 875,659 875,637 900,637 900,659 925,659" fill="none" stroke="#111111" stroke-width="1.8" stroke-linejoin="round"/>
+<text x="30" y="687" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="700" text-anchor="start" fill="#d00000"><tspan x="30" dy="0">ws_fbcut[r]</tspan></text>
+<text x="30" y="702" font-family="Arial,Helvetica,sans-serif" font-size="11.5" font-weight="400" text-anchor="start" fill="#555"><tspan x="30" dy="0">→ WS_CUTB&lt;r&gt; = NOT ws_fbcut[r]</tspan></text>
+<polyline points="225,699 275,699 275,699 275,677 325,677 325,677 375,677 375,677 425,677 425,677 425,699 475,699 475,699 525,699 525,699 575,699 575,699 625,699 625,699 675,699 675,699 725,699 725,699 775,699 775,699 825,699 825,699 875,699 875,699 925,699" fill="none" stroke="#d00000" stroke-width="2.2" stroke-linejoin="round"/>
+<text x="30" y="727" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="700" text-anchor="start" fill="#d00000"><tspan x="30" dy="0">ws_wl[r]</tspan></text>
+<text x="30" y="742" font-family="Arial,Helvetica,sans-serif" font-size="11.5" font-weight="400" text-anchor="start" fill="#555"><tspan x="30" dy="0">→ WS_WLB&lt;r&gt; (WL)</tspan></text>
+<polyline points="225,739 275,739 275,739 325,739 325,739 325,717 375,717 375,717 375,739 425,739 425,739 475,739 475,739 525,739 525,739 575,739 575,739 575,717 625,717 625,717 675,717 675,717 725,717 725,717 725,739 775,739 775,739 825,739 825,739 875,739 875,739 925,739" fill="none" stroke="#d00000" stroke-width="2.2" stroke-linejoin="round"/>
+<text x="30" y="767" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="700" text-anchor="start" fill="#d00000"><tspan x="30" dy="0">puf_eval</tspan></text>
+<text x="30" y="782" font-family="Arial,Helvetica,sans-serif" font-size="11.5" font-weight="400" text-anchor="start" fill="#555"><tspan x="30" dy="0">BL = BLB = 0 (planned)</tspan></text>
+<polyline points="225,779 275,779 275,779 325,779 325,779 325,757 375,757 375,757 375,779 425,779 425,779 475,779 475,779 525,779 525,779 575,779 575,779 625,779 625,779 675,779 675,779 725,779 725,779 775,779 775,779 825,779 825,779 875,779 875,779 925,779" fill="none" stroke="#d00000" stroke-width="1.4" stroke-linejoin="round"/>
+<text x="921" y="776" font-family="Arial,Helvetica,sans-serif" font-size="11" font-weight="400" font-style="italic" text-anchor="end" fill="#555"><tspan x="921" dy="0">n.c.</tspan></text>
+<text x="30" y="807" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="700" text-anchor="start" fill="#d00000"><tspan x="30" dy="0">ws_pre</tspan></text>
+<text x="30" y="822" font-family="Arial,Helvetica,sans-serif" font-size="11.5" font-weight="400" text-anchor="start" fill="#555"><tspan x="30" dy="0">→ WS_PREB = NOT ws_pre</tspan></text>
+<polyline points="225,819 275,819 275,819 325,819 325,819 375,819 375,819 425,819 425,819 475,819 475,819 475,797 525,797 525,797 525,819 575,819 575,819 625,819 625,819 675,819 675,819 725,819 725,819 775,819 775,819 825,819 825,819 875,819 875,819 925,819" fill="none" stroke="#d00000" stroke-width="2.2" stroke-linejoin="round"/>
+<text x="30" y="847" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="700" text-anchor="start" fill="#d00000"><tspan x="30" dy="0">ws_sae</tspan></text>
+<text x="30" y="862" font-family="Arial,Helvetica,sans-serif" font-size="11.5" font-weight="400" text-anchor="start" fill="#555"><tspan x="30" dy="0">→ WS_SAE</tspan></text>
+<polyline points="225,859 275,859 275,859 325,859 325,859 375,859 375,859 425,859 425,859 475,859 475,859 525,859 525,859 575,859 575,859 625,859 625,859 625,837 675,837 675,837 725,837 725,837 725,859 775,859 775,859 825,859 825,859 875,859 875,859 925,859" fill="none" stroke="#d00000" stroke-width="2.2" stroke-linejoin="round"/>
+<text x="30" y="887" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="700" text-anchor="start" fill="#008000"><tspan x="30" dy="0">RET_HOLD</tspan></text>
+<text x="30" y="902" font-family="Arial,Helvetica,sans-serif" font-size="11.5" font-weight="400" text-anchor="start" fill="#555"><tspan x="30" dy="0">PUF bits (not W_HOLD)</tspan></text>
+<polyline points="225,888 725,888" fill="none" stroke="#999" stroke-width="1.6" stroke-linejoin="round"/>
+<polyline points="925,888 925,888" fill="none" stroke="#999" stroke-width="1.6" stroke-linejoin="round"/>
+<polyline points="725,888 730,877 920,877 925,888 920,899 730,899 725,888" fill="#eaf6ea" stroke="#008000" stroke-width="1.8" stroke-linejoin="round"/>
+<text x="825" y="892" font-family="Arial,Helvetica,sans-serif" font-size="11.5" font-weight="400" text-anchor="middle" fill="#008000"><tspan x="825" dy="0">row r PUF bits</tspan></text>
+<text x="30" y="927" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="700" text-anchor="start" fill="#111111"><tspan x="30" dy="0">m_rsp_valid</tspan></text>
+<polyline points="225,939 275,939 275,939 325,939 325,939 375,939 375,939 425,939 425,939 475,939 475,939 525,939 525,939 575,939 575,939 625,939 625,939 675,939 675,939 725,939 725,939 775,939 775,939 825,939 825,939 825,917 875,917 875,917 875,939 925,939" fill="none" stroke="#111111" stroke-width="2.2" stroke-linejoin="round"/>
+<line x1="725" y1="609" x2="725" y2="941" stroke="#008000" stroke-width="1.6" stroke-dasharray="5 4" stroke-linecap="round"/>
+<text x="729" y="955" font-family="Arial,Helvetica,sans-serif" font-size="12" font-weight="400" text-anchor="start" fill="#008000"><tspan x="729" dy="0">sample</tspan></text>
+<text x="32" y="985" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="400" text-anchor="start" fill="#222"><tspan x="32" dy="0">CUTB low 3 clocks; WL falls (PF_HOLD) before the loop closes (PF_JOIN); 60 ns. Clears W_VALID.</tspan></text>
+<rect x="975" y="551" width="925" height="448" rx="0" fill="#fcfcfc" stroke="#888" stroke-width="1.5"/>
+<text x="987" y="577" font-family="Arial,Helvetica,sans-serif" font-size="18" font-weight="700" text-anchor="start" fill="#111"><tspan x="987" dy="0">DA COMPUTE (group g)</tspan></text>
+<text x="987" y="597" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="400" text-anchor="start" fill="#111"><tspan x="987" dy="0">after a WS READ loaded weight_lines</tspan></text>
+<line x1="1180" y1="609" x2="1180" y2="941" stroke="#ddd" stroke-width="1" stroke-linecap="round"/>
+<line x1="1230" y1="609" x2="1230" y2="941" stroke="#ddd" stroke-width="1" stroke-linecap="round"/>
+<line x1="1280" y1="609" x2="1280" y2="941" stroke="#ddd" stroke-width="1" stroke-linecap="round"/>
+<line x1="1330" y1="609" x2="1330" y2="941" stroke="#ddd" stroke-width="1" stroke-linecap="round"/>
+<line x1="1380" y1="609" x2="1380" y2="941" stroke="#ddd" stroke-width="1" stroke-linecap="round"/>
+<line x1="1430" y1="609" x2="1430" y2="941" stroke="#ddd" stroke-width="1" stroke-linecap="round"/>
+<line x1="1480" y1="609" x2="1480" y2="941" stroke="#ddd" stroke-width="1" stroke-linecap="round"/>
+<line x1="1530" y1="609" x2="1530" y2="941" stroke="#ddd" stroke-width="1" stroke-linecap="round"/>
+<line x1="1580" y1="609" x2="1580" y2="941" stroke="#ddd" stroke-width="1" stroke-linecap="round"/>
+<line x1="1630" y1="609" x2="1630" y2="941" stroke="#ddd" stroke-width="1" stroke-linecap="round"/>
+<line x1="1680" y1="609" x2="1680" y2="941" stroke="#ddd" stroke-width="1" stroke-linecap="round"/>
+<line x1="1730" y1="609" x2="1730" y2="941" stroke="#ddd" stroke-width="1" stroke-linecap="round"/>
+<line x1="1780" y1="609" x2="1780" y2="941" stroke="#ddd" stroke-width="1" stroke-linecap="round"/>
+<line x1="1830" y1="609" x2="1830" y2="941" stroke="#ddd" stroke-width="1" stroke-linecap="round"/>
+<line x1="1880" y1="609" x2="1880" y2="941" stroke="#ddd" stroke-width="1" stroke-linecap="round"/>
+<text x="1205" y="619" font-family="Arial,Helvetica,sans-serif" font-size="10.5" font-weight="400" text-anchor="middle" fill="#333"><tspan x="1205" dy="0">IDLE</tspan></text>
+<text x="1255" y="619" font-family="Arial,Helvetica,sans-serif" font-size="10.5" font-weight="400" text-anchor="middle" fill="#333"><tspan x="1255" dy="0">PREP</tspan></text>
+<text x="1305" y="619" font-family="Arial,Helvetica,sans-serif" font-size="10.5" font-weight="400" text-anchor="middle" fill="#333"><tspan x="1305" dy="0">GAP</tspan></text>
+<text x="1355" y="619" font-family="Arial,Helvetica,sans-serif" font-size="10.5" font-weight="400" text-anchor="middle" fill="#333"><tspan x="1355" dy="0">ACCESS</tspan></text>
+<text x="1405" y="619" font-family="Arial,Helvetica,sans-serif" font-size="10.5" font-weight="400" text-anchor="middle" fill="#333"><tspan x="1405" dy="0">SENSE</tspan></text>
+<text x="1455" y="619" font-family="Arial,Helvetica,sans-serif" font-size="10.5" font-weight="400" text-anchor="middle" fill="#333"><tspan x="1455" dy="0">CAPT</tspan></text>
+<text x="1505" y="619" font-family="Arial,Helvetica,sans-serif" font-size="9.5" font-weight="400" text-anchor="middle" fill="#333"><tspan x="1505" dy="0">RELEASE</tspan></text>
+<text x="1555" y="619" font-family="Arial,Helvetica,sans-serif" font-size="9.5" font-weight="400" text-anchor="middle" fill="#333"><tspan x="1555" dy="0">RECOVER</tspan></text>
+<text x="1605" y="619" font-family="Arial,Helvetica,sans-serif" font-size="10.5" font-weight="400" text-anchor="middle" fill="#333"><tspan x="1605" dy="0">RESP</tspan></text>
+<text x="1655" y="619" font-family="Arial,Helvetica,sans-serif" font-size="10.5" font-weight="400" text-anchor="middle" fill="#333"><tspan x="1655" dy="0">IDLE</tspan></text>
+<text x="1705" y="619" font-family="Arial,Helvetica,sans-serif" font-size="10.5" font-weight="400" text-anchor="middle" fill="#333"><tspan x="1705" dy="0">IDLE</tspan></text>
+<text x="1755" y="619" font-family="Arial,Helvetica,sans-serif" font-size="10.5" font-weight="400" text-anchor="middle" fill="#333"><tspan x="1755" dy="0">IDLE</tspan></text>
+<text x="1805" y="619" font-family="Arial,Helvetica,sans-serif" font-size="10.5" font-weight="400" text-anchor="middle" fill="#333"><tspan x="1805" dy="0">IDLE</tspan></text>
+<text x="1855" y="619" font-family="Arial,Helvetica,sans-serif" font-size="10.5" font-weight="400" text-anchor="middle" fill="#333"><tspan x="1855" dy="0">IDLE</tspan></text>
+<text x="985" y="647" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="700" text-anchor="start" fill="#111111"><tspan x="985" dy="0">CLK</tspan></text>
+<polyline points="1180,659 1180,637 1205,637 1205,659 1230,659 1230,659 1230,637 1255,637 1255,659 1280,659 1280,659 1280,637 1305,637 1305,659 1330,659 1330,659 1330,637 1355,637 1355,659 1380,659 1380,659 1380,637 1405,637 1405,659 1430,659 1430,659 1430,637 1455,637 1455,659 1480,659 1480,659 1480,637 1505,637 1505,659 1530,659 1530,659 1530,637 1555,637 1555,659 1580,659 1580,659 1580,637 1605,637 1605,659 1630,659 1630,659 1630,637 1655,637 1655,659 1680,659 1680,659 1680,637 1705,637 1705,659 1730,659 1730,659 1730,637 1755,637 1755,659 1780,659 1780,659 1780,637 1805,637 1805,659 1830,659 1830,659 1830,637 1855,637 1855,659 1880,659" fill="none" stroke="#111111" stroke-width="1.8" stroke-linejoin="round"/>
+<text x="985" y="687" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="700" text-anchor="start" fill="#008000"><tspan x="985" dy="0">weight_lines</tspan></text>
+<text x="985" y="702" font-family="Arial,Helvetica,sans-serif" font-size="11.5" font-weight="400" text-anchor="start" fill="#555"><tspan x="985" dy="0">→ DA_W (held W_HOLD)</tspan></text>
+<polyline points="1180,688 1180,688" fill="none" stroke="#999" stroke-width="1.6" stroke-linejoin="round"/>
+<polyline points="1880,688 1880,688" fill="none" stroke="#999" stroke-width="1.6" stroke-linejoin="round"/>
+<polyline points="1180,688 1185,677 1875,677 1880,688 1875,699 1185,699 1180,688" fill="#eaf6ea" stroke="#008000" stroke-width="1.8" stroke-linejoin="round"/>
+<text x="1530" y="692" font-family="Arial,Helvetica,sans-serif" font-size="11.5" font-weight="400" text-anchor="middle" fill="#008000"><tspan x="1530" dy="0">held since the last WS READ</tspan></text>
+<text x="985" y="727" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="700" text-anchor="start" fill="#d00000"><tspan x="985" dy="0">grp_sel</tspan></text>
+<text x="985" y="742" font-family="Arial,Helvetica,sans-serif" font-size="11.5" font-weight="400" text-anchor="start" fill="#555"><tspan x="985" dy="0">= m_addr[0] = g</tspan></text>
+<polyline points="1180,728 1180,728" fill="none" stroke="#999" stroke-width="1.6" stroke-linejoin="round"/>
+<polyline points="1880,728 1880,728" fill="none" stroke="#999" stroke-width="1.6" stroke-linejoin="round"/>
+<polyline points="1180,728 1185,717 1875,717 1880,728 1875,739 1185,739 1180,728" fill="#eaf6ea" stroke="#d00000" stroke-width="1.8" stroke-linejoin="round"/>
+<text x="1530" y="732" font-family="Arial,Helvetica,sans-serif" font-size="11.5" font-weight="400" text-anchor="middle" fill="#d00000"><tspan x="1530" dy="0">g, held by 07</tspan></text>
+<text x="985" y="767" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="700" text-anchor="start" fill="#d00000"><tspan x="985" dy="0">da_pre</tspan></text>
+<polyline points="1180,779 1230,779 1230,779 1230,757 1280,757 1280,757 1280,779 1330,779 1330,779 1380,779 1380,779 1430,779 1430,779 1480,779 1480,779 1530,779 1530,779 1580,779 1580,779 1630,779 1630,779 1680,779 1680,779 1730,779 1730,779 1780,779 1780,779 1830,779 1830,779 1880,779" fill="none" stroke="#d00000" stroke-width="1.4" stroke-linejoin="round"/>
+<text x="1876" y="776" font-family="Arial,Helvetica,sans-serif" font-size="11" font-weight="400" font-style="italic" text-anchor="end" fill="#555"><tspan x="1876" dy="0">n.c.</tspan></text>
+<text x="985" y="807" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="700" text-anchor="start" fill="#d00000"><tspan x="985" dy="0">da_eval</tspan></text>
+<polyline points="1180,819 1230,819 1230,819 1280,819 1280,819 1330,819 1330,819 1330,797 1380,797 1380,797 1430,797 1430,797 1480,797 1480,797 1480,819 1530,819 1530,819 1580,819 1580,819 1630,819 1630,819 1680,819 1680,819 1730,819 1730,819 1780,819 1780,819 1830,819 1830,819 1880,819" fill="none" stroke="#d00000" stroke-width="1.4" stroke-linejoin="round"/>
+<text x="1876" y="816" font-family="Arial,Helvetica,sans-serif" font-size="11" font-weight="400" font-style="italic" text-anchor="end" fill="#555"><tspan x="1876" dy="0">n.c.</tspan></text>
+<text x="985" y="847" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="700" text-anchor="start" fill="#008000"><tspan x="985" dy="0">ccu_in</tspan></text>
+<text x="985" y="862" font-family="Arial,Helvetica,sans-serif" font-size="11.5" font-weight="400" text-anchor="start" fill="#555"><tspan x="985" dy="0">Group MUX output</tspan></text>
+<polyline points="1180,848 1180,848" fill="none" stroke="#999" stroke-width="1.6" stroke-linejoin="round"/>
+<polyline points="1880,848 1880,848" fill="none" stroke="#999" stroke-width="1.6" stroke-linejoin="round"/>
+<polyline points="1180,848 1185,837 1875,837 1880,848 1875,859 1185,859 1180,848" fill="#eaf6ea" stroke="#008000" stroke-width="1.8" stroke-linejoin="round"/>
+<text x="1530" y="852" font-family="Arial,Helvetica,sans-serif" font-size="11.5" font-weight="400" text-anchor="middle" fill="#008000"><tspan x="1530" dy="0">NOT(A AND w): static logic, settles after its inputs</tspan></text>
+<text x="985" y="887" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="700" text-anchor="start" fill="#008000"><tspan x="985" dy="0">RET_HOLD</tspan></text>
+<polyline points="1180,888 1480,888" fill="none" stroke="#999" stroke-width="1.6" stroke-linejoin="round"/>
+<polyline points="1880,888 1880,888" fill="none" stroke="#999" stroke-width="1.6" stroke-linejoin="round"/>
+<polyline points="1480,888 1485,877 1875,877 1880,888 1875,899 1485,899 1480,888" fill="#eaf6ea" stroke="#008000" stroke-width="1.8" stroke-linejoin="round"/>
+<text x="1680" y="892" font-family="Arial,Helvetica,sans-serif" font-size="11.5" font-weight="400" text-anchor="middle" fill="#008000"><tspan x="1680" dy="0">16 NAND bytes</tspan></text>
+<text x="985" y="927" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="700" text-anchor="start" fill="#111111"><tspan x="985" dy="0">m_rsp_valid</tspan></text>
+<polyline points="1180,939 1230,939 1230,939 1280,939 1280,939 1330,939 1330,939 1380,939 1380,939 1430,939 1430,939 1480,939 1480,939 1530,939 1530,939 1580,939 1580,939 1580,917 1630,917 1630,917 1630,939 1680,939 1680,939 1730,939 1730,939 1780,939 1780,939 1830,939 1830,939 1880,939" fill="none" stroke="#111111" stroke-width="2.2" stroke-linejoin="round"/>
+<line x1="1480" y1="609" x2="1480" y2="941" stroke="#008000" stroke-width="1.6" stroke-dasharray="5 4" stroke-linecap="round"/>
+<text x="1484" y="955" font-family="Arial,Helvetica,sans-serif" font-size="12" font-weight="400" text-anchor="start" fill="#008000"><tspan x="1484" dy="0">sample</tspan></text>
+<text x="987" y="985" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="400" text-anchor="start" fill="#222"><tspan x="987" dy="0">DAMEM + Group MUX are static: COMPUTE only waits and samples ccu_in; 40 ns.</tspan></text>
+<text x="20" y="1030" font-family="Arial,Helvetica,sans-serif" font-size="14" font-weight="400" text-anchor="start" fill="#111"><tspan x="20" dy="0">Notes</tspan><tspan x="20" dy="22">• Every duration is a parameter (T_WS_RD, T_WS_WR, T_DA_WR, T_DA_CP, T_DM_RD, T_DM_WR, T_WS_PF); all are 1 clock until the custom circuits are characterized.</tspan><tspan x="20" dy="22">• DM READ is the READ panel on port B (dm_rwl, dm_pre, dm_sae, dm_sensed → RET_HOLD). Between commands every control is 0, so precharge is off and the bitlines float.</tspan><tspan x="20" dy="22">• An illegal command (or COMPUTE without W_VALID, or PUF_EVAL after PF_LOCK) touches no array: response with m_rsp_error 5 ns after accept, then HALT until RST_N.</tspan></text>
+</svg>
