@@ -198,10 +198,8 @@ randomize(20261025);
 // =====================================================================
 // Floor plan：照報告的 core layout（355 × 270 µm）按比例畫；每個區塊的文字在 blocks/*.js
 // Floor plan: the report's core layout (355 × 270 µm) drawn to scale; text about each block lives in blocks/*.js
-// 單位 µm。三個狀態：est＝報告的估計；act＝07 和 CCU 各自 APR 的實際大小；mrg＝合併成 ccu_ci（APR 實際大小）。
-// Units µm. Three states: est = the report's estimates; act = 07 and the CCU at their own APR sizes; mrg = merged ccu_ci (APR size).
-// 07、CCU 變大時，旁邊的區塊跟著移；其他區塊三個狀態都一樣。
-// When 07 / the CCU grow, the neighbours move; every other block is the same in all three states.
+// 單位 µm。大小是報告的估計；晶片用 digital top，數位區塊最後的位置以那次 APR 為準。
+// Units µm. Sizes are the report's estimates; the chip uses a digital top, so the digital blocks' final places come from that APR.
 // =====================================================================
 const FP = { W: 355, H: 270, s: 2.55, x0: 46, y0: 64 };
 const fx = v => FP.x0 + v * FP.s;
@@ -226,26 +224,16 @@ const FP_BLOCKS = [
   { id: 'puf', sec: 'with', r: [102.7, 221, 43, 41], t: { zh: 'PUF 控制', en: 'PUF ctrl' }, d: 'vote + helper', sz: '43 × 42' },
   { id: 'ascon', sec: 'with', r: [151.5, 167.4, 195, 95], t: 'ASCON-AEAD128', d: { zh: '逐輪 · ≈ 9 kGE', en: 'round-based · ≈ 9 kGE' }, sz: '195 × 95' }
 ];
-// 會移動的區塊在三個狀態的位置 [x, y, w, h] ｜ positions [x, y, w, h] of the blocks that move
+// 07、CCU 和旁邊區塊的位置 [x, y, w, h] ｜ positions [x, y, w, h] of 07, the CCU and their neighbours
 const FP_POS = {
-  est: { 'cim-interface': [151.5, 16.2, 54, 50], ccu: [151.5, 72.6, 79, 78.6], formatter: [211, 16.2, 21, 20], agu: [211, 42, 23.5, 23], controller: [240, 16.2, 38, 38], 'output-buffer': [236.3, 76.2, 42, 54], 'config-status': [284.5, 66.5, 62, 68] },
-  act: { 'cim-interface': [151.5, 16.2, 69, 68], ccu: [151.5, 86.4, 79, 78.6], formatter: [234, 16.2, 21, 20], agu: [234, 40, 23.5, 23], controller: [261, 16.2, 38, 38], 'output-buffer': [236.3, 76.2, 42, 54], 'config-status': [284.5, 66.5, 62, 68] },
-  // 合併後：ccu_ci 裡大概左右兩區，寬度照面積比（APR 後 07 的 cell 偏左、上、下，CCU 偏右）
-  // merged: two rough regions inside ccu_ci, widths by area (after APR the 07 cells sit left / top / bottom, the CCU cells right)
-  mrg: { 'cim-interface': [155.5, 83.1, 43, 75], ccu: [200.5, 83.1, 35.2, 75], formatter: [211, 16.2, 21, 20], agu: [211, 42, 23.5, 23], controller: [240, 16.2, 38, 38], 'output-buffer': [242.7, 76.2, 42, 54], 'config-status': [286.7, 66.5, 62, 68] }
+  est: { 'cim-interface': [151.5, 16.2, 54, 50], ccu: [151.5, 72.6, 79, 78.6], formatter: [211, 16.2, 21, 20], agu: [211, 42, 23.5, 23], controller: [240, 16.2, 38, 38], 'output-buffer': [236.3, 76.2, 42, 54], 'config-status': [284.5, 66.5, 62, 68] }
 };
-const FP_OUTER = [151.5, 76.6, 88.2, 87.6];   // ccu_ci，APR 88.2 × 87.6
-const FP_FREED = [151.5, 16.2, 57, 57];       // 合併後空出來的地方 ｜ space freed by the merge
-// 07、CCU 在各狀態的說明和尺寸 ｜ 07 / CCU text in each state
+// 07、CCU 的說明和尺寸 ｜ 07 / CCU text
 const FP_TXT = {
-  est: { 'cim-interface': { d: '159 bits', sz: { zh: '54 × 50 µm（估計）', en: '54 × 50 µm (est.)' } }, ccu: { d: { zh: 'APR · DRC／LVS 乾淨', en: 'APR · DRC/LVS clean' }, sz: '79 × 78.6 µm' } },
-  act: { 'cim-interface': { d: { zh: '415 個接腳', en: '415 pins' }, sz: { zh: '69 × 68 µm（APR）', en: '69 × 68 µm (APR)' } }, ccu: { d: { zh: '170 個接腳', en: '170 pins' }, sz: { zh: '79 × 78.6 µm（APR）', en: '79 × 78.6 µm (APR)' } } },
-  mrg: { 'cim-interface': { d: '2,428 µm²' }, ccu: { d: '1,986 µm²' } }
+  est: { 'cim-interface': { d: '160 bits', sz: { zh: '54 × 50 µm（估計）', en: '54 × 50 µm (est.)' } }, ccu: { d: { zh: 'RTL · 已合成', en: 'RTL · synthesized' }, sz: '79 × 78.6 µm' } }
 };
 const FP_STAGE = {
-  est: { zh: '① 報告的估計', en: '① Report estimate' },
-  act: { zh: '② APR 實際：07 和 CCU 分開做', en: '② After APR: 07 and the CCU as two blocks' },
-  mrg: { zh: '③ 合併成一塊 ccu_ci（APR 88.2 × 87.6 µm；digital top 的小規模驗證）', en: '③ Merged into one block, ccu_ci (APR 88.2 × 87.6 µm; a small-scale test of the digital top)' }
+  est: { zh: '報告的估計', en: 'Report estimate' }
 };
 // 每一步經過的區塊：依順序的箭頭、旁邊參與的區塊 ｜ blocks on each path: arrows in order, plus helper blocks
 const FLOWS = {
@@ -261,16 +249,7 @@ const FLOWS = {
   out: { e: [['domem', 'cim-interface', { zh: '經 08', en: 'via 08' }], ['cim-interface', 'postproc', 'raw32'], ['postproc', 'output-buffer'], ['output-buffer', 'serial', 'READ_OUT']], aux: ['config-status', 'controller'],
     t: B('讀回 DOMEM → bias／ReLU／shift → 輸出 bank → DONE_IRQ → READ_OUT。', 'Read DOMEM → bias/ReLU/shift → output bank → DONE_IRQ → READ_OUT.') }
 };
-// 合併前後的 APR 數字（07 頁有完整的表）｜ APR numbers before and after the merge (full table on the 07 page)
-const FP_DIFF = [
-  { k: { zh: 'die 面積', en: 'Die area' }, a: '10,901', b: '7,726', u: 'µm²', c: '−29.1%' },
-  { k: { zh: '接腳', en: 'Pins' }, a: '585', b: '260', u: '', c: '−55.6%' },
-  { k: 'std cell', a: '5,702', b: '4,479', u: 'µm²', c: '−21.4%' },
-  { k: { zh: '總線長', en: 'Wire length' }, a: '36,922', b: '25,597', u: 'µm', c: { zh: '至少 −30.7%', en: '≥ −30.7%' } },
-  { k: { zh: '時序例外', en: 'Timing exceptions' }, a: '1', b: '0', u: '', c: { zh: '少一條 false path', en: 'one false path fewer' } },
-  { k: { zh: '最差 setup（SS）', en: 'Worst setup (SS)' }, a: '+0.006', b: '+0.134', u: 'ns', c: { zh: '餘裕變大', en: 'more margin' } }
-];
-let selBlk = 'ccu', curFlow = 'all', fpState = 'mrg', howOpen = false, ifOpen = false, diagOpen = true, chgOpen = false, codeOpen = false;
+let selBlk = 'ccu', curFlow = 'all', fpState = 'est', howOpen = false, ifOpen = false, diagOpen = true, chgOpen = false, codeOpen = false;
 let FPEL = {}, fpAnim = 0;
 const ownerTxtOf = blk => (blk ? (blk.owner || []).map(o => (TEAM[o] ? (o === 'tbd' ? 'TBD' : TEAM[o].name) : o)).join(' + ') : '');
 const fpShown = g => !g.sec || g.sec === SEC;
@@ -284,7 +263,7 @@ function fpRects(st) {
 function fpSetText(el, g, st) {
   const tx = (FP_TXT[st] || {})[g.id];
   const d = tx ? tx.d : g.d, sz = tx ? tx.sz : (g.sz ? g.sz + ' µm' : null);
-  const sub = st === 'mrg' && FP_TXT.mrg[g.id];
+  const sub = false;
   el.tg.innerHTML = '';
   const lines = [{ o: sub ? (g.id === 'ccu' ? '11 CCU' : '07 CI') : g.t, cls: 'ttl', fs: g.tiny ? 11.5 : sub ? 12.5 : 13.5 }];
   if (d && !g.tiny) lines.push({ o: d, cls: sub ? 'ln t-mono' : 'ln', fs: sub ? 10.5 : 11 });
@@ -349,19 +328,7 @@ function buildArch() {
   svg.appendChild(S('path', { d: `M${fx(148.8)} ${fy(4)} H${fx(351)} V${fy(266)} H${fx(4)} V${fy(167.4)} H${fx(148.8)} Z`, class: 'fpdom dig' }));
   svgT(svg, { x: fx(7), y: fy(4) + 15, class: 'fpdl cim' }, { zh: 'VDD_CIM · 全客製', en: 'VDD_CIM · custom' });
   svgT(svg, { x: fx(349), y: fy(4) + 15, 'text-anchor': 'end', class: 'fpdl dig' }, { zh: 'VDD_DIG · 合成', en: 'VDD_DIG · synthesized' });
-  // 合併後才出現：ccu_ci 外框、空出來的地方 ｜ shown only after the merge: the ccu_ci outline and the freed space
   const bg = S('g');
-  const fr = S('g', { class: 'fpfreedg', id: 'fpFreed' });
-  fr.appendChild(S('rect', { x: fx(FP_FREED[0]), y: fy(FP_FREED[1]), width: fl(FP_FREED[2]), height: fl(FP_FREED[3]), rx: 7, class: 'fpfreed' }));
-  svgT(fr, { x: fx(FP_FREED[0] + FP_FREED[2] / 2), y: fy(FP_FREED[1] + FP_FREED[3] / 2) - 2, 'text-anchor': 'middle', class: 'fpnote' }, { zh: '空出來', en: 'Freed' });
-  svgT(fr, { x: fx(FP_FREED[0] + FP_FREED[2] / 2), y: fy(FP_FREED[1] + FP_FREED[3] / 2) + 13, 'text-anchor': 'middle', class: 'fpnote' }, { zh: '原本 07 的位置', en: 'old 07 slot' });
-  bg.appendChild(fr);
-  const og = S('g', { class: 'fpouter', id: 'fpOuter', 'data-o': ownerKey(D.blocks.ccu) });
-  const [qx, qy, qw, qh] = FP_OUTER;
-  og.appendChild(S('rect', { x: fx(qx), y: fy(qy), width: fl(qw), height: fl(qh), rx: 8, class: 'box' }));
-  svgT(og, { x: fx(qx + qw / 2), y: fy(qy) + 12, 'text-anchor': 'middle', class: 'ttl', 'font-size': 12 }, { zh: 'ccu_ci · 260 個接腳', en: 'ccu_ci · 260 pins' });
-  svgT(og, { x: fx(qx + qw / 2), y: fy(qy + qh) - 4, 'text-anchor': 'middle', class: 'ln t-mono', 'font-size': 10 }, { zh: '88.2 × 87.6 µm（APR）', en: '88.2 × 87.6 µm (APR)' });
-  bg.appendChild(og);
   FP_BLOCKS.filter(fpShown).forEach(g => fpBlock(bg, g));
   svg.appendChild(bg);
   svg.appendChild(S('g', { id: 'fpFlow' }));
@@ -371,60 +338,14 @@ function buildArch() {
   svg.appendChild(S('text', { x: FP.x0 + fl(50) + 8, y: sby + 1, class: 'ln t-mono', 'font-size': 10.5 }, '50 µm'));
   svg.appendChild(S('g', { id: 'fpStage' }));
   svgT(svg, { x: FP.x0 + W, y: sby + 1, 'text-anchor': 'end', class: 'fpcap' }, { zh: 'Core 355 × 270 µm · 按比例', en: 'Core 355 × 270 µm · to scale' });
-  fpOverlay(fpState === 'mrg' ? 1 : 0);
   fpStageText(fpState);
   applyFlow();
-  renderFpDiff();
-}
-function fpOverlay(a) {
-  const o = $('#fpOuter'), f = $('#fpFreed');
-  if (o) o.style.opacity = a;
-  if (f) f.style.opacity = a;
 }
 function fpStageText(st) {
   const g = $('#fpStage');
   if (!g) return;
   g.innerHTML = '';
   svgT(g, { x: FP.x0 + fl(FP.W) / 2, y: FP.y0 + fl(FP.H) + 53, 'text-anchor': 'middle', class: 'fpstage' }, FP_STAGE[st]);
-}
-// 從 a 狀態動到 b 狀態 ｜ animate from state a to state b
-function fpTween(a, b, ms, done) {
-  const ids = Object.keys(FPEL);
-  const A = {}, Bp = {};
-  ids.forEach(id => { A[id] = fpRectOf(id, a); Bp[id] = fpRectOf(id, b); });
-  const g0 = a === 'mrg' ? 1 : 0, g1 = b === 'mrg' ? 1 : 0;
-  // 合併時先保持原樣移動，到位後才變成 ccu_ci 裡的兩區 ｜ when merging, move as they are and become regions of ccu_ci at the end
-  const relabel = () => ids.forEach(id => { if (FP_TXT[b] && FP_TXT[b][id]) fpSetText(FPEL[id], FP_BLOCKS.find(x => x.id === id), b); });
-  if (b !== 'mrg') relabel();
-  const t0 = performance.now();
-  const ease = t => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
-  const step = now => {
-    const t = Math.min(1, (now - t0) / ms), e = ease(t);
-    ids.forEach(id => { const p = A[id], q = Bp[id]; if (p && q) fpPlace(FPEL[id], p.map((v, i) => v + (q[i] - v) * e)); });
-    fpOverlay(g0 + (g1 - g0) * e);
-    if (t < 1) fpAnim = requestAnimationFrame(step); else { if (b === 'mrg') { relabel(); ids.forEach(id => { const q = Bp[id]; if (q) fpPlace(FPEL[id], q); }); } if (done) done(); }
-  };
-  fpAnim = requestAnimationFrame(step);
-}
-function fpGo(target) {
-  cancelAnimationFrame(fpAnim);
-  clearTimeout(fpGo.timer);
-  $$('#fpSeg button').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.m === target)));
-  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const settle = st => { fpState = st; buildArch(); };
-  if (reduce) { settle(target); return; }
-  const fl0 = $('#fpFlow'); if (fl0) fl0.innerHTML = '';
-  // 選「合併後」：一律從估計開始播：估計 → 實際 → 合併 ｜ "after merge" always plays estimate → actual → merged
-  const seq = target === 'mrg' ? ['est', 'act', 'mrg'] : [fpState, target];
-  if (target === 'mrg') { fpState = 'est'; buildArch(); const f = $('#fpFlow'); if (f) f.innerHTML = ''; }
-  let i = 0;
-  const next = () => {
-    if (i >= seq.length - 1) { settle(target); return; }
-    const a = seq[i], b = seq[++i];
-    fpStageText(b);
-    fpTween(a, b, 850, () => { fpState = b; fpGo.timer = setTimeout(next, i < seq.length - 1 ? 700 : 0); });
-  };
-  fpGo.timer = setTimeout(next, target === 'mrg' ? 500 : 0);
 }
 // 從方塊中心往另一點的方向，找方塊邊上的點 ｜ point on a box edge, toward another point
 function edgePt(g, tx, ty) {
@@ -470,19 +391,11 @@ function applyFlow() {
   const o = $('#fpOuter'); if (o) o.classList.toggle('dim', any && !(on.has('ccu') || on.has('cim-interface')));
   $('#flowText').innerHTML = f.t;
 }
-function renderFpDiff() {
-  const host = $('#fpDiff');
-  if (!host) return;
-  host.innerHTML = `<div class="fpdiff-h"><b>${B('07 + CCU：合併前 → 合併後（digital top 的根據）', '07 + CCU: before → after the merge (the case for a digital top)')}</b><span class="small muted">${B('APR 實測，同一套規則（ECO 後）。合併前＝07 和 CCU 各自做一塊。', 'Measured after APR + ECO, same rules. Before = 07 and the CCU as two blocks.')} <button type="button" class="linkish" data-goto="cim-interface">${B('完整比較表在 07 頁', 'Full table on the 07 page')}</button></span></div>` +
-    `<div class="fpstats">${FP_DIFF.map(r => `<div><span class="k">${L(r.k)}</span><span class="v"><span class="old">${r.a}</span><span class="arr">→</span><span class="cur">${r.b}</span>${r.u ? ` <small>${r.u}</small>` : ''}</span><span class="c">${L(r.c)}</span></div>`).join('')}</div>`;
-  $$('[data-goto]', host).forEach(b => b.addEventListener('click', () => selectBlock(b.dataset.goto, true, true)));
-}
 $$('#flowSeg button').forEach(b => b.addEventListener('click', () => {
   curFlow = b.dataset.f;
   $$('#flowSeg button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
   applyFlow();
 }));
-$$('#fpSeg button').forEach(b => b.addEventListener('click', () => fpGo(b.dataset.m)));
 
 // ---------------- block tasks ----------------
 const KIND = { layout: 'Layout', rtl: 'RTL', both: 'Layout + RTL' };
