@@ -1,6 +1,6 @@
 # B08 WL drivers, phase sequencing and memory periphery (periph_ctrl)
 
-Owners: Hans, Irene (the guide says the split is still to be confirmed). Last updated: 2026-11-13.
+Owners: Hans, Irene (the guide says the split is still to be confirmed). Last updated: 2026-11-16.
 
 Spec sources: `docs/cim-chip-guide/blocks/wl-driver.js` (B08), `weight-sram.js` (PUF sequence),
 `damem.js`, `domem.js`; the phase table is `CIMModel.PH` / `CIMModel.CTRL` in `site/model.js`.
@@ -22,6 +22,7 @@ Files: see [Files and locations](#files-and-locations).
 | 11/13 | **Weight-line buffer** | Schematic done, first functional check passes (see [12](#12-weight-line-buffer-1113)) |
 | 11/13 | **CUTB driver** | Schematic done, first functional check passes (see [13](#13-cutb-driver-1113)) |
 | 11/13 | **Sense amp** | Schematic done; resolves a 50 mV input in one direction (see [14](#14-sense-amp-1113)) |
+| 11/16 | **Per-row CUTB** (proposal, Alex to agree) | RTL: `puf_fbcut` replaced by `ws_fbcut[31:0]`; testbench and AMS testbench updated, pass in Questa (see [15](#15-per-row-cutb-1116)) |
 | — | Synthesis (`scripts/periph_ctrl/`) | Not yet run on UG |
 | — | Real loads (cells, bitlines, wires), corners, layout | Not started for any custom circuit |
 
@@ -161,7 +162,7 @@ to the three memories' write drivers; periph_ctrl only drives `*_wdrv_en`.
 
 ## 4. What is in the Verilog
 
-### 4.1 Ports (34 ports, 415 bits)
+### 4.1 Ports (34 ports, 446 bits)
 
 | Group | Port | Dir | Width | Meaning |
 |---|---|---|---|---|
@@ -181,8 +182,8 @@ to the three memories' write drivers; periph_ctrl only drives `*_wdrv_en`.
 | | `ws_pre` | out | 1 | Bitline precharge |
 | | `ws_sae` | out | 1 | Sense enable |
 | | `ws_wdrv_en` | out | 1 | Write driver enable |
-| | `puf_fbcut` | out | 1 | 1 = cut the cell feedback (CUTB = 0); PUF_EVAL only |
-| | `puf_eval` | out | 1 | 1 = write drivers pull BL and BLB both low; only while `puf_fbcut = 1` |
+| | `ws_fbcut` | out | 32 | One-hot0; 1 = cut row i's feedback (`CUTB<i>` = 0); PUF_EVAL only, only the addressed row (11/16, replaces `puf_fbcut`) |
+| | `puf_eval` | out | 1 | 1 = write drivers pull BL and BLB both low; only while the WL row's `ws_fbcut` bit is 1 |
 | | `ws_sensed` | in | 16 | Sense amp outputs, valid only while `ws_sae` |
 | **DAMEM (10)** | `da_wwl` | out | 16 | Write wordline, one-hot0 |
 | | `da_wdrv_en` | out | 1 | Write driver enable |
@@ -241,7 +242,8 @@ state and registered, so it changes on the same clock as `PH_STATE` and cannot g
 ### 4.4 How the outputs are formed
 
 ```verilog
-ws_wl  = (is_ws && (wwl || rwl || peval)) ? (32'd1 << m_addr) : 0;  // right array + CTRL_Q + address decode
+ws_wl    = (is_ws && (wwl || rwl || peval)) ? (32'd1 << m_addr) : 0;  // right array + CTRL_Q + address decode
+ws_fbcut = (is_ws && fbcut) ? (32'd1 << m_addr) : 0;                  // same decode: only the evaluated row
 dm_rwl = (is_dm && rwl) ? (16'd1 << m_addr[3:0]) : 0;
 // every control is ANDed with run = RST_N && !TEST_SCAN first
 weight_lines = (run && W_VALID) ? W_HOLD : 0;
@@ -266,7 +268,9 @@ The testbench passes in Questa (every phase 1 clock, and 2–3 clocks with `+def
 error flag and clock count for every command; all 32 weight rows, 16 DAMEM rows and 16 DOMEM rows
 written and read back; eight full U8 × S8 dot products against the direct sum; PUF_EVAL on all 32
 rows and PF_LOCK. Every clock it checks: one-hot0 wordlines, one array active at a time, no precharge
-overlapping a wordline, `puf_eval` only inside `puf_fbcut`, and the WL off before the feedback rejoins.
+overlapping a wordline, `ws_fbcut` one-hot0 and only on the addressed row, `puf_eval` only while its WL row
+is cut, and the WL off before the feedback rejoins (11/16: three injected CUTB bugs are caught: cutting
+every row, cutting the wrong row, rejoining in PF_HOLD).
 Synthesis scripts are in `scripts/periph_ctrl/`; **not yet run on UG**.
 
 ---
@@ -276,7 +280,7 @@ Synthesis scripts are in `scripts/periph_ctrl/`; **not yet run on UG**.
 | With | Agreement |
 |---|---|
 | 07 CIM interface (Ana) | One command at a time; command fields held from ISSUE to the next command; the response is taken only while `m_quiescent` |
-| 09 Weight SRAM (Alex) | `ws_sensed` valid only during SAE; PUF sequence as in weight-sram.js; write drivers need a BL = BLB = 0 mode |
+| 09 Weight SRAM (Alex) | `ws_sensed` valid only during SAE; PUF sequence as in weight-sram.js; write drivers need a BL = BLB = 0 mode; **proposal 11/16: one CUTB per row** (`CUTB<i>` = NOT `ws_fbcut[i]`), needs a horizontal CUTB line per row in the cell layout |
 | 10 DAMEM, Group MUX (Irene, Ana) | Cells output A AND W; the inverting Group MUX gives NAND bytes; `ccu_in` valid only during `da_eval` |
 | 12 DOMEM (Hans) | Port A writes, port B reads, never at the same time; each result takes two rows (low 16, high 16) |
 | Digital top (proposal) | periph_ctrl sits close to the memories so the WL decode, weight lines and the 128-bit `ccu_in` stay short |
@@ -297,7 +301,9 @@ Synthesis scripts are in `scripts/periph_ctrl/`; **not yet run on UG**.
 8. **DOMEM sense amp**: the sense amp in section 14 is differential (BL vs BLB). If DOMEM uses a
    single-ended read port (8T cell, still open), it needs a reference on the BLB input or a different
    sense circuit.
-9. Digital (VDD_DIG) to custom (VDD_CIM) interface: both supplies are nominally 1.0 V, so no level
+9. **Per-row CUTB** (11/16): changed on the B08 side; Alex must agree and route CUTB per row in the
+   Weight SRAM layout, and weight-sram.js / puf.js (Alex's pages) still say `puf_fbcut` (section 15).
+10. Digital (VDD_DIG) to custom (VDD_CIM) interface: both supplies are nominally 1.0 V, so no level
    shifters, but this must be confirmed with the PDK.
 
 ---
@@ -317,7 +323,7 @@ second copy**, so pitches and pins must be agreed with the cell owners.
 | **Precharge / equalize** | 16 pairs | Only if the compute path needs it | 16 pairs (port B) | `ws_pre`, `da_pre`, `dm_pre` |
 | **Sense amp** | 16 | — | 16 (port B) | `ws_sae`, `dm_sae` |
 | **Weight-line buffer** | — | 16, each driving the compute inputs of 16 cells | — | `weight_lines[15:0]` |
-| **CUTB driver** | 1 line to all 512 FBC switches | — | — | `puf_fbcut` |
+| **CUTB driver** (one per row, 11/16) | 32, each to the FBC switches of one row (16 cells) | — | — | `ws_fbcut[31:0]` |
 
 The decode is already done in periph_ctrl (its outputs are one-hot WLs), so the custom side needs
 **no decoder**: each WL driver is just a sufficiently strong buffer.
@@ -331,7 +337,7 @@ The decode is already done in periph_ctrl (its outputs are one-hot WLs), so the 
 | Precharge | Restores the bitlines to VDD and equalizes them within PREP; fully off during GAP |
 | Sense amp | Resolves the bitline difference within SENSE; its output must hold past the CAPTURE clock edge (hold time) |
 | Weight-line buffer | Each drives 16 cells; a weight line must not change during compute |
-| CUTB | One line to 512 switches, so a heavy load; CUTB must stay low long enough (simulated about 1.4 ns); fixed at 1 in normal mode, never floating |
+| CUTB | One line per row (16 cells, about the load of a WL), height matched to the cell row like the WL buffer; CUTB must stay low long enough (simulated about 1.4 ns); 1 in normal mode, never floating |
 | PUF symmetry (Alex's requirement) | Cell and array mirror-symmetric; Q/QB load mismatch ≤ 0.05 fF; any periphery load hung on Q needs an identical dummy on QB |
 
 ### 7.3 Suggested split (proposal, to discuss with Irene and Alex)
@@ -385,7 +391,7 @@ All are schematics in `final_project_lib`, L = 60 nm, VDD = 1 V, tested with lum
 | `write_driver` | 9 | `*_wdrv_en` (WE), `m_wdata[k]` from 07 (DIN) | BL, BLB | 12 | Function OK, 20 fF; no PUF mode |
 | `bl_precharge` | 10 | `ws_pre`, `dm_pre` (through an inverter) | BL, BLB | 3 | Function OK, 20 fF |
 | `weight_line_buffer` | 12 | `weight_lines[k]` | Weight line to 16 DAMEM cells | 4 | Function OK, 20 fF |
-| `cutb_driver` | 13 | `puf_fbcut` | CUTB to all 512 FBC switches | 6 | Function OK, load `cload` |
+| `cutb_driver` | 13, 15 | `ws_fbcut[i]` (one per row) | `CUTB<i>` to one row's FBC switches | 6 | Function OK, load `cload`; to be resized for one row |
 | `sense_amp` | 14 | `ws_sae`, `dm_sae` | `ws_sensed[k]`, `dm_sensed[k]` | 15 | 50 mV, one polarity, 5 fF |
 
 ---
@@ -589,7 +595,7 @@ ACCESS. Since the sizes match `wl_buffer`, one cell could serve both if the load
 ## 13. CUTB driver (11/13)
 
 **Circuit** (`cutb_driver`; pins `FBCUT`, `CUTB`, `VDD`, `VSS`): three inverters in a chain, so
-`CUTB = NOT FBCUT` (`FBCUT` = 1 cuts the feedback with CUTB = 0, as periph_ctrl's `puf_fbcut` expects).
+`CUTB = NOT FBCUT` (`FBCUT` = 1 cuts the feedback with CUTB = 0, as periph_ctrl's `ws_fbcut[i]` expects; one driver per row since 11/16).
 
 | Stage | PMOS | NMOS |
 |---|---|---|
@@ -608,13 +614,15 @@ Check in the PDK whether `w` on the last stage is the total width or the width p
 
 **Result**: `CUTB` is 1 V at rest and goes to 0 V exactly while `FBCUT` is high. The 2 ns low pulse is
 longer than the about 1.4 ns Alex's PUF simulation needs; with 1-clock phases, periph_ctrl holds
-`puf_fbcut` high for PF_CUT + PF_EVAL + PF_HOLD = 15 ns.
+the row's `ws_fbcut` bit high for PF_CUT + PF_EVAL + PF_HOLD = 15 ns.
 
 ![CUTB driver waveform](cutb_driver/tb_cutb_driver_waveform.png)
 
 **Next**: set `cload` to the real load (gates of all 512 FBC switches plus the wire across the 32 × 16
 array; get the switch size from Alex) and measure CUTB fall and rise times. CUTB is 1 whenever the chip
-is in reset or scan, because periph_ctrl forces `puf_fbcut` to 0 then, so it never floats.
+is in reset or scan, because periph_ctrl forces `ws_fbcut` to 0 then, so it never floats.
+(11/16: CUTB is now one line per row, see section 15; this driver was sized for all 512 cells and
+can shrink to about the WL buffer's size.)
 
 ---
 
@@ -658,3 +666,31 @@ valid for the flip-flop hold time after that edge (SAE falls one clock-to-Q late
 3. Connect to a real bitline pair and check kickback (the latch disturbing BL/BLB when `SAE` fires).
 4. Measure `SAE` → `DOUT` delay, which sets SENSE (`[15:12]`).
 5. DOMEM: see open item 8 (single-ended read port).
+
+---
+
+## 15. Per-row CUTB (11/16)
+
+**Proposal, still to be agreed with Alex.** CUTB was one line to the feedback-cut (FBC) switches of all
+512 cells. It is now one line per row, decoded exactly like the wordline.
+
+| | Before (one CUTB) | Now (`CUTB<31:0>`) |
+|---|---|---|
+| periph_ctrl output | `puf_fbcut` (1 bit) | `ws_fbcut[31:0]`, one-hot0, `= (is_ws && fbcut) ? (1 << m_addr) : 0` |
+| Load per line | All 512 cells | One row, 16 cells (about 32 times smaller) |
+| Rows cut during one PUF_EVAL | All 32 | Only the row being evaluated |
+| The other 31 rows | Feedback cut for PF_CUT + PF_EVAL + PF_HOLD (15 ns with 1-clock phases): data held only on node capacitance, so longer PF phases risk drift | Feedback always connected; no dynamic hold, no limit on the PF phase lengths |
+| Custom side | 1 large `cutb_driver` | 32 small inverting drivers next to the WL buffers, `CUTB<i>` = NOT `ws_fbcut[i]` |
+
+Unchanged: the PUF phase order, `puf_eval` (one line, it drives the 16 column pull-downs), the
+latency (15 clocks for PUF_EVAL including 07), and CUTB = 1 for every row in reset and scan (periph_ctrl
+forces `ws_fbcut` to 0).
+
+**Changed files (Hans's):** `rtl/periph_ctrl.v`, `tb/periph_ctrl/tb_periph_ctrl.v` (PUF model per row,
+plus three new per-clock checks: one-hot0, only the addressed row, `puf_eval` only on a cut row),
+`tb/periph_ctrl/ams/` (`b08_arrays.v`, `tb_b08_ams_digital.v`, SKILL: 32 `cutb_driver`, row r's `fbc8t`
+on `WS_CUTB<r>`), this README and the guide's B08 page. Both testbench modes pass; the three
+injected bugs listed in 4.6 are caught.
+
+**Still needed from Alex:** agree to the change; route CUTB per row (horizontal, along the WL) in the
+Weight SRAM layout; update weight-sram.js and puf.js, which still describe one CUTB / `puf_fbcut`.

@@ -18,8 +18,9 @@
 //   - per-clock invariants: one-hot0 wordlines, one target at a time, no precharge with an
 //     open wordline or write driver, controls off while quiescent / responding / in scan,
 //     write data still driven after the write wordline falls, weight lines stable during compute,
-//     puf_eval only inside puf_fbcut, never with a write driver, precharge or sense enable, and the
-//     wordline off before the feedback rejoins
+//     per-row feedback cut ws_fbcut one-hot0 and only on the addressed row (the other 31 rows keep
+//     their feedback), puf_eval only while its wordline row is cut, never with a write driver,
+//     precharge or sense enable, and the wordline off before the feedback rejoins
 //
 // Run (Questa):  vlib work; vlog rtl/periph_ctrl.v tb/periph_ctrl/tb_periph_ctrl.v; vsim -c tb_periph_ctrl -do "run -all"
 //   add +define+SLOW to vlog to run with non-unit phase durations.
@@ -51,7 +52,7 @@ module tb_periph_ctrl;
   wire        m_req_ready, m_idle, m_rsp_valid, m_rsp_error, m_quiescent;
   wire [127:0] m_rdata;
 
-  wire [31:0] ws_wl;   wire ws_pre, ws_sae, ws_wdrv_en;   wire [15:0] ws_sensed;   wire puf_fbcut, puf_eval;
+  wire [31:0] ws_wl;   wire ws_pre, ws_sae, ws_wdrv_en;   wire [15:0] ws_sensed;   wire [31:0] ws_fbcut;   wire puf_eval;
   wire [15:0] da_wwl;  wire da_wdrv_en, da_pre, da_eval;  wire [15:0] weight_lines;
   wire        grp_sel; wire [127:0] ccu_in;
   wire [15:0] dm_wwl, dm_rwl; wire dm_pre, dm_sae, dm_wdrv_en; wire [15:0] dm_sensed;
@@ -68,7 +69,7 @@ module tb_periph_ctrl;
     .m_req_ready(m_req_ready), .m_idle(m_idle), .m_rsp_valid(m_rsp_valid), .m_rsp_error(m_rsp_error),
     .m_quiescent(m_quiescent), .m_rdata(m_rdata), .m_rsp_ready(m_rsp_ready),
     .ws_wl(ws_wl), .ws_pre(ws_pre), .ws_sae(ws_sae), .ws_wdrv_en(ws_wdrv_en), .ws_sensed(ws_sensed),
-    .puf_fbcut(puf_fbcut), .puf_eval(puf_eval),
+    .ws_fbcut(ws_fbcut), .puf_eval(puf_eval),
     .da_wwl(da_wwl), .da_wdrv_en(da_wdrv_en), .da_pre(da_pre), .da_eval(da_eval),
     .weight_lines(weight_lines), .grp_sel(grp_sel), .ccu_in(ccu_in),
     .dm_wwl(dm_wwl), .dm_rwl(dm_rwl), .dm_pre(dm_pre), .dm_sae(dm_sae), .dm_wdrv_en(dm_wdrv_en),
@@ -89,14 +90,16 @@ module tb_periph_ctrl;
   function integer ones(input [31:0] v); integer i; begin ones = 0; for (i = 0; i < 32; i = i + 1) ones = ones + v[i]; end endfunction
 
   // PUF model of the 8T FBC cell: puf_eval with the WL on wipes the row (QX/QBX pulled to 0);
-  // when the feedback rejoins, every cell falls to its mismatch value PUF_MEM (fixed per chip).
+  // when that row's feedback rejoins (its ws_fbcut bit falls), every cell in it falls to its
+  // mismatch value PUF_MEM (fixed per chip). A wrong row or order reads X or the old weights.
   reg [15:0] PUF_MEM [0:31];
-  reg        prev_fbcut = 1'b0, pf_armed = 1'b0;
+  reg [31:0] prev_fbcut = 32'd0;
+  reg        pf_armed = 1'b0;
   integer    pf_row = 0;
   always @(posedge CLK) begin
-    prev_fbcut <= puf_fbcut;
+    prev_fbcut <= ws_fbcut;
     if (puf_eval && |ws_wl) begin WS_MEM[idx32(ws_wl)] <= 16'hxxxx; pf_row <= idx32(ws_wl); pf_armed <= 1'b1; end
-    if (prev_fbcut && !puf_fbcut && pf_armed) begin WS_MEM[pf_row] <= PUF_MEM[pf_row]; pf_armed <= 1'b0; end
+    if (pf_armed && prev_fbcut[pf_row] && !ws_fbcut[pf_row]) begin WS_MEM[pf_row] <= PUF_MEM[pf_row]; pf_armed <= 1'b0; end
   end
 
   always @(posedge CLK) begin
@@ -119,7 +122,7 @@ module tb_periph_ctrl;
   assign ccu_in = da_eval ? gm : {128{1'bx}};
 
   // ---------------- per-clock invariants (sampled mid-cycle) ----------------
-  wire ws_any = |ws_wl || ws_pre || ws_sae || ws_wdrv_en || puf_fbcut || puf_eval;
+  wire ws_any = |ws_wl || ws_pre || ws_sae || ws_wdrv_en || |ws_fbcut || puf_eval;
   wire da_any = |da_wwl || da_wdrv_en || da_pre || da_eval;
   wire dm_any = |dm_wwl || |dm_rwl || dm_pre || dm_sae || dm_wdrv_en;
   wire any_ctrl = ws_any || da_any || dm_any;
@@ -145,11 +148,13 @@ module tb_periph_ctrl;
     if (prev_wwl && !(|ws_wl || |da_wwl || |dm_wwl) && !(ws_wdrv_en || da_wdrv_en || dm_wdrv_en))
       fail("write driver released with the wordline");
     if (da_eval && prev_eval && weight_lines !== eval_lines) fail("weight lines changed during compute");
-    if (puf_eval && !puf_fbcut) fail("puf_eval without puf_fbcut");
+    if (ones(ws_fbcut) > 1) fail("feedback cut on more than one row");
+    if (|ws_fbcut && ws_fbcut !== (32'd1 << m_addr)) fail("feedback cut on a row other than the addressed one");
+    if (puf_eval && !(|(ws_fbcut & ws_wl))) fail("puf_eval without the feedback cut on its wordline row");
     if (puf_eval && (ws_wdrv_en || ws_pre || ws_sae)) fail("puf_eval with a write driver, precharge or sense");
     if (puf_eval && ones(ws_wl) != 1) fail("puf_eval without exactly one wordline");
-    if (prev_fb_n && !puf_fbcut && (prev_pe_n || |ws_wl)) fail("feedback rejoined before the wordline fell");
-    prev_fb_n  <= puf_fbcut;
+    if (prev_fb_n && !(|ws_fbcut) && (prev_pe_n || |ws_wl)) fail("feedback rejoined before the wordline fell");
+    prev_fb_n  <= |ws_fbcut;
     prev_pe_n  <= puf_eval;
     prev_wwl   <= (|ws_wl && ws_wdrv_en) || |da_wwl || |dm_wwl;
     prev_eval  <= da_eval;

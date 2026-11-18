@@ -4,8 +4,9 @@
 // drawing docs/architecture/08-wl-driver/, phase table CIMModel.PH / CIMModel.CTRL in site/model.js,
 // PUF cell sequence in docs/cim-chip-guide/blocks/weight-sram.js.
 //
-// Status (2026-11-11): behavioural RTL + self-checking testbench (tb/periph_ctrl/tb_periph_ctrl.v)
-// pass in Questa FSE, including PUF_EVAL (wl-driver.js tasks 1-2, added 11/11).
+// Status (2026-11-16): behavioural RTL + self-checking testbench (tb/periph_ctrl/tb_periph_ctrl.v)
+// pass in Questa FSE, including PUF_EVAL (wl-driver.js tasks 1-2, added 11/11) and the per-row
+// feedback cut ws_fbcut[31:0] (11/16, replaces the single puf_fbcut; to be agreed with Alex).
 // Block synthesis scripts: scripts/periph_ctrl/ (not run yet; APR happens with the whole digital top).
 // Phase durations are placeholders (all 1 clock) until the custom WL / precharge / sense circuits
 // are characterized; the custom drivers themselves are not here.
@@ -27,11 +28,15 @@
 //   target 10 DM (DOMEM 16x16)         op 00 READ, 01 WRITE        addr[4:0] = {0, row[3:0]}
 //
 // PUF_EVAL (power-up key generation, one weight-SRAM row per command):
-//   PF_CUT   puf_fbcut = 1                    cut the cell feedback (CUTB = 0)
-//   PF_EVAL  puf_fbcut = 1, puf_eval = 1      row WL on; the write drivers pull BL and BLB low
+//   PF_CUT   ws_fbcut[row] = 1                cut that row's cell feedback (its CUTB = 0)
+//   PF_EVAL  ws_fbcut[row] = 1, puf_eval = 1  row WL on; the write drivers pull BL and BLB low
 //                                             (ws_wdrv_en stays off), wiping the stored data
-//   PF_HOLD  puf_fbcut = 1                    WL off first
+//   PF_HOLD  ws_fbcut[row] = 1                WL off first
 //   PF_JOIN  all off                          reconnect; each cell falls to its mismatch value
+//   CUTB is per row (11/16): only the row under evaluation is cut, so the other 31 rows keep their
+//   feedback and never hold data dynamically, and each CUTB line carries one row (16 cells) instead
+//   of all 512. ws_fbcut uses the same decode as ws_wl; one inverting custom driver per row makes
+//   CUTB<i> = NOT ws_fbcut[i], so CUTB is 1 for every row in reset, scan and normal operation.
 //   then a normal read of the same row. The 16 bits go to RET_HOLD[15:0] (never W_HOLD), and
 //   accepting PUF_EVAL clears W_VALID because the row's weights are gone.
 //   PF_LOCK: once any non-PUF command has been accepted, PUF_EVAL errors until reset
@@ -87,8 +92,8 @@ module periph_ctrl #(
   output wire         ws_pre,                   // bitline precharge / equalize
   output wire         ws_sae,                   // sense enable
   output wire         ws_wdrv_en,               // BL/BLB write drivers
-  output wire         puf_fbcut,                // 1 = cut the cell feedback (CUTB = 0); PUF_EVAL only
-  output wire         puf_eval,                 // 1 = write drivers pull BL and BLB low; only with puf_fbcut
+  output wire [31:0]  ws_fbcut,                 // one-hot0; 1 = cut row i's feedback (CUTB<i> = 0); PUF_EVAL only
+  output wire         puf_eval,                 // 1 = write drivers pull BL and BLB low; only with ws_fbcut on that row
   input  wire [15:0]  ws_sensed,                // sense-amp outputs, valid while ws_sae
 
   // ---- DAMEM local periphery (B10) ----
@@ -305,7 +310,7 @@ module periph_ctrl #(
   assign ws_pre     = is_ws && pre;
   assign ws_sae     = is_ws && sae;
   assign ws_wdrv_en = is_ws && wdrv;
-  assign puf_fbcut  = is_ws && fbcut;
+  assign ws_fbcut   = (is_ws && fbcut) ? row32 : 32'd0;                   // only the row being evaluated
   assign puf_eval   = is_ws && peval;
 
   assign da_wwl     = (is_da && wwl) ? row16 : 16'd0;
