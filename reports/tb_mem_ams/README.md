@@ -1,4 +1,6 @@
-# B08 memory testbench in Virtuoso AMS (`tb_b08_ams`)
+# B08 memory testbench in Virtuoso AMS (`tb_mem_ams`)
+
+中文版：[README.zh.md](README.zh.md)
 
 This testbench simulates B08 together with every memory it drives:
 
@@ -7,6 +9,20 @@ This testbench simulates B08 together with every memory it drives:
   and all the B08 custom periphery around them.
 
 Owner: Hans. Built and run on UG, 2026-11-17.
+
+On 2026-11-18 the Cadence cells and the SKILL tools were renamed; `periph_ctrl` keeps its name:
+
+| Old name | New name |
+|---|---|
+| `tb_b08_ams` | `tb_mem_ams` |
+| `b08_arrays` | `mem_arrays` |
+| `b08_ams_stim` | `mem_ams_driver` |
+| `b08_ams_build.il`, `b08_dump.il` | `mem_ams_build.il`, `mem_dump.il` |
+| `b08Check()`, `b08Build()`, `b08Dump()`, `b08Spec()` | `memCheck()`, `memBuild()`, `memDump()`, `memSpec()` |
+| `b08_ams.tar.gz` | `mem_ams.tar.gz` |
+
+`mem_dump.txt` (formerly `b08_dump.txt`) uses the new names. The screenshots are from before the rename
+and still show the old names.
 
 - Scripts and step-by-step setup: `tb/periph_ctrl/ams/` (README in Chinese).
 - RTL: `rtl/periph_ctrl.v`.
@@ -22,8 +38,8 @@ Owner: Hans. Built and run on UG, 2026-11-17.
 | `fig/mem_phases.png` | What each command does, clock by clock |
 | `fig/mem_cells.png` | Every cell type at transistor level, with sizes |
 | `waveform_digital.png`, `waveform_transistor.png` | Screenshots of the two runs |
-| `b08_dump.txt` | Text dump of the whole testbench: pins, connections, transistor sizes (TSMC standard-cell insides removed) |
-| `fig/render.cjs` | Draws the three figures from `b08_dump.txt` (`node render.cjs`, needs `sharp`) |
+| `mem_dump.txt` | Text dump of the whole testbench: pins, connections, transistor sizes (TSMC standard-cell insides removed) |
+| `fig/render.cjs` | Draws the three figures from `mem_dump.txt` (`node render.cjs`, needs `sharp`) |
 
 The figures are design drafts, not verified circuits.
 
@@ -32,7 +48,7 @@ The figures are design drafts, not verified circuits.
 ## Still open
 
 1. **Record the transistor-level result.** Paste the output of
-   `grep -n "AMS" ~/simulation/tb_b08_ams/ams/config/psf/irun.log` into [Results](#transistor-level-run).
+   `grep -n "AMS" ~/simulation/tb_mem_ams/ams/config/psf/irun.log` into [Results](#transistor-level-run).
    It shows pass or fail, and the PUF row values.
 2. **Waiting on Alex**:
    - Are `wfbc` = 400n and `wpg` = 120n final? Ideally fix them inside `fbc8t` so it works in any
@@ -52,7 +68,7 @@ The figures are design drafts, not verified circuits.
 
 ### Digital run (ideal arrays)
 
-`I_ARR` uses `b08_arrays.v`, so only the 1 V source is analog. The run checks the stimulus, the RTL and
+`I_ARR` uses `mem_arrays.v`, so only the 1 V source is analog. The run checks the stimulus, the RTL and
 the AMS setup in seconds. Log of the 15:18 run (times in ps):
 
 ```
@@ -78,7 +94,7 @@ What the first 260 ns show, which are the first PUF_EVAL commands:
 
 ### Transistor-level run
 
-`I_ARR` uses the `b08_arrays` schematic, which contains every array and periphery cell at transistor
+`I_ARR` uses the `mem_arrays` schematic, which contains every array and periphery cell at transistor
 level. The run used:
 
 - ADE design variables `wfbc` = 400n and `wpg` = 120n, the widths of Alex's feedback-cut and access
@@ -232,7 +248,7 @@ that they read back the same later.
 
 ![Cells with transistor sizes](fig/mem_cells.png)
 
-Checked by reading `b08_dump.txt`:
+Checked by reading `mem_dump.txt`:
 
 - **Polarity is consistent.**
   - The write driver gives BL = DIN.
@@ -279,24 +295,24 @@ Checked by reading `b08_dump.txt`:
 
 ### Build the testbench (again after any RTL or stimulus change)
 
-1. **Pack and copy.** On Windows, run `sh scripts/periph_ctrl/pack_ams.sh`; it writes `b08_ams.tar.gz` in
+1. **Pack and copy.** On Windows, run `sh scripts/periph_ctrl/pack_ams.sh`; it writes `mem_ams.tar.gz` in
    the folder that contains the repo. Copy it with
-   `scp b08_ams.tar.gz <utorid>@ug250.eecg.utoronto.ca:~/CRN65GP/`, then on UG run
-   `cd ~/CRN65GP && tar xzf b08_ams.tar.gz`.
+   `scp mem_ams.tar.gz <utorid>@ug250.eecg.utoronto.ca:~/CRN65GP/`, then on UG run
+   `cd ~/CRN65GP && tar xzf mem_ams.tar.gz`.
 2. **Build.** In CIW, run these; both must end with `0 error(s)`:
    ```
-   load("~/CRN65GP/b08_ams/b08_ams_build.il")
-   b08Check()
-   b08Build("~/CRN65GP/b08_ams")
+   load("~/CRN65GP/mem_ams/mem_ams_build.il")
+   memCheck()
+   memBuild("~/CRN65GP/mem_ams")
    ```
-3. **Verilog views** (`periph_ctrl`, `b08_ams_stim`, `b08_arrays`):
+3. **Verilog views** (`periph_ctrl`, `mem_ams_driver`, `mem_arrays`):
    - The first time, create each with File → New → Cell View (view `verilog`, type **Verilog**), paste
      the matching `.v`, and save.
-   - After every later `b08Build()`, open each one and save it once.
+   - After every later `memBuild()`, open each one and save it once.
 
 ### Run
 
-1. Open `final_project_lib/tb_b08_ams/config`. In the Hierarchy Editor, set `I_ARR` to the view you want
+1. Open `final_project_lib/tb_mem_ams/config`. In the Hierarchy Editor, set `I_ARR` to the view you want
    (Set Instance View), then save:
    - **`verilog`** for the digital run;
    - **`schematic`** for the transistor-level run.
@@ -315,33 +331,33 @@ Checked by reading `b08_dump.txt`:
 
 **Without the wrapper**, create the netlist, then run it by hand:
 ```tcsh
-cd ~/simulation/tb_b08_ams/ams/config/netlist
+cd ~/simulation/tb_mem_ams/ams/config/netlist
 sed -i "s|^.*/final_project_lib/|$HOME/CRN65GP/final_project_lib/|" textInputs
 xrun -f irunArgs
 ```
 
 ### Check the result
 
-`grep -n "AMS" ~/simulation/tb_b08_ams/ams/config/psf/irun.log`. The last line must be `AMS PASS`.
+`grep -n "AMS" ~/simulation/tb_mem_ams/ams/config/psf/irun.log`. The last line must be `AMS PASS`.
 
 **Without Virtuoso**, the same testbench runs as plain Verilog. Expect `AMS PASS` at 13770000.
 ```
-vlog rtl/periph_ctrl.v tb/periph_ctrl/ams/b08_ams_stim.v tb/periph_ctrl/ams/b08_arrays.v tb/periph_ctrl/ams/tb_b08_ams_digital.v
-vsim -c tb_b08_ams_digital -do "run -all; quit"
+vlog rtl/periph_ctrl.v tb/periph_ctrl/ams/mem_ams_driver.v tb/periph_ctrl/ams/mem_arrays.v tb/periph_ctrl/ams/tb_mem_ams_digital.v
+vsim -c tb_mem_ams_digital -do "run -all; quit"
 ```
 
 ### Keep a text record
 
 There are two ways to keep a record of what was simulated:
 
-- **`b08Dump()`** (`tb/periph_ctrl/ams/b08_dump.il`, step 7 of its README) writes `b08_dump.txt`, a
+- **`memDump()`** (`tb/periph_ctrl/ams/mem_dump.il`, step 7 of its README) writes `mem_dump.txt`, a
   readable list of every pin, connection and transistor size. It skips the insides of TSMC standard
   cells, which are TSMC IP.
 - **The AMS netlist** records the exact view of every instance and the ADE variables (`cds_globals.vams`).
   Keep it outside the repo, because it contains PDK paths:
   ```tcsh
-  cd ~/simulation/tb_b08_ams/ams/config
-  tar czf ~/CRN65GP/tb_b08_ams_netlist.tar.gz --exclude=xcelium.d --exclude=INCA_libs netlist psf/irun.log
+  cd ~/simulation/tb_mem_ams/ams/config
+  tar czf ~/CRN65GP/tb_mem_ams_netlist.tar.gz --exclude=xcelium.d --exclude=INCA_libs netlist psf/irun.log
   ```
 
 ---
@@ -350,7 +366,7 @@ There are two ways to keep a record of what was simulated:
 
 | Message | Cause | Fix |
 |---|---|---|
-| `schPinListToSymbol is not available` | schematic-editor SKILL not loaded | current `b08_ams_build.il` loads it itself |
+| `schPinListToSymbol is not available` | schematic-editor SKILL not loaded | current `mem_ams_build.il` loads it itself |
 | `Net "WS_BL<15:0>" shorted to net "WS_BLB<15:0>"` | wire stubs drawn the wrong way (old SKILL) | current SKILL |
 | `Connect rules are not found in your AMS installation` | `connect_lib` missing from `cds.lib` | add the `SOFTINCLUDE` line, File → Refresh |
 | `OSSHNL-381: Missing or corrupt .oa file ... verilog` | verilog view made by copying files | recreate with File → New → Cell View (type Verilog) |
@@ -367,9 +383,9 @@ There are two ways to keep a record of what was simulated:
 | Time | Step | Problem | Fix |
 |---|---|---|---|
 | ~13:50 | Read Alex's Weight SRAM / PUF update | — | `T_WS_PF = 16'h1111` stays and is fixed after enrollment; reply drafted |
-| ~14:00 | `b08Check()` | `schPinListToSymbol is not available` | SKILL opens a schematic first; falls back to a plain symbol |
-| ~14:10 | `b08Build()` | shorts `WS_BL`↔`WS_BLB`, `DM_BLR`↔`DM_BLBR`; `freed object` | pin side judged from the symbol's `instance` box; straight wires; stale cellviews purged |
-| ~14:20 | `b08Build()` | — | `build done, 0 error(s)` |
+| ~14:00 | `memCheck()` | `schPinListToSymbol is not available` | SKILL opens a schematic first; falls back to a plain symbol |
+| ~14:10 | `memBuild()` | shorts `WS_BL`↔`WS_BLB`, `DM_BLR`↔`DM_BLBR`; `freed object` | pin side judged from the symbol's `instance` box; straight wires; stale cellviews purged |
+| ~14:20 | `memBuild()` | — | `build done, 0 error(s)` |
 | ~14:25 | ADE setup | Connect Rules supply 1.8 V | set to 1 V |
 | ~14:35 | Netlist | connect rules not found | `SOFTINCLUDE connect_lib/cds.lib` in `cds.lib` |
 | ~14:40 | Startup alias | `.cshrc` without final newline gave `endifalias` | split with `sed`; `ams1388` works |
@@ -381,4 +397,4 @@ There are two ways to keep a record of what was simulated:
 | 17:29 | Transistor level | `CUBSPA`: `wfbc`, `wpg` unset | set in ADE: 400n, 120n |
 | 19:09 | **Transistor level, 0–6 µs** | — | runs; PUF bits all equal; bitlines float while idle |
 | evening | **Transistor level, full run** | — | finished (log lines to record) |
-| evening | Documentation | — | `b08Dump()` text dump; three figures drawn from it; this report |
+| evening | Documentation | — | `memDump()` text dump; three figures drawn from it; this report |

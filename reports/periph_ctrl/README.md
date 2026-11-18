@@ -688,7 +688,7 @@ forces `ws_fbcut` to 0).
 
 **Changed files (Hans's):** `rtl/periph_ctrl.v`, `tb/periph_ctrl/tb_periph_ctrl.v` (PUF model per row,
 plus three new per-clock checks: one-hot0, only the addressed row, `puf_eval` only on a cut row),
-`tb/periph_ctrl/ams/` (`b08_arrays.v`, `tb_b08_ams_digital.v`, SKILL: 32 `cutb_driver`, row r's `fbc8t`
+`tb/periph_ctrl/ams/` (`mem_arrays.v`, `tb_mem_ams_digital.v`, SKILL: 32 `cutb_driver`, row r's `fbc8t`
 on `WS_CUTB<r>`), this README and the guide's B08 page. Both testbench modes pass; the three
 injected bugs listed in 4.6 are caught.
 

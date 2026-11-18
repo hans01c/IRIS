@@ -1,4 +1,4 @@
-b08_dump.txt: B08 AMS testbench final_project_lib/tb_b08_ams as text, from b08Dump() in tb/periph_ctrl/ams/b08_dump.il
+mem_dump.txt: memory AMS testbench final_project_lib/tb_mem_ams as text, from memDump() in tb/periph_ctrl/ams/mem_dump.il
 date: Nov 17 21:17:22 2026
 format: directions in/out/io; iterated instances show xN copies; a bus keeps the name used
         at each pin (WS_WLB<3> is bit 3 of WS_WLB<31:0>); transistor counts multiply
@@ -6,22 +6,22 @@ format: directions in/out/io; iterated instances show xN copies; a bus keeps the
 not here: ADE design variables (wfbc, wpg), connect rules, analyses (netlist cds_globals.vams);
           insides of TSMC standard cells (tcbn*: TSMC IP, listed as instances and counted only).
 
-==== CONFIG final_project_lib/tb_b08_ams/config (expand.cfg: view bindings AMS uses)
+==== CONFIG final_project_lib/tb_mem_ams/config (expand.cfg: view bindings AMS uses)
   | //Revision 6
-  | config tb_b08_ams;
-  | design final_project_lib.tb_b08_ams:schematic;
+  | config tb_mem_ams;
+  | design final_project_lib.tb_mem_ams:schematic;
   | liblist final_project_lib, SJ_1388, IL_1388_final_project, AL_1388_final_project, analogLib, basic;
   | 
   | viewlist schematic, verilog, veriloga, spectre;
   | stoplist verilog, veriloga, spectre;
   | 
   | 
-  | inst (final_project_lib.tb_b08_ams:schematic).I_ARR binding :schematic;
+  | inst (final_project_lib.tb_mem_ams:schematic).I_ARR binding :schematic;
   | 
   | 
   | endconfig
 
-==== TOP final_project_lib/tb_b08_ams: every net (net: instance.pin(direction) ...)
+==== TOP final_project_lib/tb_mem_ams: every net (net: instance.pin(direction) ...)
   CLK: I_ARR.CLK(in) I_CTRL.CLK(in) I_STIM.CLK(out)
   RST_N: I_CTRL.RST_N(in) I_STIM.RST_N(out)
   TEST_SCAN: I_CTRL.TEST_SCAN(in) I_STIM.TEST_SCAN(out)
@@ -60,9 +60,9 @@ not here: ADE design variables (wfbc, wpg), connect rules, analyses (netlist cds
   ws_wdrv_en: I_ARR.ws_wdrv_en(in) I_CTRL.ws_wdrv_en(out)
   ws_wl<31:0>: I_ARR.ws_wl<31:0>(in) I_CTRL.ws_wl<31:0>(out)
 
-==== BOUNDARY: pins of final_project_lib/b08_arrays (I_ARR)
-  outside = the net in tb_b08_ams and the Verilog ports on it (periph_ctrl / stimulus)
-  inside  = the same pin's net in the b08_arrays schematic and the pins on it (transistor side)
+==== BOUNDARY: pins of final_project_lib/mem_arrays (I_ARR)
+  outside = the net in tb_mem_ams and the Verilog ports on it (periph_ctrl / stimulus)
+  inside  = the same pin's net in the mem_arrays schematic and the pins on it (transistor side)
   CLK (in)
      outside CLK: I_CTRL.CLK(in) I_STIM.CLK(out)
      inside  CLK: 
@@ -132,12 +132,12 @@ not here: ADE design variables (wfbc, wpg), connect rules, analyses (netlist cds
 
 ==== CELLS, top-down, each once
 
-==== CELL final_project_lib/tb_b08_ams   views: config schematic   transistors below: 11362
+==== CELL final_project_lib/tb_mem_ams   views: config schematic   transistors below: 11362
   -- schematic pins:
   -- instances (name  lib/cell xN-copies  pin=net; transistors also w l nf m):
-    I_ARR  final_project_lib/b08_arrays  CLK=CLK ccu_in<127:0>=ccu_in<127:0> da_eval=da_eval da_pre=da_pre da_wdrv_en=da_wdrv_en da_wwl<15:0>=da_wwl<15:0> dm_pre=dm_pre dm_rwl<15:0>=dm_rwl<15:0> dm_sae=dm_sae dm_sensed<15:0>=dm_sensed<15:0> dm_wdrv_en=dm_wdrv_en dm_wwl<15:0>=dm_wwl<15:0> grp_sel=grp_sel m_wdata<15:0>=m_wdata<15:0> puf_eval=puf_eval weight_lines<15:0>=weight_lines<15:0> ws_fbcut<31:0>=ws_fbcut<31:0> ws_pre=ws_pre ws_sae=ws_sae ws_sensed<15:0>=ws_sensed<15:0> ws_wdrv_en=ws_wdrv_en ws_wl<31:0>=ws_wl<31:0>
+    I_ARR  final_project_lib/mem_arrays  CLK=CLK ccu_in<127:0>=ccu_in<127:0> da_eval=da_eval da_pre=da_pre da_wdrv_en=da_wdrv_en da_wwl<15:0>=da_wwl<15:0> dm_pre=dm_pre dm_rwl<15:0>=dm_rwl<15:0> dm_sae=dm_sae dm_sensed<15:0>=dm_sensed<15:0> dm_wdrv_en=dm_wdrv_en dm_wwl<15:0>=dm_wwl<15:0> grp_sel=grp_sel m_wdata<15:0>=m_wdata<15:0> puf_eval=puf_eval weight_lines<15:0>=weight_lines<15:0> ws_fbcut<31:0>=ws_fbcut<31:0> ws_pre=ws_pre ws_sae=ws_sae ws_sensed<15:0>=ws_sensed<15:0> ws_wdrv_en=ws_wdrv_en ws_wl<31:0>=ws_wl<31:0>
     I_CTRL  final_project_lib/periph_ctrl  CLK=CLK RST_N=RST_N TEST_SCAN=TEST_SCAN ccu_in<127:0>=ccu_in<127:0> da_eval=da_eval da_pre=da_pre da_wdrv_en=da_wdrv_en da_wwl<15:0>=da_wwl<15:0> dm_pre=dm_pre dm_rwl<15:0>=dm_rwl<15:0> dm_sae=dm_sae dm_sensed<15:0>=dm_sensed<15:0> dm_wdrv_en=dm_wdrv_en dm_wwl<15:0>=dm_wwl<15:0> grp_sel=grp_sel m_addr<4:0>=m_addr<4:0> m_idle=m_idle m_op<1:0>=m_op<1:0> m_quiescent=m_quiescent m_rdata<127:0>=m_rdata<127:0> m_req_ready=m_req_ready m_req_valid=m_req_valid m_rsp_error=m_rsp_error m_rsp_ready=m_rsp_ready m_rsp_valid=m_rsp_valid m_target<1:0>=m_target<1:0> puf_eval=puf_eval weight_lines<15:0>=weight_lines<15:0> ws_fbcut<31:0>=ws_fbcut<31:0> ws_pre=ws_pre ws_sae=ws_sae ws_sensed<15:0>=ws_sensed<15:0> ws_wdrv_en=ws_wdrv_en ws_wl<31:0>=ws_wl<31:0>
-    I_STIM  final_project_lib/b08_ams_stim  CLK=CLK RST_N=RST_N TEST_SCAN=TEST_SCAN m_addr<4:0>=m_addr<4:0> m_idle=m_idle m_op<1:0>=m_op<1:0> m_quiescent=m_quiescent m_rdata<127:0>=m_rdata<127:0> m_req_ready=m_req_ready m_req_valid=m_req_valid m_rsp_error=m_rsp_error m_rsp_ready=m_rsp_ready m_rsp_valid=m_rsp_valid m_target<1:0>=m_target<1:0> m_wdata<15:0>=m_wdata<15:0>
+    I_STIM  final_project_lib/mem_ams_driver  CLK=CLK RST_N=RST_N TEST_SCAN=TEST_SCAN m_addr<4:0>=m_addr<4:0> m_idle=m_idle m_op<1:0>=m_op<1:0> m_quiescent=m_quiescent m_rdata<127:0>=m_rdata<127:0> m_req_ready=m_req_ready m_req_valid=m_req_valid m_rsp_error=m_rsp_error m_rsp_ready=m_rsp_ready m_rsp_valid=m_rsp_valid m_target<1:0>=m_target<1:0> m_wdata<15:0>=m_wdata<15:0>
     V0  analogLib/vdc  vdc=1 MINUS=gnd! PLUS=VDD!
   -- nets (net: everything on it):
     CLK: I_ARR.CLK(in) I_CTRL.CLK(in) I_STIM.CLK(out)
@@ -178,9 +178,9 @@ not here: ADE design variables (wfbc, wpg), connect rules, analyses (netlist cds
     ws_wdrv_en: I_ARR.ws_wdrv_en(in) I_CTRL.ws_wdrv_en(out)
     ws_wl<31:0>: I_ARR.ws_wl<31:0>(in) I_CTRL.ws_wl<31:0>(out)
 
-==== CELL final_project_lib/b08_arrays   views: schematic symbol verilog   transistors below: 11362
+==== CELL final_project_lib/mem_arrays   views: schematic symbol verilog   transistors below: 11362
   -- verilog view (digital in AMS), module header:
-  | module b08_arrays (
+  | module mem_arrays (
   |   input  wire         CLK,
   |   input  wire [15:0]  m_wdata,          // write data from 07, to every write driver
   |   // Weight SRAM
@@ -1045,9 +1045,9 @@ not here: ADE design variables (wfbc, wpg), connect rules, analyses (netlist cds
   | );
   -- symbol pins (no schematic): ws_sensed<15:0>(in) m_target<1:0>(in) m_rsp_ready(in) m_req_valid(in) m_op<1:0>(in) m_addr<4:0>(in) dm_sensed<15:0>(in) ccu_in<127:0>(in) TEST_SCAN(in) RST_N(in) CLK(in) ws_wl<31:0>(out) ws_wdrv_en(out) ws_sae(out) ws_pre(out) ws_fbcut<31:0>(out) weight_lines<15:0>(out) puf_eval(out) m_rsp_valid(out) m_rsp_error(out) m_req_ready(out) m_rdata<127:0>(out) m_quiescent(out) m_idle(out) grp_sel(out) dm_wwl<15:0>(out) dm_wdrv_en(out) dm_sae(out) dm_rwl<15:0>(out) dm_pre(out) da_wwl<15:0>(out) da_wdrv_en(out) da_pre(out) da_eval(out)
 
-==== CELL final_project_lib/b08_ams_stim   views: symbol verilog   transistors below: 0
+==== CELL final_project_lib/mem_ams_driver   views: symbol verilog   transistors below: 0
   -- verilog view (digital in AMS), module header:
-  | module b08_ams_stim #(
+  | module mem_ams_driver #(
   |   parameter real    TCLK     = 5.0,    // ns, same as constraints/periph_ctrl.sdc
   |   parameter integer DO_DOMEM = 1       // 0 = skip the DOMEM step
   | )(

@@ -1,5 +1,5 @@
-// render.cjs - diagrams of the B08 memory part in the AMS testbench (tb_b08_ams).
-// Every connection, cell and size is taken from ../b08_dump.txt (b08Dump in CIW, 2026-11-17 21:17)
+// render.cjs - diagrams of the B08 memory part in the AMS testbench (tb_mem_ams).
+// Every connection, cell and size is taken from ../mem_dump.txt (memDump in CIW, 2026-11-17 21:17)
 // and every phase time from rtl/periph_ctrl.v (measured in Questa with the AMS stimulus).
 // Design drafts for explanation, not verified circuits.
 //
@@ -96,16 +96,16 @@ class Fig {
 // 1. mem_system: what is connected to what, digital and analog sides
 // =====================================================================================
 async function figSystem() {
-  const f = new Fig(2200, 1600, 'B08 memory part in tb_b08_ams');
-  f.text(1100, 34, 'B08 memory part in the AMS testbench (tb_b08_ams): Verilog control, transistor-level memories', { size: 26, bold: true, anchor: 'middle' });
-  f.text(1100, 60, 'From b08_dump.txt (b08Dump in CIW, 2026-11-17): every block, net name and size as in the schematics. Design draft, not a verified circuit.', { size: 15, anchor: 'middle' });
+  const f = new Fig(2200, 1600, 'B08 memory part in tb_mem_ams');
+  f.text(1100, 34, 'B08 memory part in the AMS testbench (tb_mem_ams): Verilog control, transistor-level memories', { size: 26, bold: true, anchor: 'middle' });
+  f.text(1100, 60, 'From mem_dump.txt (memDump in CIW, 2026-11-17): every block, net name and size as in the schematics. Design draft, not a verified circuit.', { size: 15, anchor: 'middle' });
   f.text(820, 86, 'connect modules (ADE Connect Rules, supply 1 V) turn logic into voltage, or voltage into logic, on every net that crosses the dashed line', { size: 14, anchor: 'middle', fill: '#444' });
 
   // regions and the boundary
   f.rect(15, 95, 795, 1340, { fill: '#f3f6fd', stroke: '#4060a0', dash: '8 5' });
   f.rect(830, 95, 1355, 1340, { fill: '#fff7ea', stroke: '#a25200', dash: '8 5' });
   f.text(25, 1427, 'DIGITAL: Verilog views, simulated by Xcelium', { size: 15, bold: true, fill: '#4060a0' });
-  f.text(840, 1427, 'ANALOG: b08_arrays schematic (I_ARR), simulated by Spectre, 11362 transistors', { size: 15, bold: true, fill: '#a25200' });
+  f.text(840, 1427, 'ANALOG: mem_arrays schematic (I_ARR), simulated by Spectre, 11362 transistors', { size: 15, bold: true, fill: '#a25200' });
   f.line(830, 615, 2185, 615, { stroke: '#a25200', dash: '6 5', sw: 1.2 });
   f.line(830, 1047, 2185, 1047, { stroke: '#a25200', dash: '6 5', sw: 1.2 });
   f.text(890, 125, '09 Weight SRAM: 32 × 16 fbc8t (Alex) + B08 periphery (Hans), 4096 + 814 transistors', { size: 16, bold: true });
@@ -113,7 +113,7 @@ async function figSystem() {
   f.text(890, 1072, '12 DOMEM 16 × 16 two-port (Hans) + B08 periphery, 2048 + 622 transistors', { size: 16, bold: true });
 
   // ---- stimulus (07) ----
-  f.box(30, 130, 220, 1270, 'I_STIM  b08_ams_stim', [
+  f.box(30, 130, 220, 1270, 'I_STIM  mem_ams_driver', [
     'Verilog; plays 07 (cim_if)', '', 'CLK 5 ns (200 MHz)', 'RST_N; TEST_SCAN = 0', '',
     'One command at a time:', 'offer on a falling edge,', 'take the response when', 'm_rsp_valid and m_quiescent', '',
     'Sequence (µs, ideal run):', '0.04–2.27  32 × PUF_EVAL', '2.28–2.42  row 7, 2 errors', '2.42–3.70  32 × WS WRITE',
@@ -347,8 +347,8 @@ async function figPhases() {
 // =====================================================================================
 async function figCells() {
   const f = new Fig(2200, 1640, 'B08 memory cells');
-  f.text(1100, 34, 'Cells of the memory part at transistor level (all sizes from b08_dump.txt; L = 60 nm unless noted)', { size: 25, bold: true, anchor: 'middle' });
-  f.text(1100, 60, 'Count = copies in tb_b08_ams. Drawn by function; net names are those in the schematics. Design drafts, not verified circuits.', { size: 14.5, anchor: 'middle' });
+  f.text(1100, 34, 'Cells of the memory part at transistor level (all sizes from mem_dump.txt; L = 60 nm unless noted)', { size: 25, bold: true, anchor: 'middle' });
+  f.text(1100, 60, 'Count = copies in tb_mem_ams. Drawn by function; net names are those in the schematics. Design drafts, not verified circuits.', { size: 14.5, anchor: 'middle' });
   const CWd = 530, CH = 770;
   function card(i, who, title, sub, notes, table) {
     const x0 = 20 + (i % 4) * (CWd + 10), y0 = 80 + Math.floor(i / 4) * (CH + 10);

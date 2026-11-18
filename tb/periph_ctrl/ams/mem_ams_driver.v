@@ -1,4 +1,4 @@
-// b08_ams_stim.v - digital stimulus and checker for the B08 mixed-signal (AMS) testbench.
+// mem_ams_driver.v - digital stimulus and checker for the memory mixed-signal (AMS) testbench tb_mem_ams.
 //
 // Plays 07 (cim_if) towards periph_ctrl: makes CLK / RST_N, issues one command at a time, takes the
 // responses and checks them. It also drives m_wdata, which the top level wires straight to the
@@ -15,13 +15,13 @@
 //      DA COMPUTE group g; the 16 NAND bytes are checked, summed and run through the CCU recurrence
 //      (ACC = S7, ACC = 2*ACC - Sq, Y = ACC - 4080), and Y must equal the direct sum.
 //   6. The eight results written to DOMEM (rows 2s low, 2s+1 high) and read back; DO_DOMEM = 0
-//      skips this step (for a b08_arrays schematic without DOMEM).
+//      skips this step (for a mem_arrays schematic without DOMEM).
 // Log lines start with "AMS"; the last one is "AMS PASS" or "AMS FAIL". With every phase 1 clock
 // and TCLK = 5 ns the sequence ends at 13.77 us (12.33 us with DO_DOMEM = 0); set the transient
 // stop time to 14 us.
 `timescale 1ns/1ps
 
-module b08_ams_stim #(
+module mem_ams_driver #(
   parameter real    TCLK     = 5.0,    // ns, same as constraints/periph_ctrl.sdc
   parameter integer DO_DOMEM = 1       // 0 = skip the DOMEM step
 )(
