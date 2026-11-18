@@ -1,4 +1,4 @@
-// 2026-11-15: version 2 (11/11 rules): ASCON weights, PUF at power-up, zeroize; verified and synthesized for the digital top.
+// 2026-11-18: version 2; no change needed for the v4 enrollment mode; Cadence cell AL_1388_final_project/cim_if.
 CIM.block({
   "id": "cim-interface",
   "owner": [
@@ -10,14 +10,14 @@ CIM.block({
   },
   "kind": "rtl",
   "stage": "verify",
-  "updated": "2026-11-15",
+  "updated": "2026-11-18",
   "ref": {
     "no": "07",
     "diagram": null,
     "src": "docs/architecture/07-cim-interface/",
     "status": {
-      "zh": "11/15：第二版完成（11/11 規則：權重改接 ASCON 明文字 `asc_w_data`、開機時服務 PUF、`zeroize`、新增 `puf_rsp_error`）。RTL、接真的 08 控制、合成後 netlist 都通過同一個 testbench；DC（WC，5 ns）2,292.48 µm²、setup +0.43 ns。晶片用 digital top，07 和其他數位區塊一起做 APR。報告頁：`reports/cim_if/README.md`。",
-      "en": "11/15: version 2 done for the 11/11 rules (weight input is ASCON's plaintext word `asc_w_data`, PUF served at power-up, `zeroize`, new `puf_rsp_error`). RTL, the real 08 control and the post-synthesis netlist all pass the same testbench; DC (WC, 5 ns) 2,292.48 µm², setup +0.43 ns. The chip uses one digital top, so 07 is placed and routed with the other digital blocks. Report page: `reports/cim_if/README.md`."
+      "zh": "11/15：第二版完成（11/11 規則：權重改接 ASCON 明文字 `asc_w_data`、開機時服務 PUF、`zeroize`、新增 `puf_rsp_error`）。RTL、接真的 08 控制、合成後 netlist 都通過同一個 testbench；DC（WC，5 ns）2,292.48 µm²、setup +0.43 ns。晶片用 digital top，07 和其他數位區塊一起做 APR。報告頁：`reports/cim_if/README.md`。 11/18：v4 controller 的註冊模式（reset 期間 TEST_SCAN = 1）07 不用改：`key_valid` = 0 時 PUF 埠收任意次 PUF_EVAL，raw read 由 `puf_ascon_top` 經這個埠送出；reset 優先於 TEST_SCAN 已確認。Virtuoso：`AL_1388_final_project/cim_if`。",
+      "en": "11/15: version 2 done for the 11/11 rules (weight input is ASCON's plaintext word `asc_w_data`, PUF served at power-up, `zeroize`, new `puf_rsp_error`). RTL, the real 08 control and the post-synthesis netlist all pass the same testbench; DC (WC, 5 ns) 2,292.48 µm², setup +0.43 ns. The chip uses one digital top, so 07 is placed and routed with the other digital blocks. Report page: `reports/cim_if/README.md`. 11/18: no change needed for the v4 enrollment mode (TEST_SCAN = 1 during reset): while `key_valid` = 0 the PUF port takes any number of PUF_EVAL requests, and `puf_ascon_top` sends the raw reads through it; reset wins over TEST_SCAN (checked). Virtuoso: `AL_1388_final_project/cim_if`."
     }
   },
   "changed": [
@@ -40,6 +40,14 @@ CIM.block({
     {
       "zh": "11/15：新增報告頁 `reports/cim_if/README.md`；區塊單獨 APR 的檔案拿掉（晶片改用 digital top）。",
       "en": "11/15: report page `reports/cim_if/README.md` added; the block-level APR files are removed (the chip uses a digital top)."
+    },
+    {
+      "zh": "11/17：合成版 `cim_if` 搬進 `AL_1388_final_project`（舊的私人 library `AL_cim_if` 刪掉），top schematic 的 u_ci 指向這裡（`reports/cadence_libs/README.md`）。",
+      "en": "11/17: the synthesized `cim_if` moved into `AL_1388_final_project` (the old private library `AL_cim_if` is deleted), and u_ci in the top schematic points there (`reports/cadence_libs/README.md`)."
+    },
+    {
+      "zh": "11/18：v4 controller 的註冊模式不用改 07。理由：註冊模式下 `key_valid` 一直是 0，所以 PUF 埠每次 RD_PUF 都收；`ci_idle` = `idle_free & key_valid` 一直是 0，controller 不會用 CI 埠；只有 PUF_EVAL 到 08，PF_LOCK 不會被設。PUF + ASCON 那邊的改法：`reports/puf_ascon_top/README.md`。",
+      "en": "11/18: no change to 07 for the v4 enrollment mode. In enrollment `key_valid` stays 0, so the PUF port takes every RD_PUF; `ci_idle` = `idle_free & key_valid` stays 0, so the controller never uses the CI port; only PUF_EVAL reaches 08, so PF_LOCK is never set. The PUF + ASCON side: `reports/puf_ascon_top/README.md`."
     }
   ],
   "name": {

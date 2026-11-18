@@ -29,6 +29,18 @@ Decisions that the site does not cover yet:
 
 A 1-bit SRC_REG remembers who owns the transaction, so 07 has 160 flops (159 in version 1).
 
+## v4 controller enrollment (11/18): no change
+
+The v4 controller enters enrollment when TEST_SCAN is held high during reset. 07 needs no change:
+
+- While `key_valid` = 0, the PUF port takes any number of PUF_EVAL requests, for any row, in any order.
+- In enrollment `key_valid` stays 0, so every RD_PUF is served. `puf_ascon_top` sends the raw reads through this port (`reports/puf_ascon_top/README.md`).
+- `ci_idle` = `idle_free & key_valid` stays 0, so the controller never uses the CI port in enrollment.
+- Only PUF_EVAL reaches 08, so 08's PF_LOCK is never set.
+- Reset wins over TEST_SCAN (`if (!RST_N) ... else if (!TEST_SCAN)`).
+
+The Virtuoso cell is `AL_1388_final_project/cim_if` (synthesized netlist, no power pins). How to read it: `reports/cadence_libs/README.md`.
+
 ## Ports
 
 | Group | Ports |

@@ -1,4 +1,4 @@
-// 2026-11-08: transistor-level schematic (8T inverting tristate mux x 128 + select buffer) verified in five corners; layout to do.
+// 2026-11-18: schematic verified in five corners; 8T kept after the 6T test; bit-cell layout done (DRC 0, LVS CORRECT, PEX); used by b08_arrays; full block layout next.
 CIM.block({
   "id": "group-mux",
   "owner": [
@@ -7,7 +7,7 @@ CIM.block({
   ],
   "kind": "both",
   "stage": "verify",
-  "updated": "2026-11-09",
+  "updated": "2026-11-18",
   "name": {
     "zh": "Group MUX · 128×2:1",
     "en": "Group MUX · 128×2:1"
@@ -25,18 +25,30 @@ CIM.block({
     "diagram": "arch/10-damem.svg",
     "src": "docs/architecture/10-damem/",
     "status": {
-      "zh": "11/08：schematic 完成，五個 corner 模擬都通過（自我檢查 testbench 0 錯）；layout 待做（cell layout 11/27）。組合邏輯；不是 16:1 bit selector。",
-      "en": "11/08: schematic done; simulation passes in five corners (self-checking testbench, 0 errors); layout to do (cell layout by 11/27). Combinational selection; not a per-row 16:1 bit selector."
+      "zh": "11/18：schematic 五個 corner 都通過；和 6T 比較後保留 8T（11/15，用真的 DAMEM 列測試）；單一 bit 的 layout 完成（11/10：2.54 × 2.62 µm，DRC 0、LVS CORRECT；PEX 後 TT 最慢 59.6 ps）。08 的 `final_project_lib/b08_arrays` 已經用 `AL_1388_final_project/group_mux`。整塊 layout 約 12/04。報告頁：`reports/group_mux/README.md`。組合邏輯；不是 16:1 bit selector。",
+      "en": "11/18: schematic passes in five corners; 8T kept after the 6T comparison (11/15, tested with the real DAMEM row); bit-cell layout done (11/10: 2.54 × 2.62 µm, DRC 0, LVS CORRECT; slowest delay after PEX 59.6 ps at TT). 08's `final_project_lib/b08_arrays` already uses `AL_1388_final_project/group_mux`. Full block layout by about 12/04. Report page: `reports/group_mux/README.md`. Combinational selection; not a per-row 16:1 bit selector."
     }
   },
   "changed": [
+    {
+      "zh": "11/07–11/08（Ana）：電晶體層級 schematic：`grp_mux_bit`（8T tristate 反相 mux，pch 400n／nch 200n；尺寸掃描後從 800n／400n 縮小）× 128，加上 `grp_sel_drv`（標準元件 buffer 產生 S、SB）。自我檢查 testbench 五個 corner 都 0 錯；最慢資料延遲 82 ps（SS、0.9 V、125 °C），S／SB skew ≤ 1.5 ps，hold 突波 < 3% VDD。",
+      "en": "11/07–11/08 (Ana): transistor-level schematic: `grp_mux_bit` (8T inverting tristate mux, pch 400n / nch 200n, sized down from 800n / 400n after a sweep) × 128, plus `grp_sel_drv` (standard-cell buffers that make S and SB). The self-checking testbench has 0 errors in five corners; slowest data delay 82 ps (SS, 0.9 V, 125 °C); S/SB skew ≤ 1.5 ps; hold glitch < 3% of VDD."
+    },
     {
       "zh": "11/08（Ana）：和 Irene 的介面（暫定）：Group MUX 在 DAMEM 正下方，寬 53 µm、高 ≤ 22 µm；column 寬度 3.3 µm；column 交錯排（A0b0、A1b0、A0b1、A1b1…）；DOUT 全部從陣列下緣出、M4 垂直往下。testbench 產生器放進 repo（`custom/group_mux/grp_mux_tbgen.va`），可給 DAMEM 測試參考。",
       "en": "11/08 (Ana): interface with Irene (provisional): Group MUX directly below DAMEM, 53 µm wide, ≤ 22 µm tall; column pitch 3.3 µm; interleaved columns (A0b0, A1b0, A0b1, A1b1, …); all DOUT leave the array bottom edge on vertical M4. The testbench generator is now in the repo (`custom/group_mux/grp_mux_tbgen.va`) as a starting point for DAMEM tests."
     },
     {
-      "zh": "11/07–11/08（Ana）：電晶體層級 schematic：`grp_mux_bit`（8T tristate 反相 mux，pch 400n／nch 200n；尺寸掃描後從 800n／400n 縮小）× 128，加上 `grp_sel_drv`（標準元件 buffer 產生 S、SB）。自我檢查 testbench 五個 corner 都 0 錯；最慢資料延遲 82 ps（SS、0.9 V、125 °C），S／SB skew ≤ 1.5 ps，hold 突波 < 3% VDD。",
-      "en": "11/07–11/08 (Ana): transistor-level schematic: `grp_mux_bit` (8T inverting tristate mux, pch 400n / nch 200n, sized down from 800n / 400n after a sweep) × 128, plus `grp_sel_drv` (standard-cell buffers that make S and SB). The self-checking testbench has 0 errors in five corners; slowest data delay 82 ps (SS, 0.9 V, 125 °C); S/SB skew ≤ 1.5 ps; hold glitch < 3% of VDD."
+      "zh": "11/10（Ana）：單一 bit 的 layout（SKILL 腳本產生）：`grp_mux_bit` 2.54 × 2.62 µm、tap cell `gm_tap` 0.74 × 2.62 µm；Calibre DRC 0、LVS CORRECT。PEX 後上升比 schematic 慢 24.8%、下降 11.2%：上升多出來的是 PMOS 的 well proximity effect（離 N-well 邊太近）。在陣列的 N-well 條件下，把 N-well 下緣移到兩排電晶體中間（不加面積），上升的損失降到 13.3%。",
+      "en": "11/10 (Ana): bit-cell layout (made by a SKILL script): `grp_mux_bit` 2.54 × 2.62 µm, tap cell `gm_tap` 0.74 × 2.62 µm; Calibre DRC 0, LVS CORRECT. After PEX, rise is 24.8% slower than the schematic and fall 11.2%: the extra rise delay is the well proximity effect on the PMOS (too close to the N-well edge). With array-like N-well, moving the N-well bottom edge to the middle between the two transistor rows (no area cost) cuts the rise loss to 13.3%."
+    },
+    {
+      "zh": "11/15（Ana）：和 6T（2 個 TG + 反相器）比較，用真的 DAMEM 列（`damem_row16`）推 8 個 bit、五個 corner：6T 把 DOUT 拉掉 34–40% VDD（我們的上限 10%），8T 不到 1%；SS 時 6T 慢 8.8%。保留 8T。",
+      "en": "11/15 (Ana): compared with a 6T mux (2 TGs + inverter), with the real DAMEM row (`damem_row16`) driving 8 bits, five corners: the 6T pulls DOUT by 34–40% of VDD (our limit is 10%), the 8T by less than 1%; the 6T is 8.8% slower at SS. The 8T is kept."
+    },
+    {
+      "zh": "11/17（Ana）：`group_mux`、`grp_mux_bit`、`grp_sel_drv`、`gm_tap` 和 testbench 都在 `AL_1388_final_project`，組員可以讀（`reports/cadence_libs/README.md`）；6T 等研究用的 cell 搬到私人 library。08 的 `b08_arrays` 已經放了 `group_mux`。",
+      "en": "11/17 (Ana): `group_mux`, `grp_mux_bit`, `grp_sel_drv`, `gm_tap` and the testbenches are in `AL_1388_final_project`, readable by the team (`reports/cadence_libs/README.md`); the 6T and other study cells moved to a private library. 08's `b08_arrays` already contains `group_mux`."
     }
   ],
   "tasks": [
@@ -51,15 +63,15 @@ CIM.block({
       "done": true
     },
     {
-      "zh": "Layout（cell 11/27、整塊約 12/04）、Calibre DRC／LVS、萃取寄生後重跑。",
-      "en": "Layout (cell by 11/27, block by about 12/04), Calibre DRC/LVS, re-simulate with extracted parasitics.",
+      "zh": "Layout：單一 bit 完成（11/10，DRC 0、LVS CORRECT、PEX）；整塊約 12/04，再做 Calibre DRC／LVS、萃取寄生後重跑。",
+      "en": "Layout: bit cell done (11/10, DRC 0, LVS CORRECT, PEX); full block by about 12/04, then Calibre DRC/LVS and re-simulate with extracted parasitics.",
       "done": false
     }
   ],
   "deliver": [
     {
-      "zh": "Schematic（`AL_1388_final_project`）：`grp_mux_bit`、`grp_sel_drv`、`group_mux`；testbench：`tb_grp_mux_bit`、`tb_group_mux`（自我檢查的 Verilog-A `grp_mux_tbgen`）。之後：layout、DRC／LVS。",
-      "en": "Schematic (`AL_1388_final_project`): `grp_mux_bit`, `grp_sel_drv`, `group_mux`; testbenches: `tb_grp_mux_bit`, `tb_group_mux` (self-checking Verilog-A `grp_mux_tbgen`). Next: layout, DRC/LVS."
+      "zh": "`AL_1388_final_project`：schematic `grp_mux_bit`、`grp_sel_drv`、`group_mux`；layout `grp_mux_bit`（含 calibre view）、`gm_tap`、檢查用 `grp_mux_bit_chk`；testbench `tb_grp_mux_bit`、`tb_group_mux`（自我檢查的 Verilog-A `grp_mux_tbgen`）、`tb_gm_byte_damem`（接真的 DAMEM 列）。之後：整塊 layout、DRC／LVS。",
+      "en": "`AL_1388_final_project`: schematics `grp_mux_bit`, `grp_sel_drv`, `group_mux`; layouts `grp_mux_bit` (with a calibre view), `gm_tap`, check cell `grp_mux_bit_chk`; testbenches `tb_grp_mux_bit`, `tb_group_mux` (self-checking Verilog-A `grp_mux_tbgen`), `tb_gm_byte_damem` (with the real DAMEM row). Next: full block layout, DRC/LVS."
     },
     {
       "zh": "testbench 產生器 `custom/group_mux/grp_mux_tbgen.va`（Verilog-A，自我檢查）。寫法可以拿去測 DAMEM：每個 phase 給一組輸入、照公式算期望值、在 phase 的 90% 取樣比對、累計錯誤數，最後看 `err`。DAMEM 要改的是輸出（先用 WWL、BL／BLB 寫每一列，再給 weight lines）和期望值（`dout[16k+8g+p] = A[g][k][p] & W[k]`）。",
