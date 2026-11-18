@@ -38,7 +38,7 @@ Reference: Y. Ju, Y. Wei, J. Gu, JSSC 2025 (general-purpose CIM processor), Sec.
 | Post-synthesis netlist | PASS: 10025 dot products |
 | Whole digital chip with this netlist | PASS: 755 frames, 853 checks |
 
-Synthesis (11/13, Design Compiler, WC library, 5 ns): 3,122.64 µm², setup slack 0.00 ns (met), hold +0.01 ns. The netlist is flattened like the other digital blocks, and the same netlist is in Virtuoso (Verilog-In) for the top schematic.
+Synthesis (11/13, Design Compiler, WC library, 5 ns): 3,122.64 µm², setup slack 0.00 ns (met), hold +0.01 ns. The netlist is flattened like the other digital blocks, and the same netlist is in Virtuoso (Verilog-In) for the top schematic: cell `AL_1388_final_project/ccu`, no power pins. How to read it: `reports/cadence_libs/README.md`.
 
 ## How to run (course flow)
 

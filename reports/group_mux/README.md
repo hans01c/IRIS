@@ -8,7 +8,13 @@ ccu_in[8k+p] = NOT( grp_sel ? dout[16k+8+p] : dout[16k+p] ),   k = 0..15, p = 0.
 
 Why invert: the 9T cell gives AND. With an inverting mux the CCU receives NAND bytes, so the CCU does not change (it removes the 4080 offset at the end). An inverting mux is also the smallest mux that can drive its output (one gate stage).
 
-Status (11/15): schematic done and checked at 5 corners. The 8T mux is kept after a 6T comparison. Layout is next.
+Status (11/18):
+
+- Schematic done and checked at 5 corners.
+- The 8T mux is kept after a 6T comparison with the real DAMEM row (11/15).
+- Bit-cell layout done (11/10): DRC 0, LVS CORRECT, PEX re-simulated.
+- 08's custom cell `final_project_lib/b08_arrays` already uses `AL_1388_final_project/group_mux`.
+- Next: the full block layout.
 
 ## Circuit
 
@@ -86,6 +92,42 @@ In the 6T, DOUT is wired through a TG to node X. At a group switch X still holds
 
 Every run passed all 192 checks. The 6T fails our 10% DOUT limit at every corner (and still 32% at its smallest size), is 8.8% slower at SS, and uses 1.8–2.7% more total energy, because its mux saving moves to the weight-line driver. Both are far inside the 1.5 ns CCU input budget. Decision: keep the 8T.
 
+## Layout: bit cell (11/10)
+
+The layout is made by a SKILL script (change a parameter and run it again).
+
+| Cell | Size | Check |
+|---|---|---|
+| `grp_mux_bit` | 2.540 × 2.620 µm | DRC 0, LVS CORRECT (against the schematic) |
+| `gm_tap` (well and substrate tap, same height and rails) | 0.740 × 2.620 µm | DRC 0 |
+| `grp_mux_bit_chk` (`gm_tap` + `grp_mux_bit`, for DRC/LVS/PEX) | 3.28 × 2.620 µm | DRC 0, LVS CORRECT |
+
+![grp_mux_bit layout](gm_bit_layout.png)
+
+The picture is the first DRC-clean version. The final version only moves the N-well bottom edge (see below); the transistors and wires are the same.
+
+**PEX.** Calibre PEX (transistor level, R + C + coupling C), then `tb_grp_mux_bit` re-run through a config view (TT, 25 °C, 1.0 V, 5 fF load):
+
+| Delay (ps) | Schematic | PEX, final layout with the array's N-well | Change |
+|---|---|---|---|
+| D → Y fall | 47.23 | 52.43 | +11.0% |
+| D → Y rise | 52.59 | 59.58 | +13.3% |
+| S → Y fall | 42.55 | 48.17 | +13.2% |
+| S → Y rise | 46.90 | 54.30 | +15.8% |
+
+![PEX results, final layout with the array's N-well](gm_bit_pex_tt.png)
+
+Hold glitch is smaller after PEX (low side 26.5 → 16.4 mV), and power is 1.65 → 1.79 µW (the extra 0.6 fF on Y).
+
+**N-well edge (well proximity effect).** In the first PEX the rise was 24.8% slower but the fall only 11.2%. The extra rise delay came from the PMOS being 0.22 µm from the N-well edge (WPE raises |Vth| near the edge). Two steps fixed most of it with no area cost:
+
+1. Extract with the N-well of the neighbours, as in the array: rise loss 24.8% → 17.0%.
+2. Move the N-well bottom edge to the middle between the PMOS and NMOS rows: rise loss 17.0% → 13.3%, fall only +0.3 ps.
+
+What is left is mostly wire capacitance. The full study is on the `ana` branch (`reports/experiments/group_mux_wpe/`).
+
+**S/SB load.** S and SB have 1.1–1.4 fF of wire per bit (mostly S–SB coupling), so about 145–185 fF more on S and SB over 128 bits than the first estimate. `grp_sel` switches in PREP, not in the compute path, so this only slows S/SB edges. It will be re-checked with the block PEX.
+
 ## Files
 
 | File | What |
@@ -96,5 +138,5 @@ Every run passed all 192 checks. The 6T fails our 10% DOUT limit at every corner
 
 ## Next
 
-- Layout: cell layout by 11/27, full block about 12/04, then DRC, LVS and PEX re-runs.
+- Full block layout (128 bits + `grp_sel_drv`) by about 12/04, then DRC, LVS and PEX re-runs.
 - Re-run the 8T corners with the final DAMEM cell before the final report.
