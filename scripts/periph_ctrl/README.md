@@ -79,4 +79,4 @@ make sim_post_synth         # 一樣要 PASS
 | setup 違規在 I/O 路徑 | 30% I/O delay 太緊 | 先看是哪條路徑；等 CI 時序確定再調 `IO_DELAY` |
 | post-synth 模擬不過、RTL 會過 | 通常是 reset 或 X 傳遞 | 用 `make sim_post_synth_gui` 看第一個出現 X 的訊號 |
 | `check_design` 警告 `grp_sel` 是 feed-through | `grp_sel = m_addr[0]` 本來就是直接接過去 | 可以忽略 |
-| post-synth 模擬一開始就有 `PUF_EVAL bits mismatch` | 測試平台的 PUF 模型靠 `puf_eval`／`puf_fbcut` 的時序判斷，netlist 裡這兩條線的順序不對 | 用 GUI 看 PF_EVAL、PF_HOLD 那幾拍：`puf_eval` 要先落下，`puf_fbcut` 才能落下 |
+| post-synth 模擬一開始就有 `PUF_EVAL bits mismatch` | 測試平台的 PUF 模型靠 `puf_eval`／`ws_fbcut` 的時序判斷，netlist 裡這兩條線的順序不對 | 用 GUI 看 PF_EVAL、PF_HOLD 那幾拍：`puf_eval` 要先落下，`ws_fbcut` 那一列才能落下 |
