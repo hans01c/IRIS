@@ -1,13 +1,13 @@
-// b08_arrays.v - ideal (digital) stand-in for everything periph_ctrl drives:
+// mem_arrays.v - ideal (digital) stand-in for everything periph_ctrl drives:
 // Weight SRAM (09) with its PUF behaviour, DAMEM (10) + Group MUX, DOMEM (12), and their periphery.
-// This file becomes the verilog view of cell b08_arrays; the schematic view of the same cell is
+// This file becomes the verilog view of cell mem_arrays; the schematic view of the same cell is
 // the transistor-level arrays, so the AMS config picks one or the other.
 // Use it to bring up the AMS flow (connect rules, config, stimulus) before any transistor runs,
 // and as the reference when a transistor-level run fails.
 // Behaviour copied from tb/periph_ctrl/tb_periph_ctrl.v: outputs are X outside their enable windows.
 `timescale 1ns/1ps
 
-module b08_arrays (
+module mem_arrays (
   input  wire         CLK,
   input  wire [15:0]  m_wdata,          // write data from 07, to every write driver
   // Weight SRAM

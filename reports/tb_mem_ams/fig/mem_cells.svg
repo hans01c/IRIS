@@ -4,8 +4,8 @@
 <marker id="m_control" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#d00000"/></marker>
 <marker id="m_status" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#111111"/></marker>
 </defs><rect width="2200" height="1640" fill="white"/>
-<text x="1100" y="34" font-family="Arial,Helvetica,sans-serif" font-size="25" font-weight="700" text-anchor="middle" fill="#111"><tspan x="1100" dy="0">Cells of the memory part at transistor level (all sizes from b08_dump.txt; L = 60 nm unless noted)</tspan></text>
-<text x="1100" y="60" font-family="Arial,Helvetica,sans-serif" font-size="14.5" font-weight="400" text-anchor="middle" fill="#111"><tspan x="1100" dy="0">Count = copies in tb_b08_ams. Drawn by function; net names are those in the schematics. Design drafts, not verified circuits.</tspan></text>
+<text x="1100" y="34" font-family="Arial,Helvetica,sans-serif" font-size="25" font-weight="700" text-anchor="middle" fill="#111"><tspan x="1100" dy="0">Cells of the memory part at transistor level (all sizes from mem_dump.txt; L = 60 nm unless noted)</tspan></text>
+<text x="1100" y="60" font-family="Arial,Helvetica,sans-serif" font-size="14.5" font-weight="400" text-anchor="middle" fill="#111"><tspan x="1100" dy="0">Count = copies in tb_mem_ams. Drawn by function; net names are those in the schematics. Design drafts, not verified circuits.</tspan></text>
 <rect x="20" y="80" width="530" height="770" rx="0" fill="white" stroke="#6b3fa0" stroke-width="2"/>
 <rect x="20" y="80" width="530" height="54" rx="0" fill="#e2d2f5" stroke="#6b3fa0" stroke-width="2"/>
 <text x="32" y="104" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="700" text-anchor="start" fill="#111"><tspan x="32" dy="0">SJ_1388/fbc8t (Alex)</tspan></text>

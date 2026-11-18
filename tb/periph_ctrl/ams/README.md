@@ -3,22 +3,44 @@
 照 Tutorial 6（`TUT06 - Mixed signal simulations.pdf`）的 AMS 流程：數位部分用 `verilog` view
 （Xcelium 跑），記憶體和周邊用電晶體級 `schematic`（Spectre 跑），中間由 connect rules 轉換。
 
-狀態（2026-11-16）：stimulus 在 Questa 用理想 array 跑過（`AMS PASS`，故意弄壞時會 `AMS FAIL`）；
-SKILL 和 AMS **還沒在 UG 上跑過**，第一次可能要修一兩個小地方。11/16：CUTB 改成每列一條；
-DOMEM 用 Hans 的 `domem8t_array16` 加進來了。
+狀態（2026-11-18）：
+- **11/17 在 UG 跑過**：
+  - 理想 array 在 13.77 µs `AMS PASS`。
+  - 電晶體版（`wfbc` = 400n、`wpg` = 120n）也跑完了。
+  - 結果和說明在 `reports/tb_mem_ams/README.md`。
+- **11/18 Cadence 的 cell 改名**（`periph_ctrl` 不變），repo 裡的檔名和模組名稱也跟著改了：
+
+  | 舊名稱 | 新名稱 | repo 的檔案 |
+  |---|---|---|
+  | `tb_b08_ams` | `tb_mem_ams` | （SKILL 畫的 schematic） |
+  | `b08_arrays` | `mem_arrays` | `mem_arrays.v` |
+  | `b08_ams_stim` | `mem_ams_driver` | `mem_ams_driver.v` |
+  | `tb_b08_ams_digital` | `tb_mem_ams_digital` | `tb_mem_ams_digital.v` |
+  | `b08_dump.txt` | `mem_dump.txt` | `memDump()` 的預設輸出 |
+  | `b08_ams_build.il`、`b08_dump.il` | `mem_ams_build.il`、`mem_dump.il` | SKILL 檔 |
+  | `b08Check()`、`b08Build()`、`b08Dump()`、`b08Spec()` | `memCheck()`、`memBuild()`、`memDump()`、`memSpec()` | CIW 指令；內部函式和設定變數也都改成 `mem` 開頭，CIW 訊息開頭從 `B08:` 改成 `MEM:`，`b08_spec.txt` 改成 `mem_spec.txt` |
+  | `b08_ams/`、`b08_ams.tar.gz` | `mem_ams/`、`mem_ams.tar.gz` | `pack_ams.sh` 打的包 |
+
+**在 Cadence 改名後要檢查**（用 Library Manager 改名時，這三樣不會自動跟著改）：
+1. `mem_ams_driver` 和 `mem_arrays` 的 `verilog` view：打開後把 `module` 那一行改成新名稱（`module mem_ams_driver`、`module mem_arrays`），
+   或直接貼上 repo 裡的新 `.v`，存檔。模組名稱和 cell 名稱不一樣的話，AMS netlist 會失敗。
+2. `tb_mem_ams` 的 `config`：Hierarchy Editor 的 top cell 要是 `tb_mem_ams`，`I_ARR` 的 view 要設對，再存檔。
+   舊的 config 可能還指向 `tb_b08_ams`。
+3. ADE：舊的 state 存在舊 cell 底下。模擬資料夾會變成 `~/simulation/tb_mem_ams/`，
+   `wfbc`／`wpg`、Connect Rules、tran 和 outputs 都要重新設定。
 
 ## 檔案
 
 | 檔案 | 內容 |
 |---|---|
 | `periph_ctrl.v` | B08 RTL（打包時從 `rtl/periph_ctrl.v` 複製） |
-| `b08_ams_stim.v` | 扮演 07：CLK、reset、送命令、`m_wdata`，並檢查所有結果 |
-| `b08_arrays.v` | 理想（數位）版的全部 array，pin 和電晶體版 `b08_arrays` schematic 一樣，用來先確認 AMS 設定 |
-| `tb_b08_ams_digital.v` | 純 Verilog 版的整個 testbench（stim ＋ periph_ctrl ＋ 理想 array） |
-| `b08_ams_build.il` | SKILL：建 verilog view、symbol、`b08_arrays` 和 `tb_b08_ams` schematic、config |
-| `b08_dump.il` | SKILL（唯讀）：`b08Dump()` 把整個 testbench 的 pin、接線、RTL 與 schematic 的交界、每顆 MOS 的尺寸寫成 `b08_dump.txt`（見第 7 步） |
+| `mem_ams_driver.v` | 扮演 07：CLK、reset、送命令、`m_wdata`，並檢查所有結果 |
+| `mem_arrays.v` | 理想（數位）版的全部 array，pin 和電晶體版 `mem_arrays` schematic 一樣，用來先確認 AMS 設定 |
+| `tb_mem_ams_digital.v` | 純 Verilog 版的整個 testbench（stim ＋ periph_ctrl ＋ 理想 array） |
+| `mem_ams_build.il` | SKILL：建 verilog view、symbol、`mem_arrays` 和 `tb_mem_ams` schematic、config |
+| `mem_dump.il` | SKILL（唯讀）：`memDump()` 把整個 testbench 的 pin、接線、RTL 與 schematic 的交界、每顆 MOS 的尺寸寫成 `mem_dump.txt`（見第 7 步） |
 
-## 測試內容（`b08_ams_stim.v`）
+## 測試內容（`mem_ams_driver.v`）
 
 1. 32 列 PUF_EVAL（一定要第一個做，之後 PF_LOCK 會擋），PUF bit 不能是 X；之後讀 row 7 要和 PUF 值一樣。
 2. PF_LOCK、權重還沒讀就 COMPUTE：要報錯（純數位）。
@@ -30,7 +52,7 @@ DOMEM 用 Hans 的 `domem8t_array16` 加進來了。
 
 每個 phase 1 拍、5 ns 時脈時，在 **13.77 µs** 印出 `AMS PASS`（transient 設 14 µs）。
 
-## 電晶體級的 `b08_arrays`（SKILL 自動畫）
+## 電晶體級的 `mem_arrays`（SKILL 自動畫）
 
 | 區塊 | 內容 | 來自 |
 |---|---|---|
@@ -44,24 +66,24 @@ DOMEM 用 Hans 的 `domem8t_array16` 加進來了。
 | 12 周邊 | 32 個 `wl_buffer`（16 條 `WL_A` 寫入、16 條 `WL_B` 讀取）、16 個 `write_driver`（A 埠 `BL_A`／`BLB_A`）、16 個 `bl_precharge` ＋ 16 個 `sense_amp`（B 埠 `BL_B`／`BLB_B`）；`dm_wdrv_en`、`dm_sae` 各經過一個 `wl_buffer`，`dm_pre` 經過一個 `cutb_driver` | `final_project_lib` |
 
 `m_wdata<15:0>` 直接接所有 write driver 的 `DIN`（和晶片上 07 的接法一樣）。電源用 global net
-`VDD!`、`gnd!`，在 `tb_b08_ams` 由一個 1 V 的 `vdc` 供應。
+`VDD!`、`gnd!`，在 `tb_mem_ams` 由一個 1 V 的 `vdc` 供應。
 
 ## 步驟
 
 ### 0. 打包、傳到 UG
 在 Windows 的 Git Bash（repo 根目錄）：
 ```sh
-sh scripts/periph_ctrl/pack_ams.sh          # 產生 ../b08_ams.tar.gz
-scp ../b08_ams.tar.gz <帳號>@<UG 機器>:~/CRN65GP/
+sh scripts/periph_ctrl/pack_ams.sh          # 產生 ../mem_ams.tar.gz
+scp ../mem_ams.tar.gz <帳號>@<UG 機器>:~/CRN65GP/
 ```
 在 UG：
 ```tcsh
-cd ~/CRN65GP && tar xzf b08_ams.tar.gz      # 得到 ~/CRN65GP/b08_ams/
+cd ~/CRN65GP && tar xzf mem_ams.tar.gz      # 得到 ~/CRN65GP/mem_ams/
 ```
 （可選）先用 Xcelium 跑純數位版，確認檔案沒問題：
 ```tcsh
-cd ~/CRN65GP/b08_ams
-xrun periph_ctrl.v b08_ams_stim.v b08_arrays.v tb_b08_ams_digital.v     # 要看到 AMS PASS
+cd ~/CRN65GP/mem_ams
+xrun periph_ctrl.v mem_ams_driver.v mem_arrays.v tb_mem_ams_digital.v     # 要看到 AMS PASS
 ```
 
 ### 1. 環境（Tutorial 6 §1.1）
@@ -98,42 +120,42 @@ DEFINE AL_1388_final_project <Ana 的路徑>
 **library 名稱一定要和隊友自己 `cds.lib` 裡的一樣**：他們的 schematic 用這個名稱參照自己的子 cell。
 例如 Irene 的 `damem_array16x16` 裡面放的是 `IL_1388_final_project/damem_row16`，如果你把她的
 library 叫成 `IL_1388`，netlist 時就找不到 `damem_row16`。不確定的話問本人他們 `cds.lib` 的那一行；
-`b08Check()` 會把整個階層裡用到、但 `cds.lib` 沒定義的 library 都列出來。改完 `cds.lib` 要在
+`memCheck()` 會把整個階層裡用到、但 `cds.lib` 沒定義的 library 都列出來。改完 `cds.lib` 要在
 CIW 做 File → Refresh（或重開 Virtuoso）。
 
 ### 2. 跑 SKILL（CIW）
-先關掉所有 `b08_*`、`tb_b08_ams` 的視窗，然後：
+先關掉所有 `mem_*`、`tb_mem_ams` 的視窗，然後：
 ```
-load("~/CRN65GP/b08_ams/b08_ams_build.il")
-b08Spec()
-b08Check()
-b08Build("~/CRN65GP/b08_ams")
+load("~/CRN65GP/mem_ams/mem_ams_build.il")
+memSpec()
+memCheck()
+memBuild("~/CRN65GP/mem_ams")
 ```
-- `b08Spec()` 把每個要用的 cell 的 pin、layout 寬高、電晶體 W/L 和子 cell 寫進 `b08_spec.txt`
+- `memSpec()` 把每個要用的 cell 的 pin、layout 寬高、電晶體 W/L 和子 cell 寫進 `mem_spec.txt`
   （在啟動 Virtuoso 的資料夾，例如 `~/CRN65GP/`），只讀不改。
-- `b08Check()` 只檢查：每個要用的 cell 和 pin 都找得到，整個階層裡用到的 library 都有定義；
+- `memCheck()` 只檢查：每個要用的 cell 和 pin 都找得到，整個階層裡用到的 library 都有定義；
   最後一行要是 `check done, 0 error(s)`。
-- `b08Build()` 最後一行要是 `build done, 0 error(s)`。會建立或**覆蓋**：
-  `periph_ctrl`、`b08_ams_stim`、`b08_arrays`（verilog、symbol、schematic）、`tb_b08_ams`（schematic、config）。
-- 打開 `b08_arrays` schematic 看一下：每個 pin 都有一小段線和線名；Check and Save 不能有 error。
+- `memBuild()` 最後一行要是 `build done, 0 error(s)`。會建立或**覆蓋**：
+  `periph_ctrl`、`mem_ams_driver`、`mem_arrays`（verilog、symbol、schematic）、`tb_mem_ams`（schematic、config）。
+- 打開 `mem_arrays` schematic 看一下：每個 pin 都有一小段線和線名；Check and Save 不能有 error。
 - **三個 verilog view 要用 Virtuoso 自己建（第一次做一次）**：SKILL 不建 verilog view，因為用複製檔案建出來的
   view 沒有 `netlist.oa`，AMS netlist 會報 `OSSHNL-381: Missing or corrupt .oa file in cellview ... verilog`。
-  對 `periph_ctrl`、`b08_ams_stim`、`b08_arrays` 各做一次：
+  對 `periph_ctrl`、`mem_ams_driver`、`mem_arrays` 各做一次：
   1. Library Manager → `final_project_lib` → 該 cell，如果已經有 `verilog` view，右鍵 Delete（只刪 `verilog`，留 `symbol`）。
   2. File → New → Cell View：cell 填該 cell 的名字，View 填 `verilog`，Type 選 **Verilog**，OK。
-  3. 編輯器打開後全選刪掉，貼上 `~/CRN65GP/b08_ams/<cell>.v` 的內容（可以 `gedit` 打開該檔 Ctrl+A、Ctrl+C 再貼），
+  3. 編輯器打開後全選刪掉，貼上 `~/CRN65GP/mem_ams/<cell>.v` 的內容（可以 `gedit` 打開該檔 Ctrl+A、Ctrl+C 再貼），
      File → Save。問要不要更新 symbol 選 No。
   4. CIW 確認：`ddGetObj("final_project_lib" "<cell>" "verilog")~>files~>name` 要有 `netlist.oa`。
 
-  `b08Build()` 找不到有效的 verilog view 時會報錯並說明這幾步；找得到時只把新的 `.v` 複製進去。
-- **之後每次 `b08Build()` 之後**：把這三個 `verilog` view 各打開一次、File → Save，讓 Virtuoso 重新解析新的 `.v`。
+  `memBuild()` 找不到有效的 verilog view 時會報錯並說明這幾步；找得到時只把新的 `.v` 複製進去。
+- **之後每次 `memBuild()` 之後**：把這三個 `verilog` view 各打開一次、File → Save，讓 Virtuoso 重新解析新的 `.v`。
 
 ### 3. 先用理想 array 確認 AMS 設定（建議）
-打開 `tb_b08_ams` 的 `config`，在 Hierarchy Editor 把 **`b08_arrays` 的 view 改成 `verilog`**，存檔，
+打開 `tb_mem_ams` 的 `config`，在 Hierarchy Editor 把 **`mem_arrays` 的 view 改成 `verilog`**，存檔，
 照第 4 步跑。這樣只有數位，幾秒就跑完，要看到 `AMS PASS`。過了再改回 `schematic`。
 
 ### 4. ADE L（Tutorial 6 §1.4）
-1. 打開 `tb_b08_ams` 的 `config`（兩個都選 yes），Launch → ADE L。
+1. 打開 `tb_mem_ams` 的 `config`（兩個都選 yes），Launch → ADE L。
 2. Setup → Simulator：`ams`；Setup → Design：view 是 `config`。
 3. Analyses：tran，stop 14u。
    - 電晶體版：先跑 6u，Accuracy 選 liberal。
@@ -147,7 +169,7 @@ b08Build("~/CRN65GP/b08_ams")
    `/I_ARR/DM_WWLB<0>`、`/I_ARR/DM_RWLB<0>`、`/I_ARR/DM_BLA<0>`、`/I_ARR/DM_BLR<0>`、`/I_ARR/DM_BLBR<0>`、`dm_sensed<0>`、`m_rdata<0>`。
 7. Simulation → Netlist and Run。
 
-如果 `config` 沒有自動建好：Library Manager 對 `tb_b08_ams` 新增 `config`，Use Template 選 AMS，
+如果 `config` 沒有自動建好：Library Manager 對 `tb_mem_ams` 新增 `config`，Use Template 選 AMS，
 Library List 填 `final_project_lib SJ_1388 IL_1388_final_project AL_1388_final_project analogLib basic`，View List 填
 `schematic verilog veriloga spectre`，Stop List 填 `verilog veriloga spectre`。
 
@@ -164,24 +186,24 @@ Library List 填 `final_project_lib SJ_1388 IL_1388_final_project AL_1388_final_
 | `NAND bytes ..., expected ...` | DAMEM 寫入、weight line 或 Group MUX 的 bit 順序不對：本測試假設 `dout<16k + c>` = row k、column c，Group MUX 照 guide 的 `ccu_in[8k+p] = ~dout[16k + 8g + p]`；跟 Irene、Ana 確認 |
 | `no response` | 數位卡住；先跑第 3 步的理想版 |
 
-### 6. 還要畫的（畫好後重跑 `b08Build()` 即可）
+### 6. 還要畫的（畫好後重跑 `memBuild()` 即可）
 
 - **`puf_pulldown`**（提案，待 Alex 確認）：兩顆 nch W = 1 µm、L = 60 nm，BL → VSS、BLB → VSS，gate 都接 `PEVAL`。
   pin：`PEVAL`（input）、`BL`、`BLB`、`VSS`（inputOutput）。沒畫的話 PUF_EVAL 時 BL／BLB 不會被拉到 0，
   PUF 值沒有意義，但測試不會因此失敗。
 
-### 7. 把接線和電晶體尺寸存成文字檔（`b08Dump`）
-`b08_dump.il` 只讀不改。它從 `tb_b08_ams` 一路往下走到電晶體，寫出 `b08_dump.txt`，內容依序是：
+### 7. 把接線和電晶體尺寸存成文字檔（`memDump`）
+`mem_dump.il` 只讀不改。它從 `tb_mem_ams` 一路往下走到電晶體，寫出 `mem_dump.txt`，內容依序是：
 1. config 的 view 綁定（`expand.cfg`，看得到 `I_ARR` 現在用 verilog 還是 schematic）。
 2. top 每條 net 接了誰。
-3. `b08_arrays` 每個 pin 的兩邊：外面是 Verilog 那側（periph_ctrl／stimulus 的 port），裡面是 schematic
+3. `mem_arrays` 每個 pin 的兩邊：外面是 Verilog 那側（periph_ctrl／stimulus 的 port），裡面是 schematic
    那側（接到哪些周邊電路的 pin）。
 4. 每個 cell（只寫一次）：views、Verilog 的 module port 宣告、pin、每個 instance 的 pin=net、每顆 MOS 的
    `w`／`l`／`nf`／`m` 和 D G S B 接到哪、所有 net、底下總共幾顆電晶體。
 
 ```
-load("~/CRN65GP/b08_ams/b08_dump.il")
-b08Dump()                 ; 寫到 ~/CRN65GP/b08_dump.txt（Virtuoso 從 ~/CRN65GP 開時）
+load("~/CRN65GP/mem_ams/mem_dump.il")
+memDump()                 ; 寫到 ~/CRN65GP/mem_dump.txt（Virtuoso 從 ~/CRN65GP 開時）
 ```
 ADE 的設定（`wfbc`／`wpg` 等 design variables、connect rules、tran）不存在 schematic 裡，所以不在這個檔；
 要看 netlist 的 `cds_globals.vams`。
@@ -201,5 +223,5 @@ ADE 的設定（`wfbc`／`wpg` 等 design variables、connect rules、tran）不
 |---|---|
 | verilog view | 見第 2 步「三個 verilog view 要用 Virtuoso 自己建」 |
 | symbol | 打開 verilog view 後 Create → Cellview → From Cellview，To View 選 `symbol` |
-| schematic | 照「電晶體級的 `b08_arrays`」那張表，用 iterated instance（例如 `XWS_WD<15:0>`）和線名接 |
+| schematic | 照「電晶體級的 `mem_arrays`」那張表，用 iterated instance（例如 `XWS_WD<15:0>`）和線名接 |
 | config | 見第 4 步最後一段 |
