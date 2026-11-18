@@ -1,0 +1,264 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2200" height="1600" viewBox="0 0 2200 1600"><title>B08 memory part in tb_b08_ams</title><defs>
+<marker id="m_data" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#008000"/></marker>
+<marker id="m_address" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#004dff"/></marker>
+<marker id="m_control" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#d00000"/></marker>
+<marker id="m_status" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#111111"/></marker>
+</defs><rect width="2200" height="1600" fill="white"/>
+<text x="1100" y="34" font-family="Arial,Helvetica,sans-serif" font-size="26" font-weight="700" text-anchor="middle" fill="#111"><tspan x="1100" dy="0">B08 memory part in the AMS testbench (tb_b08_ams): Verilog control, transistor-level memories</tspan></text>
+<text x="1100" y="60" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="400" text-anchor="middle" fill="#111"><tspan x="1100" dy="0">From b08_dump.txt (b08Dump in CIW, 2026-11-17): every block, net name and size as in the schematics. Design draft, not a verified circuit.</tspan></text>
+<text x="820" y="86" font-family="Arial,Helvetica,sans-serif" font-size="14" font-weight="400" text-anchor="middle" fill="#444"><tspan x="820" dy="0">connect modules (ADE Connect Rules, supply 1 V) turn logic into voltage, or voltage into logic, on every net that crosses the dashed line</tspan></text>
+<rect x="15" y="95" width="795" height="1340" rx="0" fill="#f3f6fd" stroke="#4060a0" stroke-width="2" stroke-dasharray="8 5"/>
+<rect x="830" y="95" width="1355" height="1340" rx="0" fill="#fff7ea" stroke="#a25200" stroke-width="2" stroke-dasharray="8 5"/>
+<text x="25" y="1427" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="700" text-anchor="start" fill="#4060a0"><tspan x="25" dy="0">DIGITAL: Verilog views, simulated by Xcelium</tspan></text>
+<text x="840" y="1427" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="700" text-anchor="start" fill="#a25200"><tspan x="840" dy="0">ANALOG: b08_arrays schematic (I_ARR), simulated by Spectre, 11362 transistors</tspan></text>
+<line x1="830" y1="615" x2="2185" y2="615" stroke="#a25200" stroke-width="1.2" stroke-dasharray="6 5" stroke-linecap="round"/>
+<line x1="830" y1="1047" x2="2185" y2="1047" stroke="#a25200" stroke-width="1.2" stroke-dasharray="6 5" stroke-linecap="round"/>
+<text x="890" y="125" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="700" text-anchor="start" fill="#111"><tspan x="890" dy="0">09 Weight SRAM: 32 × 16 fbc8t (Alex) + B08 periphery (Hans), 4096 + 814 transistors</tspan></text>
+<text x="890" y="642" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="700" text-anchor="start" fill="#111"><tspan x="890" dy="0">10 DAMEM 16 × 16 (Irene) + Group MUX (Ana) + B08 periphery, 2304 + 1154 + 324 transistors</tspan></text>
+<text x="890" y="1072" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="700" text-anchor="start" fill="#111"><tspan x="890" dy="0">12 DOMEM 16 × 16 two-port (Hans) + B08 periphery, 2048 + 622 transistors</tspan></text>
+<rect x="30" y="130" width="220" height="1270" rx="0" fill="#e9e9e9" stroke="#555555" stroke-width="2"/>
+<text x="38" y="150" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="700" text-anchor="start" fill="#111"><tspan x="38" dy="0">I_STIM  b08_ams_stim</tspan></text>
+<text x="38" y="168" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="400" text-anchor="start" fill="#111"><tspan x="38" dy="0">Verilog; plays 07 (cim_if)</tspan><tspan x="38" dy="17"> </tspan><tspan x="38" dy="17">CLK 5 ns (200 MHz)</tspan><tspan x="38" dy="17">RST_N; TEST_SCAN = 0</tspan><tspan x="38" dy="17"> </tspan><tspan x="38" dy="17">One command at a time:</tspan><tspan x="38" dy="17">offer on a falling edge,</tspan><tspan x="38" dy="17">take the response when</tspan><tspan x="38" dy="17">m_rsp_valid and m_quiescent</tspan><tspan x="38" dy="17"> </tspan><tspan x="38" dy="17">Sequence (µs, ideal run):</tspan><tspan x="38" dy="17">0.04–2.27  32 × PUF_EVAL</tspan><tspan x="38" dy="17">2.28–2.42  row 7, 2 errors</tspan><tspan x="38" dy="17">2.42–3.70  32 × WS WRITE</tspan><tspan x="38" dy="17">3.70–5.29  32 × WS READ</tspan><tspan x="38" dy="17">5.30–5.94  16 × DA WRITE</tspan><tspan x="38" dy="17">5.94–12.97  8 dot products:</tspan><tspan x="38" dy="17">  8 × (WS READ + COMPUTE)</tspan><tspan x="38" dy="17">  then 2 × DM WRITE</tspan><tspan x="38" dy="17">12.98–13.77  16 × DM READ</tspan><tspan x="38" dy="17"> </tspan><tspan x="38" dy="17">Expected values come from</tspan><tspan x="38" dy="17">what it wrote, so the same</tspan><tspan x="38" dy="17">checks hold for ideal and</tspan><tspan x="38" dy="17">transistor arrays.</tspan><tspan x="38" dy="17"> </tspan><tspan x="38" dy="17">Last log line:</tspan><tspan x="38" dy="17">AMS PASS or AMS FAIL</tspan></text>
+<rect x="390" y="130" width="380" height="1270" rx="0" fill="#fbfbfb" stroke="#555" stroke-width="2"/>
+<text x="400" y="153" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="700" text-anchor="start" fill="#111"><tspan x="400" dy="0">I_CTRL  periph_ctrl</tspan></text>
+<text x="400" y="173" font-family="Arial,Helvetica,sans-serif" font-size="13.5" font-weight="400" text-anchor="start" fill="#111"><tspan x="400" dy="0">Verilog RTL: rtl/periph_ctrl.v</tspan></text>
+<rect x="405" y="190" width="170" height="145" rx="0" fill="#e9e9e9" stroke="#555555" stroke-width="2"/>
+<text x="413" y="210" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="700" text-anchor="start" fill="#111"><tspan x="413" dy="0">Command decode</tspan></text>
+<text x="413" y="228" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="400" text-anchor="start" fill="#111"><tspan x="413" dy="0">target, op, addr held</tspan><tspan x="413" dy="17">by 07 until next request</tspan><tspan x="413" dy="17">7 legal commands</tspan><tspan x="413" dy="17">bad one: error response,</tspan><tspan x="413" dy="17">then HALT until reset</tspan><tspan x="413" dy="17">PF_LOCK, W_VALID</tspan></text>
+<rect x="405" y="350" width="170" height="290" rx="0" fill="#e9e9e9" stroke="#555555" stroke-width="2"/>
+<text x="413" y="370" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="700" text-anchor="start" fill="#111"><tspan x="413" dy="0">Phase FSM</tspan></text>
+<text x="413" y="388" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="400" text-anchor="start" fill="#111"><tspan x="413" dy="0">PH_STATE, PH_COUNT</tspan><tspan x="413" dy="17">1 clock per phase</tspan><tspan x="413" dy="17">(T_* parameters)</tspan><tspan x="413" dy="17"> </tspan><tspan x="413" dy="17">PUF_EVAL first:</tspan><tspan x="413" dy="17">PF_CUT, PF_EVAL,</tspan><tspan x="413" dy="17">PF_HOLD, PF_JOIN</tspan><tspan x="413" dy="17"> </tspan><tspan x="413" dy="17">READ / COMPUTE:</tspan><tspan x="413" dy="17">PREP, GAP, ACCESS,</tspan><tspan x="413" dy="17">SENSE, CAPTURE,</tspan><tspan x="413" dy="17">RELEASE, RECOVER</tspan><tspan x="413" dy="17"> </tspan><tspan x="413" dy="17">WRITE skips SENSE</tspan><tspan x="413" dy="17">and CAPTURE</tspan></text>
+<path d="M549 640l8 -11l8 11" fill="white" stroke="#111" stroke-width="1.5"/>
+<rect x="405" y="655" width="170" height="165" rx="0" fill="#e9e9e9" stroke="#555555" stroke-width="2"/>
+<text x="413" y="675" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="700" text-anchor="start" fill="#111"><tspan x="413" dy="0">CTRL_Q[8:0]</tspan></text>
+<text x="413" y="693" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="400" text-anchor="start" fill="#111"><tspan x="413" dy="0">registered phase bits:</tspan><tspan x="413" dy="17">PRE  WDRV  WWL</tspan><tspan x="413" dy="17">RWL  SAE  EVAL</tspan><tspan x="413" dy="17">CAP  FBCUT  PEVAL</tspan><tspan x="413" dy="17">all 0 while RST_N = 0</tspan><tspan x="413" dy="17">or TEST_SCAN = 1</tspan></text>
+<path d="M549 820l8 -11l8 11" fill="white" stroke="#111" stroke-width="1.5"/>
+<rect x="405" y="1235" width="170" height="150" rx="0" fill="#e9e9e9" stroke="#555555" stroke-width="2"/>
+<text x="413" y="1255" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="700" text-anchor="start" fill="#111"><tspan x="413" dy="0">m_rdata mux</tspan></text>
+<text x="413" y="1273" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="400" text-anchor="start" fill="#111"><tspan x="413" dy="0">WS READ: W_HOLD</tspan><tspan x="413" dy="17">PUF, COMPUTE, DM</tspan><tspan x="413" dy="17">READ: RET_HOLD</tspan><tspan x="413" dy="17">WRITE, error: 0</tspan><tspan x="413" dy="17">(inputs: the two</tspan><tspan x="413" dy="17">hold registers)</tspan></text>
+<polyline points="490,335 490,350" fill="none" stroke="#d00000" stroke-width="2.2" marker-end="url(#m_control)"/>
+<polyline points="490,640 490,655" fill="none" stroke="#d00000" stroke-width="2.2" marker-end="url(#m_control)"/>
+<polyline points="575,740 585,740" fill="none" stroke="#d00000" stroke-width="2.2"/>
+<line x1="585" y1="300" x2="585" y2="1180" stroke="#d00000" stroke-width="2.2" stroke-linecap="round"/>
+<circle cx="585" cy="740" r="3.6" fill="#d00000"/>
+<polyline points="585,300 595,300" fill="none" stroke="#d00000" stroke-width="2.2" marker-end="url(#m_control)"/>
+<polyline points="585,800 595,800" fill="none" stroke="#d00000" stroke-width="2.2" marker-end="url(#m_control)"/>
+<polyline points="585,1180 595,1180" fill="none" stroke="#d00000" stroke-width="2.2" marker-end="url(#m_control)"/>
+<rect x="595" y="145" width="165" height="440" rx="0" fill="#e9e9e9" stroke="#555555" stroke-width="2"/>
+<text x="603" y="165" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="700" text-anchor="start" fill="#111"><tspan x="603" dy="0">WS outputs</tspan></text>
+<text x="603" y="183" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="400" text-anchor="start" fill="#111"><tspan x="603" dy="0">is_ws AND phase bit</tspan><tspan x="603" dy="17">row r = 1 &lt;&lt; m_addr</tspan><tspan x="603" dy="17"> </tspan><tspan x="603" dy="17">ws_wl[r]: WWL, RWL</tspan><tspan x="603" dy="17">  or PEVAL</tspan><tspan x="603" dy="17">ws_fbcut[r]: FBCUT</tspan><tspan x="603" dy="17">puf_eval: PEVAL</tspan><tspan x="603" dy="17">ws_pre: PRE</tspan><tspan x="603" dy="17">ws_wdrv_en: WDRV</tspan><tspan x="603" dy="17">ws_sae: SAE</tspan></text>
+<rect x="595" y="598" width="165" height="95" rx="0" fill="#e9e9e9" stroke="#555555" stroke-width="2"/>
+<text x="603" y="618" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="700" text-anchor="start" fill="#111"><tspan x="603" dy="0">W_HOLD[15:0]</tspan></text>
+<text x="603" y="636" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="400" text-anchor="start" fill="#111"><tspan x="603" dy="0">+ W_VALID</tspan><tspan x="603" dy="17">set at CAPTURE</tspan><tspan x="603" dy="17">of a WS READ</tspan></text>
+<path d="M734 693l8 -11l8 11" fill="white" stroke="#111" stroke-width="1.5"/>
+<rect x="595" y="705" width="165" height="250" rx="0" fill="#e9e9e9" stroke="#555555" stroke-width="2"/>
+<text x="603" y="725" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="700" text-anchor="start" fill="#111"><tspan x="603" dy="0">DA outputs</tspan></text>
+<text x="603" y="743" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="400" text-anchor="start" fill="#111"><tspan x="603" dy="0">is_da AND phase bit</tspan><tspan x="603" dy="17">row k = 1 &lt;&lt; addr[3:0]</tspan><tspan x="603" dy="17">da_wwl[k]: WWL</tspan><tspan x="603" dy="17">da_wdrv_en: WDRV</tspan><tspan x="603" dy="17">da_pre: PRE</tspan><tspan x="603" dy="17">da_eval: EVAL</tspan><tspan x="603" dy="17">grp_sel = m_addr[0]</tspan><tspan x="603" dy="17">weight_lines = W_HOLD</tspan><tspan x="603" dy="17">  while W_VALID</tspan></text>
+<rect x="595" y="962" width="165" height="105" rx="0" fill="#e9e9e9" stroke="#555555" stroke-width="2"/>
+<text x="603" y="982" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="700" text-anchor="start" fill="#111"><tspan x="603" dy="0">RET_HOLD[127:0]</tspan></text>
+<text x="603" y="1000" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="400" text-anchor="start" fill="#111"><tspan x="603" dy="0">set at CAPTURE:</tspan><tspan x="603" dy="17">PUF: ws_sensed</tspan><tspan x="603" dy="17">COMPUTE: ccu_in</tspan><tspan x="603" dy="17">DM READ: dm_sensed</tspan></text>
+<path d="M734 1067l8 -11l8 11" fill="white" stroke="#111" stroke-width="1.5"/>
+<rect x="595" y="1080" width="165" height="300" rx="0" fill="#e9e9e9" stroke="#555555" stroke-width="2"/>
+<text x="603" y="1100" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="700" text-anchor="start" fill="#111"><tspan x="603" dy="0">DM outputs</tspan></text>
+<text x="603" y="1118" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="400" text-anchor="start" fill="#111"><tspan x="603" dy="0">is_dm AND phase bit</tspan><tspan x="603" dy="17">row r = 1 &lt;&lt; addr[3:0]</tspan><tspan x="603" dy="17"> </tspan><tspan x="603" dy="17">dm_wwl[r]: WWL</tspan><tspan x="603" dy="17">  (port A, write)</tspan><tspan x="603" dy="17">dm_rwl[r]: RWL</tspan><tspan x="603" dy="17">  (port B, read)</tspan><tspan x="603" dy="17">dm_wdrv_en: WDRV</tspan><tspan x="603" dy="17">dm_pre: PRE</tspan><tspan x="603" dy="17">dm_sae: SAE</tspan></text>
+<polyline points="250,165 390,165" fill="none" stroke="#111111" stroke-width="2.2" marker-end="url(#m_status)"/>
+<text x="258" y="159" font-family="Arial,Helvetica,sans-serif" font-size="12.5" font-weight="400" text-anchor="start" fill="#111111" stroke="white" stroke-width="4" stroke-linejoin="round" paint-order="stroke"><tspan x="258" dy="0">CLK</tspan></text>
+<polyline points="250,205 390,205" fill="none" stroke="#d00000" stroke-width="2.2" marker-end="url(#m_control)"/>
+<text x="258" y="199" font-family="Arial,Helvetica,sans-serif" font-size="12.5" font-weight="400" text-anchor="start" fill="#d00000" stroke="white" stroke-width="4" stroke-linejoin="round" paint-order="stroke"><tspan x="258" dy="0">RST_N, TEST_SCAN</tspan></text>
+<polyline points="250,255 390,255" fill="none" stroke="#004dff" stroke-width="2.2" marker-end="url(#m_address)"/>
+<text x="258" y="229" font-family="Arial,Helvetica,sans-serif" font-size="12.5" font-weight="400" text-anchor="start" fill="#004dff" stroke="white" stroke-width="4" stroke-linejoin="round" paint-order="stroke"><tspan x="258" dy="0">m_req_valid,</tspan><tspan x="258" dy="15">m_target, m_op, m_addr</tspan></text>
+<polyline points="250,295 390,295" fill="none" stroke="#d00000" stroke-width="2.2" marker-end="url(#m_control)"/>
+<text x="258" y="289" font-family="Arial,Helvetica,sans-serif" font-size="12.5" font-weight="400" text-anchor="start" fill="#d00000" stroke="white" stroke-width="4" stroke-linejoin="round" paint-order="stroke"><tspan x="258" dy="0">m_rsp_ready</tspan></text>
+<polyline points="390,335 250,335" fill="none" stroke="#111111" stroke-width="2.2" marker-end="url(#m_status)"/>
+<text x="258" y="352" font-family="Arial,Helvetica,sans-serif" font-size="12.5" font-weight="400" text-anchor="start" fill="#111111" stroke="white" stroke-width="4" stroke-linejoin="round" paint-order="stroke"><tspan x="258" dy="0">m_req_ready, m_idle,</tspan><tspan x="258" dy="15">m_rsp_valid,</tspan><tspan x="258" dy="15">m_rsp_error,</tspan><tspan x="258" dy="15">m_quiescent</tspan></text>
+<polyline points="405,1330 250,1330" fill="none" stroke="#008000" stroke-width="2.2" marker-end="url(#m_data)"/>
+<text x="258" y="1324" font-family="Arial,Helvetica,sans-serif" font-size="12.5" font-weight="400" text-anchor="start" fill="#008000" stroke="white" stroke-width="4" stroke-linejoin="round" paint-order="stroke"><tspan x="258" dy="0">m_rdata&lt;127:0&gt;</tspan></text>
+<polyline points="760,200 890,200" fill="none" stroke="#d00000" stroke-width="2.2" marker-end="url(#m_control)"/>
+<text x="770" y="194" font-family="Arial,Helvetica,sans-serif" font-size="12.5" font-weight="400" text-anchor="start" fill="#d00000" stroke="white" stroke-width="4" stroke-linejoin="round" paint-order="stroke"><tspan x="770" dy="0">ws_wl&lt;31:0&gt;</tspan></text>
+<polyline points="760,320 890,320" fill="none" stroke="#d00000" stroke-width="2.2" marker-end="url(#m_control)"/>
+<text x="770" y="314" font-family="Arial,Helvetica,sans-serif" font-size="12.5" font-weight="400" text-anchor="start" fill="#d00000" stroke="white" stroke-width="4" stroke-linejoin="round" paint-order="stroke"><tspan x="770" dy="0">ws_fbcut&lt;31:0&gt;</tspan></text>
+<polyline points="760,395 868,395" fill="none" stroke="#d00000" stroke-width="2.2"/>
+<text x="770" y="389" font-family="Arial,Helvetica,sans-serif" font-size="12.5" font-weight="400" text-anchor="start" fill="#d00000" stroke="white" stroke-width="4" stroke-linejoin="round" paint-order="stroke"><tspan x="770" dy="0">puf_eval</tspan></text>
+<circle cx="873" cy="395" r="5" fill="white" stroke="#111" stroke-width="1.6"/>
+<text x="890" y="400" font-family="Arial,Helvetica,sans-serif" font-size="12.5" font-weight="400" font-style="italic" text-anchor="start" fill="#111"><tspan x="890" dy="0">n.c.: puf_pulldown not drawn yet</tspan></text>
+<polyline points="760,445 890,445" fill="none" stroke="#d00000" stroke-width="2.2" marker-end="url(#m_control)"/>
+<text x="770" y="439" font-family="Arial,Helvetica,sans-serif" font-size="12.5" font-weight="400" text-anchor="start" fill="#d00000" stroke="white" stroke-width="4" stroke-linejoin="round" paint-order="stroke"><tspan x="770" dy="0">ws_pre</tspan></text>
+<polyline points="760,500 890,500" fill="none" stroke="#d00000" stroke-width="2.2" marker-end="url(#m_control)"/>
+<text x="770" y="494" font-family="Arial,Helvetica,sans-serif" font-size="12.5" font-weight="400" text-anchor="start" fill="#d00000" stroke="white" stroke-width="4" stroke-linejoin="round" paint-order="stroke"><tspan x="770" dy="0">ws_wdrv_en</tspan></text>
+<polyline points="760,555 890,555" fill="none" stroke="#d00000" stroke-width="2.2" marker-end="url(#m_control)"/>
+<text x="770" y="549" font-family="Arial,Helvetica,sans-serif" font-size="12.5" font-weight="400" text-anchor="start" fill="#d00000" stroke="white" stroke-width="4" stroke-linejoin="round" paint-order="stroke"><tspan x="770" dy="0">ws_sae</tspan></text>
+<rect x="890" y="150" width="240" height="105" rx="0" fill="#ffc06e" stroke="#a25200" stroke-width="2"/>
+<text x="898" y="170" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="700" text-anchor="start" fill="#111"><tspan x="898" dy="0">wl_buffer × 32</tspan></text>
+<text x="898" y="189" font-family="Arial,Helvetica,sans-serif" font-size="13.5" font-weight="400" text-anchor="start" fill="#111"><tspan x="898" dy="0">2 inverters, non-inverting</tspan><tspan x="898" dy="18">1u/0.5u → 4u/2u</tspan><tspan x="898" dy="18">ws_wl&lt;r&gt; → WS_WLB&lt;r&gt;</tspan><tspan x="898" dy="18">= WL of row r</tspan></text>
+<rect x="890" y="270" width="240" height="105" rx="0" fill="#ffc06e" stroke="#a25200" stroke-width="2"/>
+<text x="898" y="290" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="700" text-anchor="start" fill="#111"><tspan x="898" dy="0">cutb_driver × 32</tspan></text>
+<text x="898" y="309" font-family="Arial,Helvetica,sans-serif" font-size="13.5" font-weight="400" text-anchor="start" fill="#111"><tspan x="898" dy="0">3 inverters, inverting</tspan><tspan x="898" dy="18">1u/0.5u → 4u/2u → 4u/2u ×4</tspan><tspan x="898" dy="18">ws_fbcut&lt;r&gt; → WS_CUTB&lt;r&gt;</tspan><tspan x="898" dy="18">CUTB&lt;r&gt; = NOT ws_fbcut&lt;r&gt;</tspan></text>
+<rect x="890" y="420" width="240" height="50" rx="0" fill="#ffc06e" stroke="#a25200" stroke-width="2"/>
+<text x="898" y="440" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="700" text-anchor="start" fill="#111"><tspan x="898" dy="0">cutb_driver: PRE driver</tspan></text>
+<text x="898" y="458" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="400" text-anchor="start" fill="#111"><tspan x="898" dy="0">ws_pre → WS_PREB (active low)</tspan></text>
+<rect x="890" y="478" width="240" height="48" rx="0" fill="#ffc06e" stroke="#a25200" stroke-width="2"/>
+<text x="898" y="498" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="700" text-anchor="start" fill="#111"><tspan x="898" dy="0">wl_buffer: WE buffer</tspan></text>
+<text x="898" y="516" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="400" text-anchor="start" fill="#111"><tspan x="898" dy="0">ws_wdrv_en → WS_WE</tspan></text>
+<rect x="890" y="533" width="240" height="48" rx="0" fill="#ffc06e" stroke="#a25200" stroke-width="2"/>
+<text x="898" y="553" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="700" text-anchor="start" fill="#111"><tspan x="898" dy="0">wl_buffer: SAE buffer</tspan></text>
+<text x="898" y="571" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="400" text-anchor="start" fill="#111"><tspan x="898" dy="0">ws_sae → WS_SAE</tspan></text>
+<rect x="1225" y="150" width="320" height="250" rx="0" fill="#e2d2f5" stroke="#6b3fa0" stroke-width="2"/>
+<text x="1233" y="170" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="700" text-anchor="start" fill="#111"><tspan x="1233" dy="0">Weight SRAM array (Alex)</tspan></text>
+<text x="1233" y="189" font-family="Arial,Helvetica,sans-serif" font-size="13.5" font-weight="400" text-anchor="start" fill="#111"><tspan x="1233" dy="0">32 rows × 16 columns of SJ_1388/fbc8t</tspan><tspan x="1233" dy="18">8T cell with feedback cut</tspan><tspan x="1233" dy="18">row r: WL = WS_WLB&lt;r&gt;,</tspan><tspan x="1233" dy="18">          CUTB = WS_CUTB&lt;r&gt;</tspan><tspan x="1233" dy="18">column c: BL = WS_BL&lt;c&gt;,</tspan><tspan x="1233" dy="18">          BLB = WS_BLB&lt;c&gt;</tspan><tspan x="1233" dy="18">each bitline: 32 cells + precharge</tspan><tspan x="1233" dy="18">+ write driver + sense-amp gate</tspan><tspan x="1233" dy="18">4096 transistors</tspan></text>
+<polyline points="1130,200 1225,200" fill="none" stroke="#d00000" stroke-width="2.2" marker-end="url(#m_control)"/>
+<text x="1135" y="194" font-family="Arial,Helvetica,sans-serif" font-size="11.5" font-weight="400" text-anchor="start" fill="#d00000" stroke="white" stroke-width="4" stroke-linejoin="round" paint-order="stroke"><tspan x="1135" dy="0">WS_WLB&lt;31:0&gt;</tspan></text>
+<polyline points="1130,320 1225,320" fill="none" stroke="#d00000" stroke-width="2.2" marker-end="url(#m_control)"/>
+<text x="1135" y="314" font-family="Arial,Helvetica,sans-serif" font-size="11.5" font-weight="400" text-anchor="start" fill="#d00000" stroke="white" stroke-width="4" stroke-linejoin="round" paint-order="stroke"><tspan x="1135" dy="0">WS_CUTB&lt;31:0&gt;</tspan></text>
+<polyline points="1545,275 1625,275" fill="none" stroke="#008000" stroke-width="2.2"/>
+<text x="1549" y="250" font-family="Arial,Helvetica,sans-serif" font-size="11.5" font-weight="400" text-anchor="start" fill="#008000" stroke="white" stroke-width="4" stroke-linejoin="round" paint-order="stroke"><tspan x="1549" dy="0">WS_BL&lt;15:0&gt;,</tspan><tspan x="1549" dy="15">WS_BLB&lt;15:0&gt;</tspan></text>
+<polyline points="1625,195 1625,490" fill="none" stroke="#008000" stroke-width="2.2"/>
+<circle cx="1625" cy="275" r="3.6" fill="#008000"/>
+<polyline points="1625,195 1690,195" fill="none" stroke="#008000" stroke-width="2.2"/>
+<polyline points="1625,340 1690,340" fill="none" stroke="#008000" stroke-width="2.2"/>
+<polyline points="1625,490 1690,490" fill="none" stroke="#008000" stroke-width="2.2"/>
+<circle cx="1625" cy="340" r="3.6" fill="#008000"/>
+<rect x="1690" y="155" width="300" height="55" rx="0" fill="#ffc06e" stroke="#a25200" stroke-width="2"/>
+<text x="1698" y="175" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="700" text-anchor="start" fill="#111"><tspan x="1698" dy="0">bl_precharge × 16</tspan></text>
+<text x="1698" y="193" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="400" text-anchor="start" fill="#111"><tspan x="1698" dy="0">3 PMOS 1u: BL, BLB, equalize</tspan></text>
+<rect x="1690" y="262" width="300" height="105" rx="0" fill="#ffc06e" stroke="#a25200" stroke-width="2"/>
+<text x="1698" y="282" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="700" text-anchor="start" fill="#111"><tspan x="1698" dy="0">write_driver × 16</tspan></text>
+<text x="1698" y="300" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="400" text-anchor="start" fill="#111"><tspan x="1698" dy="0">tri-state: BL = DIN, BLB = NOT DIN</tspan><tspan x="1698" dy="17">while WE = 1; floats while WE = 0</tspan><tspan x="1698" dy="17">stacks p 2u + 2u, n 1u + 1u</tspan><tspan x="1698" dy="17">DIN = m_wdata&lt;c&gt;</tspan></text>
+<rect x="1690" y="410" width="300" height="105" rx="0" fill="#ffc06e" stroke="#a25200" stroke-width="2"/>
+<text x="1698" y="430" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="700" text-anchor="start" fill="#111"><tspan x="1698" dy="0">sense_amp × 16</tspan></text>
+<text x="1698" y="448" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="400" text-anchor="start" fill="#111"><tspan x="1698" dy="0">StrongARM latch, BL / BLB on gates only</tspan><tspan x="1698" dy="17">SAE = 0: reset, DOUT = DOUTB = 0</tspan><tspan x="1698" dy="17">SAE = 1: DOUT = 1 if BL &gt; BLB</tspan><tspan x="1698" dy="17">DOUT = ws_sensed&lt;c&gt;</tspan></text>
+<polyline points="1130,445 1640,445 1640,170 1690,170" fill="none" stroke="#d00000" stroke-width="2.2" marker-end="url(#m_control)"/>
+<text x="1135" y="439" font-family="Arial,Helvetica,sans-serif" font-size="11.5" font-weight="400" text-anchor="start" fill="#d00000" stroke="white" stroke-width="4" stroke-linejoin="round" paint-order="stroke"><tspan x="1135" dy="0">WS_PREB</tspan></text>
+<polyline points="1130,500 1655,500 1655,282 1690,282" fill="none" stroke="#d00000" stroke-width="2.2" marker-end="url(#m_control)"/>
+<text x="1135" y="494" font-family="Arial,Helvetica,sans-serif" font-size="11.5" font-weight="400" text-anchor="start" fill="#d00000" stroke="white" stroke-width="4" stroke-linejoin="round" paint-order="stroke"><tspan x="1135" dy="0">WS_WE</tspan></text>
+<polyline points="1130,555 1670,555 1670,430 1690,430" fill="none" stroke="#d00000" stroke-width="2.2" marker-end="url(#m_control)"/>
+<text x="1135" y="549" font-family="Arial,Helvetica,sans-serif" font-size="11.5" font-weight="400" text-anchor="start" fill="#d00000" stroke="white" stroke-width="4" stroke-linejoin="round" paint-order="stroke"><tspan x="1135" dy="0">WS_SAE</tspan></text>
+<polyline points="1990,462 2085,462 2085,605 760,605" fill="none" stroke="#008000" stroke-width="2.2" marker-end="url(#m_data)"/>
+<text x="1150" y="599" font-family="Arial,Helvetica,sans-serif" font-size="12.5" font-weight="400" text-anchor="start" fill="#008000" stroke="white" stroke-width="4" stroke-linejoin="round" paint-order="stroke"><tspan x="1150" dy="0">ws_sensed&lt;15:0&gt; (sense-amp DOUT, voltage → logic) → W_HOLD; PUF bits → RET_HOLD</tspan></text>
+<polyline points="760,718 890,718" fill="none" stroke="#d00000" stroke-width="2.2" marker-end="url(#m_control)"/>
+<text x="770" y="712" font-family="Arial,Helvetica,sans-serif" font-size="12.5" font-weight="400" text-anchor="start" fill="#d00000" stroke="white" stroke-width="4" stroke-linejoin="round" paint-order="stroke"><tspan x="770" dy="0">da_wwl&lt;15:0&gt;</tspan></text>
+<polyline points="760,670 862,670 862,808 890,808" fill="none" stroke="#008000" stroke-width="2.2" marker-end="url(#m_data)"/>
+<text x="766" y="664" font-family="Arial,Helvetica,sans-serif" font-size="12.5" font-weight="400" text-anchor="start" fill="#008000" stroke="white" stroke-width="4" stroke-linejoin="round" paint-order="stroke"><tspan x="766" dy="0">weight_lines&lt;15:0&gt;</tspan></text>
+<polyline points="760,885 890,885" fill="none" stroke="#d00000" stroke-width="2.2" marker-end="url(#m_control)"/>
+<text x="770" y="879" font-family="Arial,Helvetica,sans-serif" font-size="12.5" font-weight="400" text-anchor="start" fill="#d00000" stroke="white" stroke-width="4" stroke-linejoin="round" paint-order="stroke"><tspan x="770" dy="0">da_wdrv_en</tspan></text>
+<polyline points="760,912 868,912" fill="none" stroke="#d00000" stroke-width="2.2"/>
+<text x="770" y="906" font-family="Arial,Helvetica,sans-serif" font-size="12.5" font-weight="400" text-anchor="start" fill="#d00000" stroke="white" stroke-width="4" stroke-linejoin="round" paint-order="stroke"><tspan x="770" dy="0">da_pre</tspan></text>
+<circle cx="873" cy="912" r="5" fill="white" stroke="#111" stroke-width="1.6"/>
+<polyline points="760,932 868,932" fill="none" stroke="#d00000" stroke-width="2.2"/>
+<text x="770" y="926" font-family="Arial,Helvetica,sans-serif" font-size="12.5" font-weight="400" text-anchor="start" fill="#d00000" stroke="white" stroke-width="4" stroke-linejoin="round" paint-order="stroke"><tspan x="770" dy="0">da_eval</tspan></text>
+<circle cx="873" cy="932" r="5" fill="white" stroke="#111" stroke-width="1.6"/>
+<text x="890" y="927" font-family="Arial,Helvetica,sans-serif" font-size="12.5" font-weight="400" font-style="italic" text-anchor="start" fill="#111"><tspan x="890" dy="0">n.c.: pins only (static logic)</tspan></text>
+<polyline points="760,948 812,948 812,1005 1225,1005" fill="none" stroke="#d00000" stroke-width="2.2" marker-end="url(#m_control)"/>
+<text x="822" y="999" font-family="Arial,Helvetica,sans-serif" font-size="12.5" font-weight="400" text-anchor="start" fill="#d00000" stroke="white" stroke-width="4" stroke-linejoin="round" paint-order="stroke"><tspan x="822" dy="0">grp_sel</tspan></text>
+<rect x="890" y="668" width="240" height="92" rx="0" fill="#ffc06e" stroke="#a25200" stroke-width="2"/>
+<text x="898" y="688" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="700" text-anchor="start" fill="#111"><tspan x="898" dy="0">wl_buffer × 16</tspan></text>
+<text x="898" y="707" font-family="Arial,Helvetica,sans-serif" font-size="13.5" font-weight="400" text-anchor="start" fill="#111"><tspan x="898" dy="0">da_wwl&lt;k&gt; → DA_WLB&lt;k&gt;</tspan><tspan x="898" dy="18">= write WL of DAMEM row k</tspan><tspan x="898" dy="18">1u/0.5u → 4u/2u</tspan></text>
+<rect x="890" y="770" width="240" height="90" rx="0" fill="#ffc06e" stroke="#a25200" stroke-width="2"/>
+<text x="898" y="790" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="700" text-anchor="start" fill="#111"><tspan x="898" dy="0">weight_line_buffer × 16</tspan></text>
+<text x="898" y="809" font-family="Arial,Helvetica,sans-serif" font-size="13.5" font-weight="400" text-anchor="start" fill="#111"><tspan x="898" dy="0">weight_lines&lt;k&gt; → DA_W&lt;k&gt;</tspan><tspan x="898" dy="18">= weight bit of row k (16 cells)</tspan><tspan x="898" dy="18">1u/0.5u → 4u/2u</tspan></text>
+<rect x="890" y="866" width="240" height="40" rx="0" fill="#ffc06e" stroke="#a25200" stroke-width="2"/>
+<text x="898" y="884.5" font-family="Arial,Helvetica,sans-serif" font-size="13.5" font-weight="700" text-anchor="start" fill="#111"><tspan x="898" dy="0">wl_buffer: WE buffer</tspan></text>
+<rect x="1225" y="668" width="320" height="190" rx="0" fill="#cdeec4" stroke="#2e7d32" stroke-width="2"/>
+<text x="1233" y="688" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="700" text-anchor="start" fill="#111"><tspan x="1233" dy="0">DAMEM array (Irene)</tspan></text>
+<text x="1233" y="707" font-family="Arial,Helvetica,sans-serif" font-size="13.5" font-weight="400" text-anchor="start" fill="#111"><tspan x="1233" dy="0">16 × 16 IL_1388_final_project/damem9t_cell</tspan><tspan x="1233" dy="18">6T SRAM: PD 240n, PU 120n, access 120n</tspan><tspan x="1233" dy="18">+ 3T AND: dout = Q AND weight</tspan><tspan x="1233" dy="18">row k holds {A1[k], A0[k]}:</tspan><tspan x="1233" dy="18">  cols 0–7 = A0[k], cols 8–15 = A1[k]</tspan><tspan x="1233" dy="18">dout&lt;16k + c&gt;: 256 outputs</tspan><tspan x="1233" dy="18">2304 transistors</tspan></text>
+<polyline points="1130,718 1225,718" fill="none" stroke="#d00000" stroke-width="2.2" marker-end="url(#m_control)"/>
+<text x="1135" y="712" font-family="Arial,Helvetica,sans-serif" font-size="11.5" font-weight="400" text-anchor="start" fill="#d00000" stroke="white" stroke-width="4" stroke-linejoin="round" paint-order="stroke"><tspan x="1135" dy="0">DA_WLB&lt;15:0&gt;</tspan></text>
+<polyline points="1130,808 1225,808" fill="none" stroke="#008000" stroke-width="2.2" marker-end="url(#m_data)"/>
+<text x="1135" y="802" font-family="Arial,Helvetica,sans-serif" font-size="11.5" font-weight="400" text-anchor="start" fill="#008000" stroke="white" stroke-width="4" stroke-linejoin="round" paint-order="stroke"><tspan x="1135" dy="0">DA_W&lt;15:0&gt;</tspan></text>
+<polyline points="1545,725 1690,725" fill="none" stroke="#008000" stroke-width="2.2"/>
+<text x="1552" y="719" font-family="Arial,Helvetica,sans-serif" font-size="11.5" font-weight="400" text-anchor="start" fill="#008000" stroke="white" stroke-width="4" stroke-linejoin="round" paint-order="stroke"><tspan x="1552" dy="0">DA_BL/BLB&lt;15:0&gt;</tspan></text>
+<rect x="1690" y="668" width="300" height="85" rx="0" fill="#ffc06e" stroke="#a25200" stroke-width="2"/>
+<text x="1698" y="688" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="700" text-anchor="start" fill="#111"><tspan x="1698" dy="0">write_driver × 16</tspan></text>
+<text x="1698" y="706" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="400" text-anchor="start" fill="#111"><tspan x="1698" dy="0">DA_BL / DA_BLB&lt;15:0&gt;: write only</tspan><tspan x="1698" dy="17">(no precharge, no sense amp)</tspan><tspan x="1698" dy="17">DIN = m_wdata&lt;c&gt;</tspan></text>
+<polyline points="1130,885 1655,885 1655,692 1690,692" fill="none" stroke="#d00000" stroke-width="2.2" marker-end="url(#m_control)"/>
+<text x="1135" y="879" font-family="Arial,Helvetica,sans-serif" font-size="11.5" font-weight="400" text-anchor="start" fill="#d00000" stroke="white" stroke-width="4" stroke-linejoin="round" paint-order="stroke"><tspan x="1135" dy="0">DA_WE</tspan></text>
+<polyline points="1380,858 1380,920" fill="none" stroke="#008000" stroke-width="2.2" marker-end="url(#m_data)"/>
+<text x="1388" y="905" font-family="Arial,Helvetica,sans-serif" font-size="11.5" font-weight="400" text-anchor="start" fill="#008000" stroke="white" stroke-width="4" stroke-linejoin="round" paint-order="stroke"><tspan x="1388" dy="0">DA_DOUT&lt;255:0&gt;</tspan></text>
+<rect x="1225" y="920" width="320" height="108" rx="0" fill="#c9def5" stroke="#1f5fa8" stroke-width="2"/>
+<text x="1233" y="940" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="700" text-anchor="start" fill="#111"><tspan x="1233" dy="0">Group MUX (Ana): 128 × grp_mux_bit</tspan></text>
+<text x="1233" y="958" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="400" text-anchor="start" fill="#111"><tspan x="1233" dy="0">inverting 2:1 mux: Y = NOT(S ? D1 : D0)</tspan><tspan x="1233" dy="17">D0 = cols 0–7 (A0), D1 = cols 8–15 (A1)</tspan><tspan x="1233" dy="17">S, SB from grp_sel_drv (inverter chains)</tspan><tspan x="1233" dy="17">1154 transistors</tspan></text>
+<polyline points="1300,1028 1300,1038 780,1038 780,990 760,990" fill="none" stroke="#008000" stroke-width="2.2" marker-end="url(#m_data)"/>
+<text x="880" y="1032" font-family="Arial,Helvetica,sans-serif" font-size="12.5" font-weight="400" text-anchor="start" fill="#008000" stroke="white" stroke-width="4" stroke-linejoin="round" paint-order="stroke"><tspan x="880" dy="0">ccu_in&lt;127:0&gt; = 16 NAND bytes, bit 8k + p (voltage → logic)</tspan></text>
+<polyline points="760,1115 890,1115" fill="none" stroke="#d00000" stroke-width="2.2" marker-end="url(#m_control)"/>
+<text x="770" y="1109" font-family="Arial,Helvetica,sans-serif" font-size="12.5" font-weight="400" text-anchor="start" fill="#d00000" stroke="white" stroke-width="4" stroke-linejoin="round" paint-order="stroke"><tspan x="770" dy="0">dm_wwl&lt;15:0&gt;</tspan></text>
+<polyline points="760,1180 890,1180" fill="none" stroke="#d00000" stroke-width="2.2" marker-end="url(#m_control)"/>
+<text x="770" y="1174" font-family="Arial,Helvetica,sans-serif" font-size="12.5" font-weight="400" text-anchor="start" fill="#d00000" stroke="white" stroke-width="4" stroke-linejoin="round" paint-order="stroke"><tspan x="770" dy="0">dm_rwl&lt;15:0&gt;</tspan></text>
+<polyline points="760,1245 890,1245" fill="none" stroke="#d00000" stroke-width="2.2" marker-end="url(#m_control)"/>
+<text x="770" y="1239" font-family="Arial,Helvetica,sans-serif" font-size="12.5" font-weight="400" text-anchor="start" fill="#d00000" stroke="white" stroke-width="4" stroke-linejoin="round" paint-order="stroke"><tspan x="770" dy="0">dm_wdrv_en</tspan></text>
+<polyline points="760,1300 890,1300" fill="none" stroke="#d00000" stroke-width="2.2" marker-end="url(#m_control)"/>
+<text x="770" y="1294" font-family="Arial,Helvetica,sans-serif" font-size="12.5" font-weight="400" text-anchor="start" fill="#d00000" stroke="white" stroke-width="4" stroke-linejoin="round" paint-order="stroke"><tspan x="770" dy="0">dm_pre</tspan></text>
+<polyline points="760,1355 890,1355" fill="none" stroke="#d00000" stroke-width="2.2" marker-end="url(#m_control)"/>
+<text x="770" y="1349" font-family="Arial,Helvetica,sans-serif" font-size="12.5" font-weight="400" text-anchor="start" fill="#d00000" stroke="white" stroke-width="4" stroke-linejoin="round" paint-order="stroke"><tspan x="770" dy="0">dm_sae</tspan></text>
+<rect x="890" y="1090" width="240" height="52" rx="0" fill="#ffc06e" stroke="#a25200" stroke-width="2"/>
+<text x="898" y="1110" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="700" text-anchor="start" fill="#111"><tspan x="898" dy="0">wl_buffer × 16 (port A)</tspan></text>
+<text x="898" y="1128" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="400" text-anchor="start" fill="#111"><tspan x="898" dy="0">dm_wwl&lt;r&gt; → DM_WWLB&lt;r&gt; = WL_A</tspan></text>
+<rect x="890" y="1155" width="240" height="52" rx="0" fill="#ffc06e" stroke="#a25200" stroke-width="2"/>
+<text x="898" y="1175" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="700" text-anchor="start" fill="#111"><tspan x="898" dy="0">wl_buffer × 16 (port B)</tspan></text>
+<text x="898" y="1193" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="400" text-anchor="start" fill="#111"><tspan x="898" dy="0">dm_rwl&lt;r&gt; → DM_RWLB&lt;r&gt; = WL_B</tspan></text>
+<rect x="890" y="1222" width="240" height="46" rx="0" fill="#ffc06e" stroke="#a25200" stroke-width="2"/>
+<text x="898" y="1242" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="700" text-anchor="start" fill="#111"><tspan x="898" dy="0">wl_buffer: WE buffer</tspan></text>
+<text x="898" y="1260" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="400" text-anchor="start" fill="#111"><tspan x="898" dy="0">dm_wdrv_en → DM_WE</tspan></text>
+<rect x="890" y="1277" width="240" height="46" rx="0" fill="#ffc06e" stroke="#a25200" stroke-width="2"/>
+<text x="898" y="1297" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="700" text-anchor="start" fill="#111"><tspan x="898" dy="0">cutb_driver: PRE driver</tspan></text>
+<text x="898" y="1315" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="400" text-anchor="start" fill="#111"><tspan x="898" dy="0">dm_pre → DM_PREB (active low)</tspan></text>
+<rect x="890" y="1332" width="240" height="46" rx="0" fill="#ffc06e" stroke="#a25200" stroke-width="2"/>
+<text x="898" y="1352" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="700" text-anchor="start" fill="#111"><tspan x="898" dy="0">wl_buffer: SAE buffer</tspan></text>
+<text x="898" y="1370" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="400" text-anchor="start" fill="#111"><tspan x="898" dy="0">dm_sae → DM_SAE</tspan></text>
+<rect x="1225" y="1090" width="320" height="128" rx="0" fill="#ffc06e" stroke="#a25200" stroke-width="2"/>
+<text x="1233" y="1110" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="700" text-anchor="start" fill="#111"><tspan x="1233" dy="0">DOMEM array (Hans)</tspan></text>
+<text x="1233" y="1129" font-family="Arial,Helvetica,sans-serif" font-size="13.5" font-weight="400" text-anchor="start" fill="#111"><tspan x="1233" dy="0">16 × 16 final_project_lib/domem8t_cell</tspan><tspan x="1233" dy="18">6T core: PD 240n, PU 120n</tspan><tspan x="1233" dy="18">port A (write): WL_A, BL_A / BLB_A</tspan><tspan x="1233" dy="18">port B (read): WL_B, BL_B / BLB_B</tspan><tspan x="1233" dy="18">access 120n; 2048 transistors</tspan></text>
+<polyline points="1130,1115 1225,1115" fill="none" stroke="#d00000" stroke-width="2.2" marker-end="url(#m_control)"/>
+<text x="1135" y="1109" font-family="Arial,Helvetica,sans-serif" font-size="11.5" font-weight="400" text-anchor="start" fill="#d00000" stroke="white" stroke-width="4" stroke-linejoin="round" paint-order="stroke"><tspan x="1135" dy="0">DM_WWLB&lt;15:0&gt;</tspan></text>
+<polyline points="1130,1180 1225,1180" fill="none" stroke="#d00000" stroke-width="2.2" marker-end="url(#m_control)"/>
+<text x="1135" y="1174" font-family="Arial,Helvetica,sans-serif" font-size="11.5" font-weight="400" text-anchor="start" fill="#d00000" stroke="white" stroke-width="4" stroke-linejoin="round" paint-order="stroke"><tspan x="1135" dy="0">DM_RWLB&lt;15:0&gt;</tspan></text>
+<polyline points="1545,1120 1690,1120" fill="none" stroke="#008000" stroke-width="2.2"/>
+<text x="1552" y="1114" font-family="Arial,Helvetica,sans-serif" font-size="11.5" font-weight="400" text-anchor="start" fill="#008000" stroke="white" stroke-width="4" stroke-linejoin="round" paint-order="stroke"><tspan x="1552" dy="0">DM_BLA/BLBA&lt;15:0&gt;</tspan></text>
+<polyline points="1545,1200 1690,1200" fill="none" stroke="#008000" stroke-width="2.2"/>
+<text x="1552" y="1194" font-family="Arial,Helvetica,sans-serif" font-size="11.5" font-weight="400" text-anchor="start" fill="#008000" stroke="white" stroke-width="4" stroke-linejoin="round" paint-order="stroke"><tspan x="1552" dy="0">DM_BLR/BLBR&lt;15:0&gt;</tspan></text>
+<polyline points="1625,1200 1625,1305 1690,1305" fill="none" stroke="#008000" stroke-width="2.2"/>
+<circle cx="1625" cy="1200" r="3.6" fill="#008000"/>
+<rect x="1690" y="1090" width="300" height="62" rx="0" fill="#ffc06e" stroke="#a25200" stroke-width="2"/>
+<text x="1698" y="1110" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="700" text-anchor="start" fill="#111"><tspan x="1698" dy="0">write_driver × 16 (port A)</tspan></text>
+<text x="1698" y="1128" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="400" text-anchor="start" fill="#111"><tspan x="1698" dy="0">DIN = m_wdata&lt;c&gt;</tspan></text>
+<rect x="1690" y="1168" width="300" height="52" rx="0" fill="#ffc06e" stroke="#a25200" stroke-width="2"/>
+<text x="1698" y="1188" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="700" text-anchor="start" fill="#111"><tspan x="1698" dy="0">bl_precharge × 16 (port B)</tspan></text>
+<text x="1698" y="1206" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="400" text-anchor="start" fill="#111"><tspan x="1698" dy="0">3 PMOS 1u</tspan></text>
+<rect x="1690" y="1250" width="300" height="72" rx="0" fill="#ffc06e" stroke="#a25200" stroke-width="2"/>
+<text x="1698" y="1270" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="700" text-anchor="start" fill="#111"><tspan x="1698" dy="0">sense_amp × 16 (port B)</tspan></text>
+<text x="1698" y="1288" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="400" text-anchor="start" fill="#111"><tspan x="1698" dy="0">same StrongARM latch as 09</tspan><tspan x="1698" dy="17">DOUT = dm_sensed&lt;c&gt;</tspan></text>
+<polyline points="1130,1245 1640,1245 1640,1140 1690,1140" fill="none" stroke="#d00000" stroke-width="2.2" marker-end="url(#m_control)"/>
+<text x="1135" y="1239" font-family="Arial,Helvetica,sans-serif" font-size="11.5" font-weight="400" text-anchor="start" fill="#d00000" stroke="white" stroke-width="4" stroke-linejoin="round" paint-order="stroke"><tspan x="1135" dy="0">DM_WE</tspan></text>
+<polyline points="1130,1300 1655,1300 1655,1182 1690,1182" fill="none" stroke="#d00000" stroke-width="2.2" marker-end="url(#m_control)"/>
+<text x="1135" y="1294" font-family="Arial,Helvetica,sans-serif" font-size="11.5" font-weight="400" text-anchor="start" fill="#d00000" stroke="white" stroke-width="4" stroke-linejoin="round" paint-order="stroke"><tspan x="1135" dy="0">DM_PREB</tspan></text>
+<polyline points="1130,1355 1670,1355 1670,1268 1690,1268" fill="none" stroke="#d00000" stroke-width="2.2" marker-end="url(#m_control)"/>
+<text x="1135" y="1349" font-family="Arial,Helvetica,sans-serif" font-size="11.5" font-weight="400" text-anchor="start" fill="#d00000" stroke="white" stroke-width="4" stroke-linejoin="round" paint-order="stroke"><tspan x="1135" dy="0">DM_SAE</tspan></text>
+<polyline points="1990,1287 2085,1287 2085,1395 772,1395 772,1052 760,1052" fill="none" stroke="#008000" stroke-width="2.2" marker-end="url(#m_data)"/>
+<text x="1150" y="1389" font-family="Arial,Helvetica,sans-serif" font-size="12.5" font-weight="400" text-anchor="start" fill="#008000" stroke="white" stroke-width="4" stroke-linejoin="round" paint-order="stroke"><tspan x="1150" dy="0">dm_sensed&lt;15:0&gt; (voltage → logic) → RET_HOLD</tspan></text>
+<polyline points="140,1400 140,1455 2030,1455 2030,300 1990,300" fill="none" stroke="#008000" stroke-width="2.2" marker-end="url(#m_data)"/>
+<polyline points="2030,702 1990,702" fill="none" stroke="#008000" stroke-width="2.2" marker-end="url(#m_data)"/>
+<circle cx="2030" cy="702" r="3.6" fill="#008000"/>
+<polyline points="2030,1110 1990,1110" fill="none" stroke="#008000" stroke-width="2.2" marker-end="url(#m_data)"/>
+<circle cx="2030" cy="1110" r="3.6" fill="#008000"/>
+<text x="300" y="1474" font-family="Arial,Helvetica,sans-serif" font-size="13.5" font-weight="400" text-anchor="start" fill="#008000"><tspan x="300" dy="0">m_wdata&lt;15:0&gt;: from 07 straight to DIN of all 48 write drivers (not through periph_ctrl; periph_ctrl only enables them)</tspan></text>
+<text x="2036" y="292" font-family="Arial,Helvetica,sans-serif" font-size="12" font-weight="400" text-anchor="start" fill="#008000"><tspan x="2036" dy="0">m_wdata</tspan></text>
+<polyline points="30,1505 80,1505" fill="none" stroke="#008000" stroke-width="2.2" marker-end="url(#m_data)"/>
+<text x="90" y="1510" font-family="Arial,Helvetica,sans-serif" font-size="13.5" font-weight="400" text-anchor="start" fill="#111"><tspan x="90" dy="0">data</tspan></text>
+<polyline points="390,1505 440,1505" fill="none" stroke="#004dff" stroke-width="2.2" marker-end="url(#m_address)"/>
+<text x="450" y="1510" font-family="Arial,Helvetica,sans-serif" font-size="13.5" font-weight="400" text-anchor="start" fill="#111"><tspan x="450" dy="0">command / address</tspan></text>
+<polyline points="750,1505 800,1505" fill="none" stroke="#d00000" stroke-width="2.2" marker-end="url(#m_control)"/>
+<text x="810" y="1510" font-family="Arial,Helvetica,sans-serif" font-size="13.5" font-weight="400" text-anchor="start" fill="#111"><tspan x="810" dy="0">control: enables, wordlines, precharge, sense</tspan></text>
+<polyline points="1110,1505 1160,1505" fill="none" stroke="#111111" stroke-width="2.2" marker-end="url(#m_status)"/>
+<text x="1170" y="1510" font-family="Arial,Helvetica,sans-serif" font-size="13.5" font-weight="400" text-anchor="start" fill="#111"><tspan x="1170" dy="0">clock and handshake status</tspan></text>
+<rect x="30" y="1527" width="34" height="20" rx="0" fill="#ffc06e" stroke="#a25200" stroke-width="2"/>
+<text x="72" y="1542" font-family="Arial,Helvetica,sans-serif" font-size="13.5" font-weight="400" text-anchor="start" fill="#111"><tspan x="72" dy="0">Hans: B08 periphery, DOMEM</tspan></text>
+<rect x="330" y="1527" width="34" height="20" rx="0" fill="#e2d2f5" stroke="#6b3fa0" stroke-width="2"/>
+<text x="372" y="1542" font-family="Arial,Helvetica,sans-serif" font-size="13.5" font-weight="400" text-anchor="start" fill="#111"><tspan x="372" dy="0">Alex: fbc8t</tspan></text>
+<rect x="630" y="1527" width="34" height="20" rx="0" fill="#cdeec4" stroke="#2e7d32" stroke-width="2"/>
+<text x="672" y="1542" font-family="Arial,Helvetica,sans-serif" font-size="13.5" font-weight="400" text-anchor="start" fill="#111"><tspan x="672" dy="0">Irene: DAMEM</tspan></text>
+<rect x="930" y="1527" width="34" height="20" rx="0" fill="#c9def5" stroke="#1f5fa8" stroke-width="2"/>
+<text x="972" y="1542" font-family="Arial,Helvetica,sans-serif" font-size="13.5" font-weight="400" text-anchor="start" fill="#111"><tspan x="972" dy="0">Ana: Group MUX</tspan></text>
+<rect x="1230" y="1527" width="34" height="20" rx="0" fill="#e9e9e9" stroke="#555555" stroke-width="2"/>
+<text x="1272" y="1542" font-family="Arial,Helvetica,sans-serif" font-size="13.5" font-weight="400" text-anchor="start" fill="#111"><tspan x="1272" dy="0">Verilog</tspan></text>
+<circle cx="1545" cy="1537" r="5" fill="white" stroke="#111" stroke-width="1.6"/>
+<text x="1556" y="1542" font-family="Arial,Helvetica,sans-serif" font-size="13.5" font-weight="400" text-anchor="start" fill="#111"><tspan x="1556" dy="0">n.c.: pin only, nothing inside uses it (also CLK)</tspan></text>
+<text x="30" y="1577" font-family="Arial,Helvetica,sans-serif" font-size="13.5" font-weight="400" text-anchor="start" fill="#111"><tspan x="30" dy="0">Sizes are W at L = 60 nm (tsmcN65 nch / pch; fbc8t uses nch_mac / pch_mac with W = wfbc = 400n, wpg = 120n set as ADE design variables). Bus names &lt;0:127&gt; and &lt;127:0&gt; join by bit name. Timing: mem_phases.png. Cells: mem_cells.png.</tspan></text>
+</svg>

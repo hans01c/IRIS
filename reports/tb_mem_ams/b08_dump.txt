@@ -1,0 +1,1070 @@
+b08_dump.txt: B08 AMS testbench final_project_lib/tb_b08_ams as text, from b08Dump() in tb/periph_ctrl/ams/b08_dump.il
+date: Nov 17 21:17:22 2026
+format: directions in/out/io; iterated instances show xN copies; a bus keeps the name used
+        at each pin (WS_WLB<3> is bit 3 of WS_WLB<31:0>); transistor counts multiply
+        iterations but not m or nf.
+not here: ADE design variables (wfbc, wpg), connect rules, analyses (netlist cds_globals.vams);
+          insides of TSMC standard cells (tcbn*: TSMC IP, listed as instances and counted only).
+
+==== CONFIG final_project_lib/tb_b08_ams/config (expand.cfg: view bindings AMS uses)
+  | //Revision 6
+  | config tb_b08_ams;
+  | design final_project_lib.tb_b08_ams:schematic;
+  | liblist final_project_lib, SJ_1388, IL_1388_final_project, AL_1388_final_project, analogLib, basic;
+  | 
+  | viewlist schematic, verilog, veriloga, spectre;
+  | stoplist verilog, veriloga, spectre;
+  | 
+  | 
+  | inst (final_project_lib.tb_b08_ams:schematic).I_ARR binding :schematic;
+  | 
+  | 
+  | endconfig
+
+==== TOP final_project_lib/tb_b08_ams: every net (net: instance.pin(direction) ...)
+  CLK: I_ARR.CLK(in) I_CTRL.CLK(in) I_STIM.CLK(out)
+  RST_N: I_CTRL.RST_N(in) I_STIM.RST_N(out)
+  TEST_SCAN: I_CTRL.TEST_SCAN(in) I_STIM.TEST_SCAN(out)
+  VDD!: V0.PLUS(io)
+  ccu_in<127:0>: I_ARR.ccu_in<127:0>(out) I_CTRL.ccu_in<127:0>(in)
+  da_eval: I_ARR.da_eval(in) I_CTRL.da_eval(out)
+  da_pre: I_ARR.da_pre(in) I_CTRL.da_pre(out)
+  da_wdrv_en: I_ARR.da_wdrv_en(in) I_CTRL.da_wdrv_en(out)
+  da_wwl<15:0>: I_ARR.da_wwl<15:0>(in) I_CTRL.da_wwl<15:0>(out)
+  dm_pre: I_ARR.dm_pre(in) I_CTRL.dm_pre(out)
+  dm_rwl<15:0>: I_ARR.dm_rwl<15:0>(in) I_CTRL.dm_rwl<15:0>(out)
+  dm_sae: I_ARR.dm_sae(in) I_CTRL.dm_sae(out)
+  dm_sensed<15:0>: I_ARR.dm_sensed<15:0>(out) I_CTRL.dm_sensed<15:0>(in)
+  dm_wdrv_en: I_ARR.dm_wdrv_en(in) I_CTRL.dm_wdrv_en(out)
+  dm_wwl<15:0>: I_ARR.dm_wwl<15:0>(in) I_CTRL.dm_wwl<15:0>(out)
+  gnd!: V0.MINUS(io)
+  grp_sel: I_ARR.grp_sel(in) I_CTRL.grp_sel(out)
+  m_addr<4:0>: I_CTRL.m_addr<4:0>(in) I_STIM.m_addr<4:0>(out)
+  m_idle: I_CTRL.m_idle(out) I_STIM.m_idle(in)
+  m_op<1:0>: I_CTRL.m_op<1:0>(in) I_STIM.m_op<1:0>(out)
+  m_quiescent: I_CTRL.m_quiescent(out) I_STIM.m_quiescent(in)
+  m_rdata<127:0>: I_CTRL.m_rdata<127:0>(out) I_STIM.m_rdata<127:0>(in)
+  m_req_ready: I_CTRL.m_req_ready(out) I_STIM.m_req_ready(in)
+  m_req_valid: I_CTRL.m_req_valid(in) I_STIM.m_req_valid(out)
+  m_rsp_error: I_CTRL.m_rsp_error(out) I_STIM.m_rsp_error(in)
+  m_rsp_ready: I_CTRL.m_rsp_ready(in) I_STIM.m_rsp_ready(out)
+  m_rsp_valid: I_CTRL.m_rsp_valid(out) I_STIM.m_rsp_valid(in)
+  m_target<1:0>: I_CTRL.m_target<1:0>(in) I_STIM.m_target<1:0>(out)
+  m_wdata<15:0>: I_ARR.m_wdata<15:0>(in) I_STIM.m_wdata<15:0>(out)
+  puf_eval: I_ARR.puf_eval(in) I_CTRL.puf_eval(out)
+  weight_lines<15:0>: I_ARR.weight_lines<15:0>(in) I_CTRL.weight_lines<15:0>(out)
+  ws_fbcut<31:0>: I_ARR.ws_fbcut<31:0>(in) I_CTRL.ws_fbcut<31:0>(out)
+  ws_pre: I_ARR.ws_pre(in) I_CTRL.ws_pre(out)
+  ws_sae: I_ARR.ws_sae(in) I_CTRL.ws_sae(out)
+  ws_sensed<15:0>: I_ARR.ws_sensed<15:0>(out) I_CTRL.ws_sensed<15:0>(in)
+  ws_wdrv_en: I_ARR.ws_wdrv_en(in) I_CTRL.ws_wdrv_en(out)
+  ws_wl<31:0>: I_ARR.ws_wl<31:0>(in) I_CTRL.ws_wl<31:0>(out)
+
+==== BOUNDARY: pins of final_project_lib/b08_arrays (I_ARR)
+  outside = the net in tb_b08_ams and the Verilog ports on it (periph_ctrl / stimulus)
+  inside  = the same pin's net in the b08_arrays schematic and the pins on it (transistor side)
+  CLK (in)
+     outside CLK: I_CTRL.CLK(in) I_STIM.CLK(out)
+     inside  CLK: 
+  ccu_in<127:0> (out)
+     outside ccu_in<127:0>: I_CTRL.ccu_in<127:0>(in)
+     inside  ccu_in<127:0>: 
+  da_eval (in)
+     outside da_eval: I_CTRL.da_eval(out)
+     inside  da_eval: 
+  da_pre (in)
+     outside da_pre: I_CTRL.da_pre(out)
+     inside  da_pre: 
+  da_wdrv_en (in)
+     outside da_wdrv_en: I_CTRL.da_wdrv_en(out)
+     inside  da_wdrv_en: XDA_WEB.IN(in)
+  da_wwl<15:0> (in)
+     outside da_wwl<15:0>: I_CTRL.da_wwl<15:0>(out)
+     inside  da_wwl<15:0>: XDA_WLD<15:0>.IN(in)
+  dm_pre (in)
+     outside dm_pre: I_CTRL.dm_pre(out)
+     inside  dm_pre: XDM_PRED.FBCUT(in)
+  dm_rwl<15:0> (in)
+     outside dm_rwl<15:0>: I_CTRL.dm_rwl<15:0>(out)
+     inside  dm_rwl<15:0>: XDM_RWD<15:0>.IN(in)
+  dm_sae (in)
+     outside dm_sae: I_CTRL.dm_sae(out)
+     inside  dm_sae: XDM_SAEB.IN(in)
+  dm_sensed<15:0> (out)
+     outside dm_sensed<15:0>: I_CTRL.dm_sensed<15:0>(in)
+     inside  dm_sensed<15:0>: XDM_SA<15:0>.DOUT(out)
+  dm_wdrv_en (in)
+     outside dm_wdrv_en: I_CTRL.dm_wdrv_en(out)
+     inside  dm_wdrv_en: XDM_WEB.IN(in)
+  dm_wwl<15:0> (in)
+     outside dm_wwl<15:0>: I_CTRL.dm_wwl<15:0>(out)
+     inside  dm_wwl<15:0>: XDM_WWD<15:0>.IN(in)
+  grp_sel (in)
+     outside grp_sel: I_CTRL.grp_sel(out)
+     inside  grp_sel: XGMUX.grp_sel(in)
+  m_wdata<15:0> (in)
+     outside m_wdata<15:0>: I_STIM.m_wdata<15:0>(out)
+     inside  m_wdata<15:0>: XDA_WD<15:0>.DIN(in) XDM_WD<15:0>.DIN(in) XWS_WD<15:0>.DIN(in)
+  puf_eval (in)
+     outside puf_eval: I_CTRL.puf_eval(out)
+     inside  puf_eval: 
+  weight_lines<15:0> (in)
+     outside weight_lines<15:0>: I_CTRL.weight_lines<15:0>(out)
+     inside  weight_lines<15:0>: XDA_WLN<15:0>.W_IN(in)
+  ws_fbcut<31:0> (in)
+     outside ws_fbcut<31:0>: I_CTRL.ws_fbcut<31:0>(out)
+     inside  ws_fbcut<31:0>: XWS_CUTB<31:0>.FBCUT(in)
+  ws_pre (in)
+     outside ws_pre: I_CTRL.ws_pre(out)
+     inside  ws_pre: XWS_PRED.FBCUT(in)
+  ws_sae (in)
+     outside ws_sae: I_CTRL.ws_sae(out)
+     inside  ws_sae: XWS_SAEB.IN(in)
+  ws_sensed<15:0> (out)
+     outside ws_sensed<15:0>: I_CTRL.ws_sensed<15:0>(in)
+     inside  ws_sensed<15:0>: XWS_SA<15:0>.DOUT(out)
+  ws_wdrv_en (in)
+     outside ws_wdrv_en: I_CTRL.ws_wdrv_en(out)
+     inside  ws_wdrv_en: XWS_WEB.IN(in)
+  ws_wl<31:0> (in)
+     outside ws_wl<31:0>: I_CTRL.ws_wl<31:0>(out)
+     inside  ws_wl<31:0>: XWS_WLD<31:0>.IN(in)
+
+==== CELLS, top-down, each once
+
+==== CELL final_project_lib/tb_b08_ams   views: config schematic   transistors below: 11362
+  -- schematic pins:
+  -- instances (name  lib/cell xN-copies  pin=net; transistors also w l nf m):
+    I_ARR  final_project_lib/b08_arrays  CLK=CLK ccu_in<127:0>=ccu_in<127:0> da_eval=da_eval da_pre=da_pre da_wdrv_en=da_wdrv_en da_wwl<15:0>=da_wwl<15:0> dm_pre=dm_pre dm_rwl<15:0>=dm_rwl<15:0> dm_sae=dm_sae dm_sensed<15:0>=dm_sensed<15:0> dm_wdrv_en=dm_wdrv_en dm_wwl<15:0>=dm_wwl<15:0> grp_sel=grp_sel m_wdata<15:0>=m_wdata<15:0> puf_eval=puf_eval weight_lines<15:0>=weight_lines<15:0> ws_fbcut<31:0>=ws_fbcut<31:0> ws_pre=ws_pre ws_sae=ws_sae ws_sensed<15:0>=ws_sensed<15:0> ws_wdrv_en=ws_wdrv_en ws_wl<31:0>=ws_wl<31:0>
+    I_CTRL  final_project_lib/periph_ctrl  CLK=CLK RST_N=RST_N TEST_SCAN=TEST_SCAN ccu_in<127:0>=ccu_in<127:0> da_eval=da_eval da_pre=da_pre da_wdrv_en=da_wdrv_en da_wwl<15:0>=da_wwl<15:0> dm_pre=dm_pre dm_rwl<15:0>=dm_rwl<15:0> dm_sae=dm_sae dm_sensed<15:0>=dm_sensed<15:0> dm_wdrv_en=dm_wdrv_en dm_wwl<15:0>=dm_wwl<15:0> grp_sel=grp_sel m_addr<4:0>=m_addr<4:0> m_idle=m_idle m_op<1:0>=m_op<1:0> m_quiescent=m_quiescent m_rdata<127:0>=m_rdata<127:0> m_req_ready=m_req_ready m_req_valid=m_req_valid m_rsp_error=m_rsp_error m_rsp_ready=m_rsp_ready m_rsp_valid=m_rsp_valid m_target<1:0>=m_target<1:0> puf_eval=puf_eval weight_lines<15:0>=weight_lines<15:0> ws_fbcut<31:0>=ws_fbcut<31:0> ws_pre=ws_pre ws_sae=ws_sae ws_sensed<15:0>=ws_sensed<15:0> ws_wdrv_en=ws_wdrv_en ws_wl<31:0>=ws_wl<31:0>
+    I_STIM  final_project_lib/b08_ams_stim  CLK=CLK RST_N=RST_N TEST_SCAN=TEST_SCAN m_addr<4:0>=m_addr<4:0> m_idle=m_idle m_op<1:0>=m_op<1:0> m_quiescent=m_quiescent m_rdata<127:0>=m_rdata<127:0> m_req_ready=m_req_ready m_req_valid=m_req_valid m_rsp_error=m_rsp_error m_rsp_ready=m_rsp_ready m_rsp_valid=m_rsp_valid m_target<1:0>=m_target<1:0> m_wdata<15:0>=m_wdata<15:0>
+    V0  analogLib/vdc  vdc=1 MINUS=gnd! PLUS=VDD!
+  -- nets (net: everything on it):
+    CLK: I_ARR.CLK(in) I_CTRL.CLK(in) I_STIM.CLK(out)
+    RST_N: I_CTRL.RST_N(in) I_STIM.RST_N(out)
+    TEST_SCAN: I_CTRL.TEST_SCAN(in) I_STIM.TEST_SCAN(out)
+    VDD!: V0.PLUS(io)
+    ccu_in<127:0>: I_ARR.ccu_in<127:0>(out) I_CTRL.ccu_in<127:0>(in)
+    da_eval: I_ARR.da_eval(in) I_CTRL.da_eval(out)
+    da_pre: I_ARR.da_pre(in) I_CTRL.da_pre(out)
+    da_wdrv_en: I_ARR.da_wdrv_en(in) I_CTRL.da_wdrv_en(out)
+    da_wwl<15:0>: I_ARR.da_wwl<15:0>(in) I_CTRL.da_wwl<15:0>(out)
+    dm_pre: I_ARR.dm_pre(in) I_CTRL.dm_pre(out)
+    dm_rwl<15:0>: I_ARR.dm_rwl<15:0>(in) I_CTRL.dm_rwl<15:0>(out)
+    dm_sae: I_ARR.dm_sae(in) I_CTRL.dm_sae(out)
+    dm_sensed<15:0>: I_ARR.dm_sensed<15:0>(out) I_CTRL.dm_sensed<15:0>(in)
+    dm_wdrv_en: I_ARR.dm_wdrv_en(in) I_CTRL.dm_wdrv_en(out)
+    dm_wwl<15:0>: I_ARR.dm_wwl<15:0>(in) I_CTRL.dm_wwl<15:0>(out)
+    gnd!: V0.MINUS(io)
+    grp_sel: I_ARR.grp_sel(in) I_CTRL.grp_sel(out)
+    m_addr<4:0>: I_CTRL.m_addr<4:0>(in) I_STIM.m_addr<4:0>(out)
+    m_idle: I_CTRL.m_idle(out) I_STIM.m_idle(in)
+    m_op<1:0>: I_CTRL.m_op<1:0>(in) I_STIM.m_op<1:0>(out)
+    m_quiescent: I_CTRL.m_quiescent(out) I_STIM.m_quiescent(in)
+    m_rdata<127:0>: I_CTRL.m_rdata<127:0>(out) I_STIM.m_rdata<127:0>(in)
+    m_req_ready: I_CTRL.m_req_ready(out) I_STIM.m_req_ready(in)
+    m_req_valid: I_CTRL.m_req_valid(in) I_STIM.m_req_valid(out)
+    m_rsp_error: I_CTRL.m_rsp_error(out) I_STIM.m_rsp_error(in)
+    m_rsp_ready: I_CTRL.m_rsp_ready(in) I_STIM.m_rsp_ready(out)
+    m_rsp_valid: I_CTRL.m_rsp_valid(out) I_STIM.m_rsp_valid(in)
+    m_target<1:0>: I_CTRL.m_target<1:0>(in) I_STIM.m_target<1:0>(out)
+    m_wdata<15:0>: I_ARR.m_wdata<15:0>(in) I_STIM.m_wdata<15:0>(out)
+    puf_eval: I_ARR.puf_eval(in) I_CTRL.puf_eval(out)
+    weight_lines<15:0>: I_ARR.weight_lines<15:0>(in) I_CTRL.weight_lines<15:0>(out)
+    ws_fbcut<31:0>: I_ARR.ws_fbcut<31:0>(in) I_CTRL.ws_fbcut<31:0>(out)
+    ws_pre: I_ARR.ws_pre(in) I_CTRL.ws_pre(out)
+    ws_sae: I_ARR.ws_sae(in) I_CTRL.ws_sae(out)
+    ws_sensed<15:0>: I_ARR.ws_sensed<15:0>(out) I_CTRL.ws_sensed<15:0>(in)
+    ws_wdrv_en: I_ARR.ws_wdrv_en(in) I_CTRL.ws_wdrv_en(out)
+    ws_wl<31:0>: I_ARR.ws_wl<31:0>(in) I_CTRL.ws_wl<31:0>(out)
+
+==== CELL final_project_lib/b08_arrays   views: schematic symbol verilog   transistors below: 11362
+  -- verilog view (digital in AMS), module header:
+  | module b08_arrays (
+  |   input  wire         CLK,
+  |   input  wire [15:0]  m_wdata,          // write data from 07, to every write driver
+  |   // Weight SRAM
+  |   input  wire [31:0]  ws_wl,
+  |   input  wire         ws_pre,
+  |   input  wire         ws_sae,
+  |   input  wire         ws_wdrv_en,
+  |   input  wire [31:0]  ws_fbcut,         // per-row feedback cut (CUTB<i> = NOT ws_fbcut[i])
+  |   input  wire         puf_eval,
+  |   output wire [15:0]  ws_sensed,
+  |   // DAMEM + Group MUX
+  |   input  wire [15:0]  da_wwl,
+  |   input  wire         da_wdrv_en,
+  |   input  wire         da_pre,
+  |   input  wire         da_eval,
+  |   input  wire [15:0]  weight_lines,
+  |   input  wire         grp_sel,
+  |   output wire [127:0] ccu_in,
+  |   // DOMEM
+  |   input  wire [15:0]  dm_wwl,
+  |   input  wire [15:0]  dm_rwl,
+  |   input  wire         dm_pre,
+  |   input  wire         dm_sae,
+  |   input  wire         dm_wdrv_en,
+  |   output wire [15:0]  dm_sensed
+  | );
+  -- schematic pins: CLK(in) ccu_in<127:0>(out) da_eval(in) da_pre(in) da_wdrv_en(in) da_wwl<15:0>(in) dm_pre(in) dm_rwl<15:0>(in) dm_sae(in) dm_sensed<15:0>(out) dm_wdrv_en(in) dm_wwl<15:0>(in) grp_sel(in) m_wdata<15:0>(in) puf_eval(in) weight_lines<15:0>(in) ws_fbcut<31:0>(in) ws_pre(in) ws_sae(in) ws_sensed<15:0>(out) ws_wdrv_en(in) ws_wl<31:0>(in)
+  -- instances (name  lib/cell xN-copies  pin=net; transistors also w l nf m):
+    XDA_ARR  IL_1388_final_project/damem_array16x16  bl<15:0>=DA_BL<15:0> blb<15:0>=DA_BLB<15:0> dout<255:0>=DA_DOUT<255:0> vdd=VDD! vss=gnd! weight<15:0>=DA_W<15:0> wl<15:0>=DA_WLB<15:0>
+    XDA_WD<15:0>  final_project_lib/write_driver x16  BL=DA_BL<15:0> BLB=DA_BLB<15:0> DIN=m_wdata<15:0> VDD=<*16>VDD! VSS=<*16>gnd! WE=<*16>DA_WE
+    XDA_WEB  final_project_lib/wl_buffer  IN=da_wdrv_en VDD=VDD! VSS=gnd! WL=DA_WE
+    XDA_WLD<15:0>  final_project_lib/wl_buffer x16  IN=da_wwl<15:0> VDD=<*16>VDD! VSS=<*16>gnd! WL=DA_WLB<15:0>
+    XDA_WLN<15:0>  final_project_lib/weight_line_buffer x16  VDD=<*16>VDD! VSS=<*16>gnd! W_IN=weight_lines<15:0> W_OUT=DA_W<15:0>
+    XDM_ARR  final_project_lib/domem8t_array16  BLB_A<15:0>=DM_BLBA<15:0> BLB_B<15:0>=DM_BLBR<15:0> BL_A<15:0>=DM_BLA<15:0> BL_B<15:0>=DM_BLR<15:0> VDD=VDD! VSS=gnd! WL_A<15:0>=DM_WWLB<15:0> WL_B<15:0>=DM_RWLB<15:0>
+    XDM_PRE<15:0>  final_project_lib/bl_precharge x16  BL=DM_BLR<15:0> BLB=DM_BLBR<15:0> PRE_B=<*16>DM_PREB VDD=<*16>VDD!
+    XDM_PRED  final_project_lib/cutb_driver  CUTB=DM_PREB FBCUT=dm_pre VDD=VDD! VSS=gnd!
+    XDM_RWD<15:0>  final_project_lib/wl_buffer x16  IN=dm_rwl<15:0> VDD=<*16>VDD! VSS=<*16>gnd! WL=DM_RWLB<15:0>
+    XDM_SA<15:0>  final_project_lib/sense_amp x16  BL=DM_BLR<15:0> BLB=DM_BLBR<15:0> DOUT=dm_sensed<15:0> DOUTB=DM_DOUTB<15:0> SAE=<*16>DM_SAE VDD=<*16>VDD! VSS=<*16>gnd!
+    XDM_SAEB  final_project_lib/wl_buffer  IN=dm_sae VDD=VDD! VSS=gnd! WL=DM_SAE
+    XDM_WD<15:0>  final_project_lib/write_driver x16  BL=DM_BLA<15:0> BLB=DM_BLBA<15:0> DIN=m_wdata<15:0> VDD=<*16>VDD! VSS=<*16>gnd! WE=<*16>DM_WE
+    XDM_WEB  final_project_lib/wl_buffer  IN=dm_wdrv_en VDD=VDD! VSS=gnd! WL=DM_WE
+    XDM_WWD<15:0>  final_project_lib/wl_buffer x16  IN=dm_wwl<15:0> VDD=<*16>VDD! VSS=<*16>gnd! WL=DM_WWLB<15:0>
+    XGMUX  AL_1388_final_project/group_mux  VDD=VDD! VSS=gnd! ccu_in<0:127>=ccu_in<0:127> dout<0:255>=DA_DOUT<0:255> grp_sel=grp_sel
+    XWS_CUTB<31:0>  final_project_lib/cutb_driver x32  CUTB=WS_CUTB<31:0> FBCUT=ws_fbcut<31:0> VDD=<*32>VDD! VSS=<*32>gnd!
+    XWS_PRE<15:0>  final_project_lib/bl_precharge x16  BL=WS_BL<15:0> BLB=WS_BLB<15:0> PRE_B=<*16>WS_PREB VDD=<*16>VDD!
+    XWS_PRED  final_project_lib/cutb_driver  CUTB=WS_PREB FBCUT=ws_pre VDD=VDD! VSS=gnd!
+    XWS_R0<15:0>  SJ_1388/fbc8t x16  BL=WS_BL<15:0> BLB=WS_BLB<15:0> CUTB=<*16>WS_CUTB<0> VDD=<*16>VDD! VSS=<*16>gnd! WL=<*16>WS_WLB<0>
+    XWS_R10<15:0>  SJ_1388/fbc8t x16  BL=WS_BL<15:0> BLB=WS_BLB<15:0> CUTB=<*16>WS_CUTB<10> VDD=<*16>VDD! VSS=<*16>gnd! WL=<*16>WS_WLB<10>
+    XWS_R11<15:0>  SJ_1388/fbc8t x16  BL=WS_BL<15:0> BLB=WS_BLB<15:0> CUTB=<*16>WS_CUTB<11> VDD=<*16>VDD! VSS=<*16>gnd! WL=<*16>WS_WLB<11>
+    XWS_R12<15:0>  SJ_1388/fbc8t x16  BL=WS_BL<15:0> BLB=WS_BLB<15:0> CUTB=<*16>WS_CUTB<12> VDD=<*16>VDD! VSS=<*16>gnd! WL=<*16>WS_WLB<12>
+    XWS_R13<15:0>  SJ_1388/fbc8t x16  BL=WS_BL<15:0> BLB=WS_BLB<15:0> CUTB=<*16>WS_CUTB<13> VDD=<*16>VDD! VSS=<*16>gnd! WL=<*16>WS_WLB<13>
+    XWS_R14<15:0>  SJ_1388/fbc8t x16  BL=WS_BL<15:0> BLB=WS_BLB<15:0> CUTB=<*16>WS_CUTB<14> VDD=<*16>VDD! VSS=<*16>gnd! WL=<*16>WS_WLB<14>
+    XWS_R15<15:0>  SJ_1388/fbc8t x16  BL=WS_BL<15:0> BLB=WS_BLB<15:0> CUTB=<*16>WS_CUTB<15> VDD=<*16>VDD! VSS=<*16>gnd! WL=<*16>WS_WLB<15>
+    XWS_R16<15:0>  SJ_1388/fbc8t x16  BL=WS_BL<15:0> BLB=WS_BLB<15:0> CUTB=<*16>WS_CUTB<16> VDD=<*16>VDD! VSS=<*16>gnd! WL=<*16>WS_WLB<16>
+    XWS_R17<15:0>  SJ_1388/fbc8t x16  BL=WS_BL<15:0> BLB=WS_BLB<15:0> CUTB=<*16>WS_CUTB<17> VDD=<*16>VDD! VSS=<*16>gnd! WL=<*16>WS_WLB<17>
+    XWS_R18<15:0>  SJ_1388/fbc8t x16  BL=WS_BL<15:0> BLB=WS_BLB<15:0> CUTB=<*16>WS_CUTB<18> VDD=<*16>VDD! VSS=<*16>gnd! WL=<*16>WS_WLB<18>
+    XWS_R19<15:0>  SJ_1388/fbc8t x16  BL=WS_BL<15:0> BLB=WS_BLB<15:0> CUTB=<*16>WS_CUTB<19> VDD=<*16>VDD! VSS=<*16>gnd! WL=<*16>WS_WLB<19>
+    XWS_R1<15:0>  SJ_1388/fbc8t x16  BL=WS_BL<15:0> BLB=WS_BLB<15:0> CUTB=<*16>WS_CUTB<1> VDD=<*16>VDD! VSS=<*16>gnd! WL=<*16>WS_WLB<1>
+    XWS_R20<15:0>  SJ_1388/fbc8t x16  BL=WS_BL<15:0> BLB=WS_BLB<15:0> CUTB=<*16>WS_CUTB<20> VDD=<*16>VDD! VSS=<*16>gnd! WL=<*16>WS_WLB<20>
+    XWS_R21<15:0>  SJ_1388/fbc8t x16  BL=WS_BL<15:0> BLB=WS_BLB<15:0> CUTB=<*16>WS_CUTB<21> VDD=<*16>VDD! VSS=<*16>gnd! WL=<*16>WS_WLB<21>
+    XWS_R22<15:0>  SJ_1388/fbc8t x16  BL=WS_BL<15:0> BLB=WS_BLB<15:0> CUTB=<*16>WS_CUTB<22> VDD=<*16>VDD! VSS=<*16>gnd! WL=<*16>WS_WLB<22>
+    XWS_R23<15:0>  SJ_1388/fbc8t x16  BL=WS_BL<15:0> BLB=WS_BLB<15:0> CUTB=<*16>WS_CUTB<23> VDD=<*16>VDD! VSS=<*16>gnd! WL=<*16>WS_WLB<23>
+    XWS_R24<15:0>  SJ_1388/fbc8t x16  BL=WS_BL<15:0> BLB=WS_BLB<15:0> CUTB=<*16>WS_CUTB<24> VDD=<*16>VDD! VSS=<*16>gnd! WL=<*16>WS_WLB<24>
+    XWS_R25<15:0>  SJ_1388/fbc8t x16  BL=WS_BL<15:0> BLB=WS_BLB<15:0> CUTB=<*16>WS_CUTB<25> VDD=<*16>VDD! VSS=<*16>gnd! WL=<*16>WS_WLB<25>
+    XWS_R26<15:0>  SJ_1388/fbc8t x16  BL=WS_BL<15:0> BLB=WS_BLB<15:0> CUTB=<*16>WS_CUTB<26> VDD=<*16>VDD! VSS=<*16>gnd! WL=<*16>WS_WLB<26>
+    XWS_R27<15:0>  SJ_1388/fbc8t x16  BL=WS_BL<15:0> BLB=WS_BLB<15:0> CUTB=<*16>WS_CUTB<27> VDD=<*16>VDD! VSS=<*16>gnd! WL=<*16>WS_WLB<27>
+    XWS_R28<15:0>  SJ_1388/fbc8t x16  BL=WS_BL<15:0> BLB=WS_BLB<15:0> CUTB=<*16>WS_CUTB<28> VDD=<*16>VDD! VSS=<*16>gnd! WL=<*16>WS_WLB<28>
+    XWS_R29<15:0>  SJ_1388/fbc8t x16  BL=WS_BL<15:0> BLB=WS_BLB<15:0> CUTB=<*16>WS_CUTB<29> VDD=<*16>VDD! VSS=<*16>gnd! WL=<*16>WS_WLB<29>
+    XWS_R2<15:0>  SJ_1388/fbc8t x16  BL=WS_BL<15:0> BLB=WS_BLB<15:0> CUTB=<*16>WS_CUTB<2> VDD=<*16>VDD! VSS=<*16>gnd! WL=<*16>WS_WLB<2>
+    XWS_R30<15:0>  SJ_1388/fbc8t x16  BL=WS_BL<15:0> BLB=WS_BLB<15:0> CUTB=<*16>WS_CUTB<30> VDD=<*16>VDD! VSS=<*16>gnd! WL=<*16>WS_WLB<30>
+    XWS_R31<15:0>  SJ_1388/fbc8t x16  BL=WS_BL<15:0> BLB=WS_BLB<15:0> CUTB=<*16>WS_CUTB<31> VDD=<*16>VDD! VSS=<*16>gnd! WL=<*16>WS_WLB<31>
+    XWS_R3<15:0>  SJ_1388/fbc8t x16  BL=WS_BL<15:0> BLB=WS_BLB<15:0> CUTB=<*16>WS_CUTB<3> VDD=<*16>VDD! VSS=<*16>gnd! WL=<*16>WS_WLB<3>
+    XWS_R4<15:0>  SJ_1388/fbc8t x16  BL=WS_BL<15:0> BLB=WS_BLB<15:0> CUTB=<*16>WS_CUTB<4> VDD=<*16>VDD! VSS=<*16>gnd! WL=<*16>WS_WLB<4>
+    XWS_R5<15:0>  SJ_1388/fbc8t x16  BL=WS_BL<15:0> BLB=WS_BLB<15:0> CUTB=<*16>WS_CUTB<5> VDD=<*16>VDD! VSS=<*16>gnd! WL=<*16>WS_WLB<5>
+    XWS_R6<15:0>  SJ_1388/fbc8t x16  BL=WS_BL<15:0> BLB=WS_BLB<15:0> CUTB=<*16>WS_CUTB<6> VDD=<*16>VDD! VSS=<*16>gnd! WL=<*16>WS_WLB<6>
+    XWS_R7<15:0>  SJ_1388/fbc8t x16  BL=WS_BL<15:0> BLB=WS_BLB<15:0> CUTB=<*16>WS_CUTB<7> VDD=<*16>VDD! VSS=<*16>gnd! WL=<*16>WS_WLB<7>
+    XWS_R8<15:0>  SJ_1388/fbc8t x16  BL=WS_BL<15:0> BLB=WS_BLB<15:0> CUTB=<*16>WS_CUTB<8> VDD=<*16>VDD! VSS=<*16>gnd! WL=<*16>WS_WLB<8>
+    XWS_R9<15:0>  SJ_1388/fbc8t x16  BL=WS_BL<15:0> BLB=WS_BLB<15:0> CUTB=<*16>WS_CUTB<9> VDD=<*16>VDD! VSS=<*16>gnd! WL=<*16>WS_WLB<9>
+    XWS_SA<15:0>  final_project_lib/sense_amp x16  BL=WS_BL<15:0> BLB=WS_BLB<15:0> DOUT=ws_sensed<15:0> DOUTB=WS_DOUTB<15:0> SAE=<*16>WS_SAE VDD=<*16>VDD! VSS=<*16>gnd!
+    XWS_SAEB  final_project_lib/wl_buffer  IN=ws_sae VDD=VDD! VSS=gnd! WL=WS_SAE
+    XWS_WD<15:0>  final_project_lib/write_driver x16  BL=WS_BL<15:0> BLB=WS_BLB<15:0> DIN=m_wdata<15:0> VDD=<*16>VDD! VSS=<*16>gnd! WE=<*16>WS_WE
+    XWS_WEB  final_project_lib/wl_buffer  IN=ws_wdrv_en VDD=VDD! VSS=gnd! WL=WS_WE
+    XWS_WLD<31:0>  final_project_lib/wl_buffer x32  IN=ws_wl<31:0> VDD=<*32>VDD! VSS=<*32>gnd! WL=WS_WLB<31:0>
+  -- nets (net: everything on it):
+    <*16>DA_WE: XDA_WD<15:0>.WE(in)
+    <*16>DM_PREB: XDM_PRE<15:0>.PRE_B(in)
+    <*16>DM_SAE: XDM_SA<15:0>.SAE(in)
+    <*16>DM_WE: XDM_WD<15:0>.WE(in)
+    <*16>VDD!: XDA_WD<15:0>.VDD(io) XDA_WLD<15:0>.VDD(io) XDA_WLN<15:0>.VDD(io) XDM_PRE<15:0>.VDD(io) XDM_RWD<15:0>.VDD(io) XDM_SA<15:0>.VDD(io) XDM_WD<15:0>.VDD(io) XDM_WWD<15:0>.VDD(io) XWS_PRE<15:0>.VDD(io) XWS_R0<15:0>.VDD(io) XWS_R10<15:0>.VDD(io) XWS_R11<15:0>.VDD(io) XWS_R12<15:0>.VDD(io) XWS_R13<15:0>.VDD(io) XWS_R14<15:0>.VDD(io) XWS_R15<15:0>.VDD(io) XWS_R16<15:0>.VDD(io) XWS_R17<15:0>.VDD(io) XWS_R18<15:0>.VDD(io) XWS_R19<15:0>.VDD(io) XWS_R1<15:0>.VDD(io) XWS_R20<15:0>.VDD(io) XWS_R21<15:0>.VDD(io) XWS_R22<15:0>.VDD(io) XWS_R23<15:0>.VDD(io) XWS_R24<15:0>.VDD(io) XWS_R25<15:0>.VDD(io) XWS_R26<15:0>.VDD(io) XWS_R27<15:0>.VDD(io) XWS_R28<15:0>.VDD(io) XWS_R29<15:0>.VDD(io) XWS_R2<15:0>.VDD(io) XWS_R30<15:0>.VDD(io) XWS_R31<15:0>.VDD(io) XWS_R3<15:0>.VDD(io) XWS_R4<15:0>.VDD(io) XWS_R5<15:0>.VDD(io) XWS_R6<15:0>.VDD(io) XWS_R7<15:0>.VDD(io) XWS_R8<15:0>.VDD(io) XWS_R9<15:0>.VDD(io) XWS_SA<15:0>.VDD(io) XWS_WD<15:0>.VDD(io)
+    <*16>WS_CUTB<0>: XWS_R0<15:0>.CUTB(in)
+    <*16>WS_CUTB<10>: XWS_R10<15:0>.CUTB(in)
+    <*16>WS_CUTB<11>: XWS_R11<15:0>.CUTB(in)
+    <*16>WS_CUTB<12>: XWS_R12<15:0>.CUTB(in)
+    <*16>WS_CUTB<13>: XWS_R13<15:0>.CUTB(in)
+    <*16>WS_CUTB<14>: XWS_R14<15:0>.CUTB(in)
+    <*16>WS_CUTB<15>: XWS_R15<15:0>.CUTB(in)
+    <*16>WS_CUTB<16>: XWS_R16<15:0>.CUTB(in)
+    <*16>WS_CUTB<17>: XWS_R17<15:0>.CUTB(in)
+    <*16>WS_CUTB<18>: XWS_R18<15:0>.CUTB(in)
+    <*16>WS_CUTB<19>: XWS_R19<15:0>.CUTB(in)
+    <*16>WS_CUTB<1>: XWS_R1<15:0>.CUTB(in)
+    <*16>WS_CUTB<20>: XWS_R20<15:0>.CUTB(in)
+    <*16>WS_CUTB<21>: XWS_R21<15:0>.CUTB(in)
+    <*16>WS_CUTB<22>: XWS_R22<15:0>.CUTB(in)
+    <*16>WS_CUTB<23>: XWS_R23<15:0>.CUTB(in)
+    <*16>WS_CUTB<24>: XWS_R24<15:0>.CUTB(in)
+    <*16>WS_CUTB<25>: XWS_R25<15:0>.CUTB(in)
+    <*16>WS_CUTB<26>: XWS_R26<15:0>.CUTB(in)
+    <*16>WS_CUTB<27>: XWS_R27<15:0>.CUTB(in)
+    <*16>WS_CUTB<28>: XWS_R28<15:0>.CUTB(in)
+    <*16>WS_CUTB<29>: XWS_R29<15:0>.CUTB(in)
+    <*16>WS_CUTB<2>: XWS_R2<15:0>.CUTB(in)
+    <*16>WS_CUTB<30>: XWS_R30<15:0>.CUTB(in)
+    <*16>WS_CUTB<31>: XWS_R31<15:0>.CUTB(in)
+    <*16>WS_CUTB<3>: XWS_R3<15:0>.CUTB(in)
+    <*16>WS_CUTB<4>: XWS_R4<15:0>.CUTB(in)
+    <*16>WS_CUTB<5>: XWS_R5<15:0>.CUTB(in)
+    <*16>WS_CUTB<6>: XWS_R6<15:0>.CUTB(in)
+    <*16>WS_CUTB<7>: XWS_R7<15:0>.CUTB(in)
+    <*16>WS_CUTB<8>: XWS_R8<15:0>.CUTB(in)
+    <*16>WS_CUTB<9>: XWS_R9<15:0>.CUTB(in)
+    <*16>WS_PREB: XWS_PRE<15:0>.PRE_B(in)
+    <*16>WS_SAE: XWS_SA<15:0>.SAE(in)
+    <*16>WS_WE: XWS_WD<15:0>.WE(in)
+    <*16>WS_WLB<0>: XWS_R0<15:0>.WL(in)
+    <*16>WS_WLB<10>: XWS_R10<15:0>.WL(in)
+    <*16>WS_WLB<11>: XWS_R11<15:0>.WL(in)
+    <*16>WS_WLB<12>: XWS_R12<15:0>.WL(in)
+    <*16>WS_WLB<13>: XWS_R13<15:0>.WL(in)
+    <*16>WS_WLB<14>: XWS_R14<15:0>.WL(in)
+    <*16>WS_WLB<15>: XWS_R15<15:0>.WL(in)
+    <*16>WS_WLB<16>: XWS_R16<15:0>.WL(in)
+    <*16>WS_WLB<17>: XWS_R17<15:0>.WL(in)
+    <*16>WS_WLB<18>: XWS_R18<15:0>.WL(in)
+    <*16>WS_WLB<19>: XWS_R19<15:0>.WL(in)
+    <*16>WS_WLB<1>: XWS_R1<15:0>.WL(in)
+    <*16>WS_WLB<20>: XWS_R20<15:0>.WL(in)
+    <*16>WS_WLB<21>: XWS_R21<15:0>.WL(in)
+    <*16>WS_WLB<22>: XWS_R22<15:0>.WL(in)
+    <*16>WS_WLB<23>: XWS_R23<15:0>.WL(in)
+    <*16>WS_WLB<24>: XWS_R24<15:0>.WL(in)
+    <*16>WS_WLB<25>: XWS_R25<15:0>.WL(in)
+    <*16>WS_WLB<26>: XWS_R26<15:0>.WL(in)
+    <*16>WS_WLB<27>: XWS_R27<15:0>.WL(in)
+    <*16>WS_WLB<28>: XWS_R28<15:0>.WL(in)
+    <*16>WS_WLB<29>: XWS_R29<15:0>.WL(in)
+    <*16>WS_WLB<2>: XWS_R2<15:0>.WL(in)
+    <*16>WS_WLB<30>: XWS_R30<15:0>.WL(in)
+    <*16>WS_WLB<31>: XWS_R31<15:0>.WL(in)
+    <*16>WS_WLB<3>: XWS_R3<15:0>.WL(in)
+    <*16>WS_WLB<4>: XWS_R4<15:0>.WL(in)
+    <*16>WS_WLB<5>: XWS_R5<15:0>.WL(in)
+    <*16>WS_WLB<6>: XWS_R6<15:0>.WL(in)
+    <*16>WS_WLB<7>: XWS_R7<15:0>.WL(in)
+    <*16>WS_WLB<8>: XWS_R8<15:0>.WL(in)
+    <*16>WS_WLB<9>: XWS_R9<15:0>.WL(in)
+    <*16>gnd!: XDA_WD<15:0>.VSS(io) XDA_WLD<15:0>.VSS(io) XDA_WLN<15:0>.VSS(io) XDM_RWD<15:0>.VSS(io) XDM_SA<15:0>.VSS(io) XDM_WD<15:0>.VSS(io) XDM_WWD<15:0>.VSS(io) XWS_R0<15:0>.VSS(io) XWS_R10<15:0>.VSS(io) XWS_R11<15:0>.VSS(io) XWS_R12<15:0>.VSS(io) XWS_R13<15:0>.VSS(io) XWS_R14<15:0>.VSS(io) XWS_R15<15:0>.VSS(io) XWS_R16<15:0>.VSS(io) XWS_R17<15:0>.VSS(io) XWS_R18<15:0>.VSS(io) XWS_R19<15:0>.VSS(io) XWS_R1<15:0>.VSS(io) XWS_R20<15:0>.VSS(io) XWS_R21<15:0>.VSS(io) XWS_R22<15:0>.VSS(io) XWS_R23<15:0>.VSS(io) XWS_R24<15:0>.VSS(io) XWS_R25<15:0>.VSS(io) XWS_R26<15:0>.VSS(io) XWS_R27<15:0>.VSS(io) XWS_R28<15:0>.VSS(io) XWS_R29<15:0>.VSS(io) XWS_R2<15:0>.VSS(io) XWS_R30<15:0>.VSS(io) XWS_R31<15:0>.VSS(io) XWS_R3<15:0>.VSS(io) XWS_R4<15:0>.VSS(io) XWS_R5<15:0>.VSS(io) XWS_R6<15:0>.VSS(io) XWS_R7<15:0>.VSS(io) XWS_R8<15:0>.VSS(io) XWS_R9<15:0>.VSS(io) XWS_SA<15:0>.VSS(io) XWS_WD<15:0>.VSS(io)
+    <*32>VDD!: XWS_CUTB<31:0>.VDD(io) XWS_WLD<31:0>.VDD(io)
+    <*32>gnd!: XWS_CUTB<31:0>.VSS(io) XWS_WLD<31:0>.VSS(io)
+    CLK: PIN:CLK(in)
+    DA_BL<15:0>: XDA_ARR.bl<15:0>(io) XDA_WD<15:0>.BL(out)
+    DA_BLB<15:0>: XDA_ARR.blb<15:0>(io) XDA_WD<15:0>.BLB(out)
+    DA_DOUT<0:255>: XGMUX.dout<0:255>(in)
+    DA_DOUT<255:0>: XDA_ARR.dout<255:0>(out)
+    DA_W<15:0>: XDA_ARR.weight<15:0>(io) XDA_WLN<15:0>.W_OUT(out)
+    DA_WE: XDA_WEB.WL(out)
+    DA_WLB<15:0>: XDA_ARR.wl<15:0>(io) XDA_WLD<15:0>.WL(out)
+    DM_BLA<15:0>: XDM_ARR.BL_A<15:0>(io) XDM_WD<15:0>.BL(out)
+    DM_BLBA<15:0>: XDM_ARR.BLB_A<15:0>(io) XDM_WD<15:0>.BLB(out)
+    DM_BLBR<15:0>: XDM_ARR.BLB_B<15:0>(io) XDM_PRE<15:0>.BLB(io) XDM_SA<15:0>.BLB(in)
+    DM_BLR<15:0>: XDM_ARR.BL_B<15:0>(io) XDM_PRE<15:0>.BL(io) XDM_SA<15:0>.BL(in)
+    DM_DOUTB<15:0>: XDM_SA<15:0>.DOUTB(out)
+    DM_PREB: XDM_PRED.CUTB(out)
+    DM_RWLB<15:0>: XDM_ARR.WL_B<15:0>(in) XDM_RWD<15:0>.WL(out)
+    DM_SAE: XDM_SAEB.WL(out)
+    DM_WE: XDM_WEB.WL(out)
+    DM_WWLB<15:0>: XDM_ARR.WL_A<15:0>(in) XDM_WWD<15:0>.WL(out)
+    VDD!: XDA_ARR.vdd(io) XDA_WEB.VDD(io) XDM_ARR.VDD(io) XDM_PRED.VDD(io) XDM_SAEB.VDD(io) XDM_WEB.VDD(io) XGMUX.VDD(io) XWS_PRED.VDD(io) XWS_SAEB.VDD(io) XWS_WEB.VDD(io)
+    WS_BL<15:0>: XWS_PRE<15:0>.BL(io) XWS_R0<15:0>.BL(io) XWS_R10<15:0>.BL(io) XWS_R11<15:0>.BL(io) XWS_R12<15:0>.BL(io) XWS_R13<15:0>.BL(io) XWS_R14<15:0>.BL(io) XWS_R15<15:0>.BL(io) XWS_R16<15:0>.BL(io) XWS_R17<15:0>.BL(io) XWS_R18<15:0>.BL(io) XWS_R19<15:0>.BL(io) XWS_R1<15:0>.BL(io) XWS_R20<15:0>.BL(io) XWS_R21<15:0>.BL(io) XWS_R22<15:0>.BL(io) XWS_R23<15:0>.BL(io) XWS_R24<15:0>.BL(io) XWS_R25<15:0>.BL(io) XWS_R26<15:0>.BL(io) XWS_R27<15:0>.BL(io) XWS_R28<15:0>.BL(io) XWS_R29<15:0>.BL(io) XWS_R2<15:0>.BL(io) XWS_R30<15:0>.BL(io) XWS_R31<15:0>.BL(io) XWS_R3<15:0>.BL(io) XWS_R4<15:0>.BL(io) XWS_R5<15:0>.BL(io) XWS_R6<15:0>.BL(io) XWS_R7<15:0>.BL(io) XWS_R8<15:0>.BL(io) XWS_R9<15:0>.BL(io) XWS_SA<15:0>.BL(in) XWS_WD<15:0>.BL(out)
+    WS_BLB<15:0>: XWS_PRE<15:0>.BLB(io) XWS_R0<15:0>.BLB(io) XWS_R10<15:0>.BLB(io) XWS_R11<15:0>.BLB(io) XWS_R12<15:0>.BLB(io) XWS_R13<15:0>.BLB(io) XWS_R14<15:0>.BLB(io) XWS_R15<15:0>.BLB(io) XWS_R16<15:0>.BLB(io) XWS_R17<15:0>.BLB(io) XWS_R18<15:0>.BLB(io) XWS_R19<15:0>.BLB(io) XWS_R1<15:0>.BLB(io) XWS_R20<15:0>.BLB(io) XWS_R21<15:0>.BLB(io) XWS_R22<15:0>.BLB(io) XWS_R23<15:0>.BLB(io) XWS_R24<15:0>.BLB(io) XWS_R25<15:0>.BLB(io) XWS_R26<15:0>.BLB(io) XWS_R27<15:0>.BLB(io) XWS_R28<15:0>.BLB(io) XWS_R29<15:0>.BLB(io) XWS_R2<15:0>.BLB(io) XWS_R30<15:0>.BLB(io) XWS_R31<15:0>.BLB(io) XWS_R3<15:0>.BLB(io) XWS_R4<15:0>.BLB(io) XWS_R5<15:0>.BLB(io) XWS_R6<15:0>.BLB(io) XWS_R7<15:0>.BLB(io) XWS_R8<15:0>.BLB(io) XWS_R9<15:0>.BLB(io) XWS_SA<15:0>.BLB(in) XWS_WD<15:0>.BLB(out)
+    WS_CUTB<31:0>: XWS_CUTB<31:0>.CUTB(out)
+    WS_DOUTB<15:0>: XWS_SA<15:0>.DOUTB(out)
+    WS_PREB: XWS_PRED.CUTB(out)
+    WS_SAE: XWS_SAEB.WL(out)
+    WS_WE: XWS_WEB.WL(out)
+    WS_WLB<31:0>: XWS_WLD<31:0>.WL(out)
+    ccu_in<0:127>: XGMUX.ccu_in<0:127>(out)
+    ccu_in<127:0>: PIN:ccu_in<127:0>(out)
+    da_eval: PIN:da_eval(in)
+    da_pre: PIN:da_pre(in)
+    da_wdrv_en: PIN:da_wdrv_en(in) XDA_WEB.IN(in)
+    da_wwl<15:0>: PIN:da_wwl<15:0>(in) XDA_WLD<15:0>.IN(in)
+    dm_pre: PIN:dm_pre(in) XDM_PRED.FBCUT(in)
+    dm_rwl<15:0>: PIN:dm_rwl<15:0>(in) XDM_RWD<15:0>.IN(in)
+    dm_sae: PIN:dm_sae(in) XDM_SAEB.IN(in)
+    dm_sensed<15:0>: PIN:dm_sensed<15:0>(out) XDM_SA<15:0>.DOUT(out)
+    dm_wdrv_en: PIN:dm_wdrv_en(in) XDM_WEB.IN(in)
+    dm_wwl<15:0>: PIN:dm_wwl<15:0>(in) XDM_WWD<15:0>.IN(in)
+    gnd!: XDA_ARR.vss(io) XDA_WEB.VSS(io) XDM_ARR.VSS(io) XDM_PRED.VSS(io) XDM_SAEB.VSS(io) XDM_WEB.VSS(io) XGMUX.VSS(io) XWS_PRED.VSS(io) XWS_SAEB.VSS(io) XWS_WEB.VSS(io)
+    grp_sel: PIN:grp_sel(in) XGMUX.grp_sel(in)
+    m_wdata<15:0>: PIN:m_wdata<15:0>(in) XDA_WD<15:0>.DIN(in) XDM_WD<15:0>.DIN(in) XWS_WD<15:0>.DIN(in)
+    puf_eval: PIN:puf_eval(in)
+    weight_lines<15:0>: PIN:weight_lines<15:0>(in) XDA_WLN<15:0>.W_IN(in)
+    ws_fbcut<31:0>: PIN:ws_fbcut<31:0>(in) XWS_CUTB<31:0>.FBCUT(in)
+    ws_pre: PIN:ws_pre(in) XWS_PRED.FBCUT(in)
+    ws_sae: PIN:ws_sae(in) XWS_SAEB.IN(in)
+    ws_sensed<15:0>: PIN:ws_sensed<15:0>(out) XWS_SA<15:0>.DOUT(out)
+    ws_wdrv_en: PIN:ws_wdrv_en(in) XWS_WEB.IN(in)
+    ws_wl<31:0>: PIN:ws_wl<31:0>(in) XWS_WLD<31:0>.IN(in)
+
+==== CELL IL_1388_final_project/damem_array16x16   views: schematic symbol   transistors below: 2304
+  -- schematic pins: bl<15:0>(io) blb<15:0>(io) dout<255:0>(out) vdd(io) vss(io) weight<15:0>(io) wl<15:0>(io)
+  -- instances (name  lib/cell xN-copies  pin=net; transistors also w l nf m):
+    r0  IL_1388_final_project/damem_row16  bl<15:0>=bl<15:0> blb<15:0>=blb<15:0> dout<15:0>=dout<15:0> vdd=vdd vss=vss weight_shared=weight<0> wl_shared=wl<0>
+    r1  IL_1388_final_project/damem_row16  bl<15:0>=bl<15:0> blb<15:0>=blb<15:0> dout<15:0>=dout<31:16> vdd=vdd vss=vss weight_shared=weight<1> wl_shared=wl<1>
+    r10  IL_1388_final_project/damem_row16  bl<15:0>=bl<15:0> blb<15:0>=blb<15:0> dout<15:0>=dout<175:160> vdd=vdd vss=vss weight_shared=weight<10> wl_shared=wl<10>
+    r11  IL_1388_final_project/damem_row16  bl<15:0>=bl<15:0> blb<15:0>=blb<15:0> dout<15:0>=dout<191:176> vdd=vdd vss=vss weight_shared=weight<11> wl_shared=wl<11>
+    r12  IL_1388_final_project/damem_row16  bl<15:0>=bl<15:0> blb<15:0>=blb<15:0> dout<15:0>=dout<207:192> vdd=vdd vss=vss weight_shared=weight<12> wl_shared=wl<12>
+    r13  IL_1388_final_project/damem_row16  bl<15:0>=bl<15:0> blb<15:0>=blb<15:0> dout<15:0>=dout<223:208> vdd=vdd vss=vss weight_shared=weight<13> wl_shared=wl<13>
+    r14  IL_1388_final_project/damem_row16  bl<15:0>=bl<15:0> blb<15:0>=blb<15:0> dout<15:0>=dout<239:224> vdd=vdd vss=vss weight_shared=weight<14> wl_shared=wl<14>
+    r15  IL_1388_final_project/damem_row16  bl<15:0>=bl<15:0> blb<15:0>=blb<15:0> dout<15:0>=dout<255:240> vdd=vdd vss=vss weight_shared=weight<15> wl_shared=wl<15>
+    r2  IL_1388_final_project/damem_row16  bl<15:0>=bl<15:0> blb<15:0>=blb<15:0> dout<15:0>=dout<47:32> vdd=vdd vss=vss weight_shared=weight<2> wl_shared=wl<2>
+    r3  IL_1388_final_project/damem_row16  bl<15:0>=bl<15:0> blb<15:0>=blb<15:0> dout<15:0>=dout<63:48> vdd=vdd vss=vss weight_shared=weight<3> wl_shared=wl<3>
+    r4  IL_1388_final_project/damem_row16  bl<15:0>=bl<15:0> blb<15:0>=blb<15:0> dout<15:0>=dout<79:64> vdd=vdd vss=vss weight_shared=weight<4> wl_shared=wl<4>
+    r5  IL_1388_final_project/damem_row16  bl<15:0>=bl<15:0> blb<15:0>=blb<15:0> dout<15:0>=dout<95:80> vdd=vdd vss=vss weight_shared=weight<5> wl_shared=wl<5>
+    r6  IL_1388_final_project/damem_row16  bl<15:0>=bl<15:0> blb<15:0>=blb<15:0> dout<15:0>=dout<111:96> vdd=vdd vss=vss weight_shared=weight<6> wl_shared=wl<6>
+    r7  IL_1388_final_project/damem_row16  bl<15:0>=bl<15:0> blb<15:0>=blb<15:0> dout<15:0>=dout<127:112> vdd=vdd vss=vss weight_shared=weight<7> wl_shared=wl<7>
+    r8  IL_1388_final_project/damem_row16  bl<15:0>=bl<15:0> blb<15:0>=blb<15:0> dout<15:0>=dout<143:128> vdd=vdd vss=vss weight_shared=weight<8> wl_shared=wl<8>
+    r9  IL_1388_final_project/damem_row16  bl<15:0>=bl<15:0> blb<15:0>=blb<15:0> dout<15:0>=dout<159:144> vdd=vdd vss=vss weight_shared=weight<9> wl_shared=wl<9>
+  -- nets (net: everything on it):
+    bl<15:0>: PIN:bl<15:0>(io) r0.bl<15:0>(io) r1.bl<15:0>(io) r10.bl<15:0>(io) r11.bl<15:0>(io) r12.bl<15:0>(io) r13.bl<15:0>(io) r14.bl<15:0>(io) r15.bl<15:0>(io) r2.bl<15:0>(io) r3.bl<15:0>(io) r4.bl<15:0>(io) r5.bl<15:0>(io) r6.bl<15:0>(io) r7.bl<15:0>(io) r8.bl<15:0>(io) r9.bl<15:0>(io)
+    blb<15:0>: PIN:blb<15:0>(io) r0.blb<15:0>(io) r1.blb<15:0>(io) r10.blb<15:0>(io) r11.blb<15:0>(io) r12.blb<15:0>(io) r13.blb<15:0>(io) r14.blb<15:0>(io) r15.blb<15:0>(io) r2.blb<15:0>(io) r3.blb<15:0>(io) r4.blb<15:0>(io) r5.blb<15:0>(io) r6.blb<15:0>(io) r7.blb<15:0>(io) r8.blb<15:0>(io) r9.blb<15:0>(io)
+    dout<111:96>: r6.dout<15:0>(out)
+    dout<127:112>: r7.dout<15:0>(out)
+    dout<143:128>: r8.dout<15:0>(out)
+    dout<159:144>: r9.dout<15:0>(out)
+    dout<15:0>: r0.dout<15:0>(out)
+    dout<175:160>: r10.dout<15:0>(out)
+    dout<191:176>: r11.dout<15:0>(out)
+    dout<207:192>: r12.dout<15:0>(out)
+    dout<223:208>: r13.dout<15:0>(out)
+    dout<239:224>: r14.dout<15:0>(out)
+    dout<255:0>: PIN:dout<255:0>(out)
+    dout<255:240>: r15.dout<15:0>(out)
+    dout<31:16>: r1.dout<15:0>(out)
+    dout<47:32>: r2.dout<15:0>(out)
+    dout<63:48>: r3.dout<15:0>(out)
+    dout<79:64>: r4.dout<15:0>(out)
+    dout<95:80>: r5.dout<15:0>(out)
+    vdd: PIN:vdd(io) r0.vdd(io) r1.vdd(io) r10.vdd(io) r11.vdd(io) r12.vdd(io) r13.vdd(io) r14.vdd(io) r15.vdd(io) r2.vdd(io) r3.vdd(io) r4.vdd(io) r5.vdd(io) r6.vdd(io) r7.vdd(io) r8.vdd(io) r9.vdd(io)
+    vss: PIN:vss(io) r0.vss(io) r1.vss(io) r10.vss(io) r11.vss(io) r12.vss(io) r13.vss(io) r14.vss(io) r15.vss(io) r2.vss(io) r3.vss(io) r4.vss(io) r5.vss(io) r6.vss(io) r7.vss(io) r8.vss(io) r9.vss(io)
+    weight<0>: r0.weight_shared(in)
+    weight<10>: r10.weight_shared(in)
+    weight<11>: r11.weight_shared(in)
+    weight<12>: r12.weight_shared(in)
+    weight<13>: r13.weight_shared(in)
+    weight<14>: r14.weight_shared(in)
+    weight<15:0>: PIN:weight<15:0>(io)
+    weight<15>: r15.weight_shared(in)
+    weight<1>: r1.weight_shared(in)
+    weight<2>: r2.weight_shared(in)
+    weight<3>: r3.weight_shared(in)
+    weight<4>: r4.weight_shared(in)
+    weight<5>: r5.weight_shared(in)
+    weight<6>: r6.weight_shared(in)
+    weight<7>: r7.weight_shared(in)
+    weight<8>: r8.weight_shared(in)
+    weight<9>: r9.weight_shared(in)
+    wl<0>: r0.wl_shared(in)
+    wl<10>: r10.wl_shared(in)
+    wl<11>: r11.wl_shared(in)
+    wl<12>: r12.wl_shared(in)
+    wl<13>: r13.wl_shared(in)
+    wl<14>: r14.wl_shared(in)
+    wl<15:0>: PIN:wl<15:0>(io)
+    wl<15>: r15.wl_shared(in)
+    wl<1>: r1.wl_shared(in)
+    wl<2>: r2.wl_shared(in)
+    wl<3>: r3.wl_shared(in)
+    wl<4>: r4.wl_shared(in)
+    wl<5>: r5.wl_shared(in)
+    wl<6>: r6.wl_shared(in)
+    wl<7>: r7.wl_shared(in)
+    wl<8>: r8.wl_shared(in)
+    wl<9>: r9.wl_shared(in)
+
+==== CELL IL_1388_final_project/damem_row16   views: layout schematic symbol   transistors below: 144
+  -- schematic pins: bl<15:0>(io) blb<15:0>(io) dout<15:0>(out) vdd(io) vss(io) weight_shared(in) wl_shared(in)
+  -- instances (name  lib/cell xN-copies  pin=net; transistors also w l nf m):
+    c0  IL_1388_final_project/damem9t_cell  bl=bl<0> blb=blb<0> dout=dout<0> vdd=vdd vss=vss weight=weight_shared wl=wl_shared
+    c1  IL_1388_final_project/damem9t_cell  bl=bl<1> blb=blb<1> dout=dout<1> vdd=vdd vss=vss weight=weight_shared wl=wl_shared
+    c10  IL_1388_final_project/damem9t_cell  bl=bl<10> blb=blb<10> dout=dout<10> vdd=vdd vss=vss weight=weight_shared wl=wl_shared
+    c11  IL_1388_final_project/damem9t_cell  bl=bl<11> blb=blb<11> dout=dout<11> vdd=vdd vss=vss weight=weight_shared wl=wl_shared
+    c12  IL_1388_final_project/damem9t_cell  bl=bl<12> blb=blb<12> dout=dout<12> vdd=vdd vss=vss weight=weight_shared wl=wl_shared
+    c13  IL_1388_final_project/damem9t_cell  bl=bl<13> blb=blb<13> dout=dout<13> vdd=vdd vss=vss weight=weight_shared wl=wl_shared
+    c14  IL_1388_final_project/damem9t_cell  bl=bl<14> blb=blb<14> dout=dout<14> vdd=vdd vss=vss weight=weight_shared wl=wl_shared
+    c15  IL_1388_final_project/damem9t_cell  bl=bl<15> blb=blb<15> dout=dout<15> vdd=vdd vss=vss weight=weight_shared wl=wl_shared
+    c2  IL_1388_final_project/damem9t_cell  bl=bl<2> blb=blb<2> dout=dout<2> vdd=vdd vss=vss weight=weight_shared wl=wl_shared
+    c3  IL_1388_final_project/damem9t_cell  bl=bl<3> blb=blb<3> dout=dout<3> vdd=vdd vss=vss weight=weight_shared wl=wl_shared
+    c4  IL_1388_final_project/damem9t_cell  bl=bl<4> blb=blb<4> dout=dout<4> vdd=vdd vss=vss weight=weight_shared wl=wl_shared
+    c5  IL_1388_final_project/damem9t_cell  bl=bl<5> blb=blb<5> dout=dout<5> vdd=vdd vss=vss weight=weight_shared wl=wl_shared
+    c6  IL_1388_final_project/damem9t_cell  bl=bl<6> blb=blb<6> dout=dout<6> vdd=vdd vss=vss weight=weight_shared wl=wl_shared
+    c7  IL_1388_final_project/damem9t_cell  bl=bl<7> blb=blb<7> dout=dout<7> vdd=vdd vss=vss weight=weight_shared wl=wl_shared
+    c8  IL_1388_final_project/damem9t_cell  bl=bl<8> blb=blb<8> dout=dout<8> vdd=vdd vss=vss weight=weight_shared wl=wl_shared
+    c9  IL_1388_final_project/damem9t_cell  bl=bl<9> blb=blb<9> dout=dout<9> vdd=vdd vss=vss weight=weight_shared wl=wl_shared
+  -- nets (net: everything on it):
+    bl<0>: c0.bl(io)
+    bl<10>: c10.bl(io)
+    bl<11>: c11.bl(io)
+    bl<12>: c12.bl(io)
+    bl<13>: c13.bl(io)
+    bl<14>: c14.bl(io)
+    bl<15:0>: PIN:bl<15:0>(io)
+    bl<15>: c15.bl(io)
+    bl<1>: c1.bl(io)
+    bl<2>: c2.bl(io)
+    bl<3>: c3.bl(io)
+    bl<4>: c4.bl(io)
+    bl<5>: c5.bl(io)
+    bl<6>: c6.bl(io)
+    bl<7>: c7.bl(io)
+    bl<8>: c8.bl(io)
+    bl<9>: c9.bl(io)
+    blb<0>: c0.blb(io)
+    blb<10>: c10.blb(io)
+    blb<11>: c11.blb(io)
+    blb<12>: c12.blb(io)
+    blb<13>: c13.blb(io)
+    blb<14>: c14.blb(io)
+    blb<15:0>: PIN:blb<15:0>(io)
+    blb<15>: c15.blb(io)
+    blb<1>: c1.blb(io)
+    blb<2>: c2.blb(io)
+    blb<3>: c3.blb(io)
+    blb<4>: c4.blb(io)
+    blb<5>: c5.blb(io)
+    blb<6>: c6.blb(io)
+    blb<7>: c7.blb(io)
+    blb<8>: c8.blb(io)
+    blb<9>: c9.blb(io)
+    dout<0>: c0.dout(out)
+    dout<10>: c10.dout(out)
+    dout<11>: c11.dout(out)
+    dout<12>: c12.dout(out)
+    dout<13>: c13.dout(out)
+    dout<14>: c14.dout(out)
+    dout<15:0>: PIN:dout<15:0>(out)
+    dout<15>: c15.dout(out)
+    dout<1>: c1.dout(out)
+    dout<2>: c2.dout(out)
+    dout<3>: c3.dout(out)
+    dout<4>: c4.dout(out)
+    dout<5>: c5.dout(out)
+    dout<6>: c6.dout(out)
+    dout<7>: c7.dout(out)
+    dout<8>: c8.dout(out)
+    dout<9>: c9.dout(out)
+    vdd: PIN:vdd(io) c0.vdd(io) c1.vdd(io) c10.vdd(io) c11.vdd(io) c12.vdd(io) c13.vdd(io) c14.vdd(io) c15.vdd(io) c2.vdd(io) c3.vdd(io) c4.vdd(io) c5.vdd(io) c6.vdd(io) c7.vdd(io) c8.vdd(io) c9.vdd(io)
+    vss: PIN:vss(io) c0.vss(io) c1.vss(io) c10.vss(io) c11.vss(io) c12.vss(io) c13.vss(io) c14.vss(io) c15.vss(io) c2.vss(io) c3.vss(io) c4.vss(io) c5.vss(io) c6.vss(io) c7.vss(io) c8.vss(io) c9.vss(io)
+    weight_shared: PIN:weight_shared(in) c0.weight(in) c1.weight(in) c10.weight(in) c11.weight(in) c12.weight(in) c13.weight(in) c14.weight(in) c15.weight(in) c2.weight(in) c3.weight(in) c4.weight(in) c5.weight(in) c6.weight(in) c7.weight(in) c8.weight(in) c9.weight(in)
+    wl_shared: PIN:wl_shared(in) c0.wl(in) c1.wl(in) c10.wl(in) c11.wl(in) c12.wl(in) c13.wl(in) c14.wl(in) c15.wl(in) c2.wl(in) c3.wl(in) c4.wl(in) c5.wl(in) c6.wl(in) c7.wl(in) c8.wl(in) c9.wl(in)
+
+==== CELL IL_1388_final_project/damem9t_cell   views: calibre layout schematic symbol   transistors below: 9
+  -- schematic pins: bl(io) blb(io) dout(out) vdd(io) vss(io) weight(in) wl(in)
+  -- instances (name  lib/cell xN-copies  pin=net; transistors also w l nf m):
+    I0  IL_1388_final_project/compute3t_and  a=net14 a_bar=net13 out=dout vdd=vdd vss=vss weight=weight
+    I1  IL_1388_final_project/sram6t_core  bl=bl blb=blb q=net14 qb=net13 vdd=vdd vss=vss wl=wl
+  -- nets (net: everything on it):
+    bl: I1.bl(io) PIN:bl(io)
+    blb: I1.blb(io) PIN:blb(io)
+    dout: I0.out(out) PIN:dout(out)
+    net13: I0.a_bar(in) I1.qb(out)
+    net14: I0.a(in) I1.q(out)
+    vdd: I0.vdd(io) I1.vdd(io) PIN:vdd(io)
+    vss: I0.vss(io) I1.vss(io) PIN:vss(io)
+    weight: I0.weight(in) PIN:weight(in)
+    wl: I1.wl(in) PIN:wl(in)
+
+==== CELL IL_1388_final_project/compute3t_and   views: layout schematic symbol   transistors below: 3
+  -- schematic pins: a(in) a_bar(in) out(out) vdd(io) vss(io) weight(in)
+  -- instances (name  lib/cell xN-copies  pin=net; transistors also w l nf m):
+    M_pass_n  tsmcN65/nch  w=120.0n l=60n nf=1 fingers=1 m=1 multi=1 D=out G=a S=weight B=vss
+    M_pass_p  tsmcN65/pch  w=120.0n l=60n nf=1 fingers=1 m=1 multi=1 D=weight G=a_bar S=out B=vdd
+    M_pull_n  tsmcN65/nch  w=120.0n l=60n nf=1 fingers=1 m=1 multi=1 D=out G=a_bar S=vss B=vss
+  -- nets (net: everything on it):
+    a: M_pass_n.G(io) PIN:a(in)
+    a_bar: M_pass_p.G(io) M_pull_n.G(io) PIN:a_bar(in)
+    out: M_pass_n.D(io) M_pass_p.S(io) M_pull_n.D(io) PIN:out(out)
+    vdd: M_pass_p.B(io) PIN:vdd(io)
+    vss: M_pass_n.B(io) M_pull_n.B(io) M_pull_n.S(io) PIN:vss(io)
+    weight: M_pass_n.S(io) M_pass_p.D(io) PIN:weight(in)
+
+==== CELL IL_1388_final_project/sram6t_core   views: calibre layout schematic symbol   transistors below: 6
+  -- schematic pins: bl(io) blb(io) q(out) qb(out) vdd(io) vss(io) wl(in)
+  -- instances (name  lib/cell xN-copies  pin=net; transistors also w l nf m):
+    I4  IL_1388_final_project/sram_inv  in=q out=qb vdd=vdd vss=vss
+    I6  IL_1388_final_project/sram_inv  in=qb out=q vdd=vdd vss=vss
+    M0  tsmcN65/nch  w=120.0n l=60n nf=1 fingers=1 m=1 multi=1 D=qb G=wl S=blb B=vss
+    M1  tsmcN65/nch  w=120.0n l=60n nf=1 fingers=1 m=1 multi=1 D=q G=wl S=bl B=vss
+  -- nets (net: everything on it):
+    bl: M1.S(io) PIN:bl(io)
+    blb: M0.S(io) PIN:blb(io)
+    q: I4.in(in) I6.out(out) M1.D(io) PIN:q(out)
+    qb: I4.out(out) I6.in(in) M0.D(io) PIN:qb(out)
+    vdd: I4.vdd(io) I6.vdd(io) PIN:vdd(io)
+    vss: I4.vss(io) I6.vss(io) M0.B(io) M1.B(io) PIN:vss(io)
+    wl: M0.G(io) M1.G(io) PIN:wl(in)
+
+==== CELL IL_1388_final_project/sram_inv   views: layout schematic symbol   transistors below: 2
+  -- schematic pins: in(in) out(out) vdd(io) vss(io)
+  -- instances (name  lib/cell xN-copies  pin=net; transistors also w l nf m):
+    M0  tsmcN65/nch  w=240.0n l=60n nf=1 fingers=1 m=1 multi=1 D=out G=in S=vss B=vss
+    M1  tsmcN65/pch  w=120.0n l=60n nf=1 fingers=1 m=1 multi=1 D=out G=in S=vdd B=vdd
+  -- nets (net: everything on it):
+    in: M0.G(io) M1.G(io) PIN:in(in)
+    out: M0.D(io) M1.D(io) PIN:out(out)
+    vdd: M1.B(io) M1.S(io) PIN:vdd(io)
+    vss: M0.B(io) M0.S(io) PIN:vss(io)
+
+==== CELL final_project_lib/write_driver   views: schematic symbol   transistors below: 12
+  -- schematic pins: BL(out) BLB(out) DIN(in) VDD(io) VSS(io) WE(in)
+  -- instances (name  lib/cell xN-copies  pin=net; transistors also w l nf m):
+    MN_BLB_DATA  tsmcN65/nch  w=1u l=60n nf=1 fingers=1 m=1 multi=1 D=BLB G=DIN S=N_BLB B=VSS
+    MN_BLB_EN  tsmcN65/nch  w=1u l=60n nf=1 fingers=1 m=1 multi=1 D=N_BLB G=WE S=VSS B=VSS
+    MN_BL_DATA  tsmcN65/nch  w=1u l=60n nf=1 fingers=1 m=1 multi=1 D=BL G=DIN_B S=N_BL B=VSS
+    MN_BL_EN  tsmcN65/nch  w=1u l=60n nf=1 fingers=1 m=1 multi=1 D=N_BL G=WE S=VSS B=VSS
+    MN_DIN  tsmcN65/nch  w=500n l=60n nf=1 fingers=1 m=1 multi=1 D=DIN_B G=DIN S=VSS B=VSS
+    MN_WE  tsmcN65/nch  w=500n l=60n nf=1 fingers=1 m=1 multi=1 D=WE_B G=WE S=VSS B=VSS
+    MP_BLB_DATA  tsmcN65/pch  w=2u l=60n nf=1 fingers=1 m=1 multi=1 D=BLB G=DIN S=P_BLB B=VDD
+    MP_BLB_EN  tsmcN65/pch  w=2u l=60n nf=1 fingers=1 m=1 multi=1 D=P_BLB G=WE_B S=VDD B=VDD
+    MP_BL_DATA  tsmcN65/pch  w=2u l=60n nf=1 fingers=1 m=1 multi=1 D=BL G=DIN_B S=P_PL B=VDD
+    MP_BL_EN  tsmcN65/pch  w=2u l=60n nf=1 fingers=1 m=1 multi=1 D=P_PL G=WE_B S=VDD B=VDD
+    MP_DIN  tsmcN65/pch  w=1u l=60n nf=1 fingers=1 m=1 multi=1 D=DIN_B G=DIN S=VDD B=VDD
+    MP_WE  tsmcN65/pch  w=1u l=60n nf=1 fingers=1 m=1 multi=1 D=WE_B G=WE S=VDD B=VDD
+  -- nets (net: everything on it):
+    BL: MN_BL_DATA.D(io) MP_BL_DATA.D(io) PIN:BL(out)
+    BLB: MN_BLB_DATA.D(io) MP_BLB_DATA.D(io) PIN:BLB(out)
+    DIN: MN_BLB_DATA.G(io) MN_DIN.G(io) MP_BLB_DATA.G(io) MP_DIN.G(io) PIN:DIN(in)
+    DIN_B: MN_BL_DATA.G(io) MN_DIN.D(io) MP_BL_DATA.G(io) MP_DIN.D(io)
+    N_BL: MN_BL_DATA.S(io) MN_BL_EN.D(io)
+    N_BLB: MN_BLB_DATA.S(io) MN_BLB_EN.D(io)
+    P_BLB: MP_BLB_DATA.S(io) MP_BLB_EN.D(io)
+    P_PL: MP_BL_DATA.S(io) MP_BL_EN.D(io)
+    VDD: MP_BLB_DATA.B(io) MP_BLB_EN.B(io) MP_BLB_EN.S(io) MP_BL_DATA.B(io) MP_BL_EN.B(io) MP_BL_EN.S(io) MP_DIN.B(io) MP_DIN.S(io) MP_WE.B(io) MP_WE.S(io) PIN:VDD(io)
+    VSS: MN_BLB_DATA.B(io) MN_BLB_EN.B(io) MN_BLB_EN.S(io) MN_BL_DATA.B(io) MN_BL_EN.B(io) MN_BL_EN.S(io) MN_DIN.B(io) MN_DIN.S(io) MN_WE.B(io) MN_WE.S(io) PIN:VSS(io)
+    WE: MN_BLB_EN.G(io) MN_BL_EN.G(io) MN_WE.G(io) MP_WE.G(io) PIN:WE(in)
+    WE_B: MN_WE.D(io) MP_BLB_EN.G(io) MP_BL_EN.G(io) MP_WE.D(io)
+
+==== CELL final_project_lib/wl_buffer   views: schematic symbol   transistors below: 4
+  -- schematic pins: IN(in) VDD(io) VSS(io) WL(out)
+  -- instances (name  lib/cell xN-copies  pin=net; transistors also w l nf m):
+    M0  tsmcN65/pch  w=1u l=60n nf=1 fingers=1 m=1 multi=1 D=X G=IN S=VDD B=VDD
+    M1  tsmcN65/nch  w=500n l=60n nf=1 fingers=1 m=1 multi=1 D=X G=IN S=VSS B=VSS
+    M2  tsmcN65/nch  w=2u l=60n nf=1 fingers=1 m=1 multi=1 D=WL G=X S=VSS B=VSS
+    M3  tsmcN65/pch  w=4u l=60n nf=1 fingers=1 m=1 multi=1 D=WL G=X S=VDD B=VDD
+  -- nets (net: everything on it):
+    IN: M0.G(io) M1.G(io) PIN:IN(in)
+    VDD: M0.B(io) M0.S(io) M3.B(io) M3.S(io) PIN:VDD(io)
+    VSS: M1.B(io) M1.S(io) M2.B(io) M2.S(io) PIN:VSS(io)
+    WL: M2.D(io) M3.D(io) PIN:WL(out)
+    X: M0.D(io) M1.D(io) M2.G(io) M3.G(io)
+
+==== CELL final_project_lib/weight_line_buffer   views: schematic symbol   transistors below: 4
+  -- schematic pins: VDD(io) VSS(io) W_IN(in) W_OUT(out)
+  -- instances (name  lib/cell xN-copies  pin=net; transistors also w l nf m):
+    MN_W1  tsmcN65/nch  w=500n l=60n nf=1 fingers=1 m=1 multi=1 D=W_B G=W_IN S=VSS B=VSS
+    MN_W2  tsmcN65/nch  w=2u l=60n nf=1 fingers=1 m=1 multi=1 D=W_OUT G=W_B S=VSS B=VSS
+    MP_W1  tsmcN65/pch  w=1u l=60n nf=1 fingers=1 m=1 multi=1 D=W_B G=W_IN S=VDD B=VDD
+    MP_W2  tsmcN65/pch  w=4u l=60n nf=1 fingers=1 m=1 multi=1 D=W_OUT G=W_B S=VDD B=VDD
+  -- nets (net: everything on it):
+    VDD: MP_W1.B(io) MP_W1.S(io) MP_W2.B(io) MP_W2.S(io) PIN:VDD(io)
+    VSS: MN_W1.B(io) MN_W1.S(io) MN_W2.B(io) MN_W2.S(io) PIN:VSS(io)
+    W_B: MN_W1.D(io) MN_W2.G(io) MP_W1.D(io) MP_W2.G(io)
+    W_IN: MN_W1.G(io) MP_W1.G(io) PIN:W_IN(in)
+    W_OUT: MN_W2.D(io) MP_W2.D(io) PIN:W_OUT(out)
+
+==== CELL final_project_lib/domem8t_array16   views: schematic symbol   transistors below: 2048
+  -- schematic pins: BLB_A<15:0>(io) BLB_B<15:0>(io) BL_A<15:0>(io) BL_B<15:0>(io) VDD(io) VSS(io) WL_A<15:0>(in) WL_B<15:0>(in)
+  -- instances (name  lib/cell xN-copies  pin=net; transistors also w l nf m):
+    I0  final_project_lib/domem8t_row16  BLB_A<15:0>=BLB_A<15:0> BLB_B<15:0>=BLB_B<15:0> BL_A<15:0>=BL_A<15:0> BL_B<15:0>=BL_B<15:0> VDD=VDD VSS=VSS WL_A=WL_A<0> WL_B=WL_B<0>
+    I1  final_project_lib/domem8t_row16  BLB_A<15:0>=BLB_A<15:0> BLB_B<15:0>=BLB_B<15:0> BL_A<15:0>=BL_A<15:0> BL_B<15:0>=BL_B<15:0> VDD=VDD VSS=VSS WL_A=WL_A<1> WL_B=WL_B<1>
+    I10  final_project_lib/domem8t_row16  BLB_A<15:0>=BLB_A<15:0> BLB_B<15:0>=BLB_B<15:0> BL_A<15:0>=BL_A<15:0> BL_B<15:0>=BL_B<15:0> VDD=VDD VSS=VSS WL_A=WL_A<10> WL_B=WL_B<10>
+    I11  final_project_lib/domem8t_row16  BLB_A<15:0>=BLB_A<15:0> BLB_B<15:0>=BLB_B<15:0> BL_A<15:0>=BL_A<15:0> BL_B<15:0>=BL_B<15:0> VDD=VDD VSS=VSS WL_A=WL_A<9> WL_B=WL_B<9>
+    I12  final_project_lib/domem8t_row16  BLB_A<15:0>=BLB_A<15:0> BLB_B<15:0>=BLB_B<15:0> BL_A<15:0>=BL_A<15:0> BL_B<15:0>=BL_B<15:0> VDD=VDD VSS=VSS WL_A=WL_A<13> WL_B=WL_B<13>
+    I13  final_project_lib/domem8t_row16  BLB_A<15:0>=BLB_A<15:0> BLB_B<15:0>=BLB_B<15:0> BL_A<15:0>=BL_A<15:0> BL_B<15:0>=BL_B<15:0> VDD=VDD VSS=VSS WL_A=WL_A<14> WL_B=WL_B<14>
+    I14  final_project_lib/domem8t_row16  BLB_A<15:0>=BLB_A<15:0> BLB_B<15:0>=BLB_B<15:0> BL_A<15:0>=BL_A<15:0> BL_B<15:0>=BL_B<15:0> VDD=VDD VSS=VSS WL_A=WL_A<15> WL_B=WL_B<15>
+    I15  final_project_lib/domem8t_row16  BLB_A<15:0>=BLB_A<15:0> BLB_B<15:0>=BLB_B<15:0> BL_A<15:0>=BL_A<15:0> BL_B<15:0>=BL_B<15:0> VDD=VDD VSS=VSS WL_A=WL_A<12> WL_B=WL_B<12>
+    I2  final_project_lib/domem8t_row16  BLB_A<15:0>=BLB_A<15:0> BLB_B<15:0>=BLB_B<15:0> BL_A<15:0>=BL_A<15:0> BL_B<15:0>=BL_B<15:0> VDD=VDD VSS=VSS WL_A=WL_A<2> WL_B=WL_B<2>
+    I3  final_project_lib/domem8t_row16  BLB_A<15:0>=BLB_A<15:0> BLB_B<15:0>=BLB_B<15:0> BL_A<15:0>=BL_A<15:0> BL_B<15:0>=BL_B<15:0> VDD=VDD VSS=VSS WL_A=WL_A<3> WL_B=WL_B<3>
+    I4  final_project_lib/domem8t_row16  BLB_A<15:0>=BLB_A<15:0> BLB_B<15:0>=BLB_B<15:0> BL_A<15:0>=BL_A<15:0> BL_B<15:0>=BL_B<15:0> VDD=VDD VSS=VSS WL_A=WL_A<5> WL_B=WL_B<5>
+    I5  final_project_lib/domem8t_row16  BLB_A<15:0>=BLB_A<15:0> BLB_B<15:0>=BLB_B<15:0> BL_A<15:0>=BL_A<15:0> BL_B<15:0>=BL_B<15:0> VDD=VDD VSS=VSS WL_A=WL_A<6> WL_B=WL_B<6>
+    I6  final_project_lib/domem8t_row16  BLB_A<15:0>=BLB_A<15:0> BLB_B<15:0>=BLB_B<15:0> BL_A<15:0>=BL_A<15:0> BL_B<15:0>=BL_B<15:0> VDD=VDD VSS=VSS WL_A=WL_A<7> WL_B=WL_B<7>
+    I7  final_project_lib/domem8t_row16  BLB_A<15:0>=BLB_A<15:0> BLB_B<15:0>=BLB_B<15:0> BL_A<15:0>=BL_A<15:0> BL_B<15:0>=BL_B<15:0> VDD=VDD VSS=VSS WL_A=WL_A<4> WL_B=WL_B<4>
+    I8  final_project_lib/domem8t_row16  BLB_A<15:0>=BLB_A<15:0> BLB_B<15:0>=BLB_B<15:0> BL_A<15:0>=BL_A<15:0> BL_B<15:0>=BL_B<15:0> VDD=VDD VSS=VSS WL_A=WL_A<8> WL_B=WL_B<8>
+    I9  final_project_lib/domem8t_row16  BLB_A<15:0>=BLB_A<15:0> BLB_B<15:0>=BLB_B<15:0> BL_A<15:0>=BL_A<15:0> BL_B<15:0>=BL_B<15:0> VDD=VDD VSS=VSS WL_A=WL_A<11> WL_B=WL_B<11>
+  -- nets (net: everything on it):
+    BLB_A<15:0>: I0.BLB_A<15:0>(io) I1.BLB_A<15:0>(io) I10.BLB_A<15:0>(io) I11.BLB_A<15:0>(io) I12.BLB_A<15:0>(io) I13.BLB_A<15:0>(io) I14.BLB_A<15:0>(io) I15.BLB_A<15:0>(io) I2.BLB_A<15:0>(io) I3.BLB_A<15:0>(io) I4.BLB_A<15:0>(io) I5.BLB_A<15:0>(io) I6.BLB_A<15:0>(io) I7.BLB_A<15:0>(io) I8.BLB_A<15:0>(io) I9.BLB_A<15:0>(io) PIN:BLB_A<15:0>(io)
+    BLB_B<15:0>: I0.BLB_B<15:0>(io) I1.BLB_B<15:0>(io) I10.BLB_B<15:0>(io) I11.BLB_B<15:0>(io) I12.BLB_B<15:0>(io) I13.BLB_B<15:0>(io) I14.BLB_B<15:0>(io) I15.BLB_B<15:0>(io) I2.BLB_B<15:0>(io) I3.BLB_B<15:0>(io) I4.BLB_B<15:0>(io) I5.BLB_B<15:0>(io) I6.BLB_B<15:0>(io) I7.BLB_B<15:0>(io) I8.BLB_B<15:0>(io) I9.BLB_B<15:0>(io) PIN:BLB_B<15:0>(io)
+    BL_A<15:0>: I0.BL_A<15:0>(io) I1.BL_A<15:0>(io) I10.BL_A<15:0>(io) I11.BL_A<15:0>(io) I12.BL_A<15:0>(io) I13.BL_A<15:0>(io) I14.BL_A<15:0>(io) I15.BL_A<15:0>(io) I2.BL_A<15:0>(io) I3.BL_A<15:0>(io) I4.BL_A<15:0>(io) I5.BL_A<15:0>(io) I6.BL_A<15:0>(io) I7.BL_A<15:0>(io) I8.BL_A<15:0>(io) I9.BL_A<15:0>(io) PIN:BL_A<15:0>(io)
+    BL_B<15:0>: I0.BL_B<15:0>(io) I1.BL_B<15:0>(io) I10.BL_B<15:0>(io) I11.BL_B<15:0>(io) I12.BL_B<15:0>(io) I13.BL_B<15:0>(io) I14.BL_B<15:0>(io) I15.BL_B<15:0>(io) I2.BL_B<15:0>(io) I3.BL_B<15:0>(io) I4.BL_B<15:0>(io) I5.BL_B<15:0>(io) I6.BL_B<15:0>(io) I7.BL_B<15:0>(io) I8.BL_B<15:0>(io) I9.BL_B<15:0>(io) PIN:BL_B<15:0>(io)
+    VDD: I0.VDD(io) I1.VDD(io) I10.VDD(io) I11.VDD(io) I12.VDD(io) I13.VDD(io) I14.VDD(io) I15.VDD(io) I2.VDD(io) I3.VDD(io) I4.VDD(io) I5.VDD(io) I6.VDD(io) I7.VDD(io) I8.VDD(io) I9.VDD(io) PIN:VDD(io)
+    VSS: I0.VSS(io) I1.VSS(io) I10.VSS(io) I11.VSS(io) I12.VSS(io) I13.VSS(io) I14.VSS(io) I15.VSS(io) I2.VSS(io) I3.VSS(io) I4.VSS(io) I5.VSS(io) I6.VSS(io) I7.VSS(io) I8.VSS(io) I9.VSS(io) PIN:VSS(io)
+    WL_A<0>: I0.WL_A(in)
+    WL_A<10>: I10.WL_A(in)
+    WL_A<11>: I9.WL_A(in)
+    WL_A<12>: I15.WL_A(in)
+    WL_A<13>: I12.WL_A(in)
+    WL_A<14>: I13.WL_A(in)
+    WL_A<15:0>: PIN:WL_A<15:0>(in)
+    WL_A<15>: I14.WL_A(in)
+    WL_A<1>: I1.WL_A(in)
+    WL_A<2>: I2.WL_A(in)
+    WL_A<3>: I3.WL_A(in)
+    WL_A<4>: I7.WL_A(in)
+    WL_A<5>: I4.WL_A(in)
+    WL_A<6>: I5.WL_A(in)
+    WL_A<7>: I6.WL_A(in)
+    WL_A<8>: I8.WL_A(in)
+    WL_A<9>: I11.WL_A(in)
+    WL_B<0>: I0.WL_B(in)
+    WL_B<10>: I10.WL_B(in)
+    WL_B<11>: I9.WL_B(in)
+    WL_B<12>: I15.WL_B(in)
+    WL_B<13>: I12.WL_B(in)
+    WL_B<14>: I13.WL_B(in)
+    WL_B<15:0>: PIN:WL_B<15:0>(in)
+    WL_B<15>: I14.WL_B(in)
+    WL_B<1>: I1.WL_B(in)
+    WL_B<2>: I2.WL_B(in)
+    WL_B<3>: I3.WL_B(in)
+    WL_B<4>: I7.WL_B(in)
+    WL_B<5>: I4.WL_B(in)
+    WL_B<6>: I5.WL_B(in)
+    WL_B<7>: I6.WL_B(in)
+    WL_B<8>: I8.WL_B(in)
+    WL_B<9>: I11.WL_B(in)
+
+==== CELL final_project_lib/domem8t_row16   views: schematic symbol   transistors below: 128
+  -- schematic pins: BLB_A<15:0>(io) BLB_B<15:0>(io) BL_A<15:0>(io) BL_B<15:0>(io) VDD(io) VSS(io) WL_A(in) WL_B(in)
+  -- instances (name  lib/cell xN-copies  pin=net; transistors also w l nf m):
+    I0  final_project_lib/domem8t_cell  BLB_A=BLB_A<0> BLB_B=BLB_B<0> BL_A=BL_A<0> BL_B=BL_B<0> VDD=VDD VSS=VSS WL_A=WL_A WL_B=WL_B
+    I1  final_project_lib/domem8t_cell  BLB_A=BLB_A<1> BLB_B=BLB_B<1> BL_A=BL_A<1> BL_B=BL_B<1> VDD=VDD VSS=VSS WL_A=WL_A WL_B=WL_B
+    I16  final_project_lib/domem8t_cell  BLB_A=BLB_A<5> BLB_B=BLB_B<5> BL_A=BL_A<5> BL_B=BL_B<5> VDD=VDD VSS=VSS WL_A=WL_A WL_B=WL_B
+    I17  final_project_lib/domem8t_cell  BLB_A=BLB_A<6> BLB_B=BLB_B<6> BL_A=BL_A<6> BL_B=BL_B<6> VDD=VDD VSS=VSS WL_A=WL_A WL_B=WL_B
+    I18  final_project_lib/domem8t_cell  BLB_A=BLB_A<7> BLB_B=BLB_B<7> BL_A=BL_A<7> BL_B=BL_B<7> VDD=VDD VSS=VSS WL_A=WL_A WL_B=WL_B
+    I19  final_project_lib/domem8t_cell  BLB_A=BLB_A<4> BLB_B=BLB_B<4> BL_A=BL_A<4> BL_B=BL_B<4> VDD=VDD VSS=VSS WL_A=WL_A WL_B=WL_B
+    I2  final_project_lib/domem8t_cell  BLB_A=BLB_A<2> BLB_B=BLB_B<2> BL_A=BL_A<2> BL_B=BL_B<2> VDD=VDD VSS=VSS WL_A=WL_A WL_B=WL_B
+    I20  final_project_lib/domem8t_cell  BLB_A=BLB_A<8> BLB_B=BLB_B<8> BL_A=BL_A<8> BL_B=BL_B<8> VDD=VDD VSS=VSS WL_A=WL_A WL_B=WL_B
+    I21  final_project_lib/domem8t_cell  BLB_A=BLB_A<11> BLB_B=BLB_B<11> BL_A=BL_A<11> BL_B=BL_B<11> VDD=VDD VSS=VSS WL_A=WL_A WL_B=WL_B
+    I22  final_project_lib/domem8t_cell  BLB_A=BLB_A<10> BLB_B=BLB_B<10> BL_A=BL_A<10> BL_B=BL_B<10> VDD=VDD VSS=VSS WL_A=WL_A WL_B=WL_B
+    I23  final_project_lib/domem8t_cell  BLB_A=BLB_A<9> BLB_B=BLB_B<9> BL_A=BL_A<9> BL_B=BL_B<9> VDD=VDD VSS=VSS WL_A=WL_A WL_B=WL_B
+    I24  final_project_lib/domem8t_cell  BLB_A=BLB_A<13> BLB_B=BLB_B<13> BL_A=BL_A<13> BL_B=BL_B<13> VDD=VDD VSS=VSS WL_A=WL_A WL_B=WL_B
+    I25  final_project_lib/domem8t_cell  BLB_A=BLB_A<14> BLB_B=BLB_B<14> BL_A=BL_A<14> BL_B=BL_B<14> VDD=VDD VSS=VSS WL_A=WL_A WL_B=WL_B
+    I26  final_project_lib/domem8t_cell  BLB_A=BLB_A<15> BLB_B=BLB_B<15> BL_A=BL_A<15> BL_B=BL_B<15> VDD=VDD VSS=VSS WL_A=WL_A WL_B=WL_B
+    I27  final_project_lib/domem8t_cell  BLB_A=BLB_A<12> BLB_B=BLB_B<12> BL_A=BL_A<12> BL_B=BL_B<12> VDD=VDD VSS=VSS WL_A=WL_A WL_B=WL_B
+    I3  final_project_lib/domem8t_cell  BLB_A=BLB_A<3> BLB_B=BLB_B<3> BL_A=BL_A<3> BL_B=BL_B<3> VDD=VDD VSS=VSS WL_A=WL_A WL_B=WL_B
+  -- nets (net: everything on it):
+    BLB_A<0>: I0.BLB_A(io)
+    BLB_A<10>: I22.BLB_A(io)
+    BLB_A<11>: I21.BLB_A(io)
+    BLB_A<12>: I27.BLB_A(io)
+    BLB_A<13>: I24.BLB_A(io)
+    BLB_A<14>: I25.BLB_A(io)
+    BLB_A<15:0>: PIN:BLB_A<15:0>(io)
+    BLB_A<15>: I26.BLB_A(io)
+    BLB_A<1>: I1.BLB_A(io)
+    BLB_A<2>: I2.BLB_A(io)
+    BLB_A<3>: I3.BLB_A(io)
+    BLB_A<4>: I19.BLB_A(io)
+    BLB_A<5>: I16.BLB_A(io)
+    BLB_A<6>: I17.BLB_A(io)
+    BLB_A<7>: I18.BLB_A(io)
+    BLB_A<8>: I20.BLB_A(io)
+    BLB_A<9>: I23.BLB_A(io)
+    BLB_B<0>: I0.BLB_B(io)
+    BLB_B<10>: I22.BLB_B(io)
+    BLB_B<11>: I21.BLB_B(io)
+    BLB_B<12>: I27.BLB_B(io)
+    BLB_B<13>: I24.BLB_B(io)
+    BLB_B<14>: I25.BLB_B(io)
+    BLB_B<15:0>: PIN:BLB_B<15:0>(io)
+    BLB_B<15>: I26.BLB_B(io)
+    BLB_B<1>: I1.BLB_B(io)
+    BLB_B<2>: I2.BLB_B(io)
+    BLB_B<3>: I3.BLB_B(io)
+    BLB_B<4>: I19.BLB_B(io)
+    BLB_B<5>: I16.BLB_B(io)
+    BLB_B<6>: I17.BLB_B(io)
+    BLB_B<7>: I18.BLB_B(io)
+    BLB_B<8>: I20.BLB_B(io)
+    BLB_B<9>: I23.BLB_B(io)
+    BL_A<0>: I0.BL_A(io)
+    BL_A<10>: I22.BL_A(io)
+    BL_A<11>: I21.BL_A(io)
+    BL_A<12>: I27.BL_A(io)
+    BL_A<13>: I24.BL_A(io)
+    BL_A<14>: I25.BL_A(io)
+    BL_A<15:0>: PIN:BL_A<15:0>(io)
+    BL_A<15>: I26.BL_A(io)
+    BL_A<1>: I1.BL_A(io)
+    BL_A<2>: I2.BL_A(io)
+    BL_A<3>: I3.BL_A(io)
+    BL_A<4>: I19.BL_A(io)
+    BL_A<5>: I16.BL_A(io)
+    BL_A<6>: I17.BL_A(io)
+    BL_A<7>: I18.BL_A(io)
+    BL_A<8>: I20.BL_A(io)
+    BL_A<9>: I23.BL_A(io)
+    BL_B<0>: I0.BL_B(io)
+    BL_B<10>: I22.BL_B(io)
+    BL_B<11>: I21.BL_B(io)
+    BL_B<12>: I27.BL_B(io)
+    BL_B<13>: I24.BL_B(io)
+    BL_B<14>: I25.BL_B(io)
+    BL_B<15:0>: PIN:BL_B<15:0>(io)
+    BL_B<15>: I26.BL_B(io)
+    BL_B<1>: I1.BL_B(io)
+    BL_B<2>: I2.BL_B(io)
+    BL_B<3>: I3.BL_B(io)
+    BL_B<4>: I19.BL_B(io)
+    BL_B<5>: I16.BL_B(io)
+    BL_B<6>: I17.BL_B(io)
+    BL_B<7>: I18.BL_B(io)
+    BL_B<8>: I20.BL_B(io)
+    BL_B<9>: I23.BL_B(io)
+    VDD: I0.VDD(io) I1.VDD(io) I16.VDD(io) I17.VDD(io) I18.VDD(io) I19.VDD(io) I2.VDD(io) I20.VDD(io) I21.VDD(io) I22.VDD(io) I23.VDD(io) I24.VDD(io) I25.VDD(io) I26.VDD(io) I27.VDD(io) I3.VDD(io) PIN:VDD(io)
+    VSS: I0.VSS(io) I1.VSS(io) I16.VSS(io) I17.VSS(io) I18.VSS(io) I19.VSS(io) I2.VSS(io) I20.VSS(io) I21.VSS(io) I22.VSS(io) I23.VSS(io) I24.VSS(io) I25.VSS(io) I26.VSS(io) I27.VSS(io) I3.VSS(io) PIN:VSS(io)
+    WL_A: I0.WL_A(in) I1.WL_A(in) I16.WL_A(in) I17.WL_A(in) I18.WL_A(in) I19.WL_A(in) I2.WL_A(in) I20.WL_A(in) I21.WL_A(in) I22.WL_A(in) I23.WL_A(in) I24.WL_A(in) I25.WL_A(in) I26.WL_A(in) I27.WL_A(in) I3.WL_A(in) PIN:WL_A(in)
+    WL_B: I0.WL_B(in) I1.WL_B(in) I16.WL_B(in) I17.WL_B(in) I18.WL_B(in) I19.WL_B(in) I2.WL_B(in) I20.WL_B(in) I21.WL_B(in) I22.WL_B(in) I23.WL_B(in) I24.WL_B(in) I25.WL_B(in) I26.WL_B(in) I27.WL_B(in) I3.WL_B(in) PIN:WL_B(in)
+
+==== CELL final_project_lib/domem8t_cell   views: schematic symbol   transistors below: 8
+  -- schematic pins: BLB_A(io) BLB_B(io) BL_A(io) BL_B(io) VDD(io) VSS(io) WL_A(in) WL_B(in)
+  -- instances (name  lib/cell xN-copies  pin=net; transistors also w l nf m):
+    MA0  tsmcN65/nch  w=120.0n l=60n nf=1 fingers=1 m=1 multi=1 D=BL_A G=WL_A S=Q B=VSS
+    MA1  tsmcN65/nch  w=120.0n l=60n nf=1 fingers=1 m=1 multi=1 D=BLB_A G=WL_A S=QB B=VSS
+    MB0  tsmcN65/nch  w=120.0n l=60n nf=1 fingers=1 m=1 multi=1 D=BL_B G=WL_B S=Q B=VSS
+    MB1  tsmcN65/nch  w=120.0n l=60n nf=1 fingers=1 m=1 multi=1 D=BLB_B G=WL_B S=QB B=VSS
+    MN0  tsmcN65/nch  w=240.0n l=60n nf=1 fingers=1 m=1 multi=1 D=QB G=Q S=VSS B=VSS
+    MN1  tsmcN65/nch  w=240.0n l=60n nf=1 fingers=1 m=1 multi=1 D=Q G=QB S=VSS B=VSS
+    MP0  tsmcN65/pch  w=120.0n l=60n nf=1 fingers=1 m=1 multi=1 D=QB G=Q S=VDD B=VDD
+    MP1  tsmcN65/pch  w=120.0n l=60n nf=1 fingers=1 m=1 multi=1 D=Q G=QB S=VDD B=VDD
+  -- nets (net: everything on it):
+    BLB_A: MA1.D(io) PIN:BLB_A(io)
+    BLB_B: MB1.D(io) PIN:BLB_B(io)
+    BL_A: MA0.D(io) PIN:BL_A(io)
+    BL_B: MB0.D(io) PIN:BL_B(io)
+    Q: MA0.S(io) MB0.S(io) MN0.G(io) MN1.D(io) MP0.G(io) MP1.D(io)
+    QB: MA1.S(io) MB1.S(io) MN0.D(io) MN1.G(io) MP0.D(io) MP1.G(io)
+    VDD: MP0.B(io) MP0.S(io) MP1.B(io) MP1.S(io) PIN:VDD(io)
+    VSS: MA0.B(io) MA1.B(io) MB0.B(io) MB1.B(io) MN0.B(io) MN0.S(io) MN1.B(io) MN1.S(io) PIN:VSS(io)
+    WL_A: MA0.G(io) MA1.G(io) PIN:WL_A(in)
+    WL_B: MB0.G(io) MB1.G(io) PIN:WL_B(in)
+
+==== CELL final_project_lib/bl_precharge   views: schematic symbol   transistors below: 3
+  -- schematic pins: BL(io) BLB(io) PRE_B(in) VDD(io)
+  -- instances (name  lib/cell xN-copies  pin=net; transistors also w l nf m):
+    MP_EQ  tsmcN65/pch  w=1u l=60n nf=1 fingers=1 m=1 multi=1 D=BLB G=PRE_B S=BL B=VDD
+    MP_PRE_BL  tsmcN65/pch  w=1u l=60n nf=1 fingers=1 m=1 multi=1 D=BL G=PRE_B S=VDD B=VDD
+    MP_PRE_BLB  tsmcN65/pch  w=1u l=60n nf=1 fingers=1 m=1 multi=1 D=BLB G=PRE_B S=VDD B=VDD
+  -- nets (net: everything on it):
+    BL: MP_EQ.S(io) MP_PRE_BL.D(io) PIN:BL(io)
+    BLB: MP_EQ.D(io) MP_PRE_BLB.D(io) PIN:BLB(io)
+    PRE_B: MP_EQ.G(io) MP_PRE_BL.G(io) MP_PRE_BLB.G(io) PIN:PRE_B(in)
+    VDD: MP_EQ.B(io) MP_PRE_BL.B(io) MP_PRE_BL.S(io) MP_PRE_BLB.B(io) MP_PRE_BLB.S(io) PIN:VDD(io)
+
+==== CELL final_project_lib/cutb_driver   views: schematic symbol   transistors below: 6
+  -- schematic pins: CUTB(out) FBCUT(in) VDD(io) VSS(io)
+  -- instances (name  lib/cell xN-copies  pin=net; transistors also w l nf m):
+    MN_C1  tsmcN65/nch  w=500n l=60n nf=1 fingers=1 m=1 multi=1 D=net6 G=FBCUT S=VSS B=VSS
+    MN_C2  tsmcN65/nch  w=2u l=60n nf=1 fingers=1 m=1 multi=1 D=net11 G=net6 S=VSS B=VSS
+    MN_C3  tsmcN65/nch  w=2u l=60n nf=1 fingers=4 m=1 multi=1 D=CUTB G=net11 S=VSS B=VSS
+    MP_C1  tsmcN65/pch  w=1u l=60n nf=1 fingers=1 m=1 multi=1 D=net6 G=FBCUT S=VDD B=VDD
+    MP_C2  tsmcN65/pch  w=4u l=60n nf=1 fingers=1 m=1 multi=1 D=net11 G=net6 S=VDD B=VDD
+    MP_C3  tsmcN65/pch  w=4u l=60n nf=1 fingers=4 m=1 multi=1 D=CUTB G=net11 S=VDD B=VDD
+  -- nets (net: everything on it):
+    CUTB: MN_C3.D(io) MP_C3.D(io) PIN:CUTB(out)
+    FBCUT: MN_C1.G(io) MP_C1.G(io) PIN:FBCUT(in)
+    VDD: MP_C1.B(io) MP_C1.S(io) MP_C2.B(io) MP_C2.S(io) MP_C3.B(io) MP_C3.S(io) PIN:VDD(io)
+    VSS: MN_C1.B(io) MN_C1.S(io) MN_C2.B(io) MN_C2.S(io) MN_C3.B(io) MN_C3.S(io) PIN:VSS(io)
+    net11: MN_C2.D(io) MN_C3.G(io) MP_C2.D(io) MP_C3.G(io)
+    net6: MN_C1.D(io) MN_C2.G(io) MP_C1.D(io) MP_C2.G(io)
+
+==== CELL final_project_lib/sense_amp   views: schematic symbol   transistors below: 15
+  -- schematic pins: BL(in) BLB(in) DOUT(out) DOUTB(out) SAE(in) VDD(io) VSS(io)
+  -- instances (name  lib/cell xN-copies  pin=net; transistors also w l nf m):
+    MN_IN_L  tsmcN65/nch  w=500n l=60n nf=1 fingers=1 m=1 multi=1 D=NL G=BL S=TAIL B=VSS
+    MN_IN_R  tsmcN65/nch  w=500n l=60n nf=1 fingers=1 m=1 multi=1 D=NR G=BLB S=TAIL B=VSS
+    MN_LAT_L  tsmcN65/nch  w=500n l=60n nf=1 fingers=1 m=1 multi=1 D=SL G=SR S=NL B=VSS
+    MN_LAT_R  tsmcN65/nch  w=500n l=60n nf=1 fingers=1 m=1 multi=1 D=SR G=SL S=NR B=VSS
+    MN_OUT  tsmcN65/nch  w=500n l=60n nf=1 fingers=1 m=1 multi=1 D=DOUT G=SL S=VSS B=VSS
+    MN_OUTB  tsmcN65/nch  w=500n l=60n nf=1 fingers=1 m=1 multi=1 D=DOUTB G=SR S=VSS B=VSS
+    MN_TAIL  tsmcN65/nch  w=1u l=60n nf=1 fingers=1 m=1 multi=1 D=TAIL G=SAE S=VSS B=VSS
+    MP_LAT_L  tsmcN65/pch  w=1u l=60n nf=1 fingers=1 m=1 multi=1 D=SL G=SR S=VDD B=VDD
+    MP_LAT_R  tsmcN65/pch  w=1u l=60n nf=1 fingers=1 m=1 multi=1 D=SR G=SL S=VDD B=VDD
+    MP_OUT  tsmcN65/pch  w=1u l=60n nf=1 fingers=1 m=1 multi=1 D=DOUT G=SL S=VDD B=VDD
+    MP_OUTB  tsmcN65/pch  w=1u l=60n nf=1 fingers=1 m=1 multi=1 D=DOUTB G=SR S=VDD B=VDD
+    MP_RST_NL  tsmcN65/pch  w=500n l=60n nf=1 fingers=1 m=1 multi=1 D=NL G=SAE S=VDD B=VDD
+    MP_RST_NR  tsmcN65/pch  w=500n l=60n nf=1 fingers=1 m=1 multi=1 D=NR G=SAE S=VDD B=VDD
+    MP_RST_SL  tsmcN65/pch  w=500n l=60n nf=1 fingers=1 m=1 multi=1 D=SL G=SAE S=VDD B=VDD
+    MP_RST_SR  tsmcN65/pch  w=500n l=60n nf=1 fingers=1 m=1 multi=1 D=SR G=SAE S=VDD B=VDD
+  -- nets (net: everything on it):
+    BL: MN_IN_L.G(io) PIN:BL(in)
+    BLB: MN_IN_R.G(io) PIN:BLB(in)
+    DOUT: MN_OUT.D(io) MP_OUT.D(io) PIN:DOUT(out)
+    DOUTB: MN_OUTB.D(io) MP_OUTB.D(io) PIN:DOUTB(out)
+    NL: MN_IN_L.D(io) MN_LAT_L.S(io) MP_RST_NL.D(io)
+    NR: MN_IN_R.D(io) MN_LAT_R.S(io) MP_RST_NR.D(io)
+    SAE: MN_TAIL.G(io) MP_RST_NL.G(io) MP_RST_NR.G(io) MP_RST_SL.G(io) MP_RST_SR.G(io) PIN:SAE(in)
+    SL: MN_LAT_L.D(io) MN_LAT_R.G(io) MN_OUT.G(io) MP_LAT_L.D(io) MP_LAT_R.G(io) MP_OUT.G(io) MP_RST_SL.D(io)
+    SR: MN_LAT_L.G(io) MN_LAT_R.D(io) MN_OUTB.G(io) MP_LAT_L.G(io) MP_LAT_R.D(io) MP_OUTB.G(io) MP_RST_SR.D(io)
+    TAIL: MN_IN_L.S(io) MN_IN_R.S(io) MN_TAIL.D(io)
+    VDD: MP_LAT_L.B(io) MP_LAT_L.S(io) MP_LAT_R.B(io) MP_LAT_R.S(io) MP_OUT.B(io) MP_OUT.S(io) MP_OUTB.B(io) MP_OUTB.S(io) MP_RST_NL.B(io) MP_RST_NL.S(io) MP_RST_NR.B(io) MP_RST_NR.S(io) MP_RST_SL.B(io) MP_RST_SL.S(io) MP_RST_SR.B(io) MP_RST_SR.S(io) PIN:VDD(io)
+    VSS: MN_IN_L.B(io) MN_IN_R.B(io) MN_LAT_L.B(io) MN_LAT_R.B(io) MN_OUT.B(io) MN_OUT.S(io) MN_OUTB.B(io) MN_OUTB.S(io) MN_TAIL.B(io) MN_TAIL.S(io) PIN:VSS(io)
+
+==== CELL AL_1388_final_project/group_mux   views: schematic symbol   transistors below: 1154
+  -- schematic pins: VDD(io) VSS(io) ccu_in<0:127>(out) dout<0:255>(in) grp_sel(in)
+  -- instances (name  lib/cell xN-copies  pin=net; transistors also w l nf m):
+    I0  AL_1388_final_project/grp_sel_drv  S=S SB=SB VDD=VDD VSS=VSS grp_sel=grp_sel
+    I1<0:127>  AL_1388_final_project/grp_mux_bit x128  S=<*128>S D0=dout<0:7>,dout<16:23>,dout<32:39>,dout<48:55>,dout<64:71>,dout<80:87>,dout<96:103>,dout<112:119>,dout<128:135>,dout<144:151>,dout<160:167>,dout<176:183>,dout<192:199>,dout<208:215>,dout<224:231>,dout<240:247> D1=dout<8:15>,dout<24:31>,dout<40:47>,dout<56:63>,dout<72:79>,dout<88:95>,dout<104:111>,dout<120:127>,dout<136:143>,dout<152:159>,dout<168:175>,dout<184:191>,dout<200:207>,dout<216:223>,dout<232:239>,dout<248:255> SB=<*128>SB VDD=<*128>VDD VSS=<*128>VSS Y=ccu_in<0:127>
+  -- nets (net: everything on it):
+    <*128>S: I1<0:127>.S(in)
+    <*128>SB: I1<0:127>.SB(in)
+    <*128>VDD: I1<0:127>.VDD(io)
+    <*128>VSS: I1<0:127>.VSS(io)
+    S: I0.S(out)
+    SB: I0.SB(out)
+    VDD: I0.VDD(io) PIN:VDD(io)
+    VSS: I0.VSS(io) PIN:VSS(io)
+    ccu_in<0:127>: I1<0:127>.Y(out) PIN:ccu_in<0:127>(out)
+    dout<0:255>: PIN:dout<0:255>(in)
+    dout<0:7>,dout<16:23>,dout<32:39>,dout<48:55>,dout<64:71>,dout<80:87>,dout<96:103>,dout<112:119>,dout<128:135>,dout<144:151>,dout<160:167>,dout<176:183>,dout<192:199>,dout<208:215>,dout<224:231>,dout<240:247>: I1<0:127>.D0(in)
+    dout<8:15>,dout<24:31>,dout<40:47>,dout<56:63>,dout<72:79>,dout<88:95>,dout<104:111>,dout<120:127>,dout<136:143>,dout<152:159>,dout<168:175>,dout<184:191>,dout<200:207>,dout<216:223>,dout<232:239>,dout<248:255>: I1<0:127>.D1(in)
+    grp_sel: I0.grp_sel(in) PIN:grp_sel(in)
+
+==== CELL AL_1388_final_project/grp_sel_drv   views: schematic symbol   transistors below: 130
+  -- schematic pins: S(out) SB(out) VDD(io) VSS(io) grp_sel(in)
+  -- instances (name  lib/cell xN-copies  pin=net; transistors also w l nf m):
+    I0  tcbn65gplus/INVD1  I=grp_sel VDD=VDD VSS=VSS ZN=net29
+    I1  tcbn65gplus/INVD4  I=net29 VDD=VDD VSS=VSS ZN=net28
+    I2  tcbn65gplus/INVD24  I=net28 VDD=VDD VSS=VSS ZN=SB
+    I3  tcbn65gplus/INVD1  I=grp_sel VDD=VDD VSS=VSS ZN=net27
+    I4  tcbn65gplus/INVD3  I=net27 VDD=VDD VSS=VSS ZN=net26
+    I5  tcbn65gplus/INVD8  I=net26 VDD=VDD VSS=VSS ZN=net25
+    I6  tcbn65gplus/INVD24  I=net25 VDD=VDD VSS=VSS ZN=S
+  -- nets (net: everything on it):
+    S: I6.ZN(out) PIN:S(out)
+    SB: I2.ZN(out) PIN:SB(out)
+    VDD: I0.VDD(io) I1.VDD(io) I2.VDD(io) I3.VDD(io) I4.VDD(io) I5.VDD(io) I6.VDD(io) PIN:VDD(io)
+    VSS: I0.VSS(io) I1.VSS(io) I2.VSS(io) I3.VSS(io) I4.VSS(io) I5.VSS(io) I6.VSS(io) PIN:VSS(io)
+    grp_sel: I0.I(in) I3.I(in) PIN:grp_sel(in)
+    net25: I5.ZN(out) I6.I(in)
+    net26: I4.ZN(out) I5.I(in)
+    net27: I3.ZN(out) I4.I(in)
+    net28: I1.ZN(out) I2.I(in)
+    net29: I0.ZN(out) I1.I(in)
+
+==== CELL AL_1388_final_project/grp_mux_bit   views: calibre layout schematic symbol   transistors below: 8
+  -- schematic pins: D0(in) D1(in) S(in) SB(in) VDD(io) VSS(io) Y(out)
+  -- instances (name  lib/cell xN-copies  pin=net; transistors also w l nf m):
+    M0  tsmcN65/pch  w=400n l=60n nf=1 fingers=1 m=1 multi=1 D=n_p0 G=D0 S=VDD B=VDD
+    M1  tsmcN65/pch  w=400n l=60n nf=1 fingers=1 m=1 multi=1 D=Y G=S S=n_p0 B=VDD
+    M2  tsmcN65/pch  w=400n l=60n nf=1 fingers=1 m=1 multi=1 D=n_p1 G=D1 S=VDD B=VDD
+    M3  tsmcN65/pch  w=400n l=60n nf=1 fingers=1 m=1 multi=1 D=Y G=SB S=n_p1 B=VDD
+    M4  tsmcN65/nch  w=200n l=60n nf=1 fingers=1 m=1 multi=1 D=Y G=SB S=n_n0 B=VSS
+    M5  tsmcN65/nch  w=200n l=60n nf=1 fingers=1 m=1 multi=1 D=Y G=S S=n_n1 B=VSS
+    M6  tsmcN65/nch  w=200n l=60n nf=1 fingers=1 m=1 multi=1 D=n_n0 G=D0 S=VSS B=VSS
+    M7  tsmcN65/nch  w=200n l=60n nf=1 fingers=1 m=1 multi=1 D=n_n1 G=D1 S=VSS B=VSS
+  -- nets (net: everything on it):
+    D0: M0.G(io) M6.G(io) PIN:D0(in)
+    D1: M2.G(io) M7.G(io) PIN:D1(in)
+    S: M1.G(io) M5.G(io) PIN:S(in)
+    SB: M3.G(io) M4.G(io) PIN:SB(in)
+    VDD: M0.B(io) M0.S(io) M1.B(io) M2.B(io) M2.S(io) M3.B(io) PIN:VDD(io)
+    VSS: M4.B(io) M5.B(io) M6.B(io) M6.S(io) M7.B(io) M7.S(io) PIN:VSS(io)
+    Y: M1.D(io) M3.D(io) M4.D(io) M5.D(io) PIN:Y(out)
+    n_n0: M4.S(io) M6.D(io)
+    n_n1: M5.S(io) M7.D(io)
+    n_p0: M0.D(io) M1.S(io)
+    n_p1: M2.D(io) M3.S(io)
+
+==== CELL SJ_1388/fbc8t   views: schematic symbol   transistors below: 8
+  -- schematic pins: BL(io) BLB(io) CUTB(in) VDD(io) VSS(io) WL(in)
+  -- instances (name  lib/cell xN-copies  pin=net; transistors also w l nf m):
+    M0  tsmcN65/nch_mac  w=300n l=60n nf=1 fingers=1 m=1 multi=1 D=Q G=QBX S=VSS B=VSS
+    M1  tsmcN65/pch_mac  w=120.0n l=60n nf=1 fingers=1 m=1 multi=1 D=Q G=QBX S=VDD B=VDD
+    M2  tsmcN65/pch_mac  w=120.0n l=60n nf=1 fingers=1 m=1 multi=1 D=QB G=QX S=VDD B=VDD
+    M3  tsmcN65/nch_mac  w=300n l=60n nf=1 fingers=1 m=1 multi=1 D=QB G=QX S=VSS B=VSS
+    M4  tsmcN65/nch_mac  w=wfbc l=60n nf=1 fingers=1 m=1 multi=1 D=QX G=CUTB S=Q B=VSS
+    M5  tsmcN65/nch_mac  w=wfbc l=60n nf=1 fingers=1 m=1 multi=1 D=QB G=CUTB S=QBX B=VSS
+    M6  tsmcN65/nch_mac  w=wpg l=60n nf=1 fingers=1 m=1 multi=1 D=BLB G=WL S=QBX B=VSS
+    M7  tsmcN65/nch_mac  w=wpg l=60n nf=1 fingers=1 m=1 multi=1 D=BL G=WL S=QX B=VSS
+  -- nets (net: everything on it):
+    BL: M7.D(io) PIN:BL(io)
+    BLB: M6.D(io) PIN:BLB(io)
+    CUTB: M4.G(io) M5.G(io) PIN:CUTB(in)
+    Q: M0.D(io) M1.D(io) M4.S(io)
+    QB: M2.D(io) M3.D(io) M5.D(io)
+    QBX: M0.G(io) M1.G(io) M5.S(io) M6.S(io)
+    QX: M2.G(io) M3.G(io) M4.D(io) M7.S(io)
+    VDD: M1.B(io) M1.S(io) M2.B(io) M2.S(io) PIN:VDD(io)
+    VSS: M0.B(io) M0.S(io) M3.B(io) M3.S(io) M4.B(io) M5.B(io) M6.B(io) M7.B(io) PIN:VSS(io)
+    WL: M6.G(io) M7.G(io) PIN:WL(in)
+
+==== CELL final_project_lib/periph_ctrl   views: symbol verilog   transistors below: 0
+  -- verilog view (digital in AMS), module header:
+  | module periph_ctrl #(
+  |   parameter integer CW = 4,                     // phase counter width; every duration must be 1..2^CW
+  |   // Phase durations in clocks, one nibble per phase: {RECOVER, RELEASE, SENSE, ACCESS, GAP, PREP}.
+  |   // CAPTURE is always 1 clock. SENSE is ignored for writes. Placeholders until characterization.
+  |   parameter [23:0] T_WS_RD = 24'h111111,        // also the read part of PUF_EVAL
+  |   parameter [23:0] T_WS_WR = 24'h111111,
+  |   parameter [23:0] T_DA_WR = 24'h111111,
+  |   parameter [23:0] T_DA_CP = 24'h111111,
+  |   parameter [23:0] T_DM_RD = 24'h111111,
+  |   parameter [23:0] T_DM_WR = 24'h111111,
+  |   // PUF phases, one nibble each: {PF_JOIN, PF_HOLD, PF_EVAL, PF_CUT}. Placeholders; Alex's cell
+  |   // simulation needs CUTB low for about 1.4 ns and WL on for about 1.0 ns.
+  |   parameter [15:0] T_WS_PF = 16'h1111
+  | )(
+  |   input  wire         CLK,
+  |   input  wire         RST_N,                    // synchronous, active-low (top-level synchronizer)
+  |   input  wire         TEST_SCAN,                // enter only while idle or in reset
+  | 
+  |   // ---- CI side (cim_if.v) ----
+  |   input  wire         m_req_valid,              // ISSUE: one-clock offer
+  |   input  wire [1:0]   m_target,                 // held for the whole transaction
+  |   input  wire [1:0]   m_op,
+  |   input  wire [4:0]   m_addr,
+  |   output wire         m_req_ready,
+  |   output wire         m_idle,
+  |   output wire         m_rsp_valid,              // held in RESP until m_rsp_ready
+  |   output wire         m_rsp_error,
+  |   output wire         m_quiescent,              // recovery done, every qualifier off
+  |   output wire [127:0] m_rdata,                  // {112'b0, W_HOLD} | RET_HOLD | 0
+  |   input  wire         m_rsp_ready,
+  | 
+  |   // ---- Weight SRAM local periphery (B09) ----
+  |   output wire [31:0]  ws_wl,                    // one-hot0 row wordline (read, write or PUF eval)
+  |   output wire         ws_pre,                   // bitline precharge / equalize
+  |   output wire         ws_sae,                   // sense enable
+  |   output wire         ws_wdrv_en,               // BL/BLB write drivers
+  |   output wire [31:0]  ws_fbcut,                 // one-hot0; 1 = cut row i's feedback (CUTB<i> = 0); PUF_EVAL only
+  |   output wire         puf_eval,                 // 1 = write drivers pull BL and BLB low; only with ws_fbcut on that row
+  |   input  wire [15:0]  ws_sensed,                // sense-amp outputs, valid while ws_sae
+  | 
+  |   // ---- DAMEM local periphery (B10) ----
+  |   output wire [15:0]  da_wwl,                   // one-hot0 write wordline
+  |   output wire         da_wdrv_en,
+  |   output wire         da_pre,                   // only if the 3T NAND path needs a precharge
+  |   output wire         da_eval,                  // compute window (da_compute); never writes storage
+  |   output wire [15:0]  weight_lines,             // W_HOLD through 16 buffers, masked if !W_VALID
+  |   output wire         grp_sel,                  // Group MUX select = held m_addr[0]
+  |   input  wire [127:0] ccu_in,                   // Group MUX output, valid while da_eval
+  | 
+  |   // ---- DOMEM local periphery (B12) ----
+  |   output wire [15:0]  dm_wwl,                   // port-A write wordline
+  |   output wire [15:0]  dm_rwl,                   // port-B read wordline
+  |   output wire         dm_pre,                   // port-B precharge
+  |   output wire         dm_sae,
+  |   output wire         dm_wdrv_en,
+  |   input  wire [15:0]  dm_sensed
+  | );
+  -- symbol pins (no schematic): ws_sensed<15:0>(in) m_target<1:0>(in) m_rsp_ready(in) m_req_valid(in) m_op<1:0>(in) m_addr<4:0>(in) dm_sensed<15:0>(in) ccu_in<127:0>(in) TEST_SCAN(in) RST_N(in) CLK(in) ws_wl<31:0>(out) ws_wdrv_en(out) ws_sae(out) ws_pre(out) ws_fbcut<31:0>(out) weight_lines<15:0>(out) puf_eval(out) m_rsp_valid(out) m_rsp_error(out) m_req_ready(out) m_rdata<127:0>(out) m_quiescent(out) m_idle(out) grp_sel(out) dm_wwl<15:0>(out) dm_wdrv_en(out) dm_sae(out) dm_rwl<15:0>(out) dm_pre(out) da_wwl<15:0>(out) da_wdrv_en(out) da_pre(out) da_eval(out)
+
+==== CELL final_project_lib/b08_ams_stim   views: symbol verilog   transistors below: 0
+  -- verilog view (digital in AMS), module header:
+  | module b08_ams_stim #(
+  |   parameter real    TCLK     = 5.0,    // ns, same as constraints/periph_ctrl.sdc
+  |   parameter integer DO_DOMEM = 1       // 0 = skip the DOMEM step
+  | )(
+  |   output reg          CLK,
+  |   output reg          RST_N,
+  |   output reg          TEST_SCAN,
+  |   output reg          m_req_valid,
+  |   output reg  [1:0]   m_target,
+  |   output reg  [1:0]   m_op,
+  |   output reg  [4:0]   m_addr,
+  |   output reg          m_rsp_ready,
+  |   output reg  [15:0]  m_wdata,         // -> DIN of all three memories' write drivers
+  |   input  wire         m_req_ready,
+  |   input  wire         m_idle,
+  |   input  wire         m_rsp_valid,
+  |   input  wire         m_rsp_error,
+  |   input  wire         m_quiescent,
+  |   input  wire [127:0] m_rdata
+  | );
+  -- symbol pins (no schematic): m_rsp_valid(in) m_rsp_error(in) m_req_ready(in) m_rdata<127:0>(in) m_quiescent(in) m_idle(in) m_wdata<15:0>(out) m_target<1:0>(out) m_rsp_ready(out) m_req_valid(out) m_op<1:0>(out) m_addr<4:0>(out) TEST_SCAN(out) RST_N(out) CLK(out)
