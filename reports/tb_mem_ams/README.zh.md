@@ -48,14 +48,17 @@ English version: [README.md](README.md)
 1. **記錄電晶體版的結果**：把
    `grep -n "AMS" ~/simulation/tb_mem_ams/ams/config/psf/irun.log` 的輸出貼到[電晶體版模擬](#電晶體版模擬)。
    裡面會看到 PASS 或 FAIL，以及 PUF 每一列的值。
-2. **等 Alex 回覆**：
-   - `wfbc` = 400n、`wpg` = 120n 是不是最終值？最好直接寫進 `fbc8t` 裡，不用 ADE 變數，這樣任何 testbench 都能直接用。
-   - CUTB 要每列一條，還是全域一條？
-   - 0.85 V 的讀寫時間表。
-3. **`puf_pulldown`**（PF_EVAL 時 BL = BLB = 0）：畫好之後，確認每一列的 PUF 不會再複製前一次讀到的值（見[電晶體版模擬看到什麼](#電晶體版模擬看到什麼)）。
+2. **跟進 Alex 的回覆（11/18）**：
+   - `wfbc` = 400n、`wpg` = 120n 是最終值。Alex 會直接寫進 `fbc8t`，之後就不用設 ADE 變數。
+   - CUTB 每列一條（`ws_fbcut[31:0]`）。Alex 會把他的 array 改成 `CUTB<31:0>`，layout 上和 WL 平行走線。做好後跟他要 cell 名稱和 pin，把 `memBuild` 改成直接用他的 array，不再自己一列一列排 `fbc8t`。
+   - Alex 在做帶 bitline 負載的讀寫時間表（0.85 V 和 1.0 V、TT／SS、27／85 °C）。拿到後換算成 `T_WS_RD`／`T_WS_WR`。
+3. **`puf_pulldown`，只加在 Weight SRAM**（PF_EVAL 時 BL = BLB = 0；11/18 和 Alex 確認過）：
+   - 畫 `final_project_lib/puf_pulldown`，pin 是 `PEVAL`（input）、`BL`、`BLB`、`VSS`。
+   - 兩顆 NMOS，一顆 BL → VSS、一顆 BLB → VSS，gate 都接 `PEVAL`：用 `nch_mac`，W = 480n（access 管的 4 倍），L = 60n。兩顆要完全一樣，版圖也要鏡像對稱。
+   - `memBuild` 會自動在 Weight SRAM 的每一行加一個，由 `puf_eval` 經過一個 `wl_buffer` 驅動。`puf_eval` 只在 PF_EVAL 那一拍是 1，所以 PF_HOLD 時下拉已經關掉，符合 Alex 的要求。
+   - 原因：沒有下拉的話，PF_EVAL 會把前一次讀出的值寫進下一列（見[電晶體版模擬看到什麼](#電晶體版模擬看到什麼)）。加好之後要確認每一列的 PUF 不再一樣。
+   - DOMEM **不用加**：它沒有 PUF，bitline 永遠不需要兩邊同時是 0，多加下拉只會增加負載和漏電。
 4. **閒置時要不要一直開 precharge**：決定指令之間 precharge 要不要保持開著。現在 bitline 在指令之間是浮接的。
-5. **`~/bin/irun` 小腳本**：確認 ADE 自己按 Run 就能跑，不用手動 `xrun`。
-6. **commit 和 push**：先確認 staged 的檔案裡沒有敏感資料（見 `CLAUDE.md`）。
 
 ---
 

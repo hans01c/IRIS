@@ -50,17 +50,26 @@ The figures are design drafts, not verified circuits.
 1. **Record the transistor-level result.** Paste the output of
    `grep -n "AMS" ~/simulation/tb_mem_ams/ams/config/psf/irun.log` into [Results](#transistor-level-run).
    It shows pass or fail, and the PUF row values.
-2. **Waiting on Alex**:
-   - Are `wfbc` = 400n and `wpg` = 120n final? Ideally fix them inside `fbc8t` so it works in any
-     testbench without ADE variables.
-   - CUTB: per row or one global line?
-   - Read/write timing table at 0.85 V.
-3. **`puf_pulldown`** (BL = BLB = 0 during PF_EVAL): draw it, then check that each PUF row no longer copies
-   the previous read (see [what the run shows](#what-the-transistor-run-shows)).
+2. **Follow up on Alex's answers (11/18)**:
+   - `wfbc` = 400n and `wpg` = 120n are final. Alex writes them into `fbc8t`; after that the ADE variables
+     are no longer needed.
+   - CUTB is per row (`ws_fbcut[31:0]`). Alex will change his array to `CUTB<31:0>`, routed parallel to the
+     WL. When it is ready, get its cell name and pins and make `memBuild` use it instead of placing
+     `fbc8t` rows itself.
+   - Alex is preparing the read/write timing table with bitline load (0.85 V and 1.0 V, TT / SS,
+     27 / 85 °C). Convert it to `T_WS_RD` / `T_WS_WR`.
+3. **`puf_pulldown` for the Weight SRAM only** (BL = BLB = 0 during PF_EVAL; agreed with Alex 11/18):
+   - Draw `final_project_lib/puf_pulldown` with pins `PEVAL` (in), `BL`, `BLB`, `VSS`.
+   - Use two NMOS, BL → VSS and BLB → VSS, both gated by `PEVAL`: `nch_mac`, W = 480n (4 × the access
+     transistor), L = 60n. The two must be identical and mirror-symmetric in layout.
+   - `memBuild` adds one per Weight SRAM column automatically, driven from `puf_eval` through a `wl_buffer`.
+     `puf_eval` is 1 only in PF_EVAL, so the pull-downs are already off in PF_HOLD, as Alex asked.
+   - Why: without it, PF_EVAL writes the previous read into the next row (see
+     [what the run shows](#what-the-transistor-run-shows)). After adding it, check that the PUF rows differ.
+   - The DOMEM does **not** need it: it has no PUF, so its bitlines never need to be 0 together, and extra
+     pull-downs would only add load and leakage.
 4. **Precharge while idle**: decide whether precharge should stay on between commands. Now the bitlines
    float.
-5. **`~/bin/irun` wrapper**: confirm ADE's own Run works without the manual `xrun`.
-6. **Commit and push**, after checking that nothing sensitive is staged (`CLAUDE.md`).
 
 ---
 
