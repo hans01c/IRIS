@@ -1,0 +1,138 @@
+// gm_byte_tbgen.va
+// Stimulus and self-check for tb_gm_byte_damem (Group MUX 6T vs 8T, Test B).
+//
+// One DAMEM row (damem_row16, 16 cells) feeds 8 Group MUX bits (one CCU byte):
+//   mux bit p:  D0 = dout<p>   (cell p,   group 0)
+//               D1 = dout<8+p> (cell 8+p, group 1)
+//   expected    Y<p> = NOT( W AND q[ S ? 8+p : p ] )
+//
+// Phases are tstep long. Phase 0 is idle. Then two blocks of 12 phases,
+// pattern 1 and pattern 2 (k = phase inside the block):
+//   k=0  bitlines = pattern       k=1  wl = 1           k=2  wl = 0
+//   k=3  bitlines = vdd (both)    k=4  W 0->1 (S=0)     k=5  W 1->0
+//   k=6  S 0->1 (W=0)             k=7  W 0->1 (S=1)     k=8  S 1->0 (W=1)
+//   k=9  S 0->1 (W=1)             k=10 W 1->0 (S=1)     k=11 S 1->0 (W=0)
+// Pattern 1: cells 0-7 = 1,0,1,0,1,0,1,0 ; cells 8-15 = 1,1,0,0,1,1,0,0
+// Pattern 2: the inverse of pattern 1.
+// So the pair (cell p, cell 8+p) is (1,1), (0,1), (1,0), (0,0) for p = 0..3 and 4..7.
+//
+// Every Y<p> is checked at 0.9*tstep into phases 1 .. nphase-1
+// (24 phases x 8 bits = 192 checks). Each mismatch adds 1 to err.
+// If the cell stores the inverse of bl, every phase with W = 1 fails:
+// err = 64. Then set qpol = 0 and run again.
+
+`include "constants.vams"
+`include "disciplines.vams"
+
+module gm_byte_tbgen(wsrc, wl, bl, blb, s, sb, y, err);
+    output wsrc, wl, s, sb, err;
+    output [15:0] bl;
+    output [15:0] blb;
+    input  [7:0]  y;
+    electrical wsrc, wl, s, sb, err;
+    electrical [15:0] bl;
+    electrical [15:0] blb;
+    electrical [7:0]  y;
+
+    parameter real    vdd    = 1.0;
+    parameter real    tstep  = 1n;
+    parameter real    tedge  = 20p;
+    parameter real    tskew  = 0 from [0:inf);   // SB edges come tskew after S edges
+    parameter integer qpol   = 1 from [0:1];     // 1: bl carries the stored bit; 0: blb does
+    parameter integer nphase = 25;
+
+    integer m, k, b, p, sel, yexp, ygot, nerr, nchk;
+    integer wv, wlv, sv;
+    integer pat1[0:15], pat2[0:15], q[0:15];
+    integer blv[0:15], blbv[0:15];
+    real    yv[0:7];
+    genvar  i;
+
+    analog begin
+        @(initial_step) begin
+            for (b = 0; b < 16; b = b + 1) begin
+                if (b < 8) pat1[b] = (b % 2 == 0) ? 1 : 0;
+                else       pat1[b] = ((b - 8) % 4 < 2) ? 1 : 0;
+                pat2[b] = 1 - pat1[b];
+                q[b]    = 0;
+                blv[b]  = 1;
+                blbv[b] = 1;
+            end
+            m = 0; wv = 0; wlv = 0; sv = 0; nerr = 0; nchk = 0;
+        end
+
+        // sample the mux outputs (used by the check below)
+        for (i = 0; i < 8; i = i + 1)
+            yv[i] = V(y[i]);
+
+        // start of each phase
+        @(timer(tstep, tstep)) begin
+            m = m + 1;
+            if (m < nphase) begin
+                k = (m - 1) % 12;
+                case (k)
+                    0: begin
+                        for (b = 0; b < 16; b = b + 1) begin
+                            sel     = ((m - 1) / 12 == 0) ? pat1[b] : pat2[b];
+                            blv[b]  = (qpol == 1) ? sel : 1 - sel;
+                            blbv[b] = 1 - blv[b];
+                        end
+                        wlv = 0;
+                    end
+                    1: begin
+                        wlv = 1;
+                        for (b = 0; b < 16; b = b + 1)
+                            q[b] = ((m - 1) / 12 == 0) ? pat1[b] : pat2[b];
+                    end
+                    2: wlv = 0;
+                    3: begin
+                        for (b = 0; b < 16; b = b + 1) begin
+                            blv[b]  = 1;
+                            blbv[b] = 1;
+                        end
+                    end
+                    4:  wv = 1;
+                    5:  wv = 0;
+                    6:  sv = 1;
+                    7:  wv = 1;
+                    8:  sv = 0;
+                    9:  sv = 1;
+                    10: wv = 0;
+                    11: sv = 0;
+                    default: begin end
+                endcase
+            end
+        end
+
+        // check 0.9*tstep into each phase
+        @(timer(1.9 * tstep, tstep)) begin
+            if (m >= 1 && m < nphase) begin
+                for (p = 0; p < 8; p = p + 1) begin
+                    sel  = (sv == 1) ? q[8 + p] : q[p];
+                    yexp = (wv == 1 && sel == 1) ? 0 : 1;
+                    ygot = (yv[p] > 0.5 * vdd) ? 1 : 0;
+                    nchk = nchk + 1;
+                    if (ygot != yexp) begin
+                        nerr = nerr + 1;
+                        $strobe("gm_byte_tbgen: t=%g phase %0d bit %0d: Y=%0d, expected %0d",
+                                $abstime, m, p, ygot, yexp);
+                    end
+                end
+            end
+        end
+
+        @(final_step)
+            $strobe("gm_byte_tbgen: %0d errors in %0d checks", nerr, nchk);
+
+        // outputs
+        V(wsrc) <+ vdd * transition(wv, 0, tedge);
+        V(wl)   <+ vdd * transition(wlv, 0, tedge);
+        V(s)    <+ vdd * transition(sv, 0, tedge);
+        V(sb)   <+ vdd * transition(1 - sv, tskew, tedge);
+        V(err)  <+ transition(nerr, 0, tedge);
+        for (i = 0; i < 16; i = i + 1) begin
+            V(bl[i])  <+ vdd * transition(blv[i], 0, tedge);
+            V(blb[i]) <+ vdd * transition(blbv[i], 0, tedge);
+        end
+    end
+endmodule
