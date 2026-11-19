@@ -12,7 +12,7 @@
 ;;                    16 sense_amp, 32 cutb_driver (one CUTB per row, CUTB<r> = NOT ws_fbcut<r>),
 ;;                    cutb_driver as the active-low PRE_B driver,
 ;;                    wl_buffer as buffers for WE / SAE / puf_eval,
-;;                    16 puf_pulldown only if final_project_lib/puf_pulldown exists (proposal)
+;;                    16 final_project_lib/puf_pulldown (BL = BLB = 0 in PF_EVAL; skipped if missing)
 ;;   10 DAMEM       : IL_1388_final_project/damem_array16x16, 16 wl_buffer, 16 write_driver, 16 weight_line_buffer
 ;;   Group MUX      : AL_1388_final_project/group_mux
 ;;   12 DOMEM       : final_project_lib/domem8t_array16, 32 wl_buffer (16 port-A write WL, 16 port-B
@@ -24,8 +24,6 @@
 ;;   memSpec()                         ; writes mem_spec.txt: pins, layout size, transistor sizes
 ;;   memCheck()                        ; reports missing cells, pins or libraries, changes nothing
 ;;   memBuild("~/CRN65GP/mem_ams")     ; creates or overwrites the cellviews listed above
-;;   memPufPulldown()                  ; draws final_project_lib/puf_pulldown (schematic + symbol);
-;;                                     ; run it once before memBuild, which then wires 16 of them
 ;; Every message starts with "MEM"; the last line gives the error count.
 
 ;; ---------------- settings ----------------
@@ -46,12 +44,6 @@ memWsArray     = "weight_sram_array"
 memWsArrayPins = list(list("WL<31:0>" "WS_WLB<31:0>") list("CUTB<31:0>" "WS_CUTB<31:0>")
                       list("BL<15:0>" "WS_BL<15:0>") list("BLB<15:0>" "WS_BLB<15:0>")
                       list("VDD" "VDD!") list("VSS" "gnd!"))
-;; puf_pulldown (memPufPulldown): two identical NMOS, BL -> VSS and BLB -> VSS, gate PEVAL
-;; (agreed with Alex on 11/18: nch_mac, W = 480n, L = 60n, mirror-symmetric in layout)
-memPufLib  = "tsmcN65"
-memPufCell = "nch_mac"
-memPufW    = "480n"
-memPufL    = "60n"
 memStubLen = 0.5                    ; wire stub drawn from each pin, carries the net label
 memGap     = 2.0                    ; vertical space between instances in a column
 memColGap  = 4.0                    ; horizontal space between columns
@@ -336,7 +328,7 @@ procedure(memArrays(dir)
         list(memHans "puf_pulldown" "XWS_PUF<15:0>" list(list("PEVAL" "WS_PEVAL") list("BL" "WS_BL<15:0>")
                                                          list("BLB" "WS_BLB<15:0>") list("VSS" "gnd!")))))
     else
-      memNote("puf_pulldown not found: PUF_EVAL runs without BL = BLB = 0 (run memPufPulldown() to create it)"))
+      memNote("puf_pulldown not found in final_project_lib: PUF_EVAL runs without BL = BLB = 0"))
     x = memColumn(cv x specs)
 
     ;; 09 Weight SRAM cells: Alex's array if its pins match memWsArrayPins, else row r = 16 fbc8t
@@ -479,48 +471,6 @@ procedure(memSpec()
     printf("MEM: wrote mem_spec.txt\n")
     t))
 
-;; ---------------- puf_pulldown ----------------
-;; Set a transistor's W and L through its CDF, then run each parameter's callback so derived
-;; parameters follow (errors in a callback are reported, not fatal).
-procedure(memMosSize(inst w l)
-  let((cdf par)
-    cdf = cdfGetInstCDF(inst)
-    foreach(pv list(list("w" w) list("l" l))
-      par = and(cdf cdfFindParamByName(cdf car(pv)))
-      if(!par then
-        memErr(sprintf(nil "%s: no CDF parameter %s" inst~>name car(pv)))
-      else
-        par~>value = cadr(pv)
-        when(and(stringp(par~>callback) !equal(par~>callback ""))
-          cdfgData = cdf
-          unless(errset(evalstring(par~>callback) t)
-            memNote(sprintf(nil "%s: callback of %s failed (value is set; check it in the schematic)" inst~>name car(pv)))))))
-    memNote(sprintf(nil "%s: %s/%s w = %s, l = %s" inst~>name inst~>libName inst~>cellName w l))
-    t))
-
-;; Draw final_project_lib/puf_pulldown: pins PEVAL (in), BL, BLB, VSS (inout); MN_BL: BL -> VSS and
-;; MN_BLB: BLB -> VSS, both gated by PEVAL, identical. Then make its symbol. memBuild uses it.
-procedure(memPufPulldown()
-  let((cv x ports mn)
-    memErrors = 0
-    memEnsureSch()
-    ports = list(list("PEVAL" "input") list("BL" "inputOutput") list("BLB" "inputOutput") list("VSS" "inputOutput"))
-    memFresh(memHans "puf_pulldown" "schematic")
-    cv = dbOpenCellViewByType(memHans "puf_pulldown" "schematic" "schematic" "w")
-    if(!cv then
-      memErr(sprintf(nil "cannot create %s/puf_pulldown/schematic" memHans))
-    else
-      x = memPinColumn(cv 0.0 ports)
-      foreach(s list(list("MN_BL" "BL" 0.0) list("MN_BLB" "BLB" 4.0))
-        mn = memPut(cv memPufLib memPufCell car(s) plus(x caddr(s)) 0.0
-                    list(list("D" cadr(s)) list("G" "PEVAL") list("S" "VSS") list("B" "VSS")))
-        when(mn memMosSize(mn memPufW memPufL)))
-      memFinish(cv)
-      memSymbol(memHans "puf_pulldown" ports))
-    printf("MEM: puf_pulldown done, %d error(s); open its schematic and check w = %s, l = %s on both\n"
-           memErrors memPufW memPufL)
-    memErrors == 0))
-
 ;; Does Alex's fbc8t still size its transistors with ADE variables (wfbc, wpg)?
 procedure(memFbcVars()
   let((cv vs p)
@@ -565,7 +515,7 @@ procedure(memCheck()
   if(memHasSym(memHans "puf_pulldown") then
     memCheckCell(memHans "puf_pulldown" list("PEVAL" "BL" "BLB" "VSS"))
   else
-    memNote("puf_pulldown not drawn: run memPufPulldown() to create it (PUF_EVAL then gets BL = BLB = 0)"))
+    memNote("puf_pulldown not found in final_project_lib (hand-drawn cell since 11/19; PUF_EVAL then runs without BL = BLB = 0)"))
   memFbcVars()
   if(memHasSym(memAlex memWsArray) then
     let((m)
@@ -615,4 +565,4 @@ procedure(memBuild(dir)
     printf("MEM:       periph_ctrl, mem_ams_driver, mem_arrays -> verilog) so Virtuoso re-parses the new text.\n")
     memErrors == 0))
 
-printf("MEM: loaded mem_ams_build.il; run memCheck() then memBuild(\"<folder of this file>\"); memPufPulldown() draws puf_pulldown\n")
+printf("MEM: loaded mem_ams_build.il; run memCheck() then memBuild(\"<folder of this file>\")\n")

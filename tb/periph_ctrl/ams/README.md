@@ -59,7 +59,7 @@
 | 09 cell | 32 列 × 16 個 `fbc8t`（`XWS_R0<15:0>` … `XWS_R31<15:0>`） | `SJ_1388_final_project`（Alex） |
 | 09 周邊 | 32 個 `wl_buffer`、16 個 `write_driver`、16 個 `bl_precharge`、16 個 `sense_amp`、32 個 `cutb_driver`（CUTB 每列一條：`CUTB<r>` = NOT `ws_fbcut<r>`，只切斷正在評估的那一列） | `final_project_lib` |
 | 09 共用控制 | `ws_wdrv_en`、`ws_sae` 各經過一個 `wl_buffer`；`ws_pre` 經過一個 `cutb_driver`（三級反相）變成低電位有效的 `PRE_B` | `final_project_lib` |
-| 09 PUF 下拉 | `puf_pulldown` 有畫才放（見下面「還要畫的」） | `final_project_lib` |
+| 09 PUF 下拉 | 16 個 `puf_pulldown`（找不到這個 cell 就不放） | `final_project_lib` |
 | 10 | `damem_array16x16`，16 個 `wl_buffer`、16 個 `write_driver`、16 個 `weight_line_buffer` | `IL_1388_final_project`（Irene）＋你的 |
 | Group MUX | `group_mux` | `AL_1388_final_project`（Ana） |
 | 12 cell | `domem8t_array16`（16 × 16 `domem8t_cell`，A 埠寫、B 埠讀） | `final_project_lib`（你的） |
@@ -200,15 +200,7 @@ Library List 填 `final_project_lib SJ_1388_final_project IL_1388_final_project 
 - **`puf_pulldown`**（11/18 和 Alex 確認）：兩顆完全一樣的 `nch_mac`，W = 480n、L = 60n，一顆 BL → VSS、一顆 BLB → VSS，
   gate 都接 `PEVAL`。pin：`PEVAL`（input）、`BL`、`BLB`、`VSS`（inputOutput）。
 
-  **不用自己畫**，在 CIW 執行：
-  ```
-  load("~/CRN65GP/mem_ams/mem_ams_build.il")
-  memPufPulldown()
-  ```
-  它會畫出 schematic 和 symbol，最後一行應該是 `puf_pulldown done, 0 error(s)`。之後：
-  1. 打開 `final_project_lib/puf_pulldown` 的 schematic，選每顆電晶體按 `q`，確認 w = 480n、l = 60n。
-  2. 再跑一次 `memBuild("~/CRN65GP/mem_ams")`，它會自動在每一行加一個，由 `puf_eval` 經過一個 `wl_buffer` 驅動。
-  3. layout 要自己畫，兩顆要鏡像對稱。
+  **schematic 和 symbol 已完成（11/19）**，新的 `mem_dump.txt` 確認過接法和尺寸。`memBuild()` 會在 Weight SRAM 的每一行加一個，由 `puf_eval` 經過一個 `wl_buffer` 驅動。當初用來畫它的一次性 SKILL `memPufPulldown()` 已經從 `mem_ams_build.il` 拿掉，免得再跑一次把畫好的 cell 蓋掉。還沒做的只剩 layout，兩顆要鏡像對稱。
 
   沒有這個 cell 時，PUF_EVAL 期間 BL／BLB 不會被拉到 0，PUF 的值沒有意義，但測試不會因此失敗。
 - **Alex 的 `weight_sram_array`**（他說之後會改成 `CUTB<31:0>`）：
