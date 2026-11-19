@@ -368,7 +368,8 @@ The decode is already done in periph_ctrl (its outputs are one-hot WLs), so the 
 
 ### 7.5 Measurement table (partly filled in)
 
-The Weight SRAM column comes from Alex's array timing table of 2026-11-19. It is schematic level (no
+The Weight SRAM column comes from Alex's array timing table of 2026-11-19 (second version, with
+`I_read_pk`, a write-driver width sweep, load capacitances and Monte Carlo). It is schematic level (no
 PEX) and covers the full 32 × 16 `weight_sram_array`, with C_BL,tot ≈ 20 fF: 8 fF added plus about
 12 fF of device capacitance, which Alex fitted from a `cbl` sweep, so it is an estimate. It uses the
 worst data pattern: the target cell writes Q = 0 while the other 31 rows hold Q = 1. The periphery
@@ -388,13 +389,13 @@ Worst case of TT/27 °C/1.0 V and of TT or SS at 27 or 85 °C and 0.85 V. The sl
 |---|---|---|---|---|
 | Precharge restoring the bitlines to VDD | PREP | [3:0] of `T_WS_RD`, `T_DM_RD`, `T_DA_CP` | 133 ps to VDD − 10 mV, after a write or a read | Yes |
 | Gap between precharge off and WL on | GAP | [7:4] | not measured (set by our buffer delays) | — |
-| WL fully on and enough bitline difference developed | ACCESS | [11:8] | 100 mV in 80 ps, 200 mV in 161 ps; read current about 18 µA (estimated) | Yes |
+| WL fully on and enough bitline difference developed | ACCESS | [11:8] | 100 mV in 80 ps, 200 mV in 161 ps (Monte Carlo max 123 ps / 257 ps); read current about 18 µA (estimated from the slope), peak 27.4 µA (`I_read_pk`, measured) | Yes |
 | Sense amp output settled | SENSE | [15:12] | not measured (our sense amp, with full-swing bitlines after 5 ns) | — |
-| Write: overpowering the cell while the WL is on | ACCESS | [11:8] of `T_WS_WR`, `T_DA_WR`, `T_DM_WR` | 32 ps (WL 50 % → Q flips 50 %; cell only, BL already at 0) | Yes |
+| Write: overpowering the cell while the WL is on | ACCESS | [11:8] of `T_WS_WR`, `T_DA_WR`, `T_DM_WR` | 32 ps with BL already at 0; 147 / 91 / 68 ps when the write driver (pull-down 300n / 600n / 1u) and the WL turn on together | Yes |
 | Write: how long the data must be held after the WL falls | RELEASE | [19:16] | not measured | — |
 | Nodes settled before the next command | RECOVER | [23:20] | not measured | — |
 | DAMEM compute output settled through the Group MUX | ACCESS + SENSE | `T_DA_CP` | (DAMEM, not in this table) | — |
-| PF_EVAL: both bitlines and QX / QBX pulled to 0 | PF_EVAL | `T_WS_PF` [7:4] | 313 ps (QX + QBX < 1 mV), with the 480n pull-downs | Yes |
+| PF_EVAL: both bitlines and QX / QBX pulled to 0 | PF_EVAL | `T_WS_PF` [7:4] | 313 ps (QX + QBX < 1 mV), with the 480n pull-downs (Monte Carlo max 308 ps) | Yes |
 | PF_HOLD | PF_HOLD | `T_WS_PF` [11:8] | Alex verified 1 or 2 clocks; enrollment and use must match | Yes, keep `16'h1111` |
 
 **Result**: at schematic level, every Weight SRAM phase fits in 1 clock with a large margin (16 to 60
@@ -403,11 +404,19 @@ change. 1 clock is already the shortest the RTL can give. Even if PEX tripled C_
 t_200mV at about 0.5 ns. With `Qpuf` = 1 at every corner, the nominal runs (no mismatch) resolve the
 same way, as in our AMS run; PUF randomness needs Alex's Monte Carlo.
 
+**Second version of the table (11/19), what it means for our cells:**
+
+| Alex's number (schematic, device capacitance only, no wire) | Our cell | Meaning |
+|---|---|---|
+| Write-driver sweep: write takes 147 ps with a 300n pull-down, 91 ps with 600n, 68 ps with 1u (worst corner). Alex: ≥ 300n meets timing; about 600n leaves room for a 2–3× C_BL after PEX | `write_driver`: two 1u NMOS in series, about 500n effective | Meets timing (about 100 ps by t ∝ 1/w, an estimate). Widening the stack to 1.2u + 1.2u would reach Alex's 600n (proposal) |
+| `C_WL0` = 3.2 fF (16 cells, 32 access gates) | `wl_buffer` tested with 20 fF | Covered with margin; wire load comes with PEX |
+| `C_CUTB0` = 8.1 fF per row (it would be about 260 fF with one global CUTB) | `cutb_driver`: last stage 4 fingers × 2u / 4u, sized for the global line | Far larger than one row needs; Alex suggests a minimum inverter or 2–4×. Resize before layout (32 copies) |
+| Monte Carlo, 50 points at SS/0.85 V/27 °C: t_100mV ≤ 123 ps, t_200mV ≤ 257 ps, t_pf_eval ≤ 308 ps, t_pre_w ≤ 138 ps | — | Still far below 5 ns; every phase stays at 1 clock |
+| Data remanence: PUF bit after writing 0 and after writing 1 is the same in 50 of 50 Monte Carlo points | — | **No Write Reset needed** before PUF_EVAL |
+
 Still to measure or receive:
 
-- From Alex: `I_read_pk`, the load capacitance of WL0 and CUTB0 (to check our `wl_buffer` and
-  `cutb_driver` edges), a write-driver width sweep, Monte Carlo (32–50 points: worst t_100mV and data
-  remanence), and the whole table again after PEX.
+- From Alex: the whole table again after PEX (BL, WL and CUTB wire capacitance).
 - On our side: the sense amp offset and the SAE timing with post-PEX numbers; our own buffer delays and
   the GAP / SENSE / RELEASE / RECOVER entries; DOMEM and DAMEM columns.
 - The 0.85 V corners assume the periphery runs on the same 0.85 V supply as the array. If the Weight
@@ -428,7 +437,7 @@ All are schematics in `final_project_lib`, L = 60 nm, VDD = 1 V, tested with lum
 | `write_driver` | 9 | `*_wdrv_en` (WE), `m_wdata[k]` from 07 (DIN) | BL, BLB | 12 | Function OK, 20 fF; no PUF mode |
 | `bl_precharge` | 10 | `ws_pre`, `dm_pre` (through an inverter) | BL, BLB | 3 | Function OK, 20 fF |
 | `weight_line_buffer` | 12 | `weight_lines[k]` | Weight line to 16 DAMEM cells | 4 | Function OK, 20 fF |
-| `cutb_driver` | 13, 15 | `ws_fbcut[i]` (one per row) | `CUTB<i>` to one row's FBC switches | 6 | Function OK, load `cload`; to be resized for one row |
+| `cutb_driver` | 13, 15 | `ws_fbcut[i]` (one per row) | `CUTB<i>` to one row's FBC switches | 6 | Function OK, load `cload`; to be resized for one row (8.1 fF + wire, Alex 11/19) |
 | `sense_amp` | 14 | `ws_sae`, `dm_sae` | `ws_sensed[k]`, `dm_sensed[k]` | 15 | 50 mV, one polarity, 5 fF |
 
 ---

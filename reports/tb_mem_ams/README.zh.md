@@ -49,22 +49,15 @@ English version: [README.md](README.md)
 
 ## 還沒做完的
 
-1. **把電晶體版跑完**：11/19 重跑只跑到 6 µs（`tran 6u`），沒有錯誤（見[電晶體版模擬](#電晶體版模擬)）。還要跑 `tran 14u`，才會跑到八個內積、DOMEM 和 `AMS PASS` 那一行。跑完再換掉 `mem_ams.log`（見[檢查結果](#檢查結果)）。
-2. **跟進 Alex 的回覆（11/18）**：
-   - **已完成（11/19）**：Alex 已經把寬度寫進 `fbc8t`（新的 `mem_dump.txt` 顯示 feedback cut M4／M5 = 400n、access M6／M7 = 120n），ADE 不用再設 `wfbc`／`wpg`。
-   - CUTB 每列一條（`ws_fbcut[31:0]`）。Alex 的 `SJ_1388_final_project/weight_sram_array` 的 pin 一旦符合 `mem_ams_build.il` 裡的 `memWsArrayPins`，`memBuild()` 就會自動改用它；`memCheck()` 會印出這個 array 的 pin。**11/19 pin 已經對上，`memBuild()` 改用他的 array 了。** 11/19 的 `mem_dump.txt` 顯示他的接法和我們自己排的一樣：32 個 `weight_sram_row16`，第 r 列拿到 `WL<r>` 和 `CUTB<r>`，每列 16 個 `fbc8t`。重跑時還要確認讀、寫和 PUF 的順序都正常。
-   - 11/19 收到時間表（schematic 級）：Weight SRAM 每個 phase 1 個 clock 就夠，所以 `T_WS_RD`／`T_WS_WR`／`T_WS_PF` 都不用改（見 `reports/periph_ctrl/README.md` 7.5 節）。Alex 還會給：`I_read_pk`、WL0／CUTB0 的負載、Monte Carlo、PEX 之後的數字。
-3. **`puf_pulldown`，只加在 Weight SRAM**（PF_EVAL 時 BL = BLB = 0；11/18 和 Alex 確認過）：
-   - 兩顆完全一樣的 `nch_mac`，W = 480n（access 管的 4 倍）、L = 60n：一顆 BL → VSS、一顆 BLB → VSS，gate 都接 `PEVAL`。pin 是 `PEVAL`（input）、`BL`、`BLB`、`VSS`。
-   - **用 SKILL 產生**：load `mem_ams_build.il` 之後，在 CIW 執行 `memPufPulldown()`，它會畫出 `final_project_lib/puf_pulldown` 的 schematic 和 symbol。接著：
-     - 確認兩顆電晶體的 w／l；
-     - 再跑一次 `memBuild()`，它會在 Weight SRAM 的每一行加一個，由 `puf_eval` 經過一個 `wl_buffer` 驅動。
-
-     layout 還要自己畫，兩顆要鏡像對稱。
-   - `puf_eval` 只在 PF_EVAL 那一拍是 1，所以 PF_HOLD 時下拉已經關掉，符合 Alex 的要求。
-   - **11/19 加了下拉之後重跑**：每一列讀出來不是全 0 就是全 1，而且列和列之間不一樣了（11 列 `ffff`、21 列 `0000`，見[電晶體版模擬](#電晶體版模擬)）。沒有 mismatch，所以這不是隨機性，真正的隨機位元還是要等 Alex 跑 Monte Carlo。還要確認：把某一次 PF_EVAL 放大，看 `WS_BL` 和 `WS_BLB` 是不是都到 0。
-   - DOMEM **不用加**：它沒有 PUF，bitline 永遠不需要兩邊同時是 0，多加下拉只會增加負載和漏電。
-4. **閒置時要不要一直開 precharge**：決定指令之間 precharge 要不要保持開著。現在 bitline 在指令之間是浮接的。
+1. **把電晶體版跑完**：用 `tran 14u` 跑到八個內積、DOMEM 和 `AMS PASS` 那一行，再換掉 `mem_ams.log`（見[檢查結果](#檢查結果)）。11/19 那次跑到 6 µs，沒有錯誤（見[電晶體版模擬](#電晶體版模擬)）。
+2. **在波形確認下拉有作用**：把某一次 PF_EVAL 放大，看 `WS_BL` 和 `WS_BLB` 是不是都到 0。
+3. **畫 layout 之前要改的 schematic**（根據 Alex 11/19 的第二版時間表；改完重跑 `memBuild()` 和這個 testbench）：
+   - **`cutb_driver`：縮成只推一列的大小。** 現在每條 `CUTB<r>` 只推 8.1 fF 加走線，不是全域 CUTB 的約 260 fF。最後一級（4 fingers × 2u／4u）對 32 顆來說太大了；Alex 建議用最小反相器或 2–4 倍。
+   - **`write_driver`：把 enable 電晶體移到輸出端**（提議；gate 對調，尺寸不變）。WE = 0 時，不管 `DIN` 是多少，BL 和 BLB 看到的負載都一樣，這是 PUF 需要的；讀取時 `m_wdata` 變化也不會再耦合到 precharge 好的 bitline。改完看 PUF 每列的結果有沒有變。
+   - **`write_driver`：加寬 NMOS 串聯**（提議）。兩顆 1u 串聯約等於 500n；Alex 的掃描要 ≥ 300n，建議約 600n 給 PEX 留餘量，例如 1.2u + 1.2u。
+4. **layout**，包括 `puf_pulldown`（兩顆要鏡像對稱）。
+5. **Alex 在 PEX 之後的時間表**（BL、WL、CUTB 的走線電容）。
+6. **閒置時要不要一直開 precharge**：決定指令之間 precharge 要不要保持開著。現在 bitline 在指令之間是浮接的。
 
 ---
 
@@ -381,9 +374,10 @@ vsim -c tb_mem_ams_digital -do "run -all; quit"
 | 11/18 | Alex 回覆 | — | `wfbc`／`wpg` 定案、確定每列一條 CUTB、`puf_pulldown` 的規格（兩顆一樣的 `nch_mac` 480n／60n） |
 | 11/19 | Alex 的 Weight SRAM 時間表（schematic 級） | — | Weight SRAM 每個 phase 1 個 clock 就夠，`T_*` 不用改 |
 | 11/19 | 模擬 log | `AMS` 訊息只在 `irun.log` 裡 | `mem_ams_driver` 同時寫出 `mem_ams.log`，包含 PUF 全部 32 列和統計 |
-| 11/19 | `puf_pulldown` | 還沒畫 | 新增 SKILL `memPufPulldown()` 自動畫；`memBuild()` 會接上 16 個 |
+| 11/19 | `puf_pulldown` | 還沒畫 | 新增 SKILL `memPufPulldown()` 自動畫（兩顆一樣的 `nch_mac` 480n／60n，gate 接 `PEVAL`）；`memBuild()` 會接上 16 個。`puf_eval` 只在 PF_EVAL 是 1，所以 PF_HOLD 時已經關掉。只加在 Weight SRAM：DOMEM 沒有 PUF，加了只會多負載和漏電 |
 | 11/19 | 新的 `mem_dump.txt` | — | Alex 的 array 和 `puf_pulldown` 都接對了；`fbc8t` 已經是固定寬度；共 11398 顆電晶體 |
 | 11/19 | 電晶體版重跑，0–6 µs（`tran 6u`），Alex 的 array 加 16 個 `puf_pulldown` | — | 沒有錯誤；PUF 每列是 `ffff` 或 `0000`（2 種值，512 位元中 176 個是 1）；32 次寫入和讀回都正確；`AMS PASS` 要跑 `tran 14u` |
+| 11/19 | `memPufPulldown()` | 一次性的產生器可能把畫好的 cell 蓋掉 | 從 `mem_ams_build.il` 拿掉；`memBuild()`／`memCheck()` 還是會用 `puf_pulldown` |
 | 11/19 | `memBuild()` 改用 Alex 的 `weight_sram_array`（pin 對上了） | netlist 報 `OSSHNL-366`，找不到 `SJ_1388_final_project/weight_sram_row16` | Alex 的 library 現在叫 `SJ_1388_final_project`：`cds.lib` 的 DEFINE 改名，SKILL 的 `memAlex` 也改了；`memCheck()` 現在也會檢查這個 array 底下的整個階層 |
 
 ### 2026-11-17
