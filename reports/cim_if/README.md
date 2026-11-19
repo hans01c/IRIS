@@ -52,14 +52,14 @@ The v4 controller enters enrollment when TEST_SCAN is held high during reset. 07
 
 ## Verification
 
-`tb/cim_if/tb_cim_if.v` plays the controller and the PUF and has a reference model. `periph_stub.v` is a model of 08 and the three memories with random delays. `periph_real.v` wraps the real 08 control RTL (`periph_ctrl.v`, 11/12 version) with array models.
+`tb/cim_if/tb_cim_if.v` plays the controller and the PUF and has a reference model. `periph_stub.v` is a model of 08 and the three memories with random delays. `periph_real.v` wraps the real 08 control RTL (`periph_ctrl.v`, 11/17 version, commit 4013ac4, with the per-row feedback cut `ws_fbcut[31:0]`) with array models. When `puf_eval` = 1, it checks that `ws_fbcut` equals `ws_wl` (the cut row is the evaluated row).
 
 Tests: T1 reset; T2 the six legal commands; T3 3000 random transactions with random stalls (including ZEROIZE writes); T4 illegal commands; T5 periphery errors; T6 `invalidate_job` and `job_init`; T7 `TEST_SCAN`; T8 power-up PUF; T9 PUF error (PF_LOCK); T10 ZEROIZE.
 
 | Run | Result |
 |---|---|
 | RTL with the stub | PASS: 4111 transactions, 514492 checks, 0 errors |
-| RTL with the real 08 control (`+define+REAL_PERIPH`) | PASS: 4110 transactions, 581476 checks, 0 errors |
+| RTL with the real 08 control (`+define+REAL_PERIPH`, `periph_ctrl.v` 4013ac4) | PASS: 4110 transactions, 581476 checks, 0 errors |
 | Same, non-unit phase lengths (`+define+SLOW`) | PASS: 790110 checks, 0 errors |
 | Post-synthesis netlist | PASS: 4111 transactions, 514492 checks (same as RTL) |
 | Bug injection | 7 of 7 planted bugs caught |
@@ -74,7 +74,7 @@ vlog -sv -work work_rtl cim_if.v periph_stub.v tb_cim_if.v
 vsim -c work_rtl.tb_cim_if -do "run -all; quit -f"
 ```
 
-With the real 08 control (`periph_ctrl.v` is the block 08 RTL and is not in this branch):
+With the real 08 control (`periph_ctrl.v` is the block 08 RTL and is not in this branch; use commit 4013ac4 or later, because older versions have the single `puf_fbcut`):
 
 ```
 vlog -sv -work work_int +define+REAL_PERIPH cim_if.v periph_ctrl.v periph_real.v tb_cim_if.v

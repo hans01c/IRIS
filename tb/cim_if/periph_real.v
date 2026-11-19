@@ -1,6 +1,6 @@
 // ============================================================================
-// periph_real.v -- block 08 as built (periph_ctrl.v, the
-// 11/12 version with PUF_EVAL) plus behavioural models of the three arrays
+// periph_real.v -- block 08 as built (periph_ctrl.v, the 11/17 version with
+// PUF_EVAL and the per-row feedback cut ws_fbcut[31:0]) plus behavioural models of the three arrays
 // and the Group MUX, with the same ports as periph_stub.v. Compile tb_cim_if.v with +define+REAL_PERIPH to test
 // cim_if.v against the real block 08 control. Simulation only.
 //
@@ -21,8 +21,8 @@
 //                   row while dm_sae, else X.
 // Checks (perr counts them, each prints a PERR line): every wordline bus is
 // one-hot0; array controls (PUF ones included) off while m_quiescent or
-// while a response is held; puf_eval only together with puf_fbcut and never
-// with ws_wdrv_en; CI side as in periph_stub.v (command held until the response is
+// while a response is held; puf_eval only when ws_fbcut equals ws_wl (the
+// evaluated row is the cut row) and never with ws_wdrv_en; CI side as in periph_stub.v (command held until the response is
 // accepted, no request while busy, no m_rsp_ready while m_quiescent = 0).
 // stall_en and inject_err are not used: periph_ctrl has fixed phase lengths
 // and no error injection. +define+SLOW uses non-unit phase lengths (the same
@@ -75,7 +75,8 @@ module periph_real (
 
     // ---------------- block 08 control ----------------
     wire [31:0]  ws_wl;
-    wire         ws_pre, ws_sae, ws_wdrv_en, puf_fbcut, puf_eval;
+    wire         ws_pre, ws_sae, ws_wdrv_en, puf_eval;
+    wire [31:0]  ws_fbcut;
     reg  [15:0]  ws_sensed;
     wire [15:0]  da_wwl;
     wire         da_wdrv_en, da_pre, da_eval;
@@ -113,7 +114,7 @@ module periph_real (
         .ws_pre       (ws_pre),
         .ws_sae       (ws_sae),
         .ws_wdrv_en   (ws_wdrv_en),
-        .puf_fbcut    (puf_fbcut),
+        .ws_fbcut     (ws_fbcut),
         .puf_eval     (puf_eval),
         .ws_sensed    (ws_sensed),
         .da_wwl       (da_wwl),
@@ -201,7 +202,7 @@ module periph_real (
     reg [4:0]   c_addr;
     reg [15:0]  c_wdata;
 
-    wire any_ctrl = (ws_wl != 32'd0) | ws_pre | ws_sae | ws_wdrv_en | puf_fbcut | puf_eval |
+    wire any_ctrl = (ws_wl != 32'd0) | ws_pre | ws_sae | ws_wdrv_en | (ws_fbcut != 32'd0) | puf_eval |
                     (da_wwl != 16'd0) | da_wdrv_en | da_pre | da_eval |
                     (dm_wwl != 16'd0) | (dm_rwl != 16'd0) | dm_pre | dm_sae | dm_wdrv_en;
 
@@ -215,14 +216,14 @@ module periph_real (
         if (!RST_N) begin
             busy <= 1'b0;
         end else if (!TEST_SCAN) begin
-            if (!onehot0(ws_wl) || !onehot0({16'd0, da_wwl}) ||
+            if (!onehot0(ws_wl) || !onehot0(ws_fbcut) || !onehot0({16'd0, da_wwl}) ||
                 !onehot0({16'd0, dm_wwl}) || !onehot0({16'd0, dm_rwl})) begin
                 perr = perr + 1;
                 $display("PERR t=%0t wordline not one-hot0", $time);
             end
-            if ((puf_eval === 1'b1 && puf_fbcut !== 1'b1) || (puf_eval === 1'b1 && ws_wdrv_en === 1'b1)) begin
+            if ((puf_eval === 1'b1 && (ws_fbcut !== ws_wl || ws_wl === 32'd0)) || (puf_eval === 1'b1 && ws_wdrv_en === 1'b1)) begin
                 perr = perr + 1;
-                $display("PERR t=%0t puf_eval without puf_fbcut, or with the write drivers on", $time);
+                $display("PERR t=%0t puf_eval without ws_fbcut = ws_wl, or with the write drivers on", $time);
             end
             if ((m_quiescent === 1'b1 || m_rsp_valid === 1'b1) && any_ctrl) begin
                 perr = perr + 1;
