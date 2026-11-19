@@ -8,7 +8,7 @@
 ;;   tb_mem_ams    schematic (stim + periph_ctrl + mem_arrays + 1 V supply) and config view
 ;;
 ;; mem_arrays schematic (full arrays):
-;;   09 Weight SRAM : 32 x 16 SJ_1388/fbc8t, 32 wl_buffer, 16 write_driver, 16 bl_precharge,
+;;   09 Weight SRAM : 32 x 16 SJ_1388_final_project/fbc8t, 32 wl_buffer, 16 write_driver, 16 bl_precharge,
 ;;                    16 sense_amp, 32 cutb_driver (one CUTB per row, CUTB<r> = NOT ws_fbcut<r>),
 ;;                    cutb_driver as the active-low PRE_B driver,
 ;;                    wl_buffer as buffers for WE / SAE / puf_eval,
@@ -24,17 +24,34 @@
 ;;   memSpec()                         ; writes mem_spec.txt: pins, layout size, transistor sizes
 ;;   memCheck()                        ; reports missing cells, pins or libraries, changes nothing
 ;;   memBuild("~/CRN65GP/mem_ams")     ; creates or overwrites the cellviews listed above
+;;   memPufPulldown()                  ; draws final_project_lib/puf_pulldown (schematic + symbol);
+;;                                     ; run it once before memBuild, which then wires 16 of them
 ;; Every message starts with "MEM"; the last line gives the error count.
 
 ;; ---------------- settings ----------------
 memLib     = "final_project_lib"    ; where the testbench is created
 memHans    = "final_project_lib"    ; wl_buffer, write_driver, bl_precharge, sense_amp, ...
-memAlex    = "SJ_1388"              ; fbc8t (Weight SRAM cell)
+memAlex    = "SJ_1388_final_project" ; fbc8t, weight_sram_array; must be the name Alex's own
+                                     ; schematics use (weight_sram_array instantiates
+                                     ; SJ_1388_final_project/weight_sram_row16; was SJ_1388 until 11/19)
 memIrene   = "IL_1388_final_project" ; damem_array16x16; must be the name Irene's own schematics use
                                      ; (her array instantiates IL_1388_final_project/damem_row16)
 memAna     = "AL_1388_final_project" ; group_mux; Ana's schematics reference their sub-cells
                                      ; under this name (AL_1388_final_project/grp_mux_bit)
 memDomemCell = "domem8t_array16"    ; Hans's 16 x 16 DOMEM array in memHans
+;; Alex's 32 x 16 Weight SRAM array. memBuild uses it instead of placing 32 rows of fbc8t once its
+;; symbol has every pin on the left of memWsArrayPins (memCheck prints its real pins; edit the
+;; list if Alex names them differently).
+memWsArray     = "weight_sram_array"
+memWsArrayPins = list(list("WL<31:0>" "WS_WLB<31:0>") list("CUTB<31:0>" "WS_CUTB<31:0>")
+                      list("BL<15:0>" "WS_BL<15:0>") list("BLB<15:0>" "WS_BLB<15:0>")
+                      list("VDD" "VDD!") list("VSS" "gnd!"))
+;; puf_pulldown (memPufPulldown): two identical NMOS, BL -> VSS and BLB -> VSS, gate PEVAL
+;; (agreed with Alex on 11/18: nch_mac, W = 480n, L = 60n, mirror-symmetric in layout)
+memPufLib  = "tsmcN65"
+memPufCell = "nch_mac"
+memPufW    = "480n"
+memPufL    = "60n"
 memStubLen = 0.5                    ; wire stub drawn from each pin, carries the net label
 memGap     = 2.0                    ; vertical space between instances in a column
 memColGap  = 4.0                    ; horizontal space between columns
@@ -52,6 +69,13 @@ procedure(memNote(msg)
 
 procedure(memHasSym(lib cell)
   if(ddGetObj(lib cell "symbol") then t else nil))
+
+;; t if lib/cell has a symbol with every pin in names
+procedure(memHasPins(lib cell names)
+  let((m have)
+    m = and(memHasSym(lib cell) dbOpenCellViewByType(lib cell "symbol" "" "r"))
+    have = and(m m~>terminals~>name)
+    and(m forall(n names member(n have)) t)))
 
 ;; ---------------- Verilog ports -> pin list ----------------
 ;; Reads ANSI port declarations, one per line ("input wire [15:0] name,"), up to the ");" that
@@ -312,17 +336,25 @@ procedure(memArrays(dir)
         list(memHans "puf_pulldown" "XWS_PUF<15:0>" list(list("PEVAL" "WS_PEVAL") list("BL" "WS_BL<15:0>")
                                                          list("BLB" "WS_BLB<15:0>") list("VSS" "gnd!")))))
     else
-      memNote("puf_pulldown not found: PUF_EVAL runs without BL = BLB = 0 (README, item PUF)"))
+      memNote("puf_pulldown not found: PUF_EVAL runs without BL = BLB = 0 (run memPufPulldown() to create it)"))
     x = memColumn(cv x specs)
 
-    ;; 09 Weight SRAM cells: row r = 16 fbc8t on wordline WS_WLB<r>
-    rows = nil
-    for(r 0 31
-      rows = cons(list(memAlex "fbc8t" sprintf(nil "XWS_R%d<15:0>" r)
-                       append(list(list("WL" sprintf(nil "WS_WLB<%d>" r)) list("BL" "WS_BL<15:0>")
-                                   list("BLB" "WS_BLB<15:0>") list("CUTB" sprintf(nil "WS_CUTB<%d>" r))) memSup("VDD" "VSS")))
-                  rows))
-    x = memColumn(cv x reverse(rows))
+    ;; 09 Weight SRAM cells: Alex's array if its pins match memWsArrayPins, else row r = 16 fbc8t
+    ;; on wordline WS_WLB<r> and CUTB WS_CUTB<r>
+    if(memHasPins(memAlex memWsArray mapcar('car memWsArrayPins)) then
+      memNote(sprintf(nil "Weight SRAM: using %s/%s" memAlex memWsArray))
+      x = memColumn(cv x list(list(memAlex memWsArray "XWS_ARR" memWsArrayPins)))
+    else
+      when(memHasSym(memAlex memWsArray)
+        memNote(sprintf(nil "%s/%s exists but its pins do not match memWsArrayPins: using 32 rows of fbc8t (memCheck lists its pins)"
+                        memAlex memWsArray)))
+      rows = nil
+      for(r 0 31
+        rows = cons(list(memAlex "fbc8t" sprintf(nil "XWS_R%d<15:0>" r)
+                         append(list(list("WL" sprintf(nil "WS_WLB<%d>" r)) list("BL" "WS_BL<15:0>")
+                                     list("BLB" "WS_BLB<15:0>") list("CUTB" sprintf(nil "WS_CUTB<%d>" r))) memSup("VDD" "VSS")))
+                    rows))
+      x = memColumn(cv x reverse(rows)))
 
     ;; 10 DAMEM + Group MUX
     specs = list(
@@ -447,6 +479,62 @@ procedure(memSpec()
     printf("MEM: wrote mem_spec.txt\n")
     t))
 
+;; ---------------- puf_pulldown ----------------
+;; Set a transistor's W and L through its CDF, then run each parameter's callback so derived
+;; parameters follow (errors in a callback are reported, not fatal).
+procedure(memMosSize(inst w l)
+  let((cdf par)
+    cdf = cdfGetInstCDF(inst)
+    foreach(pv list(list("w" w) list("l" l))
+      par = and(cdf cdfFindParamByName(cdf car(pv)))
+      if(!par then
+        memErr(sprintf(nil "%s: no CDF parameter %s" inst~>name car(pv)))
+      else
+        par~>value = cadr(pv)
+        when(and(stringp(par~>callback) !equal(par~>callback ""))
+          cdfgData = cdf
+          unless(errset(evalstring(par~>callback) t)
+            memNote(sprintf(nil "%s: callback of %s failed (value is set; check it in the schematic)" inst~>name car(pv)))))))
+    memNote(sprintf(nil "%s: %s/%s w = %s, l = %s" inst~>name inst~>libName inst~>cellName w l))
+    t))
+
+;; Draw final_project_lib/puf_pulldown: pins PEVAL (in), BL, BLB, VSS (inout); MN_BL: BL -> VSS and
+;; MN_BLB: BLB -> VSS, both gated by PEVAL, identical. Then make its symbol. memBuild uses it.
+procedure(memPufPulldown()
+  let((cv x ports mn)
+    memErrors = 0
+    memEnsureSch()
+    ports = list(list("PEVAL" "input") list("BL" "inputOutput") list("BLB" "inputOutput") list("VSS" "inputOutput"))
+    memFresh(memHans "puf_pulldown" "schematic")
+    cv = dbOpenCellViewByType(memHans "puf_pulldown" "schematic" "schematic" "w")
+    if(!cv then
+      memErr(sprintf(nil "cannot create %s/puf_pulldown/schematic" memHans))
+    else
+      x = memPinColumn(cv 0.0 ports)
+      foreach(s list(list("MN_BL" "BL" 0.0) list("MN_BLB" "BLB" 4.0))
+        mn = memPut(cv memPufLib memPufCell car(s) plus(x caddr(s)) 0.0
+                    list(list("D" cadr(s)) list("G" "PEVAL") list("S" "VSS") list("B" "VSS")))
+        when(mn memMosSize(mn memPufW memPufL)))
+      memFinish(cv)
+      memSymbol(memHans "puf_pulldown" ports))
+    printf("MEM: puf_pulldown done, %d error(s); open its schematic and check w = %s, l = %s on both\n"
+           memErrors memPufW memPufL)
+    memErrors == 0))
+
+;; Does Alex's fbc8t still size its transistors with ADE variables (wfbc, wpg)?
+procedure(memFbcVars()
+  let((cv vs p)
+    when(and(ddGetObj(memAlex "fbc8t" "schematic") setq(cv dbOpenCellViewByType(memAlex "fbc8t" "schematic" "" "r")))
+      foreach(i cv~>instances
+        p = dbFindProp(i "w")
+        when(and(p stringp(p~>value) member(p~>value list("wfbc" "wpg")) !member(p~>value vs))
+          vs = cons(p~>value vs)))
+      if(vs then
+        memNote(sprintf(nil "fbc8t still uses ADE variables %L: set wfbc = 400n, wpg = 120n in ADE (Alex will fix them in the cell)" vs))
+      else
+        memNote("fbc8t has fixed widths: no ADE variables needed")))
+    t))
+
 ;; ---------------- entry points ----------------
 procedure(memCheckCell(lib cell terms)
   let((m names)
@@ -477,15 +565,27 @@ procedure(memCheck()
   if(memHasSym(memHans "puf_pulldown") then
     memCheckCell(memHans "puf_pulldown" list("PEVAL" "BL" "BLB" "VSS"))
   else
-    memNote("puf_pulldown not drawn: optional, PUF_EVAL then runs without BL = BLB = 0"))
+    memNote("puf_pulldown not drawn: run memPufPulldown() to create it (PUF_EVAL then gets BL = BLB = 0)"))
+  memFbcVars()
+  if(memHasSym(memAlex memWsArray) then
+    let((m)
+      m = dbOpenCellViewByType(memAlex memWsArray "symbol" "" "r")
+      memNote(sprintf(nil "%s/%s pins: %L" memAlex memWsArray m~>terminals~>name))
+      if(memHasPins(memAlex memWsArray mapcar('car memWsArrayPins)) then
+        memNote("  they match memWsArrayPins: memBuild will use this array")
+      else
+        memNote("  they do not match memWsArrayPins: memBuild keeps 32 rows of fbc8t (edit memWsArrayPins)")))
+  else
+    memNote(sprintf(nil "%s/%s not found: memBuild places 32 rows of fbc8t" memAlex memWsArray)))
   ;; every library referenced anywhere below the cells we instantiate must be defined in cds.lib
   let((seen)
     seen = makeTable("memseen" nil)
     foreach(c list(list(memAlex "fbc8t") list(memIrene "damem_array16x16") list(memAna "group_mux")
                    list(memHans memDomemCell) list(memHans "wl_buffer") list(memHans "write_driver")
                    list(memHans "bl_precharge") list(memHans "sense_amp") list(memHans "weight_line_buffer")
-                   list(memHans "cutb_driver"))
-      memRefs(car(c) cadr(c) seen)))
+                   list(memHans "cutb_driver") list(memHans "puf_pulldown") list(memAlex memWsArray))
+      when(ddGetObj(car(c) cadr(c))
+        memRefs(car(c) cadr(c) seen))))
   ;; SKILL functions memBuild needs (schematic-editor ones are loaded by memEnsureSch)
   memEnsureSch()
   foreach(f '(pcreCompile schCreateInst schCreateWire schCreateWireLabel schCreatePin schCheck
@@ -515,4 +615,4 @@ procedure(memBuild(dir)
     printf("MEM:       periph_ctrl, mem_ams_driver, mem_arrays -> verilog) so Virtuoso re-parses the new text.\n")
     memErrors == 0))
 
-printf("MEM: loaded mem_ams_build.il; run memCheck() then memBuild(\"<folder of this file>\")\n")
+printf("MEM: loaded mem_ams_build.il; run memCheck() then memBuild(\"<folder of this file>\"); memPufPulldown() draws puf_pulldown\n")

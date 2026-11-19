@@ -56,7 +56,7 @@
 
 | 區塊 | 內容 | 來自 |
 |---|---|---|
-| 09 cell | 32 列 × 16 個 `fbc8t`（`XWS_R0<15:0>` … `XWS_R31<15:0>`） | `SJ_1388`（Alex） |
+| 09 cell | 32 列 × 16 個 `fbc8t`（`XWS_R0<15:0>` … `XWS_R31<15:0>`） | `SJ_1388_final_project`（Alex） |
 | 09 周邊 | 32 個 `wl_buffer`、16 個 `write_driver`、16 個 `bl_precharge`、16 個 `sense_amp`、32 個 `cutb_driver`（CUTB 每列一條：`CUTB<r>` = NOT `ws_fbcut<r>`，只切斷正在評估的那一列） | `final_project_lib` |
 | 09 共用控制 | `ws_wdrv_en`、`ws_sae` 各經過一個 `wl_buffer`；`ws_pre` 經過一個 `cutb_driver`（三級反相）變成低電位有效的 `PRE_B` | `final_project_lib` |
 | 09 PUF 下拉 | `puf_pulldown` 有畫才放（見下面「還要畫的」） | `final_project_lib` |
@@ -113,7 +113,7 @@ exec /CMC/tools/cadence/XCELIUMMAIN20.03.008_lnx86/tools/bin/xrun "$@"
 `cds.lib` 要有：
 ```
 SOFTINCLUDE $AMSHOME/tools/affirma_ams/etc/connect_lib/cds.lib
-DEFINE SJ_1388 <Alex 的路徑>
+DEFINE SJ_1388_final_project <Alex 的路徑>
 DEFINE IL_1388_final_project <Irene 的路徑>
 DEFINE AL_1388_final_project <Ana 的路徑>
 ```
@@ -170,11 +170,20 @@ memBuild("~/CRN65GP/mem_ams")
 7. Simulation → Netlist and Run。
 
 如果 `config` 沒有自動建好：Library Manager 對 `tb_mem_ams` 新增 `config`，Use Template 選 AMS，
-Library List 填 `final_project_lib SJ_1388 IL_1388_final_project AL_1388_final_project analogLib basic`，View List 填
+Library List 填 `final_project_lib SJ_1388_final_project IL_1388_final_project AL_1388_final_project analogLib basic`，View List 填
 `schematic verilog veriloga spectre`，Stop List 填 `verilog veriloga spectre`。
 
 ### 5. 看結果
-在 Output Log 搜尋 `AMS`：
+
+**`mem_ams.log`（11/19 起）**：`mem_ams_driver` 會把每一行 `AMS` 訊息同時寫進 `mem_ams.log`，不用再去 `irun.log` 裡找。
+- **位置**：放在 xrun 執行時所在的資料夾，通常是 `~/simulation/tb_mem_ams/ams/config/netlist/`。找不到的話用
+  `find ~/simulation/tb_mem_ams -name mem_ams.log`。
+- **指定位置**：在 xrun 的命令列加 `+MEMLOG=<路徑>`，例如手動跑時用
+  `xrun -f irunArgs +MEMLOG=$HOME/CRN65GP/mem_ams.log`。
+- **提早停也會留下**：每 1 µs 會寫入檔案一次，所以只跑 `tran 6u` 也會留下前面的結果。
+- **內容**：每一行 `AMS` 訊息，加上 PUF 32 列的值，以及一行統計：有幾種不同的值、512 個位元裡有幾個是 1。
+
+也可以在 Output Log 搜尋 `AMS`：
 
 | 訊息 | 可能原因 |
 |---|---|
@@ -188,9 +197,25 @@ Library List 填 `final_project_lib SJ_1388 IL_1388_final_project AL_1388_final_
 
 ### 6. 還要畫的（畫好後重跑 `memBuild()` 即可）
 
-- **`puf_pulldown`**（提案，待 Alex 確認）：兩顆 nch W = 1 µm、L = 60 nm，BL → VSS、BLB → VSS，gate 都接 `PEVAL`。
-  pin：`PEVAL`（input）、`BL`、`BLB`、`VSS`（inputOutput）。沒畫的話 PUF_EVAL 時 BL／BLB 不會被拉到 0，
-  PUF 值沒有意義，但測試不會因此失敗。
+- **`puf_pulldown`**（11/18 和 Alex 確認）：兩顆完全一樣的 `nch_mac`，W = 480n、L = 60n，一顆 BL → VSS、一顆 BLB → VSS，
+  gate 都接 `PEVAL`。pin：`PEVAL`（input）、`BL`、`BLB`、`VSS`（inputOutput）。
+
+  **不用自己畫**，在 CIW 執行：
+  ```
+  load("~/CRN65GP/mem_ams/mem_ams_build.il")
+  memPufPulldown()
+  ```
+  它會畫出 schematic 和 symbol，最後一行應該是 `puf_pulldown done, 0 error(s)`。之後：
+  1. 打開 `final_project_lib/puf_pulldown` 的 schematic，選每顆電晶體按 `q`，確認 w = 480n、l = 60n。
+  2. 再跑一次 `memBuild("~/CRN65GP/mem_ams")`，它會自動在每一行加一個，由 `puf_eval` 經過一個 `wl_buffer` 驅動。
+  3. layout 要自己畫，兩顆要鏡像對稱。
+
+  沒有這個 cell 時，PUF_EVAL 期間 BL／BLB 不會被拉到 0，PUF 的值沒有意義，但測試不會因此失敗。
+- **Alex 的 `weight_sram_array`**（他說之後會改成 `CUTB<31:0>`）：
+  - `memCheck()` 會印出這個 array 的 pin。
+  - pin 符合 `mem_ams_build.il` 裡的 `memWsArrayPins` 時，`memBuild()` 會自動改用他的 array，不再自己排 32 列 `fbc8t`。
+  - 名稱不一樣的話，改 `memWsArrayPins` 那張對照表。
+- **`fbc8t` 的寬度**：`memCheck()` 也會檢查 `fbc8t` 還有沒有用到 `wfbc`／`wpg` 這兩個 ADE 變數。Alex 把寬度直接寫進 cell 之後，就不用在 ADE 設了。
 
 ### 7. 把接線和電晶體尺寸存成文字檔（`memDump`）
 `mem_dump.il` 只讀不改。它從 `tb_mem_ams` 一路往下走到電晶體，寫出 `mem_dump.txt`，內容依序是：
