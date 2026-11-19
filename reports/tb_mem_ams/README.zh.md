@@ -28,14 +28,18 @@ English version: [README.md](README.md)
 | 模擬 | 結果 |
 |---|---|
 | 數位版：`I_ARR` = 理想的 Verilog array | **13.77 µs 時 `AMS PASS`**，數值和 Questa 一樣（4.4 秒） |
-| 電晶體版：`I_ARR` = schematic，11362 顆電晶體，`wfbc` = 400n、`wpg` = 120n | **已跑完**，`AMS` 的 log 還沒記錄在這裡 |
+| 電晶體版（11/17）：`I_ARR` = schematic，32 列 `fbc8t`、沒有 PUF 下拉，11362 顆電晶體，`wfbc` = 400n、`wpg` = 120n | **已跑完**，`AMS` 的 log 沒有記錄下來 |
+| 電晶體版重跑（11/19）：Alex 的 `weight_sram_array`（寬度已固定、每列一條 CUTB），加上 16 個 `puf_pulldown`，共 11398 顆電晶體 | **0–6 µs 沒有錯誤**（`tran 6u`）：32 列 PUF、32 次寫入和讀回都正確。還沒有 `AMS PASS`，要跑 `tran 14u` |
+
+11/19 起 Alex 的 library 叫 `SJ_1388_final_project`（原本是 `SJ_1388`），`cds.lib` 要用這個名稱 DEFINE。
 
 | 檔案 | 內容 |
 |---|---|
 | `fig/mem_system.png` | 誰接到誰：stimulus、periph_ctrl、buffer、array |
 | `fig/mem_phases.png` | 每種指令逐 clock 做什麼 |
 | `fig/mem_cells.png` | 每種 cell 的電晶體級電路和尺寸 |
-| `waveform_digital.png`、`waveform_transistor.png` | 兩次模擬的波形截圖 |
+| `waveform_digital.png`、`waveform_transistor.png` | 數位版和 11/19 電晶體版的波形截圖 |
+| `mem_ams.log` | 11/19 電晶體版（0–6 µs）的 `AMS` 訊息 |
 | `mem_dump.txt` | 整個 testbench 的文字紀錄：pin、接線、電晶體尺寸（已刪掉 TSMC std-cell 的內部） |
 | `fig/render.cjs` | 用 `mem_dump.txt` 畫出上面三張圖（`node render.cjs`，需要 `sharp`） |
 
@@ -45,18 +49,20 @@ English version: [README.md](README.md)
 
 ## 還沒做完的
 
-1. **記錄電晶體版的結果**：把
-   `grep -n "AMS" ~/simulation/tb_mem_ams/ams/config/psf/irun.log` 的輸出貼到[電晶體版模擬](#電晶體版模擬)。
-   裡面會看到 PASS 或 FAIL，以及 PUF 每一列的值。
+1. **把電晶體版跑完**：11/19 重跑只跑到 6 µs（`tran 6u`），沒有錯誤（見[電晶體版模擬](#電晶體版模擬)）。還要跑 `tran 14u`，才會跑到八個內積、DOMEM 和 `AMS PASS` 那一行。跑完再換掉 `mem_ams.log`（見[檢查結果](#檢查結果)）。
 2. **跟進 Alex 的回覆（11/18）**：
-   - `wfbc` = 400n、`wpg` = 120n 是最終值。Alex 會直接寫進 `fbc8t`，之後就不用設 ADE 變數。
-   - CUTB 每列一條（`ws_fbcut[31:0]`）。Alex 會把他的 array 改成 `CUTB<31:0>`，layout 上和 WL 平行走線。做好後跟他要 cell 名稱和 pin，把 `memBuild` 改成直接用他的 array，不再自己一列一列排 `fbc8t`。
-   - Alex 在做帶 bitline 負載的讀寫時間表（0.85 V 和 1.0 V、TT／SS、27／85 °C）。拿到後換算成 `T_WS_RD`／`T_WS_WR`。
+   - **已完成（11/19）**：Alex 已經把寬度寫進 `fbc8t`（新的 `mem_dump.txt` 顯示 feedback cut M4／M5 = 400n、access M6／M7 = 120n），ADE 不用再設 `wfbc`／`wpg`。
+   - CUTB 每列一條（`ws_fbcut[31:0]`）。Alex 的 `SJ_1388_final_project/weight_sram_array` 的 pin 一旦符合 `mem_ams_build.il` 裡的 `memWsArrayPins`，`memBuild()` 就會自動改用它；`memCheck()` 會印出這個 array 的 pin。**11/19 pin 已經對上，`memBuild()` 改用他的 array 了。** 11/19 的 `mem_dump.txt` 顯示他的接法和我們自己排的一樣：32 個 `weight_sram_row16`，第 r 列拿到 `WL<r>` 和 `CUTB<r>`，每列 16 個 `fbc8t`。重跑時還要確認讀、寫和 PUF 的順序都正常。
+   - 11/19 收到時間表（schematic 級）：Weight SRAM 每個 phase 1 個 clock 就夠，所以 `T_WS_RD`／`T_WS_WR`／`T_WS_PF` 都不用改（見 `reports/periph_ctrl/README.md` 7.5 節）。Alex 還會給：`I_read_pk`、WL0／CUTB0 的負載、Monte Carlo、PEX 之後的數字。
 3. **`puf_pulldown`，只加在 Weight SRAM**（PF_EVAL 時 BL = BLB = 0；11/18 和 Alex 確認過）：
-   - 畫 `final_project_lib/puf_pulldown`，pin 是 `PEVAL`（input）、`BL`、`BLB`、`VSS`。
-   - 兩顆 NMOS，一顆 BL → VSS、一顆 BLB → VSS，gate 都接 `PEVAL`：用 `nch_mac`，W = 480n（access 管的 4 倍），L = 60n。兩顆要完全一樣，版圖也要鏡像對稱。
-   - `memBuild` 會自動在 Weight SRAM 的每一行加一個，由 `puf_eval` 經過一個 `wl_buffer` 驅動。`puf_eval` 只在 PF_EVAL 那一拍是 1，所以 PF_HOLD 時下拉已經關掉，符合 Alex 的要求。
-   - 原因：沒有下拉的話，PF_EVAL 會把前一次讀出的值寫進下一列（見[電晶體版模擬看到什麼](#電晶體版模擬看到什麼)）。加好之後要確認每一列的 PUF 不再一樣。
+   - 兩顆完全一樣的 `nch_mac`，W = 480n（access 管的 4 倍）、L = 60n：一顆 BL → VSS、一顆 BLB → VSS，gate 都接 `PEVAL`。pin 是 `PEVAL`（input）、`BL`、`BLB`、`VSS`。
+   - **用 SKILL 產生**：load `mem_ams_build.il` 之後，在 CIW 執行 `memPufPulldown()`，它會畫出 `final_project_lib/puf_pulldown` 的 schematic 和 symbol。接著：
+     - 確認兩顆電晶體的 w／l；
+     - 再跑一次 `memBuild()`，它會在 Weight SRAM 的每一行加一個，由 `puf_eval` 經過一個 `wl_buffer` 驅動。
+
+     layout 還要自己畫，兩顆要鏡像對稱。
+   - `puf_eval` 只在 PF_EVAL 那一拍是 1，所以 PF_HOLD 時下拉已經關掉，符合 Alex 的要求。
+   - **11/19 加了下拉之後重跑**：每一列讀出來不是全 0 就是全 1，而且列和列之間不一樣了（11 列 `ffff`、21 列 `0000`，見[電晶體版模擬](#電晶體版模擬)）。沒有 mismatch，所以這不是隨機性，真正的隨機位元還是要等 Alex 跑 Monte Carlo。還要確認：把某一次 PF_EVAL 放大，看 `WS_BL` 和 `WS_BLB` 是不是都到 0。
    - DOMEM **不用加**：它沒有 PUF，bitline 永遠不需要兩邊同時是 0，多加下拉只會增加負載和漏電。
 4. **閒置時要不要一直開 precharge**：決定指令之間 precharge 要不要保持開著。現在 bitline 在指令之間是浮接的。
 
@@ -91,14 +97,28 @@ English version: [README.md](README.md)
 
 ### 電晶體版模擬
 
-`I_ARR` 用 `mem_arrays` 的 schematic，裡面所有 array 和周邊電路都是電晶體級。這次的設定：
+`I_ARR` 用 `mem_arrays` 的 schematic，裡面所有 array 和周邊電路都是電晶體級。11/19 這次的設定：
 
-- ADE 設計變數 `wfbc` = 400n、`wpg` = 120n，分別是 Alex 的 feedback-cut 電晶體和 access 電晶體的寬度。
-- Accuracy 選 liberal，只存選定的線。
+- Alex 的 `weight_sram_array`（寬度已固定，不用設 ADE 變數）加上 16 個 `puf_pulldown`，共 11398 顆電晶體。
+- Accuracy 選 liberal，只存選定的線，`tran 6u`。
 
-**log：還沒記錄**（見「還沒做完的」第 1 項）。
+`mem_ams.log`（時間單位 ps；跑到 6 µs 就停了，還沒到內積）：
 
-![電晶體版，0–6 µs](waveform_transistor.png)
+```
+2270000 AMS PUF row 0: ffff
+  ... rows 0-6, 8, 10-12: ffff; rows 7, 9, 13-31: 0000 ...
+2270000 AMS PUF summary: 2 distinct row values of 32, 176 of 512 bits are 1
+5290000 AMS Weight SRAM: 32 rows written and read back
+```
+
+沒有任何 `AMS ERROR`，所以 6 µs 之前這些都通過了：
+
+- 32 列的 PUF，沒有 X；
+- PUF 之後讀第 7 列，讀到的是它的 PUF 值；
+- 兩條錯誤路徑（PF_LOCK、還沒讀權重就 COMPUTE）和之後的 reset；
+- 32 次權重寫入和 32 次讀回。
+
+![電晶體版（11/19），0–6 µs](waveform_transistor.png)
 
 因為 periph_ctrl 是數 clock 的，每個指令開始的時間都和數位版一樣。對照下面的順序看時間軸：
 
@@ -115,9 +135,9 @@ English version: [README.md](README.md)
 | `WS_WLB<31:0>`（WL）、`WS_CUTB<31:0>` | 一次只有一列。每條 CUTB 只在自己那列的 PUF_EVAL 拉低 15 ns，2.27 µs 之後就不再動：每列一條 CUTB 運作正確 |
 | `WS_PREB`、`WS_SAE` | Precharge：每個 PUF_EVAL 和讀取的 PREP 都有一個 5 ns 的低脈衝。SAE：一個 10 ns 的脈衝。寫入時兩者都不出現 |
 | `WS_BL`、`WS_BLB<15:0>` | **寫入**：全擺幅、互補。**讀取**：先 precharge 到 1 V，再由 cell 把其中一邊放電。**5.30–5.94 µs**：閒置，慢慢漂到約 0.4–0.6 V。**5.94 µs**：一次 PREP 就拉回來 |
-| `ws_sensed<15:0>` | SAE 開著時有脈衝，其他時間是 0（sense amp 重置） |
+| `ws_sensed<15:0>` | SAE 開著時有脈衝，其他時間是 0（sense amp 重置）。PUF 期間只有讀到 1 的那幾列有脈衝（到大約 0.95 µs），和 log 對得上 |
 | `DA_W<15:0>`（weight line） | `W_VALID` = 0 時是 0，之後跟著每次讀回變化。DAMEM 寫入期間保持第 31 列的值 |
-| `DM_BLR`、`DM_BLBR<15:0>` | 從 0.8 V 降到 0.45–0.6 V 後浮接。12.98 µs 之前 DOMEM 都沒被讀 |
+| `DM_BLR`、`DM_BLBR<15:0>` | 浮接：`DM_BLR` 停在約 0.795 V，`DM_BLBR` 從 0.8 V 降到約 0.4 V。12.98 µs 之前 DOMEM 都沒被讀 |
 
 #### 電晶體版模擬看到什麼
 
@@ -125,9 +145,10 @@ English version: [README.md](README.md)
    - 一次只有一條 WL，最多一條 CUTB。
    - precharge 只在 PREP；SAE 只在 SENSE 和 CAPTURE。
    - 寫入資料只在寫入時出現在 bitline 上。
-2. **每一個 PUF 位元都一樣**，因為 PUF 期間 16 條 `WS_BL` 疊成同一條。原因有兩個：
-   - `puf_pulldown` 還沒畫。PF_EVAL 時 bitline 還留著上一次讀的結果（BL ≈ 1 V、BLB ≈ 0 V），打開下一列的 WL 就等於把這個值寫進去。這是從波形推出來的可能原因。
-   - nominal 的 transient 模擬沒有 mismatch。真正的 PUF 位元要靠 Monte Carlo，像 Alex 的 stage G 那樣。
+2. **PUF：每一列都穩定到乾淨的值，但同一列的 16 個位元永遠一樣。**
+   - 同一列的 16 個 cell 完全一樣，看到的 WL、CUTB 和下拉也一樣，nominal 的 transient 又沒有 mismatch，所以沒有東西能把它們分開。真正的 PUF 位元要靠 Monte Carlo，像 Alex 的 stage G 那樣。
+   - 列和列之間會不一樣：第 0–6、8、10–12 列是 `ffff`，第 7、9、13–31 列是 `0000`。模擬裡沒有隨機性，所以是某種系統性的差異決定了每一列。可能的原因（猜的，還沒查證）：每次 PF_EVAL 之前 bitline 上留著什麼，或是 write driver 對 BL 和 BLB 的負載不一樣（data 電晶體在輸出端）。Alex 單獨模擬 cell 時每個 corner 都是 `Qpuf` = 1，看起來周邊電路足以把 cell 推向某一邊。
+   - 11/17 那次沒有下拉，每一列都是複製前一次讀出的值。
 
    所以這個 testbench 驗的是 PUF 的**順序**，不是它的隨機性。
 3. **指令之間 bitline 是浮接的**，因為 precharge 只在讀取的 PREP 那一個 clock 打開。閒置 0.64 µs 後 bitline 在約 0.4–0.6 V，一次 5 ns 的 PREP 還是拉得回來。
@@ -152,8 +173,8 @@ English version: [README.md](README.md)
    - CUTB 和 PRE_B 經過反相的 `cutb_driver`（3 級反相器）。
    - WE 和 SAE 各經過一個 `wl_buffer`。
 4. **09 Weight SRAM**：
-   - 32 × 16 個 `fbc8t`。
-   - 每一行有一個 precharge、一個 write driver 和一個 sense amp。
+   - 32 × 16 個 `fbc8t`：11/19 起，pin 對得上就用 Alex 的 `weight_sram_array`，否則由 `memBuild()` 自己排 32 列 `fbc8t`。
+   - 每一行有一個 precharge、一個 write driver、一個 sense amp，11/19 起再加一個 `puf_pulldown`。
    - `ws_sensed` 回到 `W_HOLD`。
 5. **10 DAMEM + Group MUX**：
    - `W_HOLD` 驅動 DAMEM 每一列的 weight line，每個 cell 輸出 Q AND weight。
@@ -164,11 +185,11 @@ English version: [README.md](README.md)
 
 | 區塊 | Cell | B08 周邊 | 合計 |
 |---|---|---|---|
-| 09 Weight SRAM | 512 個 `fbc8t` × 8 = 4096 | 814 | 4910 |
+| 09 Weight SRAM | 512 個 `fbc8t` × 8 = 4096 | 850（814 ＋ 16 個 `puf_pulldown` × 2 ＋ 1 個驅動 `PEVAL` 的 `wl_buffer`） | 4946 |
 | 10 DAMEM | 256 個 `damem9t_cell` × 9 = 2304 | 324 | 2628 |
 | Group MUX | 128 × 8 + 130 = 1154 | – | 1154 |
 | 12 DOMEM | 256 個 `domem8t_cell` × 8 = 2048 | 622 | 2670 |
-| **合計** | | | **11362** |
+| **合計** | | | **11398**（加下拉之前是 11362） |
 
 **一次模擬同時跑數位和類比。** AMS 同時跑 Xcelium（Verilog）和 Spectre（電晶體）。config view 對每個 instance 選擇 `verilog` view（數位）或 `schematic` view（類比）。在兩者相接的線上，AMS 會插入 *connect module*，在邏輯值和電壓之間轉換：
 
@@ -258,7 +279,7 @@ S_q = 4080 − Σ A_k·w_k,q，再算 ACC = S_7，然後 ACC = 2·ACC − S_q，
 3. **`~/CRN65GP/cds.lib`**：加入下面幾行。要用隊友自己的 library 名稱，因為他們的 schematic 是用這些名稱去找下層的 cell。
    ```
    SOFTINCLUDE $AMSHOME/tools/affirma_ams/etc/connect_lib/cds.lib
-   DEFINE SJ_1388 <Alex 的路徑>
+   DEFINE SJ_1388_final_project <Alex 的路徑>
    DEFINE IL_1388_final_project <Irene 的路徑>
    DEFINE AL_1388_final_project <Ana 的路徑>
    ```
@@ -291,7 +312,7 @@ S_q = 4080 − Σ A_k·w_k,q，再算 ACC = S_7，然後 ACC = 2·ACC − S_q，
    | Netlister and Run Options | OSS-based netlister with irun（透過 `~/bin/irun` 跑 `xrun`） |
    | Connect Rules | supply **1** |
    | tran | **14u**（電晶體版：先跑 6u，Accuracy 選 liberal） |
-   | Variables（電晶體版） | `wfbc` = **400n**、`wpg` = **120n**（Variables → Copy From Cellview） |
+   | Variables（電晶體版） | 11/19 起不用設（`fbc8t` 已經是固定寬度）；之前是 `wfbc` = 400n、`wpg` = 120n |
    | Outputs | 數位：`CLK`、`m_req_valid`、`m_rsp_valid`、`m_rdata<0>`；`I_ARR` 裡面的線：先 Descend Read，再點有標名稱的線 |
 
 3. Simulation → Netlist and Run。用 Session → Save State 存下這組設定。
@@ -305,7 +326,14 @@ xrun -f irunArgs
 
 ### 檢查結果
 
-執行 `grep -n "AMS" ~/simulation/tb_mem_ams/ams/config/psf/irun.log`，最後一行要是 `AMS PASS`。
+11/19 起，driver 會把每一行 `AMS` 訊息同時寫進模擬器的 log 和 **`mem_ams.log`**，最後一行要是 `AMS PASS`。
+
+- **位置**：xrun 執行時所在的資料夾，通常是 `~/simulation/tb_mem_ams/ams/config/netlist/`。找不到就用 `find ~/simulation/tb_mem_ams -name mem_ams.log`。
+- **指定位置**：在 xrun 的命令列加 `+MEMLOG=<路徑>`，例如 `xrun -f irunArgs +MEMLOG=$HOME/CRN65GP/mem_ams.log`。
+- **提早停也會留下**：每 1 µs 會寫入檔案一次，所以只跑 `tran 6u` 也會留下前面的結果。
+- **內容**：每一行 `AMS` 訊息、PUF 全部 32 列，以及 `AMS PUF summary: N distinct row values of 32, M of 512 bits are 1`。
+
+模擬器的 log 裡也還是有同樣的內容：`grep -n "AMS" ~/simulation/tb_mem_ams/ams/config/psf/irun.log`。
 
 **不用 Virtuoso 的話**，同一個 testbench 也可以當純 Verilog 跑，應該在 13770000 看到 `AMS PASS`：
 ```
@@ -336,13 +364,29 @@ vsim -c tb_mem_ams_digital -do "run -all; quit"
 | `OSSHNL-381: Missing or corrupt .oa file ... verilog` | verilog view 是用複製檔案建的 | 用 File → New → Cell View（type Verilog）重建 |
 | `VACOMP-2353: GCC version mismatch` | UG 上的 `irun` 是 Incisive 15.20 | 用 `~/bin/irun` 小腳本 |
 | `FILEMIS: Cannot find /final_project_lib/...` | 手動跑 `xrun`，少了 ADE 設定的變數 | 修改 `textInputs`（見上面的 sed） |
-| `CUBSPA ... dynamicparam real wfbc = "** unset **"` | 沒設 `fbc8t` 的設計變數 | 在 ADE 設 `wfbc` = 400n、`wpg` = 120n |
+| `CUBSPA ... dynamicparam real wfbc = "** unset **"` | 舊版 `fbc8t` 還在用設計變數 | 在 ADE 設 `wfbc` = 400n、`wpg` = 120n（11/19 起不需要） |
 | `DB-270337 ... IL_1388_final_project` | library 在 `cds.lib` 裡用了別的名稱 | 用隊友自己的名稱 DEFINE |
+| `OSSHNL-366 ... bound to an invalid placed master 'SJ_1388_final_project/weight_sram_row16/symbol'` | Alex 的 array 用 `SJ_1388_final_project` 這個名稱找下層 cell，但 `cds.lib` 定義的是 `SJ_1388` | 把那行 DEFINE 改名成 `SJ_1388_final_project`（路徑不變）；現在的 SKILL 已經用這個名稱 |
 | `OSSHNL-360`、`VLOGNET-186` 警告 | bus 方向混用（`<0:127>` 和 `<127:0>`）、bus 被拆開 | 不影響；如果 port 出錯，設 `hnlVerilogTermSyncUp = 'mergeAll` |
 
 ---
 
-## 工作紀錄（2026-11-17）
+## 工作紀錄
+
+### 2026-11-18、11-19
+
+| 日期 | 步驟 | 問題 | 解法 |
+|---|---|---|---|
+| 11/18 | Cadence 的 cell 和 SKILL 工具改名成 `mem_*` | verilog view 和 config 還是舊名稱 | 重跑 `memBuild()`，再把三個 verilog view 各存一次（`netlist.oa` 要比 `verilog.v` 新） |
+| 11/18 | Alex 回覆 | — | `wfbc`／`wpg` 定案、確定每列一條 CUTB、`puf_pulldown` 的規格（兩顆一樣的 `nch_mac` 480n／60n） |
+| 11/19 | Alex 的 Weight SRAM 時間表（schematic 級） | — | Weight SRAM 每個 phase 1 個 clock 就夠，`T_*` 不用改 |
+| 11/19 | 模擬 log | `AMS` 訊息只在 `irun.log` 裡 | `mem_ams_driver` 同時寫出 `mem_ams.log`，包含 PUF 全部 32 列和統計 |
+| 11/19 | `puf_pulldown` | 還沒畫 | 新增 SKILL `memPufPulldown()` 自動畫；`memBuild()` 會接上 16 個 |
+| 11/19 | 新的 `mem_dump.txt` | — | Alex 的 array 和 `puf_pulldown` 都接對了；`fbc8t` 已經是固定寬度；共 11398 顆電晶體 |
+| 11/19 | 電晶體版重跑，0–6 µs（`tran 6u`），Alex 的 array 加 16 個 `puf_pulldown` | — | 沒有錯誤；PUF 每列是 `ffff` 或 `0000`（2 種值，512 位元中 176 個是 1）；32 次寫入和讀回都正確；`AMS PASS` 要跑 `tran 14u` |
+| 11/19 | `memBuild()` 改用 Alex 的 `weight_sram_array`（pin 對上了） | netlist 報 `OSSHNL-366`，找不到 `SJ_1388_final_project/weight_sram_row16` | Alex 的 library 現在叫 `SJ_1388_final_project`：`cds.lib` 的 DEFINE 改名，SKILL 的 `memAlex` 也改了；`memCheck()` 現在也會檢查這個 array 底下的整個階層 |
+
+### 2026-11-17
 
 當天用的是改名前的名稱（`b08Check`、`b08Build`、`tb_b08_ams`…），下表直接寫成現在的名稱。
 
