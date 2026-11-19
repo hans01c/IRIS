@@ -114,8 +114,8 @@ CIM.block({
       "done": false
     },
     {
-      "zh": "量測下表每一項（含有負載的線、角落、mismatch），解出一個共同 Tclk＋整數 phase 數，**同時**滿足最小和最大視窗；解不出來再加最小的局部脈衝整形。",
-      "en": "Measure every entry in the characterization plan (loaded lines, corners, mismatch) and solve one common Tclk + integer phase counts that meet **both** minimum and maximum windows; only if none exists, add the smallest local pulse shaping.",
+      "zh": "量測下表每一項（含有負載的線、角落、mismatch），解出一個共同 Tclk＋整數 phase 數，**同時**滿足最小和最大視窗；解不出來再加最小的局部脈衝整形。（11/19：Alex 的 Weight SRAM 陣列時間表，schematic 級、還沒 PEX，最慢的 corner 是 SS／0.85 V／27 °C：precharge 133 ps、bitline 拉開 100 mV 要 80 ps、寫入 32 ps、PF_EVAL 313 ps，都遠小於 5 ns，所以 Weight SRAM 的 phase 全部維持 1 拍。還要等 PEX、WL／CUTB 負載、我們自己的 buffer 和 sense amp 延遲，以及 DOMEM／DAMEM 的數字。細節在 `reports/periph_ctrl/README.md` 7.5 節）",
+      "en": "Measure every entry in the characterization plan (loaded lines, corners, mismatch) and solve one common Tclk + integer phase counts that meet **both** minimum and maximum windows; only if none exists, add the smallest local pulse shaping. (11/19: Alex’s Weight SRAM array timing table, schematic level without PEX, slowest corner SS/0.85 V/27 °C: precharge 133 ps, 100 mV of bitline split in 80 ps, write 32 ps, PF_EVAL 313 ps, all far below 5 ns, so every Weight SRAM phase stays at 1 clock. Still waiting for PEX, the WL/CUTB loads, our own buffer and sense amp delays, and the DOMEM/DAMEM numbers. Details: section 7.5 of `reports/periph_ctrl/README.md`)",
       "done": false
     },
     {
