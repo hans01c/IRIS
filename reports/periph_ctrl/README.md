@@ -1,6 +1,6 @@
 # B08 WL drivers, phase sequencing and memory periphery (periph_ctrl)
 
-Owners: Hans, Irene (the guide says the split is still to be confirmed). Last updated: 2026-11-16.
+Owners: Hans, Irene (the guide says the split is still to be confirmed). Last updated: 2026-11-19.
 
 Spec sources: `docs/cim-chip-guide/blocks/wl-driver.js` (B08), `weight-sram.js` (PUF sequence),
 `damem.js`, `domem.js`; the phase table is `CIMModel.PH` / `CIMModel.CTRL` in `site/model.js`.
@@ -291,18 +291,21 @@ Synthesis scripts are in `scripts/periph_ctrl/`; **not yet run on UG**.
 
 1. **B08 split**: after merging Irene's wl-driver and Hans's pulse-gen, who builds which custom circuits (see 7.3).
 2. **PUF_EVAL phase order** is Ana's proposal (the guide says "Hans and Irene to confirm").
-3. **Every phase duration**: waits for the custom circuit measurements.
+3. **Every phase duration**: Weight SRAM phases fit in 1 clock at schematic level (Alex's table of
+   11/19, section 7.5); still waiting for PEX, our buffer and sense amp delays, and DOMEM / DAMEM numbers.
 4. **Whether DAMEM compute needs a precharge**: depends on the 9T cell's compute path (`da_pre` kept for now).
 5. **Digital top** and where periph_ctrl sits in it (proposal).
-6. **Write driver PUF mode**: the Weight SRAM copy needs BL = BLB = 0 while `puf_eval` = 1; the 11/12
-   schematic does not have it yet (section 9).
+6. **Write driver PUF mode**: the Weight SRAM copy needs BL = BLB = 0 while `puf_eval` = 1. Agreed with
+   Alex on 11/18 as a separate `puf_pulldown` cell, not drawn yet: one `nch_mac` 480n / 60n on each of
+   BL and BLB, identical and mirror-symmetric. Alex's 11/19 table confirms PF_EVAL then takes 313 ps.
 7. **Precharge polarity**: `bl_precharge` takes an active-low `PRE_B`, but periph_ctrl drives an
    active-high `ws_pre` / `dm_pre`; one inverter per array is needed between them (section 10).
 8. **DOMEM sense amp**: the sense amp in section 14 is differential (BL vs BLB). If DOMEM uses a
    single-ended read port (8T cell, still open), it needs a reference on the BLB input or a different
    sense circuit.
-9. **Per-row CUTB** (11/16): changed on the B08 side; Alex must agree and route CUTB per row in the
-   Weight SRAM layout, and weight-sram.js / puf.js (Alex's pages) still say `puf_fbcut` (section 15).
+9. **Per-row CUTB** (11/16): changed on the B08 side; Alex agreed on 11/18 and will route CUTB per row
+   in the Weight SRAM layout (his array takes `CUTB<31:0>`). weight-sram.js / puf.js (Alex's pages) may
+   still say `puf_fbcut` (section 15).
 10. Digital (VDD_DIG) to custom (VDD_CIM) interface: both supplies are nominally 1.0 V, so no level
    shifters, but this must be confirmed with the PDK.
 
@@ -363,19 +366,53 @@ The decode is already done in periph_ctrl (its outputs are one-hot WLs), so the 
 4. **Layout**: pitch-match to the cells; DRC and LVS.
 5. **Re-measure after extraction**, and update the counts again.
 
-### 7.5 Measurement table (to fill in)
+### 7.5 Measurement table (partly filled in)
 
-| What to measure | Phase | Parameter |
-|---|---|---|
-| Precharge restoring the bitlines to VDD | PREP | [3:0] of `T_WS_RD`, `T_DM_RD`, `T_DA_CP` |
-| Gap between precharge off and WL on | GAP | [7:4] |
-| WL fully on and enough bitline difference developed | ACCESS | [11:8] |
-| Sense amp output settled | SENSE | [15:12] |
-| Write: overpowering the cell while the WL is on | ACCESS | [11:8] of `T_WS_WR`, `T_DA_WR`, `T_DM_WR` |
-| Write: how long the data must be held after the WL falls | RELEASE | [19:16] |
-| Nodes settled before the next command | RECOVER | [23:20] |
-| DAMEM compute output settled through the Group MUX | ACCESS + SENSE | `T_DA_CP` |
-| CUTB low, WL on, WL off first, settling after the feedback rejoins | PF_CUT … PF_JOIN | `T_WS_PF` |
+The Weight SRAM column comes from Alex's array timing table of 2026-11-19. It is schematic level (no
+PEX) and covers the full 32 × 16 `weight_sram_array`, with C_BL,tot ≈ 20 fF: 8 fF added plus about
+12 fF of device capacitance, which Alex fitted from a `cbl` sweep, so it is an estimate. It uses the
+worst data pattern: the target cell writes Q = 0 while the other 31 rows hold Q = 1. The periphery
+is an ideal stand-in:
+
+| Periphery in Alex's run | Compared with ours |
+|---|---|
+| Precharge: 3 × 1 µm PMOS | Same as `bl_precharge` |
+| Write pull-down: 1 µm NMOS | Stronger than our `write_driver`, whose 1u + 1u series stack is about half as wide |
+| PUF pull-down: 480n NMOS | Same as the agreed `puf_pulldown` |
+| WL and CUTB | Ideal sources, without our buffer delays |
+
+Worst case of TT/27 °C/1.0 V and of TT or SS at 27 or 85 °C and 0.85 V. The slowest corner is
+**SS/0.85 V/27 °C** (temperature inversion at low VDD), not 85 °C.
+
+| What to measure | Phase | Parameter | Weight SRAM, worst corner (Alex 11/19) | 1 clock = 5 ns? |
+|---|---|---|---|---|
+| Precharge restoring the bitlines to VDD | PREP | [3:0] of `T_WS_RD`, `T_DM_RD`, `T_DA_CP` | 133 ps to VDD − 10 mV, after a write or a read | Yes |
+| Gap between precharge off and WL on | GAP | [7:4] | not measured (set by our buffer delays) | — |
+| WL fully on and enough bitline difference developed | ACCESS | [11:8] | 100 mV in 80 ps, 200 mV in 161 ps; read current about 18 µA (estimated) | Yes |
+| Sense amp output settled | SENSE | [15:12] | not measured (our sense amp, with full-swing bitlines after 5 ns) | — |
+| Write: overpowering the cell while the WL is on | ACCESS | [11:8] of `T_WS_WR`, `T_DA_WR`, `T_DM_WR` | 32 ps (WL 50 % → Q flips 50 %; cell only, BL already at 0) | Yes |
+| Write: how long the data must be held after the WL falls | RELEASE | [19:16] | not measured | — |
+| Nodes settled before the next command | RECOVER | [23:20] | not measured | — |
+| DAMEM compute output settled through the Group MUX | ACCESS + SENSE | `T_DA_CP` | (DAMEM, not in this table) | — |
+| PF_EVAL: both bitlines and QX / QBX pulled to 0 | PF_EVAL | `T_WS_PF` [7:4] | 313 ps (QX + QBX < 1 mV), with the 480n pull-downs | Yes |
+| PF_HOLD | PF_HOLD | `T_WS_PF` [11:8] | Alex verified 1 or 2 clocks; enrollment and use must match | Yes, keep `16'h1111` |
+
+**Result**: at schematic level, every Weight SRAM phase fits in 1 clock with a large margin (16 to 60
+times), so `T_WS_RD`, `T_WS_WR` and `T_WS_PF` stay at their 1-clock defaults and the RTL does not
+change. 1 clock is already the shortest the RTL can give. Even if PEX tripled C_BL, Alex estimates
+t_200mV at about 0.5 ns. With `Qpuf` = 1 at every corner, the nominal runs (no mismatch) resolve the
+same way, as in our AMS run; PUF randomness needs Alex's Monte Carlo.
+
+Still to measure or receive:
+
+- From Alex: `I_read_pk`, the load capacitance of WL0 and CUTB0 (to check our `wl_buffer` and
+  `cutb_driver` edges), a write-driver width sweep, Monte Carlo (32–50 points: worst t_100mV and data
+  remanence), and the whole table again after PEX.
+- On our side: the sense amp offset and the SAE timing with post-PEX numbers; our own buffer delays and
+  the GAP / SENSE / RELEASE / RECOVER entries; DOMEM and DAMEM columns.
+- The 0.85 V corners assume the periphery runs on the same 0.85 V supply as the array. If the Weight
+  SRAM gets its own adjustable supply while periph_ctrl stays at 1.0 V, level shifters may be needed
+  (open item 10).
 
 These measurements are also the deliverable of guide B08 task 7 (Tclk and the clock count of each phase).
 
