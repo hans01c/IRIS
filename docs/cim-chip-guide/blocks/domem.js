@@ -5,12 +5,13 @@ CIM.block({
   owner: ['hans'],
   kind: 'layout',
   stage: 'design',
-  updated: '2026-11-11',
+  updated: '2026-11-18',
   ref: {
     no: '12', diagram: 'arch/12-domem.svg', src: 'docs/architecture/12-domem/',
-    status: { zh: 'Hardware v1 **提案**：16×16、8 個 S32、循序操作已確認；**cell 還沒定**——提案用論文 Fig. 4(b) 的 8T，A 埠寫、B 埠讀。電性／RTL／時序都沒驗證。', en: 'Hardware v1 **proposal**: 16×16, eight S32 and sequential operation confirmed; **cell still open**—proposed paper Fig. 4(b) 8T with port A write / port B read. Electrical/RTL/timing unverified.' }
+    status: { zh: '11/18（Hans）：cell 定了：`domem8t_cell`，論文 Fig. 4(b) 那種雙埠 8T（6T 核心 PD 240n、PU 120n，A 埠寫、B 埠讀，access 都是 120n）。`domem8t_row16`、`domem8t_array16` 的 schematic 完成；單一 cell 和 16×16 array 的 testbench 用集總 bitline 電容跑過 A 埠寫入和 B 埠讀取（截圖在 `reports/domem/`）。周邊沿用 B08 的 cell，已經接進整個記憶體的 AMS 模擬 `tb_mem_ams`：理想版 `AMS PASS`，電晶體版已跑完、log 待記錄。還沒做：read SNM／disturb、寫入裕度、角落、layout。', en: '11/18 (Hans): the cell is chosen: `domem8t_cell`, a dual-port 8T like paper Fig. 4(b) (6T core PD 240n, PU 120n; port A writes, port B reads; all access transistors 120n). `domem8t_row16` and `domem8t_array16` schematics are done; single-cell and 16×16-array testbenches run port-A writes and port-B reads with lumped bitline capacitors (screenshots in `reports/domem/`). The periphery reuses the B08 cells and is part of the whole-memory AMS simulation `tb_mem_ams`: `AMS PASS` with the ideal model; the transistor-level run has finished, log still to be recorded. Still to do: read SNM / disturb, write margin, corners, layout.' }
   },
   changed: [
+    { zh: '11/15–11/18（Hans）：cell 選定並畫好（`domem8t_cell` → `domem8t_row16` → `domem8t_array16`），單一 cell 和 array 的 testbench 跑過讀寫；整個 DOMEM 加上 B08 周邊（32 個 WL buffer、A 埠 16 個 write driver、B 埠 16 個 precharge 和 sense amp）接進 `tb_mem_ams`。array 裡 row 和 cell 的 instance 名稱沒照順序排（例如 `I11` 是第 9 列），但接線都正確。DOMEM 不需要 PUF 的 BL = BLB = 0 下拉。', en: '11/15–11/18 (Hans): cell chosen and drawn (`domem8t_cell` → `domem8t_row16` → `domem8t_array16`); single-cell and array testbenches exercise reads and writes; the whole DOMEM with its B08 periphery (32 WL buffers, 16 port-A write drivers, 16 port-B precharges and sense amps) is part of `tb_mem_ams`. Row and cell instance names in the array are not in order (e.g. `I11` is row 9), but every connection is correct. DOMEM needs no PUF BL = BLB = 0 pull-down.' },
     { zh: '11/11（Ana）：照 Hans 11/10 的 periph_ctrl.v，4→16 解碼在 08 裡，08 直接給 `dm_wwl[15:0]`（A 埠寫）和 `dm_rwl[15:0]`（B 埠讀），DOMEM 不再收位址。', en: '11/11 (Ana): as in Hans’s 11/10 periph_ctrl.v, the 4→16 decode is inside 08, which drives `dm_wwl[15:0]` (port-A write) and `dm_rwl[15:0]` (port-B read) directly; DOMEM no longer takes an address.' },
     { zh: '不再有獨立的讀／寫解碼器：一個 4→16 解碼供兩組分開閘控的 WL（WL_A 寫、WL_B 讀），因為一次只做一個操作。', en: 'No separate read/write decoders: one 4→16 decode feeds two separately gated WL banks (WL_A write, WL_B read), since only one access happens at a time.' },
     { zh: '**不允許** A 寫／B 讀重疊（就算不同位址）；舊頁面的「同時讀寫、讀到舊值」規則不需要了。', en: '**No** A-write/B-read overlap (even at different addresses); the old “simultaneous read/write returns old value” rule is unnecessary.' },
@@ -24,9 +25,9 @@ CIM.block({
     en: 'Keeps the CCU’s eight raw sums until post-processing reads them: 16 × 16 = 256 bits = exactly eight 32-bit results, two rows each (2s low, 2s+1 high). No arithmetic.'
   },
   tasks: [
-    { zh: '**先決定 cell**：照論文 Fig. 4(b) 確認 4 顆儲存＋4 顆存取電晶體、WL_A／WL_B、兩組 bitline pair、電源與極性；或改選別的拓樸並更新 bitline／sense。', en: '**Decide the cell first**: from paper Fig. 4(b) confirm 4 storage + 4 access transistors, WL_A/WL_B, two bitline pairs, supplies and polarity; or pick another topology and update bitlines/sensing.', done: false },
-    { zh: '單一 cell：兩種保持、A 埠 0→1／1→0 寫入、B 埠讀、read SNM／disturb、寫入裕度、保持；包含沒用到的那對存取電晶體的負載。不要假設 B 埠是 read-isolated。', en: 'Single cell: both states, port-A 0→1/1→0 writes, port-B reads, read SNM/disturb, write margin, retention, including the idle access pair’s loading. Do not assume port B is read-isolated.', done: false },
-    { zh: '周邊（和 B08 同一組）：一個共用 4→16 解碼、16 個 A 寫入 WL driver、16 個 B 讀取 WL driver、16 對 A 寫入驅動、16 對 B precharge／sense。', en: 'Periphery (same set as B08): one shared 4→16 decode, 16 A write-WL drivers, 16 B read-WL drivers, 16 A write-driver pairs, 16 B precharge/sense channels.', done: false },
+    { zh: '**先決定 cell**：照論文 Fig. 4(b) 確認 4 顆儲存＋4 顆存取電晶體、WL_A／WL_B、兩組 bitline pair、電源與極性；或改選別的拓樸並更新 bitline／sense。', en: '**Decide the cell first**: from paper Fig. 4(b) confirm 4 storage + 4 access transistors, WL_A/WL_B, two bitline pairs, supplies and polarity; or pick another topology and update bitlines/sensing. (Done by Hans on 11/15: `domem8t_cell`, 6T core PD 240n / PU 120n, access 120n on both ports)', done: true },
+    { zh: '單一 cell：兩種保持、A 埠 0→1／1→0 寫入、B 埠讀、read SNM／disturb、寫入裕度、保持；包含沒用到的那對存取電晶體的負載。不要假設 B 埠是 read-isolated。（11/16：A 埠寫入和 B 埠讀取在集總電容下功能正確；SNM、disturb、裕度、保持還沒做）', en: 'Single cell: both states, port-A 0→1/1→0 writes, port-B reads, read SNM/disturb, write margin, retention, including the idle access pair’s loading. Do not assume port B is read-isolated. (11/16: port-A writes and port-B reads work with lumped capacitors; SNM, disturb, margins and retention not done yet)', done: false },
+    { zh: '周邊（和 B08 同一組）：一個共用 4→16 解碼、16 個 A 寫入 WL driver、16 個 B 讀取 WL driver、16 對 A 寫入驅動、16 對 B precharge／sense。（11/17 schematic 完成：用 B08 的 `wl_buffer`、`write_driver`、`bl_precharge`、`sense_amp`，接在 `tb_mem_ams` 裡；4→16 解碼在 periph_ctrl RTL）', en: 'Periphery (same set as B08): one shared 4→16 decode, 16 A write-WL drivers, 16 B read-WL drivers, 16 A write-driver pairs, 16 B precharge/sense channels. (Schematic done on 11/17 with B08’s `wl_buffer`, `write_driver`, `bl_precharge`, `sense_amp`, wired in `tb_mem_ams`; the 4→16 decode is in the periph_ctrl RTL)', done: true },
     { zh: '有負載的切片與所有位址／圖樣：0x0000／FFFF、棋盤、walking bit、覆寫、鄰居保持；低／高不同的組合與負的 32-bit 值。', en: 'Loaded slices and all addresses/patterns: 0x0000/FFFF, checkerboards, walking bits, overwrite and neighbours; differing low/high halves and negative 32-bit values.', done: false },
     { zh: '協定：A/B 不重疊、每組 WL onehot0、位址／資料保持、cleanup 前 capture、實體完成才 dot_commit、ACC／slot 在兩次寫入期間不變、8 個都 commit 才開始讀。', en: 'Protocol: no A/B overlap, onehot0 WL per bank, address/data held, capture before cleanup, dot_commit only after physical completion, ACC/slot held through both writes, no reads until all eight commit.', done: false },
     { zh: 'Layout／抽出：64 條獨立類比 bitline、32 條 wordline；DRC/LVS 後重新量保持／寫入／讀取／sense 視窗，交給 B08 決定 phase 數。', en: 'Layout/extraction: 64 separate analog bitlines and 32 wordlines; after DRC/LVS re-measure retention/write/read/sense windows for B08’s phase counts.', done: false }
@@ -36,7 +37,7 @@ CIM.block({
     { zh: '量到的寫入／讀取視窗與 sense → RET_HOLD 的 setup/hold。', en: 'Measured write/read windows and sense → RET_HOLD setup/hold.' }
   ],
   questions: [
-    { zh: '**cell 選擇還沒定**：論文 Fig. 4(b) 8T（A 寫／B 讀，循序）是提案，不是確認。', en: '**Cell choice is open**: paper Fig. 4(b) 8T (A write / B read, sequential) is a proposal, not a decision.' },
+    { zh: 'cell 已選定（11/15，`domem8t_cell`，A 寫／B 讀，循序）。B 埠讀取用的是差動的 BL_B／BLB_B，所以可以直接用 B08 的差動 sense amp。', en: 'Cell chosen (11/15, `domem8t_cell`, A write / B read, sequential). Port B reads differentially on BL_B / BLB_B, so B08’s differential sense amp fits directly.' },
     { zh: '舊頁面問的「改成一次寫 32 bit」：目前不需要，容量維持 16×16；低／高兩次寫入靠 controller 保證可見性。', en: 'The old question “switch to 32-bit writes”: not needed; capacity stays 16×16 and controller sequencing protects the two writes.' }
   ],
   floorplan: {
