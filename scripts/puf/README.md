@@ -13,6 +13,7 @@
 | `analyze_stage_F.py` | Seevinck 45° 法算 SNM | 波形窗口导出的蝴蝶曲线 CSV |
 | `model_enrollment.py` | 注册规则的模型比较 | 各阶段 CSV |
 | `analyze_enrollment.py` | 注册屏蔽 + 留出测试出错率 | 注册用和检验用的 CSV |
+| `analyze_stage_T.py` | PF_HOLD 保持时间扫描，和同温度的 B / E 逐 cell 比 | `python analyze_stage_T.py stage_T.csv stage_B.csv` |
 | `analyze_stage_P.py` | 工艺角 | `python analyze_stage_P.py stage_P_ss.csv stage_P_ff.csv` |
 
 每个脚本开头的注释写了它期望的 CSV 列名和参数顺序。
