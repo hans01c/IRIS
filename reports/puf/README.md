@@ -32,6 +32,7 @@ PUF 评估：CUTB 拉低切断反馈 → WL 打开、BL = BLB = 0 把 QX、QBX �
 | E | 电压 / 温度角（0.9–1.1 V，−20–85 °C） | 每角 $U$ 48.5–49.2%，翻转 0.6–1.8% | 通过 | `results_stage_E.md`、`results_stage_B_resize.md` |
 | F | 一般模式读写裕度 | hold SNM 333 mV，read SNM 161.9 mV（6T 161.8），写入裕度 446 mV（6T 361） | 通过 | `results_stage_F.md` |
 | G | 注册 (enrollment) 时挑弱位 | 1.0 V 读 3 次 + 0.85 / 1.15 V 各 1 次，不一致就屏蔽：屏蔽 6.4%，剩约 479 位，留出测试出错率 $1.8\times10^{-4}$ | 通过 | `results_stage_G.md` |
+| T | PF_HOLD 保持时间 0.2 / 5 / 10 ns（27、85 °C） | 5 ns 和 10 ns 相对 0.2 ns 只改变 1–2% 的弱位；27↔85 °C 翻转数 14 / 13 / 17 位，不随保持时间增加 | 通过：PF_HOLD 1 或 2 拍都可以，注册和使用要用同样长度 | `results_stage_T.md` |
 | P | 工艺角（TT/SS/FF/FS/SF） | PUF：SS $U$ = 49.0%，FF 48.6%（剔除 13 个模型假象点）；read SNM 最差 FS 110.2 mV，FS / 0.9 V / 85 °C 100.2 mV（6T 100.6）；hold SNM 最差 FF 289.5 mV；写入裕度最差 SS 390.8 mV | 通过，8T 每个角都和 6T 相当 | `results_stage_P.md` |
 
 D、E 的报告文件主体是旧尺寸的数据，新尺寸的 D、E 结果写在 `results_stage_B_resize.md` 里。
@@ -48,15 +49,16 @@ $p=1.8\times10^{-4}$ 时 $P_{fail}\approx10^{-5}$。只靠重复码不屏蔽（$
 
 ## 还没做的
 
-- `thold` 扫描 0.2 / 5 / 10 ns：08 的 PF_HOLD 至少 1 拍（200 MHz 下 5 ns），单 cell 仿真只用了 0.2 ns。
-- 数据残留 (data remanence) 测试：决定是否要加论文 Fig. 7(b) 的 Write Reset 周期。
-- 带列负载的阵列仿真、cell 版图、PEX 后重跑 B。
+- ~~`thold` 扫描~~：已完成，见 stage T。
+- ~~数据残留测试~~：已在阵列 MC 里完成，写 0 / 写 1 后 PUF 位 0/50 不同，不需要 Write Reset（`../weight_sram/results_mc_remanence.md`）。
+- ~~带列负载的阵列仿真~~：已完成，见 `../weight_sram/`。
+- cell 版图、PEX 后重跑 B。
 
 ## 和论文的差别
 
 - 论文是 14 nm 实测，原始 BER 13.5%；我们是 65 nm 原理图仿真，只有元件噪声，没有电源噪声、老化，所以 1.4% 不能直接说比论文好。
 - 论文用多数表决 TMV-7 加片外 BCH；我们用注册屏蔽加 3 倍重复码，全部在片内。
-- 论文的评估有 Write Reset、Eval、Read 三个周期，我们目前只有后两个。
+- 论文的评估有 Write Reset、Eval、Read 三个周期，我们只有后两个。阵列 MC 显示预放电已经把旧数据擦到 10 µV 以下，写 0 和写 1 后 PUF 位相同，所以省掉 Write Reset。
 
 ## 文件
 
