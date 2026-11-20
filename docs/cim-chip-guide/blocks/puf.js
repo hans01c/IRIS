@@ -4,9 +4,10 @@
 CIM.block({
   id: 'puf',
   owner: ['alex'],
+  ownerFrom: { zh: '11/19 Ana 寫了第一版 `puf_ctrl.v`（ana branch d83d06f），之後以這版為基礎修改', en: 'Ana wrote the first `puf_ctrl.v` on 11/19 (ana branch d83d06f); further changes build on it' },
   kind: 'rtl',
-  stage: 'plan',
-  updated: '2026-11-11',
+  stage: 'verify',
+  updated: '2026-11-20',
   name:   { zh: 'PUF 控制與金鑰', en: 'PUF control and key' },
   short:  { zh: 'PUF 控制', en: 'PUF control' },
   oneLine: {
@@ -14,48 +15,56 @@ CIM.block({
     en: 'At power-up it reads PUF values from the weight SRAM, fixes errors, and makes a 128-bit key.'
   },
   tasks: [
-    { zh: '寫 `puf_ctrl` 狀態機：向 07 要求評估第 r 列（`puf_req`），07 把 PUF_EVAL 交給 08，08 負責 `puf_fbcut`、`puf_eval` 和讀取，16 bit 經 07 回來（`puf_rsp`）。PUF 不直接碰 SRAM（11/11）。', en: 'Write the `puf_ctrl` state machine: ask 07 to evaluate row r (`puf_req`); 07 hands PUF_EVAL to 08, which drives `puf_fbcut`, `puf_eval` and the read, and the 16 bits come back through 07 (`puf_rsp`). The PUF never touches the SRAM itself (11/11).', done: false },
-    { zh: '多數決一個 row 一個 row 做：每個 row 評估 E 次，只要 16 個計數器（整塊一起做要 512 個）。', en: 'Vote one row at a time: evaluate each row E times. That needs 16 counters instead of 512.', done: false },
-    { zh: '選錯誤修正方式。先做一個簡單、能跑通的版本（例如重複碼），再換成更省位元的。', en: 'Pick an error-correction scheme. Start with a simple one that works (e.g. a repetition code), then switch to a more bit-efficient one.', done: false },
-    { zh: '寫 KDF，把修正後的位元壓成 128-bit 金鑰。可以重用 ASCON 的核心。', en: 'Write the KDF that compresses the corrected bits into a 128-bit key. It can reuse the ASCON core.', done: false },
-    { zh: '測試平台：用有雜訊的 PUF 模型（每次讀都有少量 bit 翻轉），確認每次開機都做出同一把金鑰。翻轉率可照模擬：約 1.4% 的位元會翻，而且集中在少數弱位（模擬裡是 1–4% 的 cell）；也要測更壞的情況（例如論文的 13.5%）。', en: 'Testbench: use a noisy PUF model (a few bits flip on every read) and check every power-up makes the same key. Use the simulated flip rate: about 1.4% of reads flip, concentrated in a few weak bits (1–4% of cells in simulation); also test worse cases (e.g. the paper’s 13.5%).', done: false },
-    { zh: '寫註冊流程：第一次怎麼產生 helper data 和金鑰（先在模擬裡做）。弱位判斷：晶片上量不到 cell 穩定要多久（t_res），所以註冊時重複評估，任何一次不一致就把那個位元遮掉。11/15 stage G 定案：1.0 V 讀 3 次、0.85 V 和 1.15 V 各讀 1 次（只在標稱電壓讀 7 次仍有 1.1×10⁻³ 錯誤率，不夠），所以註冊時 VDD 要可調（片外 pad 或片內 LDO 待定）；金鑰位元取多數決。', en: 'Write enrollment: how helper data and the key are made the first time (in simulation first). Weak-bit detection: the chip cannot measure how long a cell takes to settle (t_res), so enrollment repeats evaluations and masks any bit that ever disagrees. Settled by stage G (11/15): 3 reads at 1.0 V plus one each at 0.85 V and 1.15 V (7 reads at nominal VDD alone still leave 1.1×10⁻³), so VDD must be adjustable during enrollment (off-chip pad or on-chip LDO, open); key bits take the majority.', done: false }
+    { zh: '寫 `puf_ctrl` 狀態機：向 07 要求評估第 r 列（`puf_req`），07 把 PUF_EVAL 交給 08，08 負責 `ws_fbcut`、`puf_eval` 和讀取，16 bit 經 07 回來（`puf_rsp`）。PUF 不直接碰 SRAM（11/11）。11/19 完成：`rtl/puf_ctrl.v`（Ana，ana branch）。', en: 'Write the `puf_ctrl` state machine: ask 07 to evaluate row r (`puf_req`); 07 hands PUF_EVAL to 08, which drives `ws_fbcut`, `puf_eval` and the read, and the 16 bits come back through 07 (`puf_rsp`). The PUF never touches the SRAM itself (11/11). Done 11/19: `rtl/puf_ctrl.v` (Ana, ana branch).', done: true },
+    { zh: '多數決一個 row 一個 row 做：每個 row 評估 E 次，只要 16 個計數器（整塊一起做要 512 個）。已做：E = 7，v = (count ≥ 4)，16 個 3-bit 計數器。', en: 'Vote one row at a time: evaluate each row E times. That needs 16 counters instead of 512. Done: E = 7, v = (count ≥ 4), 16 three-bit counters.', done: true },
+    { zh: '選錯誤修正方式。先做一個簡單、能跑通的版本（例如重複碼），再換成更省位元的。已定：片內 code-offset 加 3 倍重複碼。x = (v XOR W_r) AND M_r，選中的位元按列、列內 bit 0→15 的順序排，每 3 位多數決出一個金鑰位元，湊滿 128 位；32 列做完還不夠就 `ecc_fail`。遮罩後錯誤率已經很低（見下方估算），暫不換成更省位元的碼。', en: 'Pick an error-correction scheme. Start with a simple one that works (e.g. a repetition code), then switch to a more bit-efficient one. Settled: on-chip code-offset with a 3× repetition code. x = (v XOR W_r) AND M_r; the selected bits are taken row by row, bit 0→15 within a row, and every 3 give one key bit by majority until 128 are made; if 32 rows are not enough, `ecc_fail`. Masking already makes the error rate low (estimate below), so no more bit-efficient code for now.', done: true },
+    { zh: '寫 KDF，把修正後的位元壓成 128-bit 金鑰。可以重用 ASCON 的核心。已做：ASCON 核心跑一次，key = 修正後的 128 位 S，固定 nonce「PUF-KDF/ASCON v1」（16 byte，小端），沒有 AD，一個 16 byte 全 0 區塊，輸出的第一個 key-stream 區塊就是金鑰 K（`puf_ascon.v`）。', en: 'Write the KDF that compresses the corrected bits into a 128-bit key. It can reuse the ASCON core. Done: the ASCON core runs once with key = the corrected 128-bit S, the fixed nonce “PUF-KDF/ASCON v1” (16 bytes, little-endian), no AD and one 16-byte zero block; the first key-stream block it outputs is the key K (`puf_ascon.v`).', done: true },
+    { zh: '測試平台：用有雜訊的 PUF 模型（每次讀都有少量 bit 翻轉），確認每次開機都做出同一把金鑰。翻轉率可照模擬：約 1.4% 的位元會翻，而且集中在少數弱位（模擬裡是 1–4% 的 cell）；也要測更壞的情況（例如論文的 13.5%）。11/19：`tb/puf_ascon/tb_puf_ascon.v` 用有雜訊的 PUF 模型（`puf_array_model.v`、`puf_golden.py`），23 次開機都得到正確金鑰，0 錯誤；更壞的翻轉率還要確認。', en: 'Testbench: use a noisy PUF model (a few bits flip on every read) and check every power-up makes the same key. Use the simulated flip rate: about 1.4% of reads flip, concentrated in a few weak bits (1–4% of cells in simulation); also test worse cases (e.g. the paper’s 13.5%). 11/19: `tb/puf_ascon/tb_puf_ascon.v` with a noisy PUF model (`puf_array_model.v`, `puf_golden.py`) passes 23 power-ups with the right key, 0 errors; the worse-case flip rates still need checking.', done: false },
+    { zh: '寫註冊流程：第一次怎麼產生 helper data 和金鑰（先在模擬裡做）。弱位判斷：晶片上量不到 cell 穩定要多久（t_res），所以註冊時重複評估，任何一次不一致就把那個位元遮掉。11/15 stage G 定案：1.0 V 讀 3 次、0.85 V 和 1.15 V 各讀 1 次（只在標稱電壓讀 7 次仍有 1.1×10⁻³ 錯誤率，不夠），所以註冊時 VDD 要可調（片外 pad 或片內 LDO 待定）；金鑰位元取多數決。11/18 硬體已有：復位時把 TEST_SCAN 拉高進註冊模式（不做金鑰），主機用 RD_PUF（0x07）一次讀一列，32 列 × 5 次 = 160 個命令；遮罩和 helper data 在主機算（Jiawei 的註冊軟體），格式見 Alex 的 helper_data_format.md。', en: 'Write enrollment: how helper data and the key are made the first time (in simulation first). Weak-bit detection: the chip cannot measure how long a cell takes to settle (t_res), so enrollment repeats evaluations and masks any bit that ever disagrees. Settled by stage G (11/15): 3 reads at 1.0 V plus one each at 0.85 V and 1.15 V (7 reads at nominal VDD alone still leave 1.1×10⁻³), so VDD must be adjustable during enrollment (off-chip pad or on-chip LDO, open); key bits take the majority. Hardware since 11/18: holding TEST_SCAN high during reset enters enrollment mode (no key), and the host reads one row per RD_PUF (0x07) command, 32 rows × 5 reads = 160 commands; the host computes the mask and helper data (Jiawei’s enrollment software), format in Alex’s helper_data_format.md.', done: false },
+    { zh: '**11/20 待辦**：review Ana 的 `puf_ctrl.v`，對照 helper_data_format.md；確認種子 S 裝進 ASCON key 的位序（bit order）和 key-stream 區塊的定義，讓主機軟體算出同一把 K；把 ana branch 的 `puf_ctrl.v`、`puf_ascon.v`、`ascon_dec.v`、`ascon_round.v` 合進 main（11/19 進過 main 一次又被 revert）。', en: '**To do (11/20)**: review Ana’s `puf_ctrl.v` against helper_data_format.md; confirm the bit order of seed S in the ASCON key and the key-stream block definition so the host software makes the same K; merge `puf_ctrl.v`, `puf_ascon.v`, `ascon_dec.v` and `ascon_round.v` from the ana branch into main (they reached main on 11/19 and were reverted).', done: false }
   ],
   deliver: [
     { zh: '`puf_ctrl.v` 和測試平台。', en: '`puf_ctrl.v` and its testbench.' },
     { zh: '合成後的面積與時序報告。', en: 'Area and timing reports after synthesis.' }
   ],
   questions: [
-    { zh: '錯誤修正放片內還是片外？', en: 'Error correction on-chip or off-chip?' },
-    { zh: 'TEST 模式能不能讀 PUF 原始值？', en: 'May TEST mode read raw PUF values?' }
+    { zh: '錯誤修正放片內還是片外？**已定**：片內（TMV-7 + 遮罩 + 3 倍重複碼），helper data 由主機在註冊時算好。', en: 'Error correction on-chip or off-chip? **Settled**: on-chip (TMV-7 + mask + 3× repetition code); the host computes the helper data at enrollment.' },
+    { zh: 'TEST 模式能不能讀 PUF 原始值？**已定（11/18）**：只在註冊模式（復位時 TEST_SCAN = 1）用 RD_PUF 讀，那時不做金鑰；一般開機後讀不到。晶片沒有 OTP，註冊後板上要把 TEST_SCAN 接地，報告裡寫成已知限制。', en: 'May TEST mode read raw PUF values? **Settled (11/18)**: only in enrollment mode (TEST_SCAN = 1 during reset) through RD_PUF, and no key is made then; not after a normal boot. The chip has no OTP, so TEST_SCAN is tied low on the board after enrollment; reported as a known limitation.' },
+    { zh: '註冊時 VDD 怎麼調：片外 pad 還是片內 LDO？', en: 'How is VDD adjusted during enrollment: off-chip pad or on-chip LDO?' }
   ],
-  code: `// puf_ctrl.v — make the 128-bit key from the weight SRAM at power-up
+  code: `// puf_ctrl.v (Ana, 11/19, ana branch d83d06f) — ports only; see rtl/puf_ctrl.v
+// TMV (E evaluations per row) -> mask/offset -> 3x repetition code -> KDF through the ASCON core
 module puf_ctrl #(
-  parameter E = 7                     // evaluations per row
+    parameter integer E = 7                 // TMV evaluations per row (odd)
 )(
-  input  wire         clk,
-  input  wire         rst_n,
-  input  wire         start,          // one pulse from the controller after reset
-  // row evaluations through 07 (07 sends PUF_EVAL to 08; 11/11)
-  output wire         puf_req_valid,  // "evaluate row r"
-  output wire [4:0]   puf_req_row,
-  input  wire         puf_req_ready,
-  input  wire         puf_rsp_valid,  // 16 bits of row r are back
-  input  wire [15:0]  puf_rsp_data,
-  output wire         puf_rsp_ready,
-  // helper data from serial (LOAD_H, op 06; 11/11)
-  input  wire         helper_valid,
-  input  wire [5:0]   helper_addr,    // word 0..63, must arrive in order
-  input  wire [15:0]  helper_data,
-  output wire         helper_ready,
-  // key, wired only to ASCON
-  output reg  [127:0] key,
-  output reg          key_valid,
-  output reg          ecc_fail
+    input  wire         CLK,
+    input  wire         RST_N,              // synchronous, active-low (team spec)
+    input  wire         TEST_SCAN,          // 1 = every register holds
+    input  wire         puf_start,          // from the controller, once after reset
+    // PUF row evaluation (07 -> B08 PUF_EVAL)
+    output wire         puf_req_valid,
+    output wire [4:0]   puf_req_row,
+    input  wire         puf_req_ready,
+    input  wire         puf_rsp_valid,
+    input  wire [15:0]  puf_rsp_data,       // bit i = cell i of the row
+    output wire         puf_rsp_ready,
+    // helper data from serial (public): M_0, W_0, M_1, W_1, ... (64 words)
+    input  wire         helper_valid,
+    input  wire [15:0]  helper_data,
+    output wire         helper_ready,
+    // KDF through the ASCON core
+    output wire         kdf_start,
+    output wire         kdf_ct_valid,       // the zero ciphertext block
+    input  wire         asc_ready,
+    input  wire         asc_done,
+    input  wire [127:0] asc_pt,
+    // key
+    output reg  [127:0] key,                // S while decoding, then K; only to the ASCON core
+    output reg          key_valid,
+    output reg          ecc_fail,
+    output wire         puf_busy
 );
-  // TODO 1: FSM  IDLE -> REQ -> WAIT -> COUNT -> (next eval / next row) -> ECC -> KDF -> DONE
-  // TODO 2: 16 counters of $clog2(E+1) bits; vote for the current row
-  // TODO 3: error correction with helper data, then KDF -> key; set key_valid or ecc_fail
+// helper address order and puf_rsp_error are checked one level up, in puf_ascon_top.v
 endmodule`,
   about: [
     { zh: '重複讀 E 次取多數決，丟掉不穩的 bit；剩下的錯誤用 helper data 修正，再壓成金鑰。', en: 'Read E times, take a majority vote and drop unstable bits. Fix the remaining errors with helper data, then compress into the key.' },
@@ -67,9 +76,10 @@ endmodule`,
   ],
   widgets: ['puf-est'],
   signals: [
-    { name: 'helper_valid / helper_addr / helper_data', w: '1 / 6 / 16', from: 'serial', to: 'puf', zh: 'LOAD_H（06）的 helper data：第 0…63 個字，必須依序；PUF 自己檢查順序，經 `req_ready`／`req_error` 回覆 serial。key 做好後不再接受（11/11）。', en: 'Helper data from LOAD_H (06): word 0…63, in order; the PUF checks the order itself and answers serial through `req_ready`/`req_error`. Not accepted once the key is made (11/11).' },
+    { name: 'helper_valid / helper_addr / helper_data', w: '1 / 6 / 16', from: 'serial', to: 'puf', zh: 'LOAD_H（06）的 helper data：第 0…63 個字，必須依序；位址 2r = M_r、2r+1 = W_r，字內 bit k = 第 k 行。順序由 `puf_ascon_top` 檢查（`host_h_addr`），`puf_ctrl` 本身只收 valid／data，經 `req_ready`／`req_error` 回覆 serial。key 做好後或註冊模式下不接受（11/11、11/18）。', en: 'Helper data from LOAD_H (06): word 0…63, in order; address 2r = M_r, 2r+1 = W_r, bit k of a word = column k. `puf_ascon_top` checks the order (`host_h_addr`); `puf_ctrl` itself takes only valid/data, and serial is answered through `req_ready`/`req_error`. Refused once the key is made or in enrollment mode (11/11, 11/18).' },
+    { name: 'enroll_mode / puf_raw_req / puf_raw_row / puf_raw_valid / puf_raw_data', w: '1 / 1 / 5 / 1 / 16', from: 'controller', to: 'puf', zh: '註冊模式（11/18）：controller 在復位時取樣 TEST_SCAN 得到 `enroll_mode`，到下次復位都不變；這時不做金鑰，RD_PUF 一次評估一列，16 bit 經 `puf_raw_valid`／`puf_raw_data` 回 controller。', en: 'Enrollment (11/18): the controller samples TEST_SCAN during reset into `enroll_mode`, fixed until the next reset; no key is made, and each RD_PUF evaluates one row once, returning 16 bits on `puf_raw_valid`/`puf_raw_data`.' },
     { name: 'puf_req_valid / puf_req_row / puf_rsp_ready', w: '1 / 5 / 1', from: 'puf', to: 'cim-interface', zh: '要求評估第 r 列；收下 07 的回覆（回覆的訊號列在 07 頁）。07 只在開機（key_valid = 0）時接受（11/11）。', en: 'Asks to evaluate row r and takes 07’s reply (the reply signals are listed on the 07 page). 07 accepts it only at power-up, while key_valid = 0 (11/11).' },
-    { name: 'ecc_fail', w: '1', from: 'puf', to: 'controller', zh: '錯誤修不好，金鑰不能用。', en: 'Errors could not be fixed; the key is unusable.' },
+    { name: 'ecc_fail', w: '1', from: 'puf', to: 'controller', zh: '錯誤修不好，金鑰不能用；07 回報 PUF_EVAL 錯誤（`puf_rsp_error`）時也會拉高，並停止發請求。', en: 'Errors could not be fixed; the key is unusable. Also raised when 07 reports a PUF_EVAL error (`puf_rsp_error`), and no more requests are sent.' },
     { name: 'key', w: '128', from: 'puf', to: 'ascon', zh: '金鑰。只有這一條線。', en: 'The key. This is its only wire.' },
     { name: 'key_valid', w: '1', from: 'puf', to: 'controller', zh: '金鑰做好了。', en: 'The key is ready.' },
     { name: 'key_valid (07)', w: '1', from: 'puf', to: 'cim-interface', zh: '同一條 `key_valid` 也接到 07：0 = 開機，07 給 PUF 用；1 = 只收 03 的命令、拒絕 PUF 的請求（11/11）。', en: 'The same `key_valid` also goes to 07: 0 = power-up, 07 serves the PUF; 1 = only 03’s commands, PUF requests are refused (11/11).' }
