@@ -31,7 +31,7 @@ and still show the old names.
 |---|---|
 | Digital: `I_ARR` = ideal Verilog arrays | **`AMS PASS` at 13.77 µs**, same values as Questa (4.4 s) |
 | Transistor level (11/17): `I_ARR` = schematic, 32 rows of `fbc8t`, no PUF pull-downs, 11362 transistors, `wfbc` = 400n, `wpg` = 120n | **Run finished.** The `AMS` log lines were not recorded |
-| Transistor level, rerun (11/19): Alex's `weight_sram_array` (fixed widths, one CUTB per row), 16 `puf_pulldown`, 11398 transistors | **0–6 µs, no errors** (`tran 6u`): PUF on all 32 rows, 32 writes and read-backs correct. No `AMS PASS` yet: it needs `tran 14u` |
+| Transistor level (11/19–11/22): Alex's `weight_sram_array` (fixed widths, one CUTB per row), 16 `puf_pulldown`, 11398 transistors | **`AMS PASS` at 13.77 µs** (11/22, `tran 14u`): PUF, Weight SRAM, all 8 dot products and DOMEM correct |
 
 On 11/19 Alex's library became `SJ_1388_final_project` (it was `SJ_1388`); `cds.lib` must DEFINE it
 under that name.
@@ -42,7 +42,7 @@ under that name.
 | `fig/mem_phases.png` | What each command does, clock by clock |
 | `fig/mem_cells.png` | Every cell type at transistor level, with sizes |
 | `waveform_digital.png`, `waveform_transistor.png` | Screenshots of the digital run and the 11/19 transistor-level run |
-| `mem_ams.log` | `AMS` lines of the 11/19 transistor-level run (0–6 µs) |
+| `mem_ams.log` | `AMS` lines of the 11/22 transistor-level run (0–14 µs) |
 | `mem_dump.txt` | Text dump of the whole testbench: pins, connections, transistor sizes (TSMC standard-cell insides removed) |
 | `fig/render.cjs` | Draws the three figures from `mem_dump.txt` (`node render.cjs`, needs `sharp`) |
 
@@ -52,26 +52,25 @@ The figures are design drafts, not verified circuits.
 
 ## Still open
 
-1. **Run the transistor-level simulation to the end** with `tran 14u`, which adds the eight dot
-   products, the DOMEM and the `AMS PASS` line; then replace `mem_ams.log` (see
-   [Check the result](#check-the-result)). The 11/19 run stopped at 6 µs with no errors
-   ([Results](#transistor-level-run)).
-2. **Check the pull-downs in the waveform**: zoom into one PF_EVAL and confirm that `WS_BL` and
+1. **Check the pull-downs in the waveform**: zoom into one PF_EVAL and confirm that `WS_BL` and
    `WS_BLB` both reach 0.
-3. **Schematic changes before drawing layout** (from Alex's second timing table, 11/19; then rerun
-   `memBuild()` and this testbench):
-   - **`cutb_driver`: resize for one row.** Each `CUTB<r>` now drives 8.1 fF plus wire, not the
-     about 260 fF of a global CUTB. The last stage (4 fingers × 2u / 4u) is far too large for 32
-     copies; Alex suggests a minimum inverter or 2–4×.
-   - **`write_driver`: move the enable transistor to the output** (proposal; swap the gates, sizes
-     unchanged). With WE = 0, BL and BLB then see the same load whatever `DIN` is, which the PUF needs,
-     and a changing `m_wdata` no longer couples into a precharged bitline during reads. Check whether
-     the PUF row pattern changes.
-   - **`write_driver`: widen the NMOS stack** (proposal). Two 1u in series act like about 500n; Alex's
-     sweep needs ≥ 300n and suggests about 600n to leave room for PEX, for example 1.2u + 1.2u.
-4. **Layout**, including `puf_pulldown` (the two transistors mirror-symmetric).
-5. **Alex's timing table after PEX** (BL, WL and CUTB wire capacitance).
-6. **Precharge while idle**: decide whether precharge should stay on between commands. Now the bitlines
+2. **Schematic changes before drawing layout**, chosen so that the layout does not grow (from
+   Alex's second timing table, 11/19; then rerun this testbench):
+   - **`cutb_driver`: shrink it in place** (proposal, no new cell). Each `CUTB<r>` drives 8.1 fF plus
+     wire instead of about 260 fF for a global CUTB, and the same cell also drives `PRE_B` (16
+     `bl_precharge`, about 29 fF of gates plus wire). Last stage 1u / 2u instead of 4 fingers ×
+     2u / 4u, middle stage 500n / 1u; or a single 1u / 2u inverter (same polarity) for the smallest
+     layout. Check in `tb_cutb_driver` with about 15 fF and 40 fF loads. Same cell name, so
+     `memBuild()` does not change.
+   - **`write_driver`: move the enable transistor to the output** (proposal; swap the gates, same
+     transistors and sizes, so no extra area). With WE = 0, BL and BLB then see the same load whatever
+     `DIN` is, which the PUF needs, and a changing `m_wdata` no longer couples into a precharged
+     bitline during reads. Check whether the PUF row pattern changes.
+   - **`write_driver` NMOS width: keep 1u + 1u** (about 500n effective). Alex's sweep needs ≥ 300n;
+     his suggested 600n would only add area in 48 copies. Revisit after PEX.
+3. **Layout**, including `puf_pulldown` (the two transistors mirror-symmetric).
+4. **Alex's timing table after PEX** (BL, WL and CUTB wire capacitance).
+5. **Precharge while idle**: decide whether precharge should stay on between commands. Now the bitlines
    float.
 
 ---
@@ -107,29 +106,40 @@ What the first 260 ns show, which are the first PUF_EVAL commands:
 ### Transistor-level run
 
 `I_ARR` uses the `mem_arrays` schematic, which contains every array and periphery cell at transistor
-level. The 11/19 run used:
+level. The 11/22 run (same netlist as the 0–6 µs run of 11/19) used:
 
 - Alex's `weight_sram_array` (fixed widths, so no ADE design variables) and 16 `puf_pulldown`;
   11398 transistors.
-- Accuracy liberal, saving only selected nets, `tran 6u`.
+- Accuracy liberal, saving only selected nets, `tran 14u`.
 
-`mem_ams.log` (times in ps; the run stopped at 6 µs, before the dot products):
+`mem_ams.log` (times in ps):
 
 ```
 2270000 AMS PUF row 0: ffff
   ... rows 0-6, 8, 10-12: ffff; rows 7, 9, 13-31: 0000 ...
 2270000 AMS PUF summary: 2 distinct row values of 32, 176 of 512 bits are 1
 5290000 AMS Weight SRAM: 32 rows written and read back
+6730000 AMS slot 0: Y = -29489 (matches direct sum)
+  ... slots 1-6 ...
+12890000 AMS slot 7: Y = 8210 (matches direct sum)
+13770000 AMS DOMEM: 16 rows written and read back
+13770000 AMS PASS: periph_ctrl with Weight SRAM, DAMEM, Group MUX, DOMEM
 ```
 
-There is no `AMS ERROR` line, so up to 6 µs these all passed:
+There is no `AMS ERROR` line, so every check passed:
 
 - PUF on all 32 rows, with no X bits;
 - reading row 7 after the PUF returns its PUF value;
 - the two error paths (PF_LOCK, COMPUTE before a weight read) and their resets;
-- 32 weight writes and 32 read-backs.
+- 32 weight writes and 32 read-backs;
+- 8 dot products: all 64 sets of 16 NAND bytes and all 8 results Y match the direct sum;
+- 16 DOMEM writes and read-backs.
 
-![Transistor-level run (11/19), 0-6 µs](waveform_transistor.png)
+The Y values differ from the digital run (slot 0: −29489 here, −6109 there) because the test data
+differ, not because of an error: the ideal `mem_arrays.v` draws 32 `$random` values for its PUF
+model, which shifts the driver's `$random` sequence. Each run checks against its own direct sum.
+
+![Transistor-level run (11/22), 0-14 µs](waveform_transistor.png)
 
 The commands start at the same times as in the digital run, because periph_ctrl counts clocks. Read the
 time axis with this sequence:
@@ -140,16 +150,17 @@ time axis with this sequence:
 | 2.42–3.70 | 32 weight writes |
 | 3.70–5.29 | 32 read-backs |
 | 5.30–5.94 | 16 DAMEM writes (Weight SRAM idle) |
-| from 5.94 | first dot product |
+| 5.94–12.97 | 8 dot products: per bit plane, WS READ then DA COMPUTE; then 2 DOMEM writes each |
+| 12.98–13.77 | 16 DOMEM read-backs, then `AMS PASS` |
 
 | Signal | What the plot shows |
 |---|---|
 | `WS_WLB<31:0>` (WL), `WS_CUTB<31:0>` | One row at a time. Each CUTB goes low for 15 ns in its own PUF_EVAL and never after 2.27 µs: the per-row CUTB works |
 | `WS_PREB`, `WS_SAE` | Precharge: a 5 ns low pulse in the PREP of every PUF_EVAL and read. SAE: a 10 ns pulse. Neither appears during writes |
-| `WS_BL`, `WS_BLB<15:0>` | **Writes**: full swing, complementary. **Reads**: precharged to 1 V, then the cell discharges one side. **5.30–5.94 µs**: idle, drifting to about 0.4–0.6 V. **5.94 µs**: one PREP restores them |
+| `WS_BL`, `WS_BLB<15:0>` | **Writes**: full swing, complementary. **Reads**: precharged to 1 V, then the cell discharges one side. **5.30–5.94 µs**: idle, drifting to about 0.4–0.6 V. **5.94 µs**: one PREP restores them. **5.94–12.89 µs**: the 64 reads of the dot products, drifting again during each slot's DOMEM writes. **After 12.89 µs**: idle and floating |
 | `ws_sensed<15:0>` | Pulses while SAE is on; 0 otherwise (the sense amp resets). During the PUF it pulses only for the rows that read 1 (up to about 0.95 µs), matching the log |
 | `DA_W<15:0>` (weight lines) | 0 while `W_VALID` = 0, then follows each read-back. Holds row 31 through the DAMEM writes |
-| `DM_BLR`, `DM_BLBR<15:0>` | Float: `DM_BLR` stays at about 0.795 V, `DM_BLBR` settles from 0.8 V to about 0.4 V. The DOMEM is not read before 12.98 µs |
+| `DM_BLR`, `DM_BLBR<15:0>` | Float until 12.98 µs (`DM_BLR` near 0.8 V, `DM_BLBR` near 0.4 V). **12.98–13.77 µs**: the 16 port-B reads, precharged and then discharged on one side, full swing. Float again afterwards |
 
 #### What the transistor run shows
 
@@ -171,6 +182,9 @@ time axis with this sequence:
    So this testbench checks the PUF *sequence*, not its randomness.
 3. **Bitlines float between commands**, because precharge is on only in a read's PREP clock. After 0.64 µs
    idle they were at about 0.4–0.6 V, and one 5 ns PREP still restored them.
+4. **The compute path and the DOMEM work at transistor level**: Weight SRAM read → `weight_lines` →
+   DAMEM NAND → Group MUX → `ccu_in` gives the right bytes for all 8 bit planes of all 8 slots, and
+   the DOMEM stores and returns all 16 rows.
 
 ---
 
@@ -435,6 +449,7 @@ There are two ways to keep a record of what was simulated:
 | 11/19 | Simulation log | `AMS` lines only in `irun.log` | `mem_ams_driver` also writes `mem_ams.log`, with all 32 PUF rows and a PUF summary |
 | 11/19 | `puf_pulldown` | not drawn | new SKILL `memPufPulldown()` draws it (two identical `nch_mac` 480n / 60n, gate `PEVAL`); `memBuild()` adds 16. `puf_eval` is 1 only in PF_EVAL, so they are off in PF_HOLD. Weight SRAM only: the DOMEM has no PUF, and pull-downs there would only add load and leakage |
 | 11/19 | New `mem_dump.txt` | — | Alex's array and `puf_pulldown` wired as intended; `fbc8t` now has fixed widths; 11398 transistors |
+| 11/22 | Transistor-level run to 14 µs (`tran 14u`) | — | **`AMS PASS` at 13.77 µs**; PUF identical to the 0–6 µs run; all 8 dot products and DOMEM correct |
 | 11/19 | Transistor-level rerun, 0–6 µs (`tran 6u`), Alex's array and 16 `puf_pulldown` | — | no errors; PUF rows `ffff` or `0000` (2 distinct values, 176 of 512 bits are 1); 32 writes and read-backs correct; `AMS PASS` needs `tran 14u` |
 | 11/19 | `memPufPulldown()` | one-off generator could overwrite the finished cell | removed from `mem_ams_build.il`; `memBuild()` / `memCheck()` still use `puf_pulldown` |
 | 11/19 | `memBuild()` picked Alex's `weight_sram_array` (pins matched) | netlist: `OSSHNL-366`, `SJ_1388_final_project/weight_sram_row16` not found | Alex's library is now `SJ_1388_final_project`: DEFINE renamed in `cds.lib`, SKILL setting `memAlex` changed; `memCheck()` now also walks the array's hierarchy |

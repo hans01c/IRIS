@@ -158,14 +158,14 @@ memBuild("~/CRN65GP/mem_ams")
 1. 打開 `tb_mem_ams` 的 `config`（兩個都選 yes），Launch → ADE L。
 2. Setup → Simulator：`ams`；Setup → Design：view 是 `config`。
 3. Analyses：tran，stop 14u。
-   - 電晶體版：先跑 6u，Accuracy 選 liberal。
-   - Variables → Copy From Cellview，把 Alex 的 `fbc8t` 用的兩個變數設成 `wfbc` = **400n**、`wpg` = **120n**。
-     沒設的話 elaborate 會報 `CUBSPA ... "** unset **"`。
+   - 電晶體版：Accuracy 選 liberal。第一次可以先跑 6u 確認沒問題，要拿到 `AMS PASS` 就要跑 14u。
+   - Variables：11/19 起不用設（Alex 的 `fbc8t` 已經是固定寬度）。用的是舊版 `fbc8t` 時，elaborate 會報
+     `CUBSPA ... "** unset **"`，那時才要設 `wfbc` = 400n、`wpg` = 120n。
 4. Simulation → Netlister and Run Options：照講義第 6 頁的截圖。
 5. Setup → Connect Rules：Supply 改 **1**，Advanced Setup 裡 tr 改 **10p**。
 6. Outputs → Save Options：電晶體很多、時間又長，**不要存全部**，只存下面這些（在 schematic 上點 `I_ARR` 裡面的線）：
    `CLK`、`/I_ARR/WS_WLB<0>`、`/I_ARR/WS_BL<0>`、`/I_ARR/WS_BLB<0>`、`/I_ARR/WS_PREB`、`/I_ARR/WS_WE`、
-   `/I_ARR/WS_SAE`、`/I_ARR/WS_CUTB<0>`、`ws_sensed<0>`、`/I_ARR/DA_W<0>`、`/I_ARR/DA_DOUT<0>`、`ccu_in<0>`、
+   `/I_ARR/WS_SAE`、`/I_ARR/WS_CUTB<0>`、`/I_ARR/WS_PEVAL`（`puf_pulldown` 的 gate）、`ws_sensed<0>`、`/I_ARR/DA_W<0>`、`/I_ARR/DA_DOUT<0>`、`ccu_in<0>`、
    `/I_ARR/DM_WWLB<0>`、`/I_ARR/DM_RWLB<0>`、`/I_ARR/DM_BLA<0>`、`/I_ARR/DM_BLR<0>`、`/I_ARR/DM_BLBR<0>`、`dm_sensed<0>`、`m_rdata<0>`。
 7. Simulation → Netlist and Run。
 
