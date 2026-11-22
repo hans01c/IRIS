@@ -29,7 +29,7 @@ English version: [README.md](README.md)
 |---|---|
 | 數位版：`I_ARR` = 理想的 Verilog array | **13.77 µs 時 `AMS PASS`**，數值和 Questa 一樣（4.4 秒） |
 | 電晶體版（11/17）：`I_ARR` = schematic，32 列 `fbc8t`、沒有 PUF 下拉，11362 顆電晶體，`wfbc` = 400n、`wpg` = 120n | **已跑完**，`AMS` 的 log 沒有記錄下來 |
-| 電晶體版重跑（11/19）：Alex 的 `weight_sram_array`（寬度已固定、每列一條 CUTB），加上 16 個 `puf_pulldown`，共 11398 顆電晶體 | **0–6 µs 沒有錯誤**（`tran 6u`）：32 列 PUF、32 次寫入和讀回都正確。還沒有 `AMS PASS`，要跑 `tran 14u` |
+| 電晶體版（11/19–11/22）：Alex 的 `weight_sram_array`（寬度已固定、每列一條 CUTB），加上 16 個 `puf_pulldown`，共 11398 顆電晶體 | **13.77 µs 時 `AMS PASS`**（11/22，`tran 14u`）：PUF、Weight SRAM、8 個內積和 DOMEM 都正確 |
 
 11/19 起 Alex 的 library 叫 `SJ_1388_final_project`（原本是 `SJ_1388`），`cds.lib` 要用這個名稱 DEFINE。
 
@@ -39,7 +39,7 @@ English version: [README.md](README.md)
 | `fig/mem_phases.png` | 每種指令逐 clock 做什麼 |
 | `fig/mem_cells.png` | 每種 cell 的電晶體級電路和尺寸 |
 | `waveform_digital.png`、`waveform_transistor.png` | 數位版和 11/19 電晶體版的波形截圖 |
-| `mem_ams.log` | 11/19 電晶體版（0–6 µs）的 `AMS` 訊息 |
+| `mem_ams.log` | 11/22 電晶體版（0–14 µs）的 `AMS` 訊息 |
 | `mem_dump.txt` | 整個 testbench 的文字紀錄：pin、接線、電晶體尺寸（已刪掉 TSMC std-cell 的內部） |
 | `fig/render.cjs` | 用 `mem_dump.txt` 畫出上面三張圖（`node render.cjs`，需要 `sharp`） |
 
@@ -49,15 +49,14 @@ English version: [README.md](README.md)
 
 ## 還沒做完的
 
-1. **把電晶體版跑完**：用 `tran 14u` 跑到八個內積、DOMEM 和 `AMS PASS` 那一行，再換掉 `mem_ams.log`（見[檢查結果](#檢查結果)）。11/19 那次跑到 6 µs，沒有錯誤（見[電晶體版模擬](#電晶體版模擬)）。
-2. **在波形確認下拉有作用**：把某一次 PF_EVAL 放大，看 `WS_BL` 和 `WS_BLB` 是不是都到 0。
-3. **畫 layout 之前要改的 schematic**（根據 Alex 11/19 的第二版時間表；改完重跑 `memBuild()` 和這個 testbench）：
-   - **`cutb_driver`：縮成只推一列的大小。** 現在每條 `CUTB<r>` 只推 8.1 fF 加走線，不是全域 CUTB 的約 260 fF。最後一級（4 fingers × 2u／4u）對 32 顆來說太大了；Alex 建議用最小反相器或 2–4 倍。
-   - **`write_driver`：把 enable 電晶體移到輸出端**（提議；gate 對調，尺寸不變）。WE = 0 時，不管 `DIN` 是多少，BL 和 BLB 看到的負載都一樣，這是 PUF 需要的；讀取時 `m_wdata` 變化也不會再耦合到 precharge 好的 bitline。改完看 PUF 每列的結果有沒有變。
-   - **`write_driver`：加寬 NMOS 串聯**（提議）。兩顆 1u 串聯約等於 500n；Alex 的掃描要 ≥ 300n，建議約 600n 給 PEX 留餘量，例如 1.2u + 1.2u。
-4. **layout**，包括 `puf_pulldown`（兩顆要鏡像對稱）。
-5. **Alex 在 PEX 之後的時間表**（BL、WL、CUTB 的走線電容）。
-6. **閒置時要不要一直開 precharge**：決定指令之間 precharge 要不要保持開著。現在 bitline 在指令之間是浮接的。
+1. **在波形確認下拉有作用**：把某一次 PF_EVAL 放大，看 `WS_BL` 和 `WS_BLB` 是不是都到 0。
+2. **畫 layout 之前要改的 schematic**，原則是不讓 layout 變大（根據 Alex 11/19 的第二版時間表；改完重跑這個 testbench）：
+   - **`cutb_driver`：直接把它縮小**（提議，不新增 cell）。每條 `CUTB<r>` 只推 8.1 fF 加走線，不是全域 CUTB 的約 260 fF；同一個 cell 也推 `PRE_B`（16 個 `bl_precharge`，閘極約 29 fF 加走線）。最後一級從 4 fingers × 2u／4u 改成 1u／2u，中間一級改成 500n／1u；想要最小的 layout，也可以只用一個 1u／2u 反相器（極性一樣）。用 `tb_cutb_driver` 分別接約 15 fF 和 40 fF 確認。cell 名稱不變，`memBuild()` 不用改。
+   - **`write_driver`：把 enable 電晶體移到輸出端**（提議；只對調 gate，電晶體和尺寸都一樣，不增加面積）。WE = 0 時，不管 `DIN` 是多少，BL 和 BLB 看到的負載都一樣，這是 PUF 需要的；讀取時 `m_wdata` 變化也不會再耦合到 precharge 好的 bitline。改完看 PUF 每列的結果有沒有變。
+   - **`write_driver` 的 NMOS 寬度：維持 1u + 1u**（等效約 500n）。Alex 的掃描只要 ≥ 300n；他建議的 600n 只會讓 48 份都變大，等 PEX 之後再看。
+3. **layout**，包括 `puf_pulldown`（兩顆要鏡像對稱）。
+4. **Alex 在 PEX 之後的時間表**（BL、WL、CUTB 的走線電容）。
+5. **閒置時要不要一直開 precharge**：決定指令之間 precharge 要不要保持開著。現在 bitline 在指令之間是浮接的。
 
 ---
 
@@ -90,28 +89,37 @@ English version: [README.md](README.md)
 
 ### 電晶體版模擬
 
-`I_ARR` 用 `mem_arrays` 的 schematic，裡面所有 array 和周邊電路都是電晶體級。11/19 這次的設定：
+`I_ARR` 用 `mem_arrays` 的 schematic，裡面所有 array 和周邊電路都是電晶體級。11/22 這次（netlist 和 11/19 跑 0–6 µs 那次一樣）的設定：
 
 - Alex 的 `weight_sram_array`（寬度已固定，不用設 ADE 變數）加上 16 個 `puf_pulldown`，共 11398 顆電晶體。
-- Accuracy 選 liberal，只存選定的線，`tran 6u`。
+- Accuracy 選 liberal，只存選定的線，`tran 14u`。
 
-`mem_ams.log`（時間單位 ps；跑到 6 µs 就停了，還沒到內積）：
+`mem_ams.log`（時間單位 ps）：
 
 ```
 2270000 AMS PUF row 0: ffff
   ... rows 0-6, 8, 10-12: ffff; rows 7, 9, 13-31: 0000 ...
 2270000 AMS PUF summary: 2 distinct row values of 32, 176 of 512 bits are 1
 5290000 AMS Weight SRAM: 32 rows written and read back
+6730000 AMS slot 0: Y = -29489 (matches direct sum)
+  ... slots 1-6 ...
+12890000 AMS slot 7: Y = 8210 (matches direct sum)
+13770000 AMS DOMEM: 16 rows written and read back
+13770000 AMS PASS: periph_ctrl with Weight SRAM, DAMEM, Group MUX, DOMEM
 ```
 
-沒有任何 `AMS ERROR`，所以 6 µs 之前這些都通過了：
+沒有任何 `AMS ERROR`，所以每一項檢查都通過了：
 
 - 32 列的 PUF，沒有 X；
 - PUF 之後讀第 7 列，讀到的是它的 PUF 值；
 - 兩條錯誤路徑（PF_LOCK、還沒讀權重就 COMPUTE）和之後的 reset；
-- 32 次權重寫入和 32 次讀回。
+- 32 次權重寫入和 32 次讀回；
+- 8 個內積：64 組、每組 16 個 NAND byte，以及 8 個結果 Y，都和直接相加的結果一樣；
+- 16 列 DOMEM 的寫入和讀回。
 
-![電晶體版（11/19），0–6 µs](waveform_transistor.png)
+Y 的值和數位版不一樣（slot 0 這裡是 −29489，數位版是 −6109），這是測試資料不同，不是錯誤：理想的 `mem_arrays.v` 為了 PUF 模型先抽了 32 個 `$random`，driver 後面抽到的亂數就跟著位移了。兩次模擬都是和各自的直接相加結果比對。
+
+![電晶體版（11/22），0–14 µs](waveform_transistor.png)
 
 因為 periph_ctrl 是數 clock 的，每個指令開始的時間都和數位版一樣。對照下面的順序看時間軸：
 
@@ -121,16 +129,17 @@ English version: [README.md](README.md)
 | 2.42–3.70 | 32 次權重寫入 |
 | 3.70–5.29 | 32 次讀回 |
 | 5.30–5.94 | 16 次 DAMEM 寫入（Weight SRAM 閒置） |
-| 5.94 之後 | 第一個內積 |
+| 5.94–12.97 | 8 個內積：每個 bit plane 先 WS READ 再 DA COMPUTE；每個內積之後寫 2 列 DOMEM |
+| 12.98–13.77 | 讀回 16 列 DOMEM，然後 `AMS PASS` |
 
 | 訊號 | 波形看到什麼 |
 |---|---|
 | `WS_WLB<31:0>`（WL）、`WS_CUTB<31:0>` | 一次只有一列。每條 CUTB 只在自己那列的 PUF_EVAL 拉低 15 ns，2.27 µs 之後就不再動：每列一條 CUTB 運作正確 |
 | `WS_PREB`、`WS_SAE` | Precharge：每個 PUF_EVAL 和讀取的 PREP 都有一個 5 ns 的低脈衝。SAE：一個 10 ns 的脈衝。寫入時兩者都不出現 |
-| `WS_BL`、`WS_BLB<15:0>` | **寫入**：全擺幅、互補。**讀取**：先 precharge 到 1 V，再由 cell 把其中一邊放電。**5.30–5.94 µs**：閒置，慢慢漂到約 0.4–0.6 V。**5.94 µs**：一次 PREP 就拉回來 |
+| `WS_BL`、`WS_BLB<15:0>` | **寫入**：全擺幅、互補。**讀取**：先 precharge 到 1 V，再由 cell 把其中一邊放電。**5.30–5.94 µs**：閒置，慢慢漂到約 0.4–0.6 V。**5.94 µs**：一次 PREP 就拉回來。**5.94–12.89 µs**：內積的 64 次讀取，每個 slot 寫 DOMEM 時又會漂。**12.89 µs 之後**：閒置、浮接 |
 | `ws_sensed<15:0>` | SAE 開著時有脈衝，其他時間是 0（sense amp 重置）。PUF 期間只有讀到 1 的那幾列有脈衝（到大約 0.95 µs），和 log 對得上 |
 | `DA_W<15:0>`（weight line） | `W_VALID` = 0 時是 0，之後跟著每次讀回變化。DAMEM 寫入期間保持第 31 列的值 |
-| `DM_BLR`、`DM_BLBR<15:0>` | 浮接：`DM_BLR` 停在約 0.795 V，`DM_BLBR` 從 0.8 V 降到約 0.4 V。12.98 µs 之前 DOMEM 都沒被讀 |
+| `DM_BLR`、`DM_BLBR<15:0>` | 12.98 µs 之前浮接（`DM_BLR` 約 0.8 V、`DM_BLBR` 約 0.4 V）。**12.98–13.77 µs**：B 埠讀 16 列，先 precharge 再放電其中一邊，全擺幅。之後又浮接 |
 
 #### 電晶體版模擬看到什麼
 
@@ -145,6 +154,7 @@ English version: [README.md](README.md)
 
    所以這個 testbench 驗的是 PUF 的**順序**，不是它的隨機性。
 3. **指令之間 bitline 是浮接的**，因為 precharge 只在讀取的 PREP 那一個 clock 打開。閒置 0.64 µs 後 bitline 在約 0.4–0.6 V，一次 5 ns 的 PREP 還是拉得回來。
+4. **計算路徑和 DOMEM 在電晶體級都正確**：Weight SRAM 讀取 → `weight_lines` → DAMEM NAND → Group MUX → `ccu_in`，8 個 slot 的 8 個 bit plane 全部對；DOMEM 16 列都存得進去、讀得回來。
 
 ---
 
@@ -376,6 +386,7 @@ vsim -c tb_mem_ams_digital -do "run -all; quit"
 | 11/19 | 模擬 log | `AMS` 訊息只在 `irun.log` 裡 | `mem_ams_driver` 同時寫出 `mem_ams.log`，包含 PUF 全部 32 列和統計 |
 | 11/19 | `puf_pulldown` | 還沒畫 | 新增 SKILL `memPufPulldown()` 自動畫（兩顆一樣的 `nch_mac` 480n／60n，gate 接 `PEVAL`）；`memBuild()` 會接上 16 個。`puf_eval` 只在 PF_EVAL 是 1，所以 PF_HOLD 時已經關掉。只加在 Weight SRAM：DOMEM 沒有 PUF，加了只會多負載和漏電 |
 | 11/19 | 新的 `mem_dump.txt` | — | Alex 的 array 和 `puf_pulldown` 都接對了；`fbc8t` 已經是固定寬度；共 11398 顆電晶體 |
+| 11/22 | 電晶體版跑到 14 µs（`tran 14u`） | — | **13.77 µs 時 `AMS PASS`**；PUF 和 0–6 µs 那次完全一樣；8 個內積和 DOMEM 都正確 |
 | 11/19 | 電晶體版重跑，0–6 µs（`tran 6u`），Alex 的 array 加 16 個 `puf_pulldown` | — | 沒有錯誤；PUF 每列是 `ffff` 或 `0000`（2 種值，512 位元中 176 個是 1）；32 次寫入和讀回都正確；`AMS PASS` 要跑 `tran 14u` |
 | 11/19 | `memPufPulldown()` | 一次性的產生器可能把畫好的 cell 蓋掉 | 從 `mem_ams_build.il` 拿掉；`memBuild()`／`memCheck()` 還是會用 `puf_pulldown` |
 | 11/19 | `memBuild()` 改用 Alex 的 `weight_sram_array`（pin 對上了） | netlist 報 `OSSHNL-366`，找不到 `SJ_1388_final_project/weight_sram_row16` | Alex 的 library 現在叫 `SJ_1388_final_project`：`cds.lib` 的 DEFINE 改名，SKILL 的 `memAlex` 也改了；`memCheck()` 現在也會檢查這個 array 底下的整個階層 |
