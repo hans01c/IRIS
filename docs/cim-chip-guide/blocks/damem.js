@@ -1,4 +1,4 @@
-// Current word-parallel contract plus 2026-11-17 nominal transistor-schematic verification evidence.
+// Current word-parallel contract plus 2026-11-22 completed DAMEM layout signoff and integration handoff.
 CIM.block({
   "id": "damem",
   "owner": [
@@ -10,17 +10,25 @@ CIM.block({
   },
   "kind": "layout",
   "stage": "verify",
-  "updated": "2026-11-17",
+  "updated": "2026-11-22",
   "ref": {
     "no": "10",
     "diagram": "arch/10-damem.svg",
     "src": "docs/architecture/10-damem/",
     "status": {
-      "zh": "16 × 16 電晶體級 schematic 已在 1.0 V 通過 Verilog-A nominal suites 0–9（checker 零錯誤）；timing、PVT／Monte Carlo、功耗、layout／PEX 尚未 sign off。",
-      "en": "The transistor-level 16 × 16 schematic passed nominal 1.0 V Verilog-A suites 0–9 with zero checker errors; timing, PVT/Monte Carlo, power, layout and PEX are not signed off."
+      "zh": "16 × 16 DAMEM 的 schematic nominal suites 0–9 全部零錯誤；`damem_row16` 與 `damem_array16x16` 已通過 fresh Calibre DRC 與 LVS。獨立 DAMEM macro 完成，接下來是 256 DOUT 的 Group MUX 實體整合與 top-level PEX／timing。",
+      "en": "The 16 × 16 DAMEM passed all nominal schematic suites 0–9 with zero errors; `damem_row16` and `damem_array16x16` now pass fresh Calibre DRC and LVS. The standalone DAMEM macro is complete; next is physical integration of its 256 DOUTs with the Group MUX, followed by top-level PEX and timing."
     }
   },
   "changed": [
+    {
+      "zh": "11/22（Irene）：完成 `damem_array16x16/layout`；row DRC／LVS、array DRC／LVS 均通過。Array 有 322 個 ports、2304 顆 MOS，16 個 `damem_row16` 以 17.60 µm pitch 疊放；目前 routed envelope 約 103.18 × 281.59 µm。",
+      "en": "11/22 (Irene): completed `damem_array16x16/layout`; row DRC/LVS and array DRC/LVS all pass. The array has 322 ports and 2304 MOS devices, with sixteen `damem_row16` instances stacked on a 17.60 µm pitch; the current routed envelope is approximately 103.18 × 281.59 µm."
+    },
+    {
+      "zh": "11/22（Irene／Ana interface）：Group MUX 舊假設是約 53 µm 寬、≤22 µm 高、3.3 µm column pitch，直接放在 DAMEM 下方，256 DOUT 用垂直 M4 往下。53 µm 是暫定 MUX／DOUT interface 寬度，不是量過的 DAMEM macro 尺寸；目前 DAMEM routing 較寬，MUX 端需調整 escape routing 或 placement。",
+      "en": "11/22 (Irene/Ana interface): the original Group MUX assumption was about 53 µm wide, no more than 22 µm tall, on a 3.3 µm column pitch directly below DAMEM, with all 256 DOUTs descending on vertical M4. The 53 µm figure was a provisional MUX/DOUT-interface width, not a measured DAMEM macro size; the current DAMEM routing is wider, so the MUX escape routing or placement must adapt."
+    },
     {
       "zh": "11/17（Irene）：完成 DAMEM 16 × 16 schematic nominal regression。Verilog-A tester 逐 row 寫入、套用 weight，並檢查 256 個 DOUT；suites 0–9 均回報零 checker errors。加入 suites 3–9 的 ViVA 圖。",
       "en": "11/17 (Irene): completed the nominal DAMEM 16 × 16 schematic regression. The Verilog-A tester writes each row, applies weights and checks all 256 DOUT nodes; suites 0–9 report zero checker errors. ViVA plots for suites 3–9 are included below."
@@ -55,7 +63,7 @@ CIM.block({
     {
       "zh": "驗證 6T storage + paper 3T compute 組成的 9T cell。",
       "en": "Verify the paper-derived 6T storage + 3T compute cell: write/hold, AND truth table, voltage levels and storage disturb.",
-      "done": false
+      "done": true
     },
     {
       "zh": "4→16 寫入解碼在 08 的 periph_ctrl（給 `da_wwl[15:0]`）；這裡建 16 條寫入 WL driver 和 16 組 BL/BLB 驅動（和 08 同一組實體）；MVP 全 row 寫入。",
@@ -80,6 +88,10 @@ CIM.block({
   ],
   "deliver": [
     {
+      "zh": "完成的 Cadence hierarchy：9T cell、16-cell row、16 × 16 array schematic／symbol／layout；fresh row 與 array Calibre DRC／LVS pass。",
+      "en": "Completed Cadence hierarchy: 9T cell, sixteen-cell row and 16 × 16 array schematic/symbol/layout, with fresh row and array Calibre DRC/LVS passes."
+    },
+    {
       "zh": "Nominal schematic regression：suites 0–9 零 checker errors；本頁保存 suites 3–9 的 ViVA 圖。",
       "en": "Nominal schematic regression: suites 0–9 with zero checker errors; this page archives the available ViVA plots for suites 3–9."
     },
@@ -89,6 +101,10 @@ CIM.block({
     }
   ],
   "questions": [
+    {
+      "zh": "和 Ana 凍結實際的 DAMEM↔Group MUX placement、256-pin boundary order／pitch／layer、power-rail 對齊和 obstruction map；不可假設舊 53 µm interface 和現在 103.18 µm routed envelope 自動對齊。",
+      "en": "Freeze the actual DAMEM-to-Group-MUX placement, 256-pin boundary order/pitch/layer, power-rail alignment and obstruction map with Ana; do not assume that the old 53 µm interface automatically aligns with the current 103.18 µm routed envelope."
+    },
     {
       "zh": "仍需量測 minimum BL/BLB setup/hold、WL pulse width、weight-to-DOUT delay、loaded voltage margin、PVT／mismatch、功耗，以及 layout PEX 行為。",
       "en": "Still characterize minimum BL/BLB setup/hold, WL pulse width, weight-to-DOUT delay, loaded voltage margin, PVT/mismatch, power and post-layout PEX behavior."
@@ -188,7 +204,7 @@ CIM.block({
         ],
         [
           { "zh": "DAMEM implementation", "en": "DAMEM implementation" },
-          { "zh": "`sram6t_cell/{schematic,symbol,layout}` → `compute3t_and/{schematic,symbol,layout}` → `damem9t_cell/{schematic,symbol,layout}` → `damem_row16/{schematic,symbol}` → `damem_array16x16/{schematic,symbol}`。Nominal regression 的 DUT 是最上層 `damem_array16x16/schematic`。", "en": "`sram6t_cell/{schematic,symbol,layout}` → `compute3t_and/{schematic,symbol,layout}` → `damem9t_cell/{schematic,symbol,layout}` → `damem_row16/{schematic,symbol}` → `damem_array16x16/{schematic,symbol}`. The nominal-regression DUT is the top-level `damem_array16x16/schematic`." }
+          { "zh": "`sram_inv` → `sram6t_core` + `compute3t_and` → `damem9t_cell` → `damem_row16` → `damem_array16x16`；各 production level 有需要的 schematic／symbol／layout。Nominal regression 的 DUT 是最上層 `damem_array16x16/schematic`；physical signoff DUT 是 `damem_array16x16/layout`。", "en": "`sram_inv` → `sram6t_core` + `compute3t_and` → `damem9t_cell` → `damem_row16` → `damem_array16x16`, with the required schematic/symbol/layout views at each production level. The nominal-regression DUT is `damem_array16x16/schematic`; the physical-signoff DUT is `damem_array16x16/layout`." }
         ],
         [
           { "zh": "Verilog-A tester", "en": "Verilog-A tester" },
@@ -207,6 +223,66 @@ CIM.block({
         "zh": "一般結構是：suite／case data helpers → timer-driven analog state machine → `transition()` voltage contributions → DAMEM symbol／transistor schematic → elaborated `genvar` DOUT checkers → per-case 與 final error totals。",
         "en": "The general structure is: suite/case data helpers → timer-driven analog state machine → `transition()` voltage contributions → DAMEM symbol/transistor schematic → elaborated `genvar` DOUT checkers → per-case and final error totals."
       }
+    },
+    {
+      "title": {
+        "zh": "已實作 transistor sizing（TSMC 65 nm）",
+        "en": "Implemented transistor sizing (TSMC 65 nm)"
+      },
+      "open": true,
+      "head": [
+        { "zh": "Block／device", "en": "Block / device" },
+        { "zh": "尺寸與作用", "en": "Size and role" }
+      ],
+      "rows": [
+        ["`sram_inv` pull-down nMOS", "W/L = 240/60 nm, nf = 1"],
+        ["`sram_inv` pull-up pMOS", "W/L = 120/60 nm, nf = 1"],
+        ["`sram6t_core`", { "zh": "兩個 cross-coupled `sram_inv` 加兩個 access nMOS；access W/L = 120/60 nm、nf = 1。Storage width ratio PD:access:PU = 2:1:1。", "en": "Two cross-coupled `sram_inv` cells plus two access nMOS devices; access W/L = 120/60 nm, nf = 1. Storage width ratio PD:access:PU = 2:1:1." }],
+        ["`compute3t_and`", { "zh": "一個 pass nMOS、一個 pass pMOS、一個 pull-down nMOS；三顆皆 W/L = 120/60 nm、nf = 1。Transmission gate 在 Q=1 時把 WEIGHT 傳到 DOUT；Q=0 時 pull-down 令 DOUT=0，所以 DOUT = Q AND WEIGHT。", "en": "One pass nMOS, one pass pMOS and one pull-down nMOS; all three use W/L = 120/60 nm, nf = 1. The transmission gate passes WEIGHT to DOUT for Q=1; for Q=0 the pull-down forces DOUT low, giving DOUT = Q AND WEIGHT." }],
+        ["`damem9t_cell`", { "zh": "6T storage + 3T compute = 9 MOS。尺寸是已實作且 LVS-matched 的 engineering selection，不是 paper 規定的 optimum；仍需 full SNM、write-margin、mismatch、PVT 和 PEX loading qualification。", "en": "6T storage + 3T compute = 9 MOS. These are implemented, LVS-matched engineering selections rather than paper-mandated optimum sizes; full SNM, write-margin, mismatch, PVT and PEX-loading qualification remains." }]
+      ]
+    },
+    {
+      "title": {
+        "zh": "Physical dimensions 與 array interface（2026-11-22）",
+        "en": "Physical dimensions and array interface (2026-11-22)"
+      },
+      "open": true,
+      "head": [
+        { "zh": "項目", "en": "Item" },
+        { "zh": "目前值", "en": "Current value" }
+      ],
+      "rows": [
+        ["`damem9t_cell` master", "11.05 × 3.675 µm; rotated row footprint 3.675 × 11.05 µm"],
+        ["`damem_row16`", { "zh": "68.40 × 12.60 µm；ports = BL<0:15>、BLB<0:15>、DOUT<0:15>、WEIGHT_SHARED、WL_SHARED、VDD、VSS。", "en": "68.40 × 12.60 µm; ports are BL<0:15>, BLB<0:15>, DOUT<0:15>, WEIGHT_SHARED, WL_SHARED, VDD and VSS." }],
+        ["Row stacking", { "zh": "16 rows，vertical pitch 17.60 µm；row 間 routing gap 5.00 µm；row core 約 68.40 × 276.60 µm。", "en": "Sixteen rows on a 17.60 µm vertical pitch, with a 5.00 µm inter-row routing gap; row core is approximately 68.40 × 276.60 µm." }],
+        ["`damem_array16x16` routed envelope", { "zh": "約 x = -50.09…53.09 µm、y = 0…281.59 µm，即約 103.18 × 281.59 µm；這是目前 routing envelope，最後 abstract／top-level placement 前仍應重新匯出精確 OA bbox。", "en": "Approximately x = -50.09…53.09 µm and y = 0…281.59 µm, or about 103.18 × 281.59 µm. This is the current routing envelope; export the exact OA bbox again before freezing the final abstract/top-level placement." }],
+        ["Array ports", { "zh": "322 total：16 BL inputOutput、16 BLB inputOutput、16 WL input、16 WEIGHT input、256 DOUT output、VDD／VSS inputOutput。", "en": "322 total: sixteen BL inputOutput, sixteen BLB inputOutput, sixteen WL inputs, sixteen WEIGHT inputs, 256 DOUT outputs and VDD/VSS inputOutput." }],
+        ["Transistor count", "256 × 9T = 2304 MOS; fresh Calibre DRC and LVS pass"]
+      ],
+      "note": {
+        "zh": "外圍 routing 的確把 macro 從 68.40 µm row-core width 擴到約 103.18 µm。這不是 connectivity 問題，但會影響 Group MUX placement、chip floorplan、wire length 和 area；整合時應以 routed envelope／abstract 為準。",
+        "en": "Peripheral routing expands the macro from the 68.40 µm row-core width to approximately 103.18 µm. This is not a connectivity error, but it affects Group MUX placement, chip floorplan, wire length and area; integration must use the routed envelope/abstract rather than the core width."
+      }
+    },
+    {
+      "title": {
+        "zh": "Group MUX handoff 與剩餘 top-level connections",
+        "en": "Group MUX handoff and remaining top-level connections"
+      },
+      "open": true,
+      "head": [
+        { "zh": "介面／工作", "en": "Interface / work" },
+        { "zh": "詳細 contract", "en": "Detailed contract" }
+      ],
+      "rows": [
+        ["DAMEM → Group MUX", { "zh": "256 條 DOUT 必須保持獨立。對 k=0…15、p=0…7：D0[8k+p] = DOUT[16k+p]；D1[8k+p] = DOUT[16k+8+p]。不可 bundle 或短接。", "en": "All 256 DOUTs must remain independent. For k=0…15 and p=0…7: D0[8k+p] = DOUT[16k+p], and D1[8k+p] = DOUT[16k+8+p]. They must not be bundled or shorted." }],
+        ["Group MUX → CCU", { "zh": "128 個 output 接 `ccu_in<127:0>`；`ccu_in[8k+p] = NOT DOUT[16k + 8*grp_sel + p]`。", "en": "Route 128 outputs to `ccu_in<127:0>`; `ccu_in[8k+p] = NOT DOUT[16k + 8*grp_sel + p]`." }],
+        ["Select", { "zh": "Controller 的 `grp_sel` 接 `grp_sel_drv`；S／SB 在 Group MUX 內產生，不是 DAMEM ports。", "en": "Connect controller `grp_sel` to `grp_sel_drv`; S/SB are generated inside the Group MUX and are not DAMEM ports." }],
+        ["Write／weight side", { "zh": "接 16 組 differential BL／BLB write drivers、16 條 decoded WL controls、16 條 weight-driver outputs；並接共用 VDD／VSS rails。", "en": "Connect sixteen differential BL/BLB write-driver pairs, sixteen decoded WL controls, sixteen weight-driver outputs and the shared VDD/VSS rails." }],
+        ["Original MUX assumption", { "zh": "約 53 µm wide、≤22 µm tall、3.3 µm column pitch、放在 DAMEM 下方、DOUT 用 vertical M4。因 16 × 3.3 = 52.8 µm，這代表約 53 µm 的 provisional pin field，不是 DAMEM 的完整 measured bbox。", "en": "Approximately 53 µm wide, no more than 22 µm tall, on a 3.3 µm column pitch below DAMEM, with DOUT on vertical M4. Since 16 × 3.3 = 52.8 µm, this describes an approximately 53 µm provisional pin field, not a complete measured DAMEM bbox." }],
+        ["Final verification", { "zh": "完成 macro placement／routing 後再做 top-level DRC、LVS、PEX、loaded timing，並交付 final bbox、boundary pins、obstructions、power rails 和 extracted interface load。", "en": "After macro placement/routing, repeat top-level DRC, LVS, PEX and loaded timing, and deliver the final bbox, boundary pins, obstructions, power rails and extracted interface load." }]
+      ]
     },
     {
       "title": {
