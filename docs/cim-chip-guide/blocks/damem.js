@@ -1,4 +1,4 @@
-// Current word-parallel contract plus 2026-11-22 completed DAMEM layout signoff and integration handoff.
+// Current word-parallel contract plus completed DAMEM layout signoff, circuit overview and integration handoff.
 CIM.block({
   "id": "damem",
   "owner": [
@@ -10,7 +10,7 @@ CIM.block({
   },
   "kind": "layout",
   "stage": "verify",
-  "updated": "2026-11-22",
+  "updated": "2026-11-23",
   "ref": {
     "no": "10",
     "diagram": "arch/10-damem.svg",
@@ -21,6 +21,10 @@ CIM.block({
     }
   },
   "changed": [
+    {
+      "zh": "11/23（Irene）：在實作 cellview gallery 前加入整合式 9T DAMEM circuit overview 與 16 × 16 logical array diagram；repo 同時保存網站 PNG、精確可編輯 SVG，以及 Mermaid sources。",
+      "en": "11/23 (Irene): added an integrated 9T DAMEM circuit overview and a 16 × 16 logical-array diagram ahead of the implementation cellview gallery; the repository now keeps the website PNGs, the exact editable SVG and the Mermaid sources."
+    },
     {
       "zh": "11/22（Irene）：完成 `damem_array16x16/layout`；row DRC／LVS、array DRC／LVS 均通過。Array 有 322 個 ports、2304 顆 MOS，16 個 `damem_row16` 以 17.60 µm pitch 疊放；目前 routed envelope 約 103.18 × 281.59 µm。",
       "en": "11/22 (Irene): completed `damem_array16x16/layout`; row DRC/LVS and array DRC/LVS all pass. The array has 322 ports and 2304 MOS devices, with sixteen `damem_row16` instances stacked on a 17.60 µm pitch; the current routed envelope is approximately 103.18 × 281.59 µm."
@@ -222,6 +226,47 @@ CIM.block({
       "note": {
         "zh": "一般結構是：suite／case data helpers → timer-driven analog state machine → `transition()` voltage contributions → DAMEM symbol／transistor schematic → elaborated `genvar` DOUT checkers → per-case 與 final error totals。",
         "en": "The general structure is: suite/case data helpers → timer-driven analog state machine → `transition()` voltage contributions → DAMEM symbol/transistor schematic → elaborated `genvar` DOUT checkers → per-case and final error totals."
+      }
+    },
+    {
+      "title": {
+        "zh": "9T DAMEM circuit overview（實作 cellviews 之前）",
+        "en": "9T DAMEM circuit overview (before implementation cellviews)"
+      },
+      "open": true,
+      "figGrid": true,
+      "figs": [
+        {
+          "src": "img/damem-cells/damem-9t-cell-overview.png",
+          "clear": true,
+          "caption": {
+            "zh": "整合式 9T DAMEM：6T SRAM storage 與 3T compute 共用 VDD／VSS；storage node Q 直接控制 compute stack，DOUT 送往 Group MUX。點圖可看原尺寸。",
+            "en": "Integrated 9T DAMEM: the 6T SRAM storage and 3T compute path share VDD/VSS; storage node Q directly controls the compute stack, and DOUT feeds the Group MUX. Click for the full-size image."
+          }
+        },
+        {
+          "src": "img/damem-cells/damem-array-overview.png",
+          "caption": {
+            "zh": "16 × 16 logical array：每 row 儲存 A0、A1 各 8 bits；W[k] 是 compute 時由 weight latch／driver 廣播到 row k 的 input，不儲存在 DAMEM。256 條 DOUT 保持獨立並送往 Group MUX。",
+            "en": "16 × 16 logical array: every row stores eight A0 bits and eight A1 bits. W[k] is an input broadcast to row k by the weight latch/driver during compute, not a value stored in DAMEM. All 256 DOUT lines remain independent and feed the Group MUX."
+          }
+        }
+      ],
+      "head": [
+        { "zh": "Repo artifact", "en": "Repository artifact" },
+        { "zh": "用途", "en": "Purpose" }
+      ],
+      "rows": [
+        ["`img/damem-cells/damem-9t-cell-overview.png`", { "zh": "網站顯示用 PNG。", "en": "PNG displayed on this page." }],
+        ["`img/damem-cells/damem-9t-cell-overview.svg`", { "zh": "與上圖完全一致的可編輯 vector source，也是 PNG 的實際 rendering source。", "en": "Editable vector source that exactly matches the figure and is the actual rendering source for the PNG." }],
+        ["`img/damem-cells/damem-9t-cell-overview.mmd`", { "zh": "可編輯 Mermaid functional-connectivity source。Mermaid 沒有原生 MOS schematic symbols，因此它保留 circuit relationship，但不是上圖的逐像素來源。", "en": "Editable Mermaid functional-connectivity source. Mermaid has no native MOS schematic symbols, so it preserves the circuit relationships but is not the pixel-identical source of the figure above." }],
+        ["`img/damem-cells/damem-array-overview.svg`", { "zh": "16 × 16 array overview 的精確可編輯 vector source。", "en": "Exact editable vector source for the 16 × 16 array overview." }],
+        ["`img/damem-cells/damem-array-overview.mmd`", { "zh": "同一介面的 Mermaid functional source。", "en": "Mermaid functional source for the same interface." }],
+        ["`img/damem-cells/damem-array-overview.png`", { "zh": "由 SVG 產生、與 9T cell 並排顯示的 array PNG。", "en": "Array PNG rendered from the SVG and displayed beside the 9T cell." }]
+      ],
+      "note": {
+        "zh": "這張 overview 先說明整體 9T electrical structure；下方 gallery 才是 Cadence 中實際保存並完成 verification 的 schematic、symbol 與 layout cellviews。",
+        "en": "This overview introduces the complete 9T electrical structure first; the gallery below then shows the actual Cadence schematic, symbol and layout cellviews used for implementation and verification."
       }
     },
     {
