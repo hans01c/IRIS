@@ -225,6 +225,72 @@ CIM.block({
       }
     },
     {
+      "title": { "zh": "`sram_inv` cellviews", "en": "`sram_inv` cellviews" },
+      "open": true,
+      "figs": [
+        { "src": "img/damem-cells/sram-inv-schematic.png", "caption": { "zh": "`sram_inv/schematic`：SRAM storage inverter。", "en": "`sram_inv/schematic`: SRAM storage inverter." } },
+        { "src": "img/damem-cells/sram-inv-symbol.png", "caption": { "zh": "`sram_inv/symbol`：hierarchical symbol。", "en": "`sram_inv/symbol`: hierarchical symbol." } },
+        { "src": "img/damem-cells/sram-inv-layout.png", "caption": { "zh": "`sram_inv/layout`：TSMC 65 nm custom layout。", "en": "`sram_inv/layout`: TSMC 65 nm custom layout." } }
+      ],
+      "head": [{ "zh": "Views", "en": "Views" }, { "zh": "狀態", "en": "Status" }],
+      "rows": [["schematic / symbol / layout", { "zh": "已保存於 `IL_1388_final_project`", "en": "Saved in `IL_1388_final_project`" }]]
+    },
+    {
+      "title": { "zh": "`sram6t_core` cellviews", "en": "`sram6t_core` cellviews" },
+      "open": true,
+      "figs": [
+        { "src": "img/damem-cells/sram6t-core-schematic.png", "caption": { "zh": "`sram6t_core/schematic`：cross-coupled storage 與 access devices。", "en": "`sram6t_core/schematic`: cross-coupled storage and access devices." } },
+        { "src": "img/damem-cells/sram6t-core-symbol.png", "caption": { "zh": "`sram6t_core/symbol`：6T storage hierarchy symbol。", "en": "`sram6t_core/symbol`: 6T storage hierarchy symbol." } },
+        { "src": "img/damem-cells/sram6t-core-layout.png", "caption": { "zh": "`sram6t_core/layout`：6T SRAM custom layout。", "en": "`sram6t_core/layout`: 6T SRAM custom layout." } }
+      ],
+      "head": [{ "zh": "Views", "en": "Views" }, { "zh": "狀態", "en": "Status" }],
+      "rows": [["schematic / symbol / layout", { "zh": "已保存於 `IL_1388_final_project`", "en": "Saved in `IL_1388_final_project`" }]]
+    },
+    {
+      "title": { "zh": "`compute3t_and` cellviews", "en": "`compute3t_and` cellviews" },
+      "open": true,
+      "figs": [
+        { "src": "img/damem-cells/compute3t-and-schematic.png", "caption": { "zh": "`compute3t_and/schematic`：3T compute path，產生 storage Q 與 WEIGHT 的 AND。", "en": "`compute3t_and/schematic`: 3T compute path producing storage-Q AND WEIGHT." } },
+        { "src": "img/damem-cells/compute3t-and-symbol.png", "caption": { "zh": "`compute3t_and/symbol`：3T compute hierarchy symbol。", "en": "`compute3t_and/symbol`: 3T compute hierarchy symbol." } },
+        { "src": "img/damem-cells/compute3t-and-layout.png", "caption": { "zh": "`compute3t_and/layout`：3T compute custom layout。", "en": "`compute3t_and/layout`: 3T compute custom layout." } }
+      ],
+      "head": [{ "zh": "Views", "en": "Views" }, { "zh": "狀態", "en": "Status" }],
+      "rows": [["schematic / symbol / layout", { "zh": "已保存於 `IL_1388_final_project`", "en": "Saved in `IL_1388_final_project`" }]]
+    },
+    {
+      "title": { "zh": "`damem9t_cell` cellviews", "en": "`damem9t_cell` cellviews" },
+      "open": true,
+      "figs": [
+        { "src": "img/damem-cells/damem9t-cell-schematic.png", "caption": { "zh": "`damem9t_cell/schematic`：6T storage + 3T compute。", "en": "`damem9t_cell/schematic`: 6T storage plus 3T compute." } },
+        { "src": "img/damem-cells/damem9t-cell-symbol.png", "caption": { "zh": "`damem9t_cell/symbol`：9T DAMEM cell symbol。", "en": "`damem9t_cell/symbol`: 9T DAMEM cell symbol." } },
+        { "src": "img/damem-cells/damem9t-cell-layout.png", "caption": { "zh": "`damem9t_cell/layout`：integrated 9T custom layout。", "en": "`damem9t_cell/layout`: integrated 9T custom layout." } }
+      ],
+      "head": [{ "zh": "Views", "en": "Views" }, { "zh": "狀態", "en": "Status" }],
+      "rows": [["schematic / symbol / layout", { "zh": "已保存於 `IL_1388_final_project`", "en": "Saved in `IL_1388_final_project`" }]]
+    },
+    {
+      "title": { "zh": "`damem_row16` cellviews", "en": "`damem_row16` cellviews" },
+      "open": true,
+      "figs": [
+        { "src": "img/damem-cells/damem-row16-schematic.png", "caption": { "zh": "`damem_row16/schematic`：16 個 9T cells 的 row hierarchy。", "en": "`damem_row16/schematic`: row hierarchy containing sixteen 9T cells." } },
+        { "src": "img/damem-cells/damem-row16-symbol.png", "caption": { "zh": "`damem_row16/symbol`：row-level bus interface。", "en": "`damem_row16/symbol`: row-level bus interface." } },
+        { "src": "img/damem-cells/damem-row16-layout.png", "caption": { "zh": "`damem_row16/layout`：DRC／LVS-passing 16-cell row layout。", "en": "`damem_row16/layout`: DRC/LVS-passing sixteen-cell row layout." } }
+      ],
+      "head": [{ "zh": "Views", "en": "Views" }, { "zh": "狀態", "en": "Status" }],
+      "rows": [["schematic / symbol / layout", { "zh": "fresh Calibre DRC／LVS pass", "en": "Fresh Calibre DRC/LVS pass" }]]
+    },
+    {
+      "title": { "zh": "`damem_array16x16` cellviews", "en": "`damem_array16x16` cellviews" },
+      "open": true,
+      "figs": [
+        { "src": "img/damem-cells/damem-array16x16-schematic.png", "caption": { "zh": "`damem_array16x16/schematic`：完整 16 × 16 transistor hierarchy。", "en": "`damem_array16x16/schematic`: complete 16 × 16 transistor hierarchy." } },
+        { "src": "img/damem-cells/damem-array16x16-symbol.png", "caption": { "zh": "`damem_array16x16/symbol`：322-port top-level DAMEM interface。", "en": "`damem_array16x16/symbol`: 322-port top-level DAMEM interface." } },
+        { "src": "img/damem-cells/damem-array16x16-layout.png", "caption": { "zh": "`damem_array16x16/layout`：DRC／LVS-passing routed 16 × 16 macro。", "en": "`damem_array16x16/layout`: DRC/LVS-passing routed 16 × 16 macro." } }
+      ],
+      "head": [{ "zh": "Views", "en": "Views" }, { "zh": "狀態", "en": "Status" }],
+      "rows": [["schematic / symbol / layout", { "zh": "fresh Calibre DRC／LVS pass", "en": "Fresh Calibre DRC/LVS pass" }]]
+    },
+    {
       "title": {
         "zh": "已實作 transistor sizing（TSMC 65 nm）",
         "en": "Implemented transistor sizing (TSMC 65 nm)"
