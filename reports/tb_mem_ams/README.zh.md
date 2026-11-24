@@ -54,7 +54,6 @@ English version: [README.md](README.md)
    - 這個 testbench 的電晶體版：先跑 `tran 3u`（PUF 在 2.27 µs 結束，看 PUF 每列有沒有變），再跑 `tran 14u`（`AMS PASS`），最後 `memDump()` 產生新的 `mem_dump.txt`。
 3. **layout**，包括 `puf_pulldown`（兩顆要鏡像對稱）。
 4. **Alex 在 PEX 之後的時間表**（BL、WL、CUTB 的走線電容）。
-5. **閒置時要不要一直開 precharge**：決定指令之間 precharge 要不要保持開著。現在 bitline 在指令之間是浮接的。
 
 ---
 
@@ -151,7 +150,7 @@ Y 的值和上面 15:18 那次數位版的 log 不一樣（slot 0 這裡是 −2
    - 11/17 那次沒有下拉，每一列都是複製前一次讀出的值。
 
    所以這個 testbench 驗的是 PUF 的**順序**，不是它的隨機性。
-3. **指令之間 bitline 是浮接的**，因為 precharge 只在讀取的 PREP 那一個 clock 打開。閒置 0.64 µs 後 bitline 在約 0.4–0.6 V，一次 5 ns 的 PREP 還是拉得回來。
+3. **指令之間 bitline 是浮接的**，因為 precharge 只在讀取的 PREP 那一個 clock 打開。閒置 0.64 µs 後 bitline 在約 0.4–0.6 V，一次 5 ns 的 PREP 還是拉得回來。**11/24 決定：維持這樣**（Weight SRAM 和 DOMEM；DAMEM 的 `da_pre` 是 Irene 的），見工作紀錄。
 4. **計算路徑和 DOMEM 在電晶體級都正確**：Weight SRAM 讀取 → `weight_lines` → DAMEM NAND → Group MUX → `ccu_in`，8 個 slot 的 8 個 bit plane 全部對；DOMEM 16 列都存得進去、讀得回來。
 
 ---
@@ -384,6 +383,7 @@ vsim -c tb_mem_ams_digital -do "run -all; quit"
 | 11/19 | 模擬 log | `AMS` 訊息只在 `irun.log` 裡 | `mem_ams_driver` 同時寫出 `mem_ams.log`，包含 PUF 全部 32 列和統計 |
 | 11/19 | `puf_pulldown` | 還沒畫 | 新增 SKILL `memPufPulldown()` 自動畫（兩顆一樣的 `nch_mac` 480n／60n，gate 接 `PEVAL`）；`memBuild()` 會接上 16 個。`puf_eval` 只在 PF_EVAL 是 1，所以 PF_HOLD 時已經關掉。只加在 Weight SRAM：DOMEM 沒有 PUF，加了只會多負載和漏電 |
 | 11/19 | 新的 `mem_dump.txt` | — | Alex 的 array 和 `puf_pulldown` 都接對了；`fbc8t` 已經是固定寬度；共 11398 顆電晶體 |
+| 11/24 | 閒置時要不要開 precharge（Weight SRAM、DOMEM） | 指令之間 bitline 浮接，漂到約 0.4–0.6 V | **維持浮接**，不改 RTL。WL 都關著時，浮接的 bitline 改不到 cell；每次讀取都先經過 PREP，一拍 5 ns，實際只要 133 ps（Alex，最慢的 corner）。閒置時一直開 precharge 的話，每次寫入和 PUF_EVAL 前都要先關掉，否則會和 write driver、`puf_pulldown` 打架。只有在 PEX 或 sense amp 餘量顯示 PREP 之前耦合太大時才重新考慮，那時先試加長 PREP（`T_WS_RD`／`T_DM_RD`） |
 | 11/24 | 畫 layout 前的 schematic 修改（根據 Alex 第二版時間表） | — | `write_driver`：enable 電晶體移到輸出端（gate 對調，尺寸不變）；`cutb_driver`：維持原尺寸，取最大驅動能力（它也推 `PRE_B`）；`write_driver` 的 NMOS 維持 1u + 1u（≥ 300n 就夠，PEX 後再看）。`tb_write_driver` 通過；`DIN` 耦合到 high-Z bitline 從約 97／77 mV 降到 3／6 mV |
 | 11/22 | 理想版 `mem_arrays.v` | PUF 是亂數，數位版的 Y 和電晶體版不同 | PUF 改成電晶體版 nominal 的 pattern；數位版（Questa）現在和電晶體版的 log 完全一樣 |
 | 11/22 | 電晶體版跑到 14 µs（`tran 14u`） | — | **13.77 µs 時 `AMS PASS`**；PUF 和 0–6 µs 那次完全一樣；8 個內積和 DOMEM 都正確 |
