@@ -76,7 +76,7 @@ English version: [README.md](README.md)
 13770000 AMS PASS: periph_ctrl with Weight SRAM, DAMEM, Group MUX, DOMEM
 ```
 
-理想模型的 PUF 位元是固定的亂數，不是真的 PUF。
+那次理想模型的 PUF 位元是亂數。11/22 起 `mem_arrays.v` 改成電晶體版 nominal 的結果（第 0–6、8、10–12 列 `ffff`，其他 `0000`），所以數位版現在印出的 PUF 列和 Y 值都和下面的電晶體版一樣。整顆晶片的測試（`tb/full_chip/ams/`）會在同一次模擬裡先做 enrollment，所以兩種模型都能用。
 
 ![數位版，前 260 ns](waveform_digital.png)
 
@@ -117,7 +117,7 @@ English version: [README.md](README.md)
 - 8 個內積：64 組、每組 16 個 NAND byte，以及 8 個結果 Y，都和直接相加的結果一樣；
 - 16 列 DOMEM 的寫入和讀回。
 
-Y 的值和數位版不一樣（slot 0 這裡是 −29489，數位版是 −6109），這是測試資料不同，不是錯誤：理想的 `mem_arrays.v` 為了 PUF 模型先抽了 32 個 `$random`，driver 後面抽到的亂數就跟著位移了。兩次模擬都是和各自的直接相加結果比對。
+Y 的值和上面 15:18 那次數位版的 log 不一樣（slot 0 這裡是 −29489，那次是 −6109），這是測試資料不同，不是錯誤：11/22 以前理想的 `mem_arrays.v` 為了 PUF 模型先抽了 32 個 `$random`，driver 後面抽到的亂數就跟著位移了。11/22 起兩個版本的值一樣。
 
 ![電晶體版（11/22），0–14 µs](waveform_transistor.png)
 
@@ -386,6 +386,7 @@ vsim -c tb_mem_ams_digital -do "run -all; quit"
 | 11/19 | 模擬 log | `AMS` 訊息只在 `irun.log` 裡 | `mem_ams_driver` 同時寫出 `mem_ams.log`，包含 PUF 全部 32 列和統計 |
 | 11/19 | `puf_pulldown` | 還沒畫 | 新增 SKILL `memPufPulldown()` 自動畫（兩顆一樣的 `nch_mac` 480n／60n，gate 接 `PEVAL`）；`memBuild()` 會接上 16 個。`puf_eval` 只在 PF_EVAL 是 1，所以 PF_HOLD 時已經關掉。只加在 Weight SRAM：DOMEM 沒有 PUF，加了只會多負載和漏電 |
 | 11/19 | 新的 `mem_dump.txt` | — | Alex 的 array 和 `puf_pulldown` 都接對了；`fbc8t` 已經是固定寬度；共 11398 顆電晶體 |
+| 11/22 | 理想版 `mem_arrays.v` | PUF 是亂數，數位版的 Y 和電晶體版不同 | PUF 改成電晶體版 nominal 的 pattern；數位版（Questa）現在和電晶體版的 log 完全一樣 |
 | 11/22 | 電晶體版跑到 14 µs（`tran 14u`） | — | **13.77 µs 時 `AMS PASS`**；PUF 和 0–6 µs 那次完全一樣；8 個內積和 DOMEM 都正確 |
 | 11/19 | 電晶體版重跑，0–6 µs（`tran 6u`），Alex 的 array 加 16 個 `puf_pulldown` | — | 沒有錯誤；PUF 每列是 `ffff` 或 `0000`（2 種值，512 位元中 176 個是 1）；32 次寫入和讀回都正確；`AMS PASS` 要跑 `tran 14u` |
 | 11/19 | `memPufPulldown()` | 一次性的產生器可能把畫好的 cell 蓋掉 | 從 `mem_ams_build.il` 拿掉；`memBuild()`／`memCheck()` 還是會用 `puf_pulldown` |

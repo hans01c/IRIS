@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-# Test data for tb/chip/tb_chip_real.v: PUF rows of periph_real, helper data, key,
-# ASCON-encrypted weights. Run from the repo root:  python3 tb/chip/gen_chip_real.py .
-# Writes tb/chip/data/*.hex.
+# Test data for tb/full_chip/tb_chip_real.v: PUF rows of periph_real, helper data, key,
+# ASCON-encrypted weights. Run from the repo root:  python3 tb/full_chip/gen_chip_real.py .
+# Writes tb/full_chip/data/*.hex.
 import os, random, sys
 REPO = sys.argv[1] if len(sys.argv) > 1 else '.'
 sys.path.insert(0, os.path.join(REPO, "tb/puf_ascon"))
@@ -48,13 +48,13 @@ for b in range(3):                    # 3 weight images
     words, n, t = batch(wgt, nonce)
     out.append((wgt, words, n, t))
 
-with open(os.path.join(REPO, "tb/chip/data", "puf_rows.hex"), "w") as f: f.writelines(f"{x:04x}\n" for x in rows)
-with open(os.path.join(REPO, "tb/chip/data", "helper.hex"), "w") as f: f.writelines(f"{x:04x}\n" for x in helper)
-with open(os.path.join(REPO, "tb/chip/data", "helper_bad.hex"), "w") as f: f.writelines(f"{x:04x}\n" for x in bad)
-with open(os.path.join(REPO, "tb/chip/data", "wgt.hex"), "w") as f:
+with open(os.path.join(REPO, "tb/full_chip/data", "puf_rows.hex"), "w") as f: f.writelines(f"{x:04x}\n" for x in rows)
+with open(os.path.join(REPO, "tb/full_chip/data", "helper.hex"), "w") as f: f.writelines(f"{x:04x}\n" for x in helper)
+with open(os.path.join(REPO, "tb/full_chip/data", "helper_bad.hex"), "w") as f: f.writelines(f"{x:04x}\n" for x in bad)
+with open(os.path.join(REPO, "tb/full_chip/data", "wgt.hex"), "w") as f:
     for wgt, *_ in out: f.writelines(f"{x:02x}\n" for x in wgt)
-with open(os.path.join(REPO, "tb/chip/data", "ct.hex"), "w") as f:
+with open(os.path.join(REPO, "tb/full_chip/data", "ct.hex"), "w") as f:
     for _, words, *_ in out: f.writelines(f"{x:04x}\n" for x in words)
-with open(os.path.join(REPO, "tb/chip/data", "nt.hex"), "w") as f:
+with open(os.path.join(REPO, "tb/full_chip/data", "nt.hex"), "w") as f:
     for *_, n, t in out: f.write(f"{n:032x}\n{t:032x}\n")
 print("key", key.hex())

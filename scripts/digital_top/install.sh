@@ -9,7 +9,7 @@
 # Copies (Windows CR line endings are stripped on the way):
 #   rtl/        every RTL file of the digital top (scripts/digital_top/rtl_files.txt) + rtl.f
 #   synth/sdc/  constraints/digital_top.sdc as constraints.sdc
-#   sim/        tb/chip/tb_chip_top.v, tb/chip/chip_host_driver.v,
+#   sim/        tb/full_chip/ams/tb_chip_top.v, tb/full_chip/ams/chip_host_driver.v,
 #               tb/periph_ctrl/ams/mem_arrays.v (Hans's ideal arrays), sim_rtl.f,
 #               sim_post_synth.f, sim_post_apr.f; TB_TOP in sim/Makefile
 #   apr/user_scripts/  pin_placement.tcl and floorplan.tcl for digital_top
@@ -38,7 +38,7 @@ echo "  $FLOW/rtl/rtl.f"
 
 copy "$REPO/constraints/digital_top.sdc" "$FLOW/synth/sdc/constraints.sdc"
 
-for f in tb/chip/tb_chip_top.v tb/chip/chip_host_driver.v tb/periph_ctrl/ams/mem_arrays.v; do
+for f in tb/full_chip/ams/tb_chip_top.v tb/full_chip/ams/chip_host_driver.v tb/periph_ctrl/ams/mem_arrays.v; do
     need "$REPO/$f"
     copy "$REPO/$f" "$FLOW/sim/$(basename $f)"
 done
