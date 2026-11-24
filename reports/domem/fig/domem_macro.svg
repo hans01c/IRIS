@@ -1,0 +1,333 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1700" height="1080" viewBox="0 0 1700 1080"><title>DOMEM macro</title><defs>
+<marker id="m_pa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#1f5fa8"/></marker>
+<marker id="m_pb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#b8560b"/></marker>
+<marker id="m_data" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#008000"/></marker>
+<marker id="m_address" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#004dff"/></marker>
+<marker id="m_control" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#d00000"/></marker>
+<marker id="m_status" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#111111"/></marker>
+</defs><rect width="1700" height="1080" fill="white"/>
+<text xml:space="preserve" x="850" y="36" font-family="Arial,Helvetica,sans-serif" font-size="23" font-weight="700" text-anchor="middle" fill="#111"><tspan x="850" dy="0">DOMEM macro: 16 × 16 array and its periphery (schematic as in tb_mem_ams; floorplan is a proposal, no layout yet)</tspan></text>
+<text xml:space="preserve" x="850" y="62" font-family="Arial,Helvetica,sans-serif" font-size="14.5" font-weight="400" text-anchor="middle" fill="#111"><tspan x="850" dy="0">Blue = port A (write), orange = port B (read). Periphery cells are the shared B08 cells (reports/periph_ctrl). Design draft, not a verified circuit.</tspan></text>
+<rect x="380" y="220" width="640" height="512" rx="0" fill="#fff7ea" stroke="#a25200" stroke-width="2"/>
+<rect x="385" y="225" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="425" y="225" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="465" y="225" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="505" y="225" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="545" y="225" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="585" y="225" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="625" y="225" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="665" y="225" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="705" y="225" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="745" y="225" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="785" y="225" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="825" y="225" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="865" y="225" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="905" y="225" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="945" y="225" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="985" y="225" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="385" y="257" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="425" y="257" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="465" y="257" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="505" y="257" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="545" y="257" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="585" y="257" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="625" y="257" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="665" y="257" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="705" y="257" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="745" y="257" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="785" y="257" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="825" y="257" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="865" y="257" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="905" y="257" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="945" y="257" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="985" y="257" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="385" y="289" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="425" y="289" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="465" y="289" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="505" y="289" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="545" y="289" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="585" y="289" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="625" y="289" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="665" y="289" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="705" y="289" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="745" y="289" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="785" y="289" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="825" y="289" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="865" y="289" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="905" y="289" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="945" y="289" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="985" y="289" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="385" y="321" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="425" y="321" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="465" y="321" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="505" y="321" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="545" y="321" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="585" y="321" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="625" y="321" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="665" y="321" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="705" y="321" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="745" y="321" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="785" y="321" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="825" y="321" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="865" y="321" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="905" y="321" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="945" y="321" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="985" y="321" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="385" y="353" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="425" y="353" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="465" y="353" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="505" y="353" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="545" y="353" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="585" y="353" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="625" y="353" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="665" y="353" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="705" y="353" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="745" y="353" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="785" y="353" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="825" y="353" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="865" y="353" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="905" y="353" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="945" y="353" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="985" y="353" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="385" y="385" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="425" y="385" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="465" y="385" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="505" y="385" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="545" y="385" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="585" y="385" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="625" y="385" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="665" y="385" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="705" y="385" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="745" y="385" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="785" y="385" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="825" y="385" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="865" y="385" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="905" y="385" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="945" y="385" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="985" y="385" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="385" y="417" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="425" y="417" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="465" y="417" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="505" y="417" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="545" y="417" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="585" y="417" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="625" y="417" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="665" y="417" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="705" y="417" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="745" y="417" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="785" y="417" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="825" y="417" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="865" y="417" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="905" y="417" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="945" y="417" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="985" y="417" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="385" y="449" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="425" y="449" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="465" y="449" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="505" y="449" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="545" y="449" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="585" y="449" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="625" y="449" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="665" y="449" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="705" y="449" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="745" y="449" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="785" y="449" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="825" y="449" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="865" y="449" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="905" y="449" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="945" y="449" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="985" y="449" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="385" y="481" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="425" y="481" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="465" y="481" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="505" y="481" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="545" y="481" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="585" y="481" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="625" y="481" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="665" y="481" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="705" y="481" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="745" y="481" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="785" y="481" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="825" y="481" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="865" y="481" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="905" y="481" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="945" y="481" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="985" y="481" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="385" y="513" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="425" y="513" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="465" y="513" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="505" y="513" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="545" y="513" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="585" y="513" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="625" y="513" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="665" y="513" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="705" y="513" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="745" y="513" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="785" y="513" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="825" y="513" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="865" y="513" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="905" y="513" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="945" y="513" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="985" y="513" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="385" y="545" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="425" y="545" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="465" y="545" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="505" y="545" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="545" y="545" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="585" y="545" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="625" y="545" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="665" y="545" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="705" y="545" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="745" y="545" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="785" y="545" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="825" y="545" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="865" y="545" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="905" y="545" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="945" y="545" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="985" y="545" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="385" y="577" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="425" y="577" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="465" y="577" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="505" y="577" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="545" y="577" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="585" y="577" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="625" y="577" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="665" y="577" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="705" y="577" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="745" y="577" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="785" y="577" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="825" y="577" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="865" y="577" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="905" y="577" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="945" y="577" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="985" y="577" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="385" y="609" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="425" y="609" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="465" y="609" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="505" y="609" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="545" y="609" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="585" y="609" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="625" y="609" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="665" y="609" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="705" y="609" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="745" y="609" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="785" y="609" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="825" y="609" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="865" y="609" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="905" y="609" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="945" y="609" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="985" y="609" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="385" y="641" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="425" y="641" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="465" y="641" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="505" y="641" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="545" y="641" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="585" y="641" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="625" y="641" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="665" y="641" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="705" y="641" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="745" y="641" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="785" y="641" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="825" y="641" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="865" y="641" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="905" y="641" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="945" y="641" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="985" y="641" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="385" y="673" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="425" y="673" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="465" y="673" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="505" y="673" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="545" y="673" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="585" y="673" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="625" y="673" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="665" y="673" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="705" y="673" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="745" y="673" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="785" y="673" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="825" y="673" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="865" y="673" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="905" y="673" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="945" y="673" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="985" y="673" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="385" y="705" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="425" y="705" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="465" y="705" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="505" y="705" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="545" y="705" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="585" y="705" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="625" y="705" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="665" y="705" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="705" y="705" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="745" y="705" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="785" y="705" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="825" y="705" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="865" y="705" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="905" y="705" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="945" y="705" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="985" y="705" width="30" height="22" rx="0" fill="#ffc06e" stroke="#c98a3a" stroke-width="0.8"/>
+<rect x="381" y="218" width="38" height="516" rx="0" fill="none" stroke="#111" stroke-width="2" stroke-dasharray="5 3"/>
+<rect x="378" y="381" width="644" height="30" rx="0" fill="none" stroke="#111" stroke-width="2" stroke-dasharray="5 3"/>
+<polyline points="388,732 388,180" fill="none" stroke="#1f5fa8" stroke-width="2"/>
+<polyline points="395,732 395,180" fill="none" stroke="#1f5fa8" stroke-width="2"/>
+<polyline points="405,220 405,790" fill="none" stroke="#b8560b" stroke-width="2"/>
+<polyline points="412,220 412,790" fill="none" stroke="#b8560b" stroke-width="2"/>
+<text xml:space="preserve" x="372" y="260" font-family="Arial,Helvetica,sans-serif" font-size="12.5" font-weight="400" text-anchor="end" fill="#1f5fa8"><tspan x="372" dy="0">column c:</tspan><tspan x="372" dy="15">BL_A, BLB_A</tspan><tspan x="372" dy="15">(to the write</tspan><tspan x="372" dy="15">driver above)</tspan></text>
+<text xml:space="preserve" x="372" y="662" font-family="Arial,Helvetica,sans-serif" font-size="12.5" font-weight="400" text-anchor="end" fill="#b8560b"><tspan x="372" dy="0">BL_B, BLB_B</tspan><tspan x="372" dy="15">(to precharge</tspan><tspan x="372" dy="15">and sense amp</tspan><tspan x="372" dy="15">below)</tspan></text>
+<polyline points="1040,390 380,390" fill="none" stroke="#1f5fa8" stroke-width="2"/>
+<polyline points="1135,402 380,402" fill="none" stroke="#b8560b" stroke-width="2"/>
+<text xml:space="preserve" x="372" y="394" font-family="Arial,Helvetica,sans-serif" font-size="12.5" font-weight="400" text-anchor="end" fill="#1f5fa8"><tspan x="372" dy="0">row r: WL_A&lt;r&gt;</tspan></text>
+<text xml:space="preserve" x="372" y="410" font-family="Arial,Helvetica,sans-serif" font-size="12.5" font-weight="400" text-anchor="end" fill="#b8560b"><tspan x="372" dy="0">WL_B&lt;r&gt;</tspan></text>
+<text xml:space="preserve" x="700" y="754" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="400" text-anchor="middle" fill="#444"><tspan x="700" dy="0">256 × domem8t_cell = 2,048 transistors   (row 0 at the top; each row holds one 16-bit half)</tspan></text>
+<rect x="380" y="130" width="640" height="50" rx="0" fill="#e3eefb" stroke="#1f5fa8" stroke-width="2"/>
+<text xml:space="preserve" x="390" y="152" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="700" text-anchor="start" fill="#1f5fa8"><tspan x="390" dy="0">16 × write_driver (port A)</tspan></text>
+<text xml:space="preserve" x="390" y="171" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="400" text-anchor="start" fill="#111"><tspan x="390" dy="0">DM_WE = 1: BL_A = DIN, BLB_A = NOT DIN; DM_WE = 0: both float</tspan></text>
+<polyline points="700,90 700,130" fill="none" stroke="#008000" stroke-width="2.2" marker-end="url(#m_data)"/>
+<text xml:space="preserve" x="708" y="108" font-family="Arial,Helvetica,sans-serif" font-size="12.5" font-weight="400" text-anchor="start" fill="#008000" stroke="white" stroke-width="4" stroke-linejoin="round" paint-order="stroke"><tspan x="708" dy="0">DIN&lt;c&gt; = m_wdata&lt;c&gt; (from 07, straight)</tspan></text>
+<rect x="380" y="790" width="640" height="50" rx="0" fill="#fdebd9" stroke="#b8560b" stroke-width="2"/>
+<text xml:space="preserve" x="390" y="812" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="700" text-anchor="start" fill="#b8560b"><tspan x="390" dy="0">16 × bl_precharge (port B)</tspan></text>
+<text xml:space="preserve" x="390" y="831" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="400" text-anchor="start" fill="#111"><tspan x="390" dy="0">PRE_B = 0: BL_B, BLB_B → VDD and equalized (3 PMOS, 1u each)</tspan></text>
+<rect x="380" y="850" width="640" height="60" rx="0" fill="#fdebd9" stroke="#b8560b" stroke-width="2"/>
+<text xml:space="preserve" x="390" y="872" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="700" text-anchor="start" fill="#b8560b"><tspan x="390" dy="0">16 × sense_amp (port B)</tspan></text>
+<text xml:space="preserve" x="390" y="891" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="400" text-anchor="start" fill="#111"><tspan x="390" dy="0">StrongARM latch, inputs on gates only; SAE = 1: DOUT = 1 if BL_B &gt; BLB_B</tspan></text>
+<polyline points="405,840 405,850" fill="none" stroke="#b8560b" stroke-width="2"/>
+<polyline points="412,840 412,850" fill="none" stroke="#b8560b" stroke-width="2"/>
+<polyline points="700,910 700,960" fill="none" stroke="#008000" stroke-width="2.2" marker-end="url(#m_data)"/>
+<text xml:space="preserve" x="708" y="945" font-family="Arial,Helvetica,sans-serif" font-size="12.5" font-weight="400" text-anchor="start" fill="#008000" stroke="white" stroke-width="4" stroke-linejoin="round" paint-order="stroke"><tspan x="708" dy="0">dm_sensed[15:0] → 08 RET_HOLD</tspan></text>
+<rect x="1040" y="220" width="90" height="512" rx="0" fill="#e3eefb" stroke="#1f5fa8" stroke-width="2"/>
+<text xml:space="preserve" x="1048" y="239" font-family="Arial,Helvetica,sans-serif" font-size="14" font-weight="700" text-anchor="start" fill="#111"><tspan x="1048" dy="0">WL_A</tspan></text>
+<text xml:space="preserve" x="1048" y="257" font-family="Arial,Helvetica,sans-serif" font-size="12.5" font-weight="400" text-anchor="start" fill="#111"><tspan x="1048" dy="0">16 ×</tspan><tspan x="1048" dy="17">wl_buffer</tspan></text>
+<rect x="1135" y="220" width="90" height="512" rx="0" fill="#fdebd9" stroke="#b8560b" stroke-width="2"/>
+<text xml:space="preserve" x="1143" y="239" font-family="Arial,Helvetica,sans-serif" font-size="14" font-weight="700" text-anchor="start" fill="#111"><tspan x="1143" dy="0">WL_B</tspan></text>
+<text xml:space="preserve" x="1143" y="257" font-family="Arial,Helvetica,sans-serif" font-size="12.5" font-weight="400" text-anchor="start" fill="#111"><tspan x="1143" dy="0">16 ×</tspan><tspan x="1143" dy="17">wl_buffer</tspan></text>
+<text xml:space="preserve" x="1132" y="754" font-family="Arial,Helvetica,sans-serif" font-size="12.5" font-weight="400" text-anchor="middle" fill="#444"><tspan x="1132" dy="0">2 inverters: 1u/0.5u → 4u/2u</tspan></text>
+<polyline points="1135,402 1130,402" fill="none" stroke="#b8560b" stroke-width="2"/>
+<rect x="1040" y="130" width="185" height="50" rx="0" fill="#e3eefb" stroke="#1f5fa8" stroke-width="2"/>
+<text xml:space="preserve" x="1048" y="148.5" font-family="Arial,Helvetica,sans-serif" font-size="13.5" font-weight="700" text-anchor="start" fill="#111"><tspan x="1048" dy="0">wl_buffer → DM_WE</tspan></text>
+<polyline points="1040,155 1020,155" fill="none" stroke="#d00000" stroke-width="1.8" marker-end="url(#m_control)"/>
+<rect x="1040" y="790" width="185" height="50" rx="0" fill="#fdebd9" stroke="#b8560b" stroke-width="2"/>
+<text xml:space="preserve" x="1048" y="808.5" font-family="Arial,Helvetica,sans-serif" font-size="13.5" font-weight="700" text-anchor="start" fill="#111"><tspan x="1048" dy="0">cutb_driver → PRE_B</tspan></text>
+<text xml:space="preserve" x="1048" y="824.5" font-family="Arial,Helvetica,sans-serif" font-size="11.5" font-weight="400" text-anchor="start" fill="#111"><tspan x="1048" dy="0">inverting (PRE_B active low)</tspan></text>
+<polyline points="1040,815 1020,815" fill="none" stroke="#d00000" stroke-width="1.8" marker-end="url(#m_control)"/>
+<rect x="1040" y="855" width="185" height="50" rx="0" fill="#fdebd9" stroke="#b8560b" stroke-width="2"/>
+<text xml:space="preserve" x="1048" y="873.5" font-family="Arial,Helvetica,sans-serif" font-size="13.5" font-weight="700" text-anchor="start" fill="#111"><tspan x="1048" dy="0">wl_buffer → DM_SAE</tspan></text>
+<polyline points="1040,880 1020,880" fill="none" stroke="#d00000" stroke-width="1.8" marker-end="url(#m_control)"/>
+<rect x="1440" y="130" width="230" height="780" rx="0" fill="#e9e9e9" stroke="#555555" stroke-width="2"/>
+<text xml:space="preserve" x="1448" y="150" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="700" text-anchor="start" fill="#111"><tspan x="1448" dy="0">08 periph_ctrl (RTL)</tspan></text>
+<text xml:space="preserve" x="1448" y="169" font-family="Arial,Helvetica,sans-serif" font-size="13.5" font-weight="400" text-anchor="start" fill="#111"><tspan x="1448" dy="0">digital, synthesized</tspan><tspan x="1448" dy="18"> </tspan><tspan x="1448" dy="18">one 4 → 16 decode</tspan><tspan x="1448" dy="18">of addr[3:0]</tspan><tspan x="1448" dy="18"> </tspan><tspan x="1448" dy="18">phase FSM</tspan><tspan x="1448" dy="18">PREP, GAP, ACCESS,</tspan><tspan x="1448" dy="18">SENSE, CAPTURE,</tspan><tspan x="1448" dy="18">RELEASE, RECOVER</tspan></text>
+<polyline points="1440,155 1225,155" fill="none" stroke="#d00000" stroke-width="2.2" marker-end="url(#m_control)"/>
+<text xml:space="preserve" x="1250" y="148" font-family="Arial,Helvetica,sans-serif" font-size="12.5" font-weight="400" text-anchor="start" fill="#d00000" stroke="white" stroke-width="4" stroke-linejoin="round" paint-order="stroke"><tspan x="1250" dy="0">dm_wdrv_en</tspan></text>
+<polyline points="1440,200 1085,200 1085,220" fill="none" stroke="#d00000" stroke-width="2.2" marker-end="url(#m_control)"/>
+<text xml:space="preserve" x="1250" y="193" font-family="Arial,Helvetica,sans-serif" font-size="12.5" font-weight="400" text-anchor="start" fill="#d00000" stroke="white" stroke-width="4" stroke-linejoin="round" paint-order="stroke"><tspan x="1250" dy="0">dm_wwl[15:0]</tspan></text>
+<polyline points="1440,600 1225,600" fill="none" stroke="#d00000" stroke-width="2.2" marker-end="url(#m_control)"/>
+<text xml:space="preserve" x="1250" y="593" font-family="Arial,Helvetica,sans-serif" font-size="12.5" font-weight="400" text-anchor="start" fill="#d00000" stroke="white" stroke-width="4" stroke-linejoin="round" paint-order="stroke"><tspan x="1250" dy="0">dm_rwl[15:0]</tspan></text>
+<polyline points="1440,815 1225,815" fill="none" stroke="#d00000" stroke-width="2.2" marker-end="url(#m_control)"/>
+<text xml:space="preserve" x="1250" y="808" font-family="Arial,Helvetica,sans-serif" font-size="12.5" font-weight="400" text-anchor="start" fill="#d00000" stroke="white" stroke-width="4" stroke-linejoin="round" paint-order="stroke"><tspan x="1250" dy="0">dm_pre</tspan></text>
+<polyline points="1440,880 1225,880" fill="none" stroke="#d00000" stroke-width="2.2" marker-end="url(#m_control)"/>
+<text xml:space="preserve" x="1250" y="873" font-family="Arial,Helvetica,sans-serif" font-size="12.5" font-weight="400" text-anchor="start" fill="#d00000" stroke="white" stroke-width="4" stroke-linejoin="round" paint-order="stroke"><tspan x="1250" dy="0">dm_sae</tspan></text>
+<rect x="30" y="130" width="225" height="300" rx="6" fill="#f6f6f6" stroke="#888" stroke-width="1.2"/>
+<text xml:space="preserve" x="42" y="156" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="700" text-anchor="start" fill="#111"><tspan x="42" dy="0">Wires in the array</tspan></text>
+<text xml:space="preserve" x="42" y="182" font-family="Arial,Helvetica,sans-serif" font-size="13.5" font-weight="400" text-anchor="start" fill="#111"><tspan x="42" dy="0">per row: WL_A&lt;r&gt;, WL_B&lt;r&gt;</tspan><tspan x="42" dy="19">  → 32 wordlines</tspan><tspan x="42" dy="19">per column: BL_A, BLB_A,</tspan><tspan x="42" dy="19">  BL_B, BLB_B</tspan><tspan x="42" dy="19">  → 64 bitlines</tspan><tspan x="42" dy="19"> </tspan><tspan x="42" dy="19">Each wordline drives 16 access</tspan><tspan x="42" dy="19">gates + wire; each bitline sees</tspan><tspan x="42" dy="19">16 cells + its periphery.</tspan><tspan x="42" dy="19">No port-A sense amps and no</tspan><tspan x="42" dy="19">port-B write drivers.</tspan></text>
+<text xml:space="preserve" x="30" y="1000" font-family="Arial,Helvetica,sans-serif" font-size="14" font-weight="400" text-anchor="start" fill="#111"><tspan x="30" dy="0">Transistors: array 2,048 + periphery 622 = 2,670.   Periphery: 32 WL buffers × 4 = 128, write drivers 16 × 12 = 192, precharges 16 × 3 = 48,</tspan></text>
+<text xml:space="preserve" x="30" y="1022" font-family="Arial,Helvetica,sans-serif" font-size="14" font-weight="400" text-anchor="start" fill="#111"><tspan x="30" dy="0">sense amps 16 × 15 = 240, WE and SAE buffers 4 + 4, PRE driver 6.   The 4 → 16 row decode lives in periph_ctrl (standard cells), not in the macro.</tspan></text>
+<text xml:space="preserve" x="30" y="1048" font-family="Arial,Helvetica,sans-serif" font-size="14" font-weight="400" text-anchor="start" fill="#a25200"><tspan x="30" dy="0">Layout to do: pitch-match the write drivers, precharges and sense amps to the cell width, and the WL buffers to the cell height.</tspan></text>
+</svg>
