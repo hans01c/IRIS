@@ -8,7 +8,7 @@
 // Enrollment nets (enroll_mode, puf_raw_*) are connected (dtop_sim_jw.v had them tied off).
 // Everything goes through the 3 serial pins. Expected data come from gen.py
 // (official Ascon-AEAD128 model + Ana's puf_golden helper construction); the .hex
-// files are in tb/chip/data. To remake them: python3 tb/chip/gen_chip_real.py .
+// files are in tb/full_chip/data. To remake them: python3 tb/full_chip/gen_chip_real.py .
 //
 // E1  enrollment boot (TEST_SCAN strap): 32 raw PUF reads == periph_real rows,
 //     LOAD_H / LOAD_W refused, START -> ERROR
@@ -138,9 +138,9 @@ module tb_chip_real;
     reg [15:0]  ct_all [0:95];
     reg [127:0] nt_all [0:5];
     initial begin
-        $readmemh("tb/chip/data/puf_rows.hex", puf_rows); $readmemh("tb/chip/data/helper.hex", helper);
-        $readmemh("tb/chip/data/helper_bad.hex", helper_bad); $readmemh("tb/chip/data/wgt.hex", wgt_all);
-        $readmemh("tb/chip/data/ct.hex", ct_all); $readmemh("tb/chip/data/nt.hex", nt_all);
+        $readmemh("tb/full_chip/data/puf_rows.hex", puf_rows); $readmemh("tb/full_chip/data/helper.hex", helper);
+        $readmemh("tb/full_chip/data/helper_bad.hex", helper_bad); $readmemh("tb/full_chip/data/wgt.hex", wgt_all);
+        $readmemh("tb/full_chip/data/ct.hex", ct_all); $readmemh("tb/full_chip/data/nt.hex", nt_all);
     end
 
     // golden model (same as tb_system.v)

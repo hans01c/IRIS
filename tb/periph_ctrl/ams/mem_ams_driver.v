@@ -19,11 +19,17 @@
 // Log lines start with "AMS"; the last one is "AMS PASS" or "AMS FAIL". With every phase 1 clock
 // and TCLK = 5 ns the sequence ends at 13.77 us (12.33 us with DO_DOMEM = 0); set the transient
 // stop time to 14 us.
+//
+// Every AMS line also goes to the file LOG_FILE (default mem_ams.log), in the folder the simulator
+// runs in; +MEMLOG=<path> on the simulator command line overrides it. The file is flushed every 1 us,
+// so a run stopped early (tran 6u) still keeps its lines. After the PUF step it lists all 32 PUF
+// rows and how many distinct values and 1 bits they have.
 `timescale 1ns/1ps
 
 module mem_ams_driver #(
   parameter real    TCLK     = 5.0,    // ns, same as constraints/periph_ctrl.sdc
-  parameter integer DO_DOMEM = 1       // 0 = skip the DOMEM step
+  parameter integer DO_DOMEM = 1,      // 0 = skip the DOMEM step
+  parameter         LOG_FILE = "mem_ams.log"   // copy of every AMS line; +MEMLOG=<path> overrides
 )(
   output reg          CLK,
   output reg          RST_N,
@@ -47,11 +53,24 @@ module mem_ams_driver #(
   integer errors;
   reg [127:0] rd;
 
+  // ---- log file: `out` = stdout + LOG_FILE (multichannel), or stdout only if the file fails ----
+  integer logf = 0;
+  integer out  = 1;
+  reg [8*256-1:0] logname;
+  initial begin
+    if (!$value$plusargs("MEMLOG=%s", logname)) logname = LOG_FILE;
+    logf = $fopen(logname);
+    out  = logf | 1;
+    if (logf == 0) $display("AMS WARNING: cannot open log file %0s; lines go to the simulator log only", logname);
+    else $fdisplay(out, "AMS log file %0s (TCLK = %0.2f ns, DO_DOMEM = %0d)", logname, TCLK, DO_DOMEM);
+  end
+  always #1000 if (logf != 0) $fflush(logf);
+
   initial CLK = 1'b0;
   always #(TCLK/2.0) CLK = ~CLK;
 
   task fail(input [8*80-1:0] msg);
-    begin errors = errors + 1; $display("%0t AMS ERROR: %0s", $time, msg); end
+    begin errors = errors + 1; $fdisplay(out, "%0t AMS ERROR: %0s", $time, msg); end
   endtask
 
   // One command: offer at a falling edge, accepted on the next rising edge; the response is taken
@@ -69,11 +88,11 @@ module mem_ams_driver #(
       n = 0;
       while (!(m_rsp_valid && m_quiescent) && n < 400) begin @(negedge CLK); n = n + 1; end
       if (n >= 400) begin
-        $display("%0t AMS ERROR: no response (tgt %0d op %0d addr %0d)", $time, tgt, opc, addr);
+        $fdisplay(out, "%0t AMS ERROR: no response (tgt %0d op %0d addr %0d)", $time, tgt, opc, addr);
         errors = errors + 1;
       end
       if (m_rsp_error !== exp_err) begin
-        $display("%0t AMS ERROR: m_rsp_error = %b, expected %b (tgt %0d op %0d addr %0d)",
+        $fdisplay(out, "%0t AMS ERROR: m_rsp_error = %b, expected %b (tgt %0d op %0d addr %0d)",
                  $time, m_rsp_error, exp_err, tgt, opc, addr);
         errors = errors + 1;
       end
@@ -108,7 +127,7 @@ module mem_ams_driver #(
   reg  [15:0]       PUFB[0:31];           // PUF bits read at power-up
   reg  [15:0]       row, lo;
   reg  [127:0]      exp_bytes;
-  integer g, j, k, q, s, i, S, acc, y, ref_y;
+  integer g, j, k, q, s, i, S, acc, y, ref_y, dup, n_dist, n_ones;
 
   initial begin
     errors = 0;
@@ -124,15 +143,24 @@ module mem_ams_driver #(
       PUFB[i] = rd[15:0];
       WSH[i]  = rd[15:0];
       if (^rd[15:0] === 1'bx) begin
-        $display("%0t AMS ERROR: PUF_EVAL row %0d returned X bits %b", $time, i, rd[15:0]);
+        $fdisplay(out, "%0t AMS ERROR: PUF_EVAL row %0d returned X bits %b", $time, i, rd[15:0]);
         errors = errors + 1;
       end
       if (rd[127:16] !== 112'd0) fail("PUF_EVAL upper bits not zero");
     end
-    $display("%0t AMS PUF rows 0-3: %h %h %h %h", $time, PUFB[0], PUFB[1], PUFB[2], PUFB[3]);
+    $fdisplay(out, "%0t AMS PUF rows 0-3: %h %h %h %h", $time, PUFB[0], PUFB[1], PUFB[2], PUFB[3]);
+    n_dist = 0; n_ones = 0;
+    for (i = 0; i < 32; i = i + 1) begin
+      $fdisplay(out, "%0t AMS PUF row %0d: %h", $time, i, PUFB[i]);
+      dup = 0;
+      for (k = 0; k < i; k = k + 1) if (PUFB[k] === PUFB[i]) dup = 1;
+      if (dup == 0) n_dist = n_dist + 1;
+      for (k = 0; k < 16; k = k + 1) if (PUFB[i][k] === 1'b1) n_ones = n_ones + 1;
+    end
+    $fdisplay(out, "%0t AMS PUF summary: %0d distinct row values of 32, %0d of 512 bits are 1", $time, n_dist, n_ones);
     op(WS, RD, 5'd7, 16'd0, 1'b0);
     if (rd[15:0] !== PUFB[7]) begin
-      $display("%0t AMS ERROR: row 7 read %h after PUF, PUF_EVAL gave %h", $time, rd[15:0], PUFB[7]);
+      $fdisplay(out, "%0t AMS ERROR: row 7 read %h after PUF, PUF_EVAL gave %h", $time, rd[15:0], PUFB[7]);
       errors = errors + 1;
     end
 
@@ -153,11 +181,11 @@ module mem_ams_driver #(
     for (i = 0; i < 32; i = i + 1) begin
       op(WS, RD, i, 16'd0, 1'b0);
       if (rd !== {112'd0, WSH[i]}) begin
-        $display("%0t AMS ERROR: WS row %0d read %h, wrote %h", $time, i, rd[15:0], WSH[i]);
+        $fdisplay(out, "%0t AMS ERROR: WS row %0d read %h, wrote %h", $time, i, rd[15:0], WSH[i]);
         errors = errors + 1;
       end
     end
-    $display("%0t AMS Weight SRAM: 32 rows written and read back", $time);
+    $fdisplay(out, "%0t AMS Weight SRAM: 32 rows written and read back", $time);
 
     // 4. activations
     for (k = 0; k < 16; k = k + 1) op(DA, WR, k, {A[1][k], A[0][k]}, 1'b0);
@@ -170,7 +198,7 @@ module mem_ams_driver #(
         op(DA, CP, g, 16'd0, 1'b0);
         for (k = 0; k < 16; k = k + 1) exp_bytes[8*k +: 8] = ~(A[g][k] & {8{W[j][k][q]}});
         if (rd !== exp_bytes) begin
-          $display("%0t AMS ERROR: slot %0d plane %0d NAND bytes %h, expected %h", $time, s, q, rd, exp_bytes);
+          $fdisplay(out, "%0t AMS ERROR: slot %0d plane %0d NAND bytes %h, expected %h", $time, s, q, rd, exp_bytes);
           errors = errors + 1;
         end
         S = 0;
@@ -181,10 +209,10 @@ module mem_ams_driver #(
       ref_y = 0;
       for (k = 0; k < 16; k = k + 1) ref_y = ref_y + $signed({1'b0, A[g][k]}) * W[j][k];
       if (y !== ref_y) begin
-        $display("%0t AMS ERROR: slot %0d Y = %0d, direct sum %0d", $time, s, y, ref_y);
+        $fdisplay(out, "%0t AMS ERROR: slot %0d Y = %0d, direct sum %0d", $time, s, y, ref_y);
         errors = errors + 1;
       end else
-        $display("%0t AMS slot %0d: Y = %0d (matches direct sum)", $time, s, y);
+        $fdisplay(out, "%0t AMS slot %0d: Y = %0d (matches direct sum)", $time, s, y);
 
       // 6. store the result in DOMEM, low half then high half
       if (DO_DOMEM != 0) begin
@@ -200,16 +228,17 @@ module mem_ams_driver #(
         ref_y = 0;
         for (k = 0; k < 16; k = k + 1) ref_y = ref_y + $signed({1'b0, A[s >> 2][k]}) * W[s & 3][k];
         if ({rd[15:0], lo} !== ref_y) begin
-          $display("%0t AMS ERROR: DOMEM slot %0d read %h, expected %h", $time, s, {rd[15:0], lo}, ref_y);
+          $fdisplay(out, "%0t AMS ERROR: DOMEM slot %0d read %h, expected %h", $time, s, {rd[15:0], lo}, ref_y);
           errors = errors + 1;
         end
       end
-      $display("%0t AMS DOMEM: 16 rows written and read back", $time);
+      $fdisplay(out, "%0t AMS DOMEM: 16 rows written and read back", $time);
     end else
-      $display("%0t AMS DOMEM skipped (DO_DOMEM = 0)", $time);
+      $fdisplay(out, "%0t AMS DOMEM skipped (DO_DOMEM = 0)", $time);
 
-    if (errors == 0) $display("%0t AMS PASS: periph_ctrl with Weight SRAM, DAMEM, Group MUX%0s", $time,
+    if (errors == 0) $fdisplay(out, "%0t AMS PASS: periph_ctrl with Weight SRAM, DAMEM, Group MUX%0s", $time,
                               (DO_DOMEM != 0) ? ", DOMEM" : " (no DOMEM)");
-    else             $display("%0t AMS FAIL: %0d error(s)", $time, errors);
+    else             $fdisplay(out, "%0t AMS FAIL: %0d error(s)", $time, errors);
+    if (logf != 0) $fclose(logf);
   end
 endmodule

@@ -37,11 +37,18 @@ module mem_arrays (
   reg [15:0] WS_MEM [0:31];
   reg [15:0] DA_MEM [0:15];
   reg [15:0] DM_MEM [0:15];
-  reg [15:0] PUF_MEM [0:31];             // per-chip mismatch value of each row
+  reg [15:0] PUF_MEM [0:31];             // what each row resolves to after PUF_EVAL
+
+  // PUF value of every row = what the nominal transistor-level run gave (reports/tb_mem_ams/
+  // mem_ams.log, 11/19-11/22): no mismatch, so all 16 cells of a row agree. With the same values
+  // the ideal run prints the same PUF rows and results as the transistor run, in tb_mem_ams and in
+  // the whole-chip test (tb/full_chip/ams, which enrolls the PUF itself and works with any values).
+  // If a transistor run gives another pattern, copy it here (row 0 = the lowest 16 bits).
+  localparam [511:0] PUF_ROWS = 512'h0000000000000000000000000000000000000000000000000000000000000000000000000000ffffffffffff0000ffff0000ffffffffffffffffffffffffffff; // PUF_ROWS (row 0 = bits 15:0)
 
   integer i;
   initial begin
-    for (i = 0; i < 32; i = i + 1) begin PUF_MEM[i] = $random; WS_MEM[i] = 16'h5a5a; end
+    for (i = 0; i < 32; i = i + 1) begin PUF_MEM[i] = PUF_ROWS[16*i +: 16]; WS_MEM[i] = 16'h5a5a; end
   end
 
   function integer idx32(input [31:0] v); integer n; begin idx32 = 0; for (n = 0; n < 32; n = n + 1) if (v[n]) idx32 = n; end endfunction
