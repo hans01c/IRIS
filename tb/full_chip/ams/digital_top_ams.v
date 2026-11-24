@@ -4375,6 +4375,13 @@ module dt_periph_ctrl #(
   end
 
   // ---------------- registers ----------------
+  // The pragma tells Design Compiler that RST_N is the reset (every other team RTL file has it).
+  // Without it DC merged the reset into the PH_COUNT increment logic (D = NOT(PH_COUNT[1] OR
+  // NOT PH_COUNT[1]) during reset): correct in silicon, but in a gate-level simulation the
+  // power-up X never clears (11/24 post-synthesis failure). With it, DC (tcbn65gplus) maps RST_N
+  // onto the clear pin CN of every flip-flop, so in the netlist the reset asserts without a clock;
+  // RST_N comes from the top-level synchronizer, so it still releases on a clock edge.
+  // synopsys sync_set_reset "RST_N"
   always @(posedge CLK) begin
     if (!RST_N) begin
       PH_STATE <= BOOT;
