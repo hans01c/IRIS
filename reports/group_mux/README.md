@@ -8,13 +8,15 @@ ccu_in[8k+p] = NOT( grp_sel ? dout[16k+8+p] : dout[16k+p] ),   k = 0..15, p = 0.
 
 Why invert: the 9T cell gives AND. With an inverting mux the CCU receives NAND bytes, so the CCU does not change (it removes the 4080 offset at the end). An inverting mux is also the smallest mux that can drive its output (one gate stage).
 
-Status (11/18):
+Status (11/24):
 
 - Schematic done and checked at 5 corners.
 - The 8T mux is kept after a 6T comparison with the real DAMEM row (11/15).
 - Bit-cell layout done (11/10): DRC 0, LVS CORRECT, PEX re-simulated.
+- Full block layout done (11/24): `group_mux` DRC 0, LVS CORRECT.
+- `dagm_macro` (DAMEM + Group MUX) layout done and connected: DRC 0, LVS CORRECT.
+- Block PEX at TT: 0 errors. A power-grid fix cut the VDD drop at the S/SB driver from about 0.23 V to 0.05 V. The S/SB edges are still above the 100 ps target and are being checked.
 - 08's custom cell `b08_arrays` already uses this `group_mux`.
-- Next: the full block layout.
 
 ## Circuit
 
@@ -126,7 +128,70 @@ Hold glitch is smaller after PEX (low side 26.5 → 16.4 mV), and power is 1.65 
 
 What is left is mostly wire capacitance. The full study is on the `ana` branch (`reports/group_mux/wpe_study.md`).
 
-**S/SB load.** S and SB have 1.1–1.4 fF of wire per bit (mostly S–SB coupling), so about 145–185 fF more on S and SB over 128 bits than the first estimate. `grp_sel` switches in PREP, not in the compute path, so this only slows S/SB edges. It will be re-checked with the block PEX.
+**S/SB load.** S and SB have 1.1–1.4 fF of wire per bit (mostly S–SB coupling), so about 145–185 fF more on S and SB over 128 bits than the first estimate. `grp_sel` switches in PREP, not in the compute path, so this only slows S/SB edges. The block PEX below shows the real load is larger.
+
+## Layout: full block and macro with DAMEM (11/23–24)
+
+All cells are drawn by SKILL scripts. Small cells first, each with its own DRC and LVS, then the bigger ones, so an LVS error always has a small search area.
+
+| Cell (`AL_1388_final_project`) | What | Size (µm) | DRC | LVS |
+|---|---|---|---|---|
+| `gm_slice8` | 8 bits + 4 taps (4 rows × 2 bits), one per DAMEM row | 5.820 × 10.480 | 0 | CORRECT |
+| `grp_sel_drv` | The S/SB driver, 7 standard cells | 6.400 × 5.400 | 0 | CORRECT |
+| `group_mux` | 16 × `gm_slice8` + `grp_sel_drv` + M6 power stripes | 8.420 × 281.590 | 0 | CORRECT (387 ports, 906 nets) |
+| `dagm_macro` | `damem_array16x16` + `group_mux` | 112.000 × 281.590 | 0 | CORRECT (195 ports, 965 nets, 768 MOS) |
+
+`dagm_macro` was checked with the first `group_mux` (before the M6 stripes). It will be re-run with the final one.
+
+**Placement.** `group_mux` sits on the right of DAMEM, with one `gm_slice8` beside each DAMEM row (17.6 µm pitch) and the same bottom (y = 0). The other option was below DAMEM. It uses less area (about 1,240 vs 2,250 µm²), but DOUT would be up to 264 µm long with a different length in every row, and the 5 µm gaps between the DAMEM rows are already full of bitline routing. DAMEM is used as an instance only; nothing inside it changes.
+
+- **DOUT:** a via stack on the DAMEM DOUT (M4 → M6, two cuts each), M6 up to the input height, M7 across to the `group_mux` pin, then a via stack down to M3 at the slice input. DAMEM uses M1–M5 only, so M6/M7 are free over it.
+- **Power:** the slice height is chosen so that the M5 vdd/vss lines of each DAMEM row pass through the gaps between the slice input lines. The mux power is these lines extended. Two M6 stripes (VDD, VSS) run the full height over the slices with via groups in every row (see PEX below); the VDD/VSS pins are on the stripes.
+- **Driver:** `grp_sel_drv` sits in the middle, between slices 7 and 8, in a gap that was empty anyway. S/SB go half the length up and half down, so the wire RC is about 1/4 of driving from one end.
+- **Schematic:** the `dagm_macro` schematic is also drawn by a script. The DOUT bus is `<255:0>` on the DAMEM symbol and `<0:255>` on `group_mux`. A bus wire between two pins connects by position and would reverse all 256 bits, which cannot be seen on screen, so the script labels each pin by name.
+- **Lesson:** the DAMEM DOUT M4 is a thin L-shaped path, not a solid pad, even though its bounding box looks like a 1.2 × 1.6 µm pad. The first macro runs put some vias in the empty corner of the box (DRC and LVS errors). The script now splits the path into its straight parts and puts each via fully inside one part.
+
+| `dagm_macro` (DAMEM left, `group_mux` right) | `group_mux`, one slice: DOUT on M7 at the left, via stacks, bit cells under the M6 stripes |
+|---|---|
+| ![dagm_macro layout](gm_macro_layout.png) | ![group_mux layout, one slice](gm_array_layout.png) |
+
+## Post-layout: block PEX (11/24)
+
+Calibre PEX of `group_mux` (transistor level, R + C + coupling C), then `tb_group_mux` re-run through the config view at TT (1.0 V, 25 °C). Two setup points:
+
+- Calibre is not case-sensitive by default and writes all names in upper case, so the calibre view pins (`DOUT<0>`) do not match the symbol (`dout<0>`). The foundry PEX deck is not changed; a small control file turns on case-sensitive names and includes the foundry deck.
+- The PEX ground node is set to VSS. With the default, the substrate capacitance goes to a floating node in the calibre view.
+
+**First PEX: IR drop.** The function was correct (0 / 4736), but S/SB were 2–4× slower than the schematic and the S/SB skew went from under 1 ps to 49 / 100 ps. To find the cause, the select gates of all 128 bits were measured in the PEX run, and the PEX netlist was parsed with a Python script (nets, capacitance per net, shortest-path resistance from the driver).
+
+- The spread across the 128 bits was under 10 ps, so it was not the wire RC along the array.
+- The VDD at the driver dropped about 0.23 V while S/SB switched. Power came in only at the top of the thin M4 trunks, and the driver sits 140 µm down. A usual IR-drop budget is 5–10% of VDD; this was 23–44%.
+- A bigger driver would make it worse (more current through the same path). The fix is the power grid.
+
+**Fix.** Two M6 stripes over the slices with via groups in every row. Two more DRC rounds were needed for the via rules under wide metal (vias must come in small close groups, and a cut with many close neighbours needs more space). Final: DRC 0, LVS CORRECT.
+
+| TT, 1.0 V, 25 °C | Schematic | PEX, first layout | PEX, with M6 stripes |
+|---|---|---|---|
+| Errors | 0 / 4736 | 0 / 4736 | 0 / 4736 |
+| Data delay rise / fall (ps) | 52.6 / 47.1 | 88.9 / 63.9 | 65.7 / 60.9 |
+| Power (µW) | 224.0 | 275 | 277.5 |
+| grp_sel↑ → S / SB (ps) | 46.6 / 46.1 | 181.0 / 131.7 | 112.4 / 100.9 |
+| S/SB skew, grp_sel↑ (ps) | 0.48 | 49.3 | 11.5 |
+| grp_sel↓ → S / SB (ps) | 48.9 / 48.9 | 117.4 / 217.8 | 93.4 / 136.7 |
+| S/SB skew, grp_sel↓ (ps) | 0.01 | 100.4 | 43.3 |
+| 10–90% edge at the bit gates, worst (ps) | 21 | about 255 | about 150 |
+| VDD drop at the driver while S/SB switch (mV) | — | 226–247 | 45–49 |
+| Resistance, VDD pin → driver (Ω) | — | 119–188 | 37–106 |
+
+Power stays the same (the capacitance is the same; IR drop does not change the energy taken from the supply). The data rise delay comes back from 88.9 to 65.7 ps because the PMOS no longer sees a low VDD.
+
+![tb_group_mux PEX TT waveform](gm_pex_wave.png)
+
+![tb_group_mux PEX TT results](gm_pex_outputs.png)
+
+**What is left.** The S/SB load is 3–4× the estimate. Parasitic C is 178 fF on S and 266 fF on SB (plus about 77 fF of gates each). The largest part is the S–SB coupling (98 fF), and most of it is inside the bit cells: each row has three M3 select lines side by side (SB, S, SB). SB is heavier because each bit has two SB lines. So S/SB edges at the gates are 70–150 ps (target 100 ps), and the worst skew is 43 ps.
+
+This does not break the function. In the 8T bit, the D0 branch pulls up when S = 0 and pulls down when SB = 1, and the D1 branch pulls up when SB = 0 and pulls down when S = 1. No S/SB combination opens a path from VDD to VSS, so a skew between S and SB cannot cause a fight. What matters is the edge (crowbar current while S/SB are half-way) and the time to settle. `grp_sel` changes in PREP, and S/SB settle in about 0.15 ns of the 5 ns cycle. From the load alone, the edges should be about 45–80 ps, so the driver itself (its own supply and input edge) is checked next.
 
 ## Files
 
@@ -138,5 +203,8 @@ What is left is mostly wire capacitance. The full study is on the `ana` branch (
 
 ## Next
 
-- Full block layout (128 bits + `grp_sel_drv`) by about 12/04, then DRC, LVS and PEX re-runs.
+- Check the S/SB driver's own supply and input edge in the PEX run, then decide: make the driver stronger, or keep it and record the edges with the analysis above.
+- Re-run `dagm_macro` with the final `group_mux` (VDD/VSS pins on M6), then DRC and LVS.
+- Block PEX at the other four corners.
+- LEF of `dagm_macro` for the chip APR (the macro is rotated 90° at chip level).
 - Re-run the 8T corners with the final DAMEM cell before the final report.
