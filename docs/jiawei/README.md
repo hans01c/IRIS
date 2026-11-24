@@ -1,6 +1,6 @@
 # Blocks 01–06, 13, 14: RTL, verification and how to run it
 
-Status 2026-11-22 (v4, in the repo on branch `Jiawei-Yang`). v1 was 2026-11-14, v2 and v3 2026-11-17; see the "Changes in" sections below. Since 11-22 the system test runs on the team files in `main` (Ana's `cim_if` v2 and `ccu`, Hans's 11-18 `periph_ctrl` through Ana's `tb/cim_if/periph_real.v`). Covers **01 Serial, 02 Config/Status, 03 Controller, 04 AGU, 05 Input buffer, 06 Formatter, 13 Post-processing, 14 Output buffer**. All are RTL-complete and verified in simulation (RTL and gate-level), alone and wired to the team's `cim_if` + `ccu` (07 + 11, Ana) and `periph_ctrl` (08, Hans). Not yet done: Design Compiler / Innovus runs on the UG machines (section 5 gives the steps), and the open team decisions in section 4.
+Status 2026-11-24 (v4, in `main` since PR #1). 11-23: whole digital chip tested with the real PUF + ASCON (`tb/chip/tb_chip_real.v`). 11-24: `rtl/digital_top.v` (the one synthesized block of the chip), its course-flow files (`scripts/digital_top/`, `constraints/digital_top.sdc`) and the whole-chip test for Virtuoso AMS (`tb/chip/chip_host_driver.v`); how to run it: [full_chip_sim.md](full_chip_sim.md). v1 was 2026-11-14, v2 and v3 2026-11-17; see the "Changes in" sections below. Since 11-22 the system test runs on the team files in `main` (Ana's `cim_if` v2 and `ccu`, Hans's 11-18 `periph_ctrl` through Ana's `tb/cim_if/periph_real.v`). Covers **01 Serial, 02 Config/Status, 03 Controller, 04 AGU, 05 Input buffer, 06 Formatter, 13 Post-processing, 14 Output buffer**. All are RTL-complete and verified in simulation (RTL and gate-level), alone and wired to the team's `cim_if` + `ccu` (07 + 11, Ana) and `periph_ctrl` (08, Hans). Not yet done: Design Compiler / Innovus runs on the UG machines (section 5 gives the steps), and the open team decisions in section 4.
 
 Sources the design follows: the block pages in `docs/cim-chip-guide/blocks/*.js` (11/11 versions), `content/fsm.js`, Irene's original specs (`docs/architecture/blocks/0x-*.md`, commit f4a08a8), Ana's `rtl/cim_if.v` / `rtl/ccu.v` and Hans's `rtl/periph_ctrl.v` (now in `main`).
 
@@ -113,6 +113,12 @@ Not changed, on purpose:
 | `tb/common/host_bfm.vh` | the testbench "host": `host_frame()`, `host_abort()` |
 | `tb/system/tb_system.v` | system test: tops `tb_system` (SECURE 0) and `tb_system_sec` (SECURE 1) |
 | `tb/system/sec_stub.v` | **stand-ins** for PUF and ASCON (not cryptography; see section 4) |
+| `tb/chip/tb_chip_real.v` | (11-23) whole digital chip with the **real** PUF + ASCON (`puf_ascon_top`), `cim_if`, `ccu`, `periph_ctrl` (through `periph_real`); enrollment nets connected |
+| `rtl/digital_top.v` | (11-24) the whole synthesized part: `digital_ctrl` + `puf_ascon_top` + `cim_if` + `ccu` + `periph_ctrl`, 2-FF synchronizers on RST_N and TEST_SCAN, one scan flop; memory-side ports named like `mem_arrays`'s pins |
+| `constraints/digital_top.sdc`, `scripts/digital_top/` | course flow for `digital_top` (install.sh, rtl_files.txt, pin_placement.tcl, floorplan.tcl) and `make_virtuoso_files.py` |
+| `tb/chip/chip_host_driver.v`, `tb/chip/tb_chip_top.v`, `tb/chip/gen_chip_data.py` | whole-chip test on the 7 pins: enrollment, PUF key, ASCON weights, one job; same driver in ModelSim and in Virtuoso AMS |
+| `tb/chip/virtuoso/` | text for the Virtuoso `verilog` views of `digital_top` (all RTL in one file, sub-modules prefixed `dt_`) and `chip_host_driver` |
+| `tb/chip/gen_chip_real.py`, `tb/chip/data/*.hex` | its data: helper words from Ana's `puf_golden.py`, weights encrypted with Ana's `ascon_golden.py` (official Ascon-AEAD128 model) |
 | `sw/cim_regs.vh` | register / command numbers for testbench hosts |
 | `constraints/digital_ctrl.sdc` | 5 ns clock, 30 % I/O budget (same rules as `periph_ctrl.sdc`, `cim_if.sdc`) |
 | `scripts/jiawei/install.sh` | copies one block into a fresh course flow (Tutorial 4) |
@@ -223,13 +229,15 @@ Every testbench is self-checking and prints `PASS: …` or `FAIL …` lines. Eve
 | `tb_system` (SECURE 0) | everything through the 3 serial pins, with Ana's `cim_if` v2 + `ccu` and `periph_stub`: team example job (all 8 raw sums and 8 bytes), counters, BUSY while running, consume rule, weight reuse, extreme sums −522,240 / 518,160, rejected commands and aborts, 20 random jobs with random waits, TEST_SCAN, **an error injected at each of the 176 memory transactions** plus a weight write → FAULT, right MAC_COUNT, CLEAR_STATUS doesn't recover, reset + reload does | PASS, 214 jobs, 17,446 frames |
 | `tb_system_sec` (SECURE 1) | the above plus power-up with 64 LOAD_H words at every boot, invalid LOAD_H addresses with the PUF ready (nothing stored), key only after 64 words, ciphertext LOAD_W, tag check, wrong tag → all 32 weight rows really 0 in the array model, NONCE/TAG frozen during a batch, key failure → PUF_ERROR, scan blocked after the key; **test 10 (v3, v4): enrollment** through the pins, opened by the TEST_SCAN strap (TEST_SCAN pulsed after reset must not open it): WR_CSR works, START and all other non-enrollment commands → ERROR, bad rows → ERROR, 160 RD_PUF (5 × 32 rows) read back via PUF_RAW with the row field and the stable bits checked, BUSY while one runs, no memory request, off-chip masking (58 noisy bits masked, no stable bit masked), a 07 error → FAULT with PUF_ERROR, then a normal boot with the computed helper words and a good job | PASS, 217 jobs, 33,195 frames |
 | same two with `+define+REAL_PERIPH` (and `SLOW`) | Hans's real `periph_ctrl.v` with array models (1-clock and 2–3-clock phases) | PASS |
+| `tb_chip_top` (11-24) | `digital_top` + Hans's ideal `mem_arrays.v` + `chip_host_driver`: enrollment (32 rows), helper data, key, 32 ASCON words, one job (8 bytes vs golden); also on a Yosys gate-level netlist of `digital_top`, with `DO_ENROLL = 0`, and with the one-file Virtuoso text; fails on one changed ciphertext word or a wrong secret | PASS at 148.85 µs (101.7 µs without enrollment) |
+| `tb_chip_real` (11-23, also with `SLOW`) | real PUF + ASCON instead of the stubs, through the 3 pins: enrollment boot (32 raw rows read via RD_PUF/PUF_RAW = the array model's PUF rows; LOAD_H, LOAD_W, START refused); normal boot with 64 real helper words (BUSY answers retried) → KEY_VALID; 3 real ASCON weight images, decrypted rows bit-exact, 6 jobs (all raw sums and bytes vs golden); wrong tag → 32 rows erased, FAULT with AUTH_ERROR, reset + boot recovers; wrong helper data → key made but the tag fails. One flipped ciphertext bit makes it fail | PASS, 7 jobs, 1,004 frames |
 | **gate level** | Yosys synthesis of each block alone and of `digital_ctrl` / `digital_ctrl_plain`; every unit test and all four system runs above repeated on the netlists | all PASS |
 | lint | Verilator `-Wall` on `digital_ctrl` (SECURE 0 and 1) | 0 warnings |
 | **bug injection** | 144 deliberate bugs injected one at a time into the RTL (serial 13, route 7, csr 22, agu 15, input buffer 11, formatter 8, post 11, output buffer 10, controller 44, wrapper 3); each must make its testbench fail. Also: v1's `serial_route.v` fails both `tb_serial_route` and `tb_system_sec` | all caught |
 
 Synthesis (Yosys, generic cells; for scale only, not TSMC): 1,349 flip-flops (v3) for all eight blocks: the guide's budgets (serial 104 + csr 502 + controller 8 + AGU 22 + input 520 + formatter 18 + post 2 + output 147) plus PUF_RAW (22) and ENROLL_Q (1). Unchanged in v4.
 
-**What this does not prove:** timing with TSMC cells, the real PUF/ASCON behaviour (Ana verified ASCON separately against the official KATs and through my v2 pins), and the custom circuits. The models stand in for the arrays and for 08's analog side.
+**What this does not prove:** timing with TSMC cells and the custom circuits. (Since 11-23 the real PUF/ASCON RTL is covered by `tb_chip_real`; the PUF bits themselves come from the array model, so PUF randomness is still Alex's Monte Carlo.) The models stand in for the arrays and for 08's analog side.
 
 ---
 
@@ -292,7 +300,7 @@ source <flow>/setup.csh                   # any unzipped course flow: puts Model
 cd ~/sram-cim-accelerator
 sh scripts/jiawei/sim_all.sh
 ```
-Expect 15 lines, each `PASS: …  [0 error lines]`. Logs are in `sim_out/`. (Without ModelSim: `SIM=iverilog sh scripts/jiawei/sim_all.sh`.)
+Expect 18 lines, each `PASS: …  [0 error lines]`. Logs are in `sim_out/`. (Without ModelSim: `SIM=iverilog sh scripts/jiawei/sim_all.sh`.)
 
 ### 5.2 One block through the course flow (repeat per block)
 Recommended order: `serial_if` → `serial_route` → `csr` → `agu` → `input_buffer` → `formatter` → `postproc` → `output_buffer` → `controller` → `digital_ctrl_plain` → `digital_ctrl`.
