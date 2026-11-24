@@ -50,7 +50,8 @@ This is Tutorial 4 with `DESIGN_NAME = digital_top`. It isn't needed before the 
 1. Unzip a fresh `ece1388_digital_flow_tsmcN65`, then run `sh <repo>/scripts/digital_top/install.sh <flow>`. Then `cd <flow>` and `source setup.csh`; the prompt should show `[ece1388_digital_top]`.
 2. `cd sim; make compile_rtl; make sim_rtl` → the transcript ends with `AMS PASS` (`chip_ams.log` is also written in `sim/`).
 3. `cd ../synth; make synth; make shallow_clean`. Check:
-   - `digital_top_setup.rpt` and `_hold.rpt`: slack MET.
+   - `digital_top_setup.rpt`: slack MET.
+   - `_hold.rpt`: hold violations of a few tens of ps on paths that start at the memory-side input ports (`ws_sensed`, `ccu_in`, `dm_sensed`) are expected. Their minimum input delay is a conservative 0 ns, and Innovus fixes hold after clock-tree synthesis (Hans saw the same in the `periph_ctrl` block run). Any other hold violation needs a look.
    - `_constraints.rpt`: "no violated constraints".
    - `_area.rpt`: note the area for the floorplan.
 4. `cd ../sim; make compile_post_synth; make sim_post_synth` → `AMS PASS`.
@@ -143,7 +144,7 @@ Can you just reuse `tb_mem_ams`? Reuse its parts, not its schematic. In `tb_mem_
 ### 3.8 Main run: transistor-level arrays
 
 1. In the Hierarchy Editor set `I_ARR` (inside `I_CORE`) to **`schematic`** and save. In ADE: Accuracy **liberal**, tran **150u**, save only the nets above.
-2. Run. This is about 11 times longer in simulated time than Hans's 14 µs run, so ask Hans how long his took and plan for the run to go overnight.
+2. Run. It covers 150 µs against the 14 µs of Hans's `tb_mem_ams`, but Spectre's time goes into the memory operations, not into the idle serial frames between them. This run has 464 memory transactions: 256 PUF_EVAL (7 per row at boot for the majority vote, plus 32 for enrollment) and 208 others. Hans's run has about 275, and it took 2–6 h. So plan for roughly 2× that: start it in the evening.
    - Every AMS line is written to `chip_ams.log` and flushed at once, so stopping early still keeps what was done.
    - The driver stops by itself after the first fatal stage (no key, or tag failed), so a failing run ends early.
 3. Expected log: 32 `AMS PUF row` lines, then the key, the weights, 8 `AMS slot` lines, then `AMS PASS`.
