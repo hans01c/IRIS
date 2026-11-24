@@ -491,7 +491,8 @@ const figHTML = g => `<figure class="archfig tblfig"><a href="${esc(imgSrc(g.src
 function tableHTML(t) {
   const head = `<thead><tr>${(t.head || []).map(h => `<th>${cell(h)}</th>`).join('')}</tr></thead>`;
   const body = `<tbody>${(t.rows || []).map(r => `<tr>${r.map((c, i) => `<td${i === 0 ? ' class="nw"' : ''}>${cell(c)}</td>`).join('')}</tr>`).join('')}</tbody>`;
-  const figs = (t.figs || []).map(figHTML).join('');
+  const figItems = (t.figs || []).map(figHTML).join('');
+  const figs = figItems ? `<div class="${t.figGrid ? 'tblfig-grid' : 'tblfig-stack'}">${figItems}</div>` : '';
   return `${figs}<div class="scroll"><table class="tbl small">${head}${body}</table></div>${t.note ? `<p class="small muted">${L(t.note)}</p>` : ''}`;
 }
 
