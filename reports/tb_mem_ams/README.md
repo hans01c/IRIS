@@ -54,20 +54,14 @@ The figures are design drafts, not verified circuits.
 
 1. **Check the pull-downs in the waveform**: zoom into one PF_EVAL and confirm that `WS_BL` and
    `WS_BLB` both reach 0.
-2. **Schematic changes before drawing layout**, chosen so that the layout does not grow (from
-   Alex's second timing table, 11/19; then rerun this testbench):
-   - **`cutb_driver`: shrink it in place** (proposal, no new cell). Each `CUTB<r>` drives 8.1 fF plus
-     wire instead of about 260 fF for a global CUTB, and the same cell also drives `PRE_B` (16
-     `bl_precharge`, about 29 fF of gates plus wire). Last stage 1u / 2u instead of 4 fingers ×
-     2u / 4u, middle stage 500n / 1u; or a single 1u / 2u inverter (same polarity) for the smallest
-     layout. Check in `tb_cutb_driver` with about 15 fF and 40 fF loads. Same cell name, so
-     `memBuild()` does not change.
-   - **`write_driver`: move the enable transistor to the output** (proposal; swap the gates, same
-     transistors and sizes, so no extra area). With WE = 0, BL and BLB then see the same load whatever
-     `DIN` is, which the PUF needs, and a changing `m_wdata` no longer couples into a precharged
-     bitline during reads. Check whether the PUF row pattern changes.
-   - **`write_driver` NMOS width: keep 1u + 1u** (about 500n effective). Alex's sweep needs ≥ 300n;
-     his suggested 600n would only add area in 48 copies. Revisit after PEX.
+2. **Verify the new `write_driver`** (stacks swapped on 11/24: the enable transistors now sit next to
+   BL / BLB, the data transistors next to VDD / VSS; same 12 transistors and sizes;
+   [schematic](../periph_ctrl/write_driver/write_driver.png)). With WE = 0, BL and BLB now see the
+   same load whatever `DIN` is, which the PUF needs. `tb_write_driver` passes again (11/24), and the
+   `DIN` coupling into a high-Z bitline fell from about 97 / 77 mV to about 3 / 6 mV peak to peak
+   (`reports/periph_ctrl/README.md` section 9.2). Still to do:
+   - this testbench at transistor level: `tran 3u` first (the PUF ends at 2.27 µs; do the PUF rows
+     change?), then `tran 14u` (`AMS PASS`), then `memDump()` for a new `mem_dump.txt`.
 3. **Layout**, including `puf_pulldown` (the two transistors mirror-symmetric).
 4. **Alex's timing table after PEX** (BL, WL and CUTB wire capacitance).
 5. **Precharge while idle**: decide whether precharge should stay on between commands. Now the bitlines
@@ -180,7 +174,7 @@ time axis with this sequence:
    - Rows do differ: rows 0–6, 8 and 10–12 read `ffff`, rows 7, 9 and 13–31 read `0000`. With no
      randomness in the run, something systematic decides each row. Possible causes (guesses, not
      checked): what the bitlines held before each PF_EVAL, or the uneven load the write driver puts on
-     BL and BLB (data transistor at the output). Alex's cell alone gives `Qpuf` = 1 at every corner, so
+     BL and BLB (data transistor at the output until the 11/24 swap; the rerun will tell). Alex's cell alone gives `Qpuf` = 1 at every corner, so
      the periphery seems to be able to tip a cell.
    - In the 11/17 run, without the pull-downs, every row copied the previous read.
 
@@ -454,6 +448,7 @@ There are two ways to keep a record of what was simulated:
 | 11/19 | Simulation log | `AMS` lines only in `irun.log` | `mem_ams_driver` also writes `mem_ams.log`, with all 32 PUF rows and a PUF summary |
 | 11/19 | `puf_pulldown` | not drawn | new SKILL `memPufPulldown()` draws it (two identical `nch_mac` 480n / 60n, gate `PEVAL`); `memBuild()` adds 16. `puf_eval` is 1 only in PF_EVAL, so they are off in PF_HOLD. Weight SRAM only: the DOMEM has no PUF, and pull-downs there would only add load and leakage |
 | 11/19 | New `mem_dump.txt` | — | Alex's array and `puf_pulldown` wired as intended; `fbc8t` now has fixed widths; 11398 transistors |
+| 11/24 | Schematic changes before layout (from Alex's second timing table) | — | `write_driver`: enable transistors moved to the output (gates swapped, sizes unchanged); `cutb_driver`: size kept for the strongest drive (it also drives `PRE_B`); `write_driver` NMOS kept at 1u + 1u (≥ 300n is enough, revisit after PEX). `tb_write_driver` passes; `DIN` coupling into a high-Z bitline about 97 / 77 mV → 3 / 6 mV |
 | 11/22 | Ideal `mem_arrays.v` | random PUF values; digital Y values differed from the transistor run | PUF = the nominal transistor pattern; digital run (Questa) now identical to the transistor log |
 | 11/22 | Transistor-level run to 14 µs (`tran 14u`) | — | **`AMS PASS` at 13.77 µs**; PUF identical to the 0–6 µs run; all 8 dot products and DOMEM correct |
 | 11/19 | Transistor-level rerun, 0–6 µs (`tran 6u`), Alex's array and 16 `puf_pulldown` | — | no errors; PUF rows `ffff` or `0000` (2 distinct values, 176 of 512 bits are 1); 32 writes and read-backs correct; `AMS PASS` needs `tran 14u` |

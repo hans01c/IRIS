@@ -50,10 +50,8 @@ English version: [README.md](README.md)
 ## 還沒做完的
 
 1. **在波形確認下拉有作用**：把某一次 PF_EVAL 放大，看 `WS_BL` 和 `WS_BLB` 是不是都到 0。
-2. **畫 layout 之前要改的 schematic**，原則是不讓 layout 變大（根據 Alex 11/19 的第二版時間表；改完重跑這個 testbench）：
-   - **`cutb_driver`：直接把它縮小**（提議，不新增 cell）。每條 `CUTB<r>` 只推 8.1 fF 加走線，不是全域 CUTB 的約 260 fF；同一個 cell 也推 `PRE_B`（16 個 `bl_precharge`，閘極約 29 fF 加走線）。最後一級從 4 fingers × 2u／4u 改成 1u／2u，中間一級改成 500n／1u；想要最小的 layout，也可以只用一個 1u／2u 反相器（極性一樣）。用 `tb_cutb_driver` 分別接約 15 fF 和 40 fF 確認。cell 名稱不變，`memBuild()` 不用改。
-   - **`write_driver`：把 enable 電晶體移到輸出端**（提議；只對調 gate，電晶體和尺寸都一樣，不增加面積）。WE = 0 時，不管 `DIN` 是多少，BL 和 BLB 看到的負載都一樣，這是 PUF 需要的；讀取時 `m_wdata` 變化也不會再耦合到 precharge 好的 bitline。改完看 PUF 每列的結果有沒有變。
-   - **`write_driver` 的 NMOS 寬度：維持 1u + 1u**（等效約 500n）。Alex 的掃描只要 ≥ 300n；他建議的 600n 只會讓 48 份都變大，等 PEX 之後再看。
+2. **驗證新的 `write_driver`**（11/24 已改好：enable 電晶體移到 BL／BLB 那一端，data 電晶體移到 VDD／VSS 那一端，一樣 12 顆、尺寸不變；[schematic](../periph_ctrl/write_driver/write_driver.png)）。WE = 0 時，不管 `DIN` 是多少，BL 和 BLB 看到的負載都一樣，這是 PUF 需要的。`tb_write_driver` 重跑通過（11/24），`DIN` 耦合到 high-Z bitline 的突波從約 97／77 mV 降到約 3／6 mV（峰對峰，`reports/periph_ctrl/README.md` 9.2 節）。還要做：
+   - 這個 testbench 的電晶體版：先跑 `tran 3u`（PUF 在 2.27 µs 結束，看 PUF 每列有沒有變），再跑 `tran 14u`（`AMS PASS`），最後 `memDump()` 產生新的 `mem_dump.txt`。
 3. **layout**，包括 `puf_pulldown`（兩顆要鏡像對稱）。
 4. **Alex 在 PEX 之後的時間表**（BL、WL、CUTB 的走線電容）。
 5. **閒置時要不要一直開 precharge**：決定指令之間 precharge 要不要保持開著。現在 bitline 在指令之間是浮接的。
@@ -149,7 +147,7 @@ Y 的值和上面 15:18 那次數位版的 log 不一樣（slot 0 這裡是 −2
    - 寫入資料只在寫入時出現在 bitline 上。
 2. **PUF：每一列都穩定到乾淨的值，但同一列的 16 個位元永遠一樣。**
    - 同一列的 16 個 cell 完全一樣，看到的 WL、CUTB 和下拉也一樣，nominal 的 transient 又沒有 mismatch，所以沒有東西能把它們分開。真正的 PUF 位元要靠 Monte Carlo，像 Alex 的 stage G 那樣。
-   - 列和列之間會不一樣：第 0–6、8、10–12 列是 `ffff`，第 7、9、13–31 列是 `0000`。模擬裡沒有隨機性，所以是某種系統性的差異決定了每一列。可能的原因（猜的，還沒查證）：每次 PF_EVAL 之前 bitline 上留著什麼，或是 write driver 對 BL 和 BLB 的負載不一樣（data 電晶體在輸出端）。Alex 單獨模擬 cell 時每個 corner 都是 `Qpuf` = 1，看起來周邊電路足以把 cell 推向某一邊。
+   - 列和列之間會不一樣：第 0–6、8、10–12 列是 `ffff`，第 7、9、13–31 列是 `0000`。模擬裡沒有隨機性，所以是某種系統性的差異決定了每一列。可能的原因（猜的，還沒查證）：每次 PF_EVAL 之前 bitline 上留著什麼，或是 write driver 對 BL 和 BLB 的負載不一樣（11/24 對調之前 data 電晶體在輸出端，重跑就知道）。Alex 單獨模擬 cell 時每個 corner 都是 `Qpuf` = 1，看起來周邊電路足以把 cell 推向某一邊。
    - 11/17 那次沒有下拉，每一列都是複製前一次讀出的值。
 
    所以這個 testbench 驗的是 PUF 的**順序**，不是它的隨機性。
@@ -386,6 +384,7 @@ vsim -c tb_mem_ams_digital -do "run -all; quit"
 | 11/19 | 模擬 log | `AMS` 訊息只在 `irun.log` 裡 | `mem_ams_driver` 同時寫出 `mem_ams.log`，包含 PUF 全部 32 列和統計 |
 | 11/19 | `puf_pulldown` | 還沒畫 | 新增 SKILL `memPufPulldown()` 自動畫（兩顆一樣的 `nch_mac` 480n／60n，gate 接 `PEVAL`）；`memBuild()` 會接上 16 個。`puf_eval` 只在 PF_EVAL 是 1，所以 PF_HOLD 時已經關掉。只加在 Weight SRAM：DOMEM 沒有 PUF，加了只會多負載和漏電 |
 | 11/19 | 新的 `mem_dump.txt` | — | Alex 的 array 和 `puf_pulldown` 都接對了；`fbc8t` 已經是固定寬度；共 11398 顆電晶體 |
+| 11/24 | 畫 layout 前的 schematic 修改（根據 Alex 第二版時間表） | — | `write_driver`：enable 電晶體移到輸出端（gate 對調，尺寸不變）；`cutb_driver`：維持原尺寸，取最大驅動能力（它也推 `PRE_B`）；`write_driver` 的 NMOS 維持 1u + 1u（≥ 300n 就夠，PEX 後再看）。`tb_write_driver` 通過；`DIN` 耦合到 high-Z bitline 從約 97／77 mV 降到 3／6 mV |
 | 11/22 | 理想版 `mem_arrays.v` | PUF 是亂數，數位版的 Y 和電晶體版不同 | PUF 改成電晶體版 nominal 的 pattern；數位版（Questa）現在和電晶體版的 log 完全一樣 |
 | 11/22 | 電晶體版跑到 14 µs（`tran 14u`） | — | **13.77 µs 時 `AMS PASS`**；PUF 和 0–6 µs 那次完全一樣；8 個內積和 DOMEM 都正確 |
 | 11/19 | 電晶體版重跑，0–6 µs（`tran 6u`），Alex 的 array 加 16 個 `puf_pulldown` | — | 沒有錯誤；PUF 每列是 `ffff` 或 `0000`（2 種值，512 位元中 176 個是 1）；32 次寫入和讀回都正確；`AMS PASS` 要跑 `tran 14u` |

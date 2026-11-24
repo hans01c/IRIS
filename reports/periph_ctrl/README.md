@@ -1,6 +1,6 @@
 # B08 WL drivers, phase sequencing and memory periphery (periph_ctrl)
 
-Owners: Hans, Irene (the guide says the split is still to be confirmed). Last updated: 2026-11-19.
+Owners: Hans, Irene (the guide says the split is still to be confirmed). Last updated: 2026-11-24.
 
 Spec sources: `docs/cim-chip-guide/blocks/wl-driver.js` (B08), `weight-sram.js` (PUF sequence),
 `damem.js`, `domem.js`; the phase table is `CIMModel.PH` / `CIMModel.CTRL` in `site/model.js`.
@@ -19,6 +19,7 @@ Files: see [Files and locations](#files-and-locations).
 | 11/12 | **Write driver schematic** | **Schematic done; drive, high-Z and release checks pass with 20 fF loads; PUF mode (BL = BLB = 0) not yet added** (see [9](#9-write-driver-schematic-1112)) |
 | 11/12 | **Bitline precharge / equalize** | Schematic done; precharges both lines with 20 fF loads (see [10](#10-bitline-precharge-1112)) |
 | 11/12 | **Precharge + write driver on one bitline pair** | Write after precharge and re-precharge pass (see [11](#11-precharge-and-write-driver-together-1112)) |
+| 11/24 | **Write driver: enable transistors moved to the output** | Gates swapped, same sizes; tests 1–3 pass again; the DIN coupling into a high-Z bitline drops from about 97 / 77 mV to about 3 / 6 mV peak to peak (see [9](#9-write-driver-schematic-1112)) |
 | 11/13 | **Weight-line buffer** | Schematic done, first functional check passes (see [12](#12-weight-line-buffer-1113)) |
 | 11/13 | **CUTB driver** | Schematic done, first functional check passes (see [13](#13-cutb-driver-1113)) |
 | 11/13 | **Sense amp** | Schematic done; resolves a 50 mV input in one direction (see [14](#14-sense-amp-1113)) |
@@ -410,7 +411,7 @@ same way, as in our AMS run; PUF randomness needs Alex's Monte Carlo.
 |---|---|---|
 | Write-driver sweep: write takes 147 ps with a 300n pull-down, 91 ps with 600n, 68 ps with 1u (worst corner). Alex: ≥ 300n meets timing; about 600n leaves room for a 2–3× C_BL after PEX | `write_driver`: two 1u NMOS in series, about 500n effective | Meets timing (about 100 ps by t ∝ 1/w, an estimate). Widening the stack to 1.2u + 1.2u would reach Alex's 600n (proposal) |
 | `C_WL0` = 3.2 fF (16 cells, 32 access gates) | `wl_buffer` tested with 20 fF | Covered with margin; wire load comes with PEX |
-| `C_CUTB0` = 8.1 fF per row (it would be about 260 fF with one global CUTB) | `cutb_driver`: last stage 4 fingers × 2u / 4u, sized for the global line | Far larger than one row needs; Alex suggests a minimum inverter or 2–4×. Resize before layout (32 copies) |
+| `C_CUTB0` = 8.1 fF per row (it would be about 260 fF with one global CUTB) | `cutb_driver`: last stage 4 fingers × 2u / 4u, sized for the global line | Far larger than one row needs (Alex suggests a minimum inverter or 2–4×), but kept as it is for the strongest drive (decided 11/24); it also drives `PRE_B` |
 | Monte Carlo, 50 points at SS/0.85 V/27 °C: t_100mV ≤ 123 ps, t_200mV ≤ 257 ps, t_pf_eval ≤ 308 ps, t_pre_w ≤ 138 ps | — | Still far below 5 ns; every phase stays at 1 clock |
 | Data remanence: PUF bit after writing 0 and after writing 1 is the same in 50 of 50 Monte Carlo points | — | **No Write Reset needed** before PUF_EVAL |
 
@@ -437,7 +438,7 @@ All are schematics in `final_project_lib`, L = 60 nm, VDD = 1 V, tested with lum
 | `write_driver` | 9 | `*_wdrv_en` (WE), `m_wdata[k]` from 07 (DIN) | BL, BLB | 12 | Function OK, 20 fF; no PUF mode |
 | `bl_precharge` | 10 | `ws_pre`, `dm_pre` (through an inverter) | BL, BLB | 3 | Function OK, 20 fF |
 | `weight_line_buffer` | 12 | `weight_lines[k]` | Weight line to 16 DAMEM cells | 4 | Function OK, 20 fF |
-| `cutb_driver` | 13, 15 | `ws_fbcut[i]` (one per row) | `CUTB<i>` to one row's FBC switches | 6 | Function OK, load `cload`; to be resized for one row (8.1 fF + wire, Alex 11/19) |
+| `cutb_driver` | 13, 15 | `ws_fbcut[i]` (one per row) | `CUTB<i>` to one row's FBC switches | 6 | Function OK, load `cload`; one row is 8.1 fF + wire (Alex 11/19), size kept for the strongest drive (11/24) |
 | `sense_amp` | 14 | `ws_sae`, `dm_sae` | `ws_sensed[k]`, `dm_sensed[k]` | 15 | 50 mV, one polarity, 5 fF |
 
 ---
@@ -485,11 +486,17 @@ all L = 60 nm):
 | Part | Devices | W | Function |
 |---|---|---|---|
 | Input inverters | `MP_DIN` / `MN_DIN`, `MP_WE` / `MN_WE` | P 1 µm, N 500 nm | Make `DIN_B` and `WE_B` |
-| BL tri-state inverter | `MP_BL_EN` (gate `WE_B`) + `MP_BL_DATA` (gate `DIN_B`) in series to VDD; `MN_BL_DATA` (gate `DIN_B`) + `MN_BL_EN` (gate `WE`) in series to VSS | P 2 µm each, N 1 µm each | `BL = DIN` while `WE` = 1 |
+| BL tri-state inverter | VDD → `MP_BL_DATA` (gate `DIN_B`) → `MP_BL_EN` (gate `WE_B`) → BL; BL → `MN_BL_EN` (gate `WE`) → `MN_BL_DATA` (gate `DIN_B`) → VSS | P 2 µm each, N 1 µm each | `BL = DIN` while `WE` = 1 |
 | BLB tri-state inverter | Same, with the data gates on `DIN` | Same | `BLB = DIN_B` while `WE` = 1 |
 
 With `WE` = 0 both enable devices in each stack are off, so BL and BLB float (high-Z) and the precharge
 and the cell can drive them during reads.
+
+**11/24: the stacks were swapped** so the enable transistors sit next to BL / BLB and the data
+transistors next to the rails (gates swapped, the same 12 transistors and sizes). With `WE` = 0 each
+bitline then sees the same off transistors whatever `DIN` is: same load on BL and BLB for the PUF,
+and no `DIN` coupling into a precharged bitline. Until 11/24 the data transistors were next to
+BL / BLB. Tests 1–3 below were rerun on 11/24 with the new schematic (same testbenches).
 
 | Pin | Connects to (top level) |
 |---|---|
@@ -501,12 +508,13 @@ and the cell can drive them during reads.
 
 ### 9.1 Test 1: drive (WE = 1)
 
-`tb_write_driver`: VDD = 1 V, `WE` = 1 V DC, `DIN` a 0 → 1 V pulse (50 ps edges, 5 ns period, 1 ns delay),
-20 fF on each of BL and BLB.
+`tb_write_driver`: VDD = 1 V, `WE` = 1 V DC, `DIN` a 0 → 1 V pulse (`vpulse`: 1 ns delay, 50 ps edges,
+2 ns width, 5 ns period), 20 fF on each of BL and BLB.
 
 ![Write driver testbench](write_driver/tb_write_driver.png)
 
-**Result**: BL follows DIN and BLB is its complement, full 0 to 1 V swing, over 15 ns.
+**Result** (11/24, swapped stacks, same as 11/12): BL follows DIN and BLB is its complement, full 0 to
+1 V swing, over 15 ns.
 
 ![Drive waveform, WE = 1](write_driver/tb_write_driver_waveform_we1.png)
 
@@ -515,12 +523,25 @@ and the cell can drive them during reads.
 Same sources with `WE` = 0 V; BL is held up by 100 kΩ to VDD and BLB held down by 100 kΩ to ground
 (weak keepers standing in for a precharged line), plus the 20 fF loads.
 
-![High-Z testbench](write_driver/tb_write_buffer_hi-z.png)
+![High-Z testbench](write_driver/tb_write_driver_hi-z.png)
 
-**Result**: the driver does not pull the lines: BL stays near 1 V and BLB near 0 V. On every DIN edge
-there is a small spike (BL about 0.93 to 1.03 V, BLB about −25 to +50 mV, read off the plot) that
-decays with τ = 100 kΩ × 20 fF = 2 ns. The likely cause is gate-drain coupling from the data
-transistors, which sit next to BL/BLB in the stack.
+**Result**: the driver does not pull the lines: BL stays near 1 V and BLB near 0 V. What changes is
+how much each `DIN` edge disturbs them (read off the plots):
+
+| | 11/12: data transistors next to BL / BLB | 11/24: enable transistors next to BL / BLB |
+|---|---|---|
+| BL | 0.935–1.032 V, about 97 mV peak to peak | 996.8–999.9 mV, about 3 mV peak to peak |
+| BLB | −27 to +50 mV, about 77 mV peak to peak | +4.3 to +10.4 mV, about 6 mV peak to peak |
+| Shape | a step at every `DIN` edge, then back with τ = 100 kΩ × 20 fF = 2 ns | no step; a slow bump of about 1 ns |
+
+- **Before**: the data transistor's drain was on the bitline, so a `DIN` edge kicked the bitline at once
+  through its gate–drain capacitance.
+- **Now**: the bitline only touches enable transistors whose gates (`WE` = 0, `WE_B` = 1) do not move.
+  A `DIN` edge only moves the node inside the stack (`N_BL`, `P_BLB`, ...), and a little of that charge
+  reaches the bitline through the off transistor. The coupling is about 15–30 times smaller.
+- **Small DC offset**: BLB rests at about +4.3 mV and BL at about 998.9 mV instead of 0 / 1 V. This is
+  leakage through the off transistors into the 100 kΩ keepers (with `DIN` = 0, BLB sees one off
+  PMOS to VDD). A real precharge holds the bitline much harder than 100 kΩ, so this can be ignored.
 
 ![High-Z waveform, WE = 0](write_driver/tb_write_driver_waveform_hi-z_we0.png)
 
@@ -530,7 +551,8 @@ transistors, which sit next to BL/BLB in the stack.
 
 ![Dynamic testbench, DIN = 0](write_driver/tb_write_driver_dynamic_din0.png)
 
-**Result**: while WE = 1 the driver pulls BL from 1 V to 0 and BLB from 0 to 1 V, overpowering the keepers.
+**Result** (11/24, same as 11/12): while WE = 1 the driver pulls BL from 1 V to 0 and BLB from 0 to 1 V,
+overpowering the keepers.
 After WE falls it lets go and the lines return through the 100 kΩ resistors (τ = 2 ns; back at the
 rails by about 20 ns). This is the behaviour periph_ctrl expects: drive during PREP, GAP, ACCESS and
 RELEASE of a write, then release in RECOVER.
@@ -549,10 +571,10 @@ RELEASE of a write, then release in RECOVER.
    which this topology cannot do (BL and BLB are always complementary when enabled). One option is an
    identical NMOS pull-down on each of BL and BLB gated by `puf_eval`; they must match exactly to keep the
    BL/BLB loads symmetric (Alex's PUF requirement). Agree with Alex before drawing.
-5. **Coupling** (suggestion): during a read, a changing `m_wdata` couples tens of mV into a precharged
-   bitline (test 2). Either keep `m_wdata` stable while any read is in SENSE, or swap each stack so the
-   enable transistors sit next to BL/BLB (their gate `WE` does not move during reads). Check against the
-   sense amp margin once it exists.
+5. **Coupling**: during a read, a changing `m_wdata` coupled tens of mV into a precharged bitline
+   (test 2). **Done 11/24**: each stack now has the enable transistor next to BL/BLB (its gate `WE`
+   does not move during reads); test 2 now shows about 3 mV on BL and 6 mV on BLB instead of about
+   97 and 77 mV.
 6. **Sharing**: the `WE` → `WE_B` inverter can be one per array instead of one per column; size it for 16
    loads.
 
