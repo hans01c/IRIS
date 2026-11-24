@@ -64,8 +64,6 @@ The figures are design drafts, not verified circuits.
      change?), then `tran 14u` (`AMS PASS`), then `memDump()` for a new `mem_dump.txt`.
 3. **Layout**, including `puf_pulldown` (the two transistors mirror-symmetric).
 4. **Alex's timing table after PEX** (BL, WL and CUTB wire capacitance).
-5. **Precharge while idle**: decide whether precharge should stay on between commands. Now the bitlines
-   float.
 
 ---
 
@@ -180,7 +178,8 @@ time axis with this sequence:
 
    So this testbench checks the PUF *sequence*, not its randomness.
 3. **Bitlines float between commands**, because precharge is on only in a read's PREP clock. After 0.64 µs
-   idle they were at about 0.4–0.6 V, and one 5 ns PREP still restored them.
+   idle they were at about 0.4–0.6 V, and one 5 ns PREP still restored them. **Decided 11/24: keep
+   it this way** (Weight SRAM and DOMEM; DAMEM's `da_pre` is Irene's). See the work log.
 4. **The compute path and the DOMEM work at transistor level**: Weight SRAM read → `weight_lines` →
    DAMEM NAND → Group MUX → `ccu_in` gives the right bytes for all 8 bit planes of all 8 slots, and
    the DOMEM stores and returns all 16 rows.
@@ -448,6 +447,7 @@ There are two ways to keep a record of what was simulated:
 | 11/19 | Simulation log | `AMS` lines only in `irun.log` | `mem_ams_driver` also writes `mem_ams.log`, with all 32 PUF rows and a PUF summary |
 | 11/19 | `puf_pulldown` | not drawn | new SKILL `memPufPulldown()` draws it (two identical `nch_mac` 480n / 60n, gate `PEVAL`); `memBuild()` adds 16. `puf_eval` is 1 only in PF_EVAL, so they are off in PF_HOLD. Weight SRAM only: the DOMEM has no PUF, and pull-downs there would only add load and leakage |
 | 11/19 | New `mem_dump.txt` | — | Alex's array and `puf_pulldown` wired as intended; `fbc8t` now has fixed widths; 11398 transistors |
+| 11/24 | Precharge while idle (Weight SRAM, DOMEM) | bitlines float between commands, drifting to about 0.4–0.6 V | **Keep floating**, no RTL change. With the WLs off a floating bitline cannot change a cell, and every read starts with PREP: one clock (5 ns) against 133 ps needed (Alex, worst corner). Keeping precharge on while idle would need it switched off before every write and PUF_EVAL (it would fight the write driver and `puf_pulldown`). Revisit only if PEX or the sense amp margin shows too much coupling before PREP; then first try a longer PREP (`T_WS_RD` / `T_DM_RD`) |
 | 11/24 | Schematic changes before layout (from Alex's second timing table) | — | `write_driver`: enable transistors moved to the output (gates swapped, sizes unchanged); `cutb_driver`: size kept for the strongest drive (it also drives `PRE_B`); `write_driver` NMOS kept at 1u + 1u (≥ 300n is enough, revisit after PEX). `tb_write_driver` passes; `DIN` coupling into a high-Z bitline about 97 / 77 mV → 3 / 6 mV |
 | 11/22 | Ideal `mem_arrays.v` | random PUF values; digital Y values differed from the transistor run | PUF = the nominal transistor pattern; digital run (Questa) now identical to the transistor log |
 | 11/22 | Transistor-level run to 14 µs (`tran 14u`) | — | **`AMS PASS` at 13.77 µs**; PUF identical to the 0–6 µs run; all 8 dot products and DOMEM correct |
