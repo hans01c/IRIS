@@ -24,7 +24,7 @@ Files: see [Files and locations](#files-and-locations).
 | 11/13 | **CUTB driver** | Schematic done, first functional check passes (see [13](#13-cutb-driver-1113)) |
 | 11/13 | **Sense amp** | Schematic done; resolves a 50 mV input in one direction (see [14](#14-sense-amp-1113)) |
 | 11/16 | **Per-row CUTB** (proposal, Alex to agree) | RTL: `puf_fbcut` replaced by `ws_fbcut[31:0]`; testbench and AMS testbench updated, pass in Questa (see [15](#15-per-row-cutb-1116)) |
-| — | Synthesis (`scripts/periph_ctrl/`) | Not yet run on UG |
+| 11/24 | **Synthesis** (`scripts/periph_ctrl/`) | **Done on UG at 5 ns**: 2,490 µm², 164 flip-flops, setup MET (+0.76 ns); RTL and post-synthesis simulation PASS (after adding the sync-reset pragma). 311 hold violations (at most 0.05 ns), all on input-port paths under the block-level placeholder constraints (see [7.6 A](#a-synthesis-of-periph_ctrl-course-flow-scriptsperiph_ctrl)) |
 | — | Real loads (cells, bitlines, wires), corners, layout | Not started for any custom circuit |
 
 ## Files and locations
@@ -46,7 +46,7 @@ Files: see [Files and locations](#files-and-locations).
 | `reports/periph_ctrl/weight_line_buffer/*.png` | Weight-line buffer schematic, testbench, waveform (section 12) |
 | `reports/periph_ctrl/cutb_driver/*.png` | CUTB driver schematic, testbench, waveform (section 13) |
 | `reports/periph_ctrl/sense_amp/*.png` | Sense amp schematic, testbench, waveform (section 14) |
-| `reports/periph_ctrl/*.rpt` | Synthesis reports, once run on UG (area, constraints, setup, hold, power) |
+| `reports/periph_ctrl/periph_ctrl_synth/synth_summary.txt` | Synthesis of 11/24: design-level totals only (area, slack, violation counts, power). The raw `*.rpt` stay local (`*.rpt` is in `.gitignore`): they hold tool paths and list every standard cell on the timing paths with its delay, which is TSMC library data |
 
 No block-level APR: periph_ctrl is placed and routed with the whole digital top (proposal).
 
@@ -272,7 +272,7 @@ rows and PF_LOCK. Every clock it checks: one-hot0 wordlines, one array active at
 overlapping a wordline, `ws_fbcut` one-hot0 and only on the addressed row, `puf_eval` only while its WL row
 is cut, and the WL off before the feedback rejoins (11/16: three injected CUTB bugs are caught: cutting
 every row, cutting the wrong row, rejoining in PF_HOLD).
-Synthesis scripts are in `scripts/periph_ctrl/`; **not yet run on UG**.
+Synthesis scripts are in `scripts/periph_ctrl/`; synthesized on UG on 11/24 (section 7.6 A).
 
 ---
 
@@ -309,6 +309,7 @@ Synthesis scripts are in `scripts/periph_ctrl/`; **not yet run on UG**.
    still say `puf_fbcut` (section 15).
 10. Digital (VDD_DIG) to custom (VDD_CIM) interface: both supplies are nominally 1.0 V, so no level
    shifters, but this must be confirmed with the PDK.
+11. **Synthesis and layout**: the full to-do list is in section 7.6.
 
 ---
 
@@ -427,6 +428,126 @@ Still to measure or receive:
 These measurements are also the deliverable of guide B08 task 7 (Tclk and the clock count of each phase).
 
 ---
+
+### 7.6 To do: synthesis and layout (added 11/24)
+
+Two kinds of work:
+- **periph_ctrl itself (digital)** is synthesized, but not placed and routed on its own. It goes into
+  Jiawei's `rtl/digital_top.v`, which is synthesized and placed/routed as one block
+  (`docs/jiawei/full_chip_sim.md` section 2).
+- **The custom periphery** is drawn by hand in `final_project_lib`.
+
+#### A. Synthesis of periph_ctrl (course flow, `scripts/periph_ctrl/`)
+
+1. On UG:
+   - install the files into a fresh `ece1388_digital_flow_tsmcN65` (`scripts/periph_ctrl/README.md`);
+   - run `make sim_rtl`: `tb_periph_ctrl` must PASS.
+2. `make synth` at 5 ns. Check:
+   - setup and hold slack MET;
+   - the constraints report has no violations;
+   - write down the area.
+
+   Copy the area, constraints, setup, hold and power reports to `reports/periph_ctrl/*.rpt`, without
+   paths (sensitive-data rule).
+3. `make sim_post_synth`: the same testbench must PASS on the netlist.
+
+   **Results of 11/24** (Design Compiler N-2017.09, `tcbn65gplus` WC library for setup, BC for hold,
+   5 ns clock, zero wire load, `constraints/periph_ctrl.sdc`; second run, with the sync-reset pragma):
+
+   | Item | Result |
+   |---|---|
+   | Area | **2,489.8 µm²** (combinational 1,309.0, sequential 1,180.8); 806 cells |
+   | Flip-flops | **164** = 160 + CW (CW = 4), as counted in section 4.5 |
+   | Setup | **MET, worst slack +0.76 ns** (`RST_N` → `m_rdata`, input port to output port through the `m_rdata` gate) |
+   | Hold | **311 violations, worst −0.05 ns**, all on input-port paths (see below) |
+   | Power | 196 µW (184.4 µW dynamic, 11.2 µW leakage; DC's default switching activity, so only a rough figure) |
+   | RTL and post-synthesis simulation | **PASS** (`tb_periph_ctrl`, unit phase durations) |
+
+   **First run: the post-synthesis simulation failed, and why.** The first netlist (2,439.7 µm²,
+   setup +0.53 ns, 154 hold violations) failed with 723 errors from the first PUF_EVAL on. `PH_COUNT[1]`
+   was X from power-up and never cleared: DC had merged the synchronous reset into the counter logic,
+   so during reset its D input was `NOT(PH_COUNT[1] OR NOT PH_COUNT[1])`. That is 0 in silicon, but X in
+   a gate-level simulation that starts from X. The first PUF_EVAL used it (`last` in PF_CUT), and
+   `PH_STATE` and every output became X. Fixes:
+   - `rtl/periph_ctrl.v`: the pragma `// synopsys sync_set_reset "RST_N"`, which every other team RTL
+     file already has. It is a comment, so the RTL behaviour does not change. With it DC maps `RST_N`
+     onto the **asynchronous clear pin `CN` of all 164 flip-flops** (clearable flip-flops, about
+     +59 µm² of sequential area, +50 µm² in total). So in the netlist the reset asserts without a
+     clock edge, while the RTL and the team spec say synchronous. Because `RST_N` comes from the
+     reset synchronizer in `digital_top`, it still releases on a clock edge (asynchronous assert,
+     synchronous release, a common and safe style); recovery and removal are then checked in the
+     `digital_top` APR.
+   - `tb/periph_ctrl/tb_periph_ctrl.v`: a reset after the TEST_SCAN check, because the state after scan
+     is undefined (the netlist has no scan flip-flops yet, so this was not the cause, but a real chip
+     resets after scan as well).
+
+   **Why the hold violations do not mean a design change.** Every violating path starts at an input
+   port and has almost no logic before its end point:
+   - `RST_N` goes straight into the clear pin `CN` of every flip-flop (164 paths at −0.05 ns, since
+     the pragma; a removal check);
+   - `ws_sensed`, `dm_sensed` and `ccu_in` go straight into `W_HOLD` / `RET_HOLD`;
+   - the command inputs go into the state and control registers;
+   - `m_addr[0]` → `grp_sel` is the feed-through (also LINT-29).
+
+   The block SDC sets the input and output minimum delay to 0 with 0.05 ns hold uncertainty, an ideal
+   clock and no wire load, so a direct path cannot meet the 0.05–0.06 ns it asks for. On the chip:
+   - `RST_N` comes from the reset synchronizer in `digital_top`, and the command inputs come from 07's
+     flip-flops; their clock-to-Q adds delay;
+   - the sense amp and Group MUX data are sampled at the end of CAPTURE while SAE / EVAL are still on,
+     so they do not change at that edge;
+   - hold is fixed by Innovus after clock-tree synthesis in the `digital_top` APR.
+
+   So the real hold check is the `digital_top` post-CTS / post-APR report (step 5). A realistic
+   minimum input delay (for example 0.1 ns, about one clock-to-Q) would also clear most of these at
+   block level; that is a proposal, the SDC is not changed.
+4. When the phase counts change (section 7.5 after PEX), change the parameter defaults in
+   `rtl/periph_ctrl.v`, then repeat steps 1–3.
+5. **Inside the digital top** (with Jiawei):
+   - check the periph_ctrl paths in the `digital_top` setup and hold reports;
+   - check that the memory-side pins on its LEFT edge (`scripts/digital_top/pin_placement.tcl`) come
+     in the same order and pitch as the pins of the memory macro (step B6).
+
+#### B. Layout of the custom periphery (`final_project_lib`)
+
+Copies are counted from the `mem_arrays` schematic that `memBuild()` builds:
+
+| Cell | Copies | Pitch to match | Notes |
+|---|---|---|---|
+| `wl_buffer` | 86 (WS 32 WL + 3 control, DA 16 + 1, DM 32 + 2) | cell row height of each array | the per-row ones sit at the row ends |
+| `cutb_driver` | 34 (32 CUTB rows + `WS_PREB` + `DM_PREB`) | Weight SRAM row height | size kept for the strongest drive (11/24) |
+| `write_driver` | 48 (16 per array) | cell column width | BL / BLB symmetric: same off devices on both lines (PUF) |
+| `bl_precharge` | 32 (WS 16, DM 16) | cell column width | |
+| `sense_amp` | 32 (WS 16, DM 16) | cell column width | check the DOMEM single-ended read (open item 8) |
+| `puf_pulldown` | 16 (Weight SRAM only) | Weight SRAM column width | the two NMOS mirror-symmetric |
+| `weight_line_buffer` | 16 (DAMEM) | DAMEM row height | DAMEM side, split with Irene (7.3) |
+
+1. **Get the pitches**: the cell row height and column width of the Weight SRAM (Alex), DAMEM (Irene)
+   and DOMEM (`domem8t_cell`, mine). Also get the side where each array expects its WL, CUTB, BL and
+   BLB pins.
+2. **Agree the split** (open item 1): who draws the DAMEM-side periphery.
+3. **Each cell**:
+   - layout at its pitch;
+   - DRC clean, LVS against the schematic;
+   - PEX, then rerun its own testbench with the extracted view (sections 8–14) and the real load: one
+     row of cells or one bitline plus wire, instead of 20 fF.
+4. **Strips**:
+   - a column strip per array (write driver, precharge, sense amp, and `puf_pulldown` for the Weight
+     SRAM), one per column;
+   - a row strip (WL buffer, and the CUTB driver for the Weight SRAM), one per row.
+
+   DRC and LVS each strip.
+5. **Supplies**: replace the global `VDD!` / `gnd!` with explicit `VDD_CIM` / `VSS_CIM` pins
+   (open item 10, padframe page). Plan the power rails along the strips.
+6. **Memory macro (`mem_arrays` layout)**:
+   - place the arrays, the strips and the shared control buffers;
+   - DRC and LVS of the whole macro;
+   - put the interface pins on the side facing `digital_top`, in the order of `pin_placement.tcl`.
+7. **Post-layout check**:
+   - PEX of the macro;
+   - rerun `tb_mem_ams` with the extracted `mem_arrays`, and Alex's timing table after PEX;
+   - update the measurement table (7.5) and the phase counts, then go back to A4 if a count changes.
+8. **Core**: Jiawei's `cim_core` = `digital_top` layout + memory macro. Then the core LVS with the
+   imported `digital_top` schematic (`docs/jiawei/full_chip_sim.md` section 4).
 
 ## Summary of the custom circuits (11/13)
 

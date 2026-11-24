@@ -9,7 +9,7 @@
 會合在一個 digital top 一起合成、一起 APR，再放進 padframe。那份 digital top 的 flow 之後另外做。
 這裡的合成是為了先拿到 periph_ctrl 自己的面積和時序，並確認合成後的 netlist 功能正確。
 
-狀態（2026-11-11）：RTL 模擬已在本機 Questa 通過（含 11/11 新增的 PUF_EVAL）；合成**還沒在 UG 上跑過**。
+狀態（2026-11-24）：RTL 模擬已在本機 Questa 通過（含 PUF_EVAL）；**11/24 在 UG 上合成完成**：2,490 µm²、164 個 flip-flop、setup MET（+0.76 ns），RTL 和合成後模擬都 PASS；hold 有 311 條違規（最多 −0.05 ns），全部是 block 邊界上的輸入路徑，原因和數字見 `reports/periph_ctrl/README.md` 7.6 A。第一次合成後模擬失敗，是因為 RTL 少了 `// synopsys sync_set_reset "RST_N"`，`PH_COUNT` 的 reset 在 gate-level 模擬裡清不掉 X；已補上。
 
 ## 設定
 
@@ -63,7 +63,7 @@ make shallow_clean
 - `periph_ctrl_area.rpt`：記下 total cell area（估計約 2,400 µm²，約 164 個 flip-flop），拿來更新 floorplan 的數位區預算。
 - `logs/synth.log`：搜尋 `Error` 和 `Warning`。
 - `outputs/periph_ctrl_synth.v`：確認 `module` 名稱還是 `periph_ctrl`（DC 有時會替參數化模組改名）。
-- 把 `reports/` 裡的 5 個 `.rpt` 拷回 repo 的 `reports/periph_ctrl/`（和 CCU 的 `reports/ccu/` 一樣），再 commit。
+- 把 `reports/` 裡的 5 個 `.rpt` 拷回 repo 的 `reports/periph_ctrl/periph_ctrl_synth/`。`.rpt` 有工具路徑，還列出時序路徑上每一顆標準 cell 和它的延遲（TSMC library 的特性資料），已經列在 `.gitignore`，不會被 commit；要 commit 的是只有設計總結數字的 `synth_summary.txt`，數字也寫進 `reports/periph_ctrl/README.md` 7.6 A。
 
 ### 3. 合成後模擬（§5）
 ```tcsh
@@ -79,4 +79,5 @@ make sim_post_synth         # 一樣要 PASS
 | setup 違規在 I/O 路徑 | 30% I/O delay 太緊 | 先看是哪條路徑；等 CI 時序確定再調 `IO_DELAY` |
 | post-synth 模擬不過、RTL 會過 | 通常是 reset 或 X 傳遞 | 用 `make sim_post_synth_gui` 看第一個出現 X 的訊號 |
 | `check_design` 警告 `grp_sel` 是 feed-through | `grp_sel = m_addr[0]` 本來就是直接接過去 | 可以忽略 |
+| post-synth 模擬一開始就有 `latency 1`／`unexpected m_rsp_error`，狀態變成 X | 同步 reset 被 DC 合進計數器邏輯，開機的 X 清不掉（11/24 遇過） | RTL 要有 `// synopsys sync_set_reset "RST_N"`；用 `add list` 看哪個暫存器在 reset 後還是 X |
 | post-synth 模擬一開始就有 `PUF_EVAL bits mismatch` | 測試平台的 PUF 模型靠 `puf_eval`／`ws_fbcut` 的時序判斷，netlist 裡這兩條線的順序不對 | 用 GUI 看 PF_EVAL、PF_HOLD 那幾拍：`puf_eval` 要先落下，`ws_fbcut` 那一列才能落下 |
