@@ -1,0 +1,75 @@
+%% DAMEM bitcell (9T) transcribed from the supplied reference.
+%% Solid arrows/lines: source-drain conduction path.
+%% Dashed arrows: MOS gate connection.
+
+flowchart LR
+  classDef rail fill:#fff,stroke:#000,stroke-width:3px,color:#000,font-weight:bold;
+  classDef signal fill:#fff,stroke:#000,stroke-width:3px,color:#000,font-weight:bold;
+  classDef mos fill:#fff,stroke:#000,stroke-width:3px,color:#000;
+  classDef note fill:#fff,stroke:none,color:#000;
+
+  subgraph SRAM["6T SRAM storage"]
+    direction TB
+
+    VDD_S["VDD"]:::rail
+    VSS_S["VSS"]:::rail
+    WWL["WWL"]:::signal
+    BL["BL"]:::signal
+    BLB["/BL"]:::signal
+    QB(("QB")):::signal
+    Q(("Q")):::signal
+
+    PU_QB["pMOS<br/>pull-up"]:::mos
+    PD_QB["nMOS<br/>pull-down"]:::mos
+    PU_Q["pMOS<br/>pull-up"]:::mos
+    PD_Q["nMOS<br/>pull-down"]:::mos
+    AX_BL["nMOS<br/>access"]:::mos
+    AX_BLB["nMOS<br/>access"]:::mos
+
+    %% Two inverter source-drain paths
+    VDD_S --> PU_QB --> QB --> PD_QB --> VSS_S
+    VDD_S --> PU_Q --> Q --> PD_Q --> VSS_S
+
+    %% Differential write/read paths
+    BL --> AX_BL --> QB
+    BLB --> AX_BLB --> Q
+    WWL -. gate .-> AX_BL
+    WWL -. gate .-> AX_BLB
+
+    %% Cross-coupled inverter gates
+    Q -. gate .-> PU_QB
+    Q -. gate .-> PD_QB
+    QB -. gate .-> PU_Q
+    QB -. gate .-> PD_Q
+  end
+
+  subgraph COMPUTE["3T compute — 1-bit multiply"]
+    direction TB
+
+    VDD_C["VDD"]:::rail
+    PRE["PRE"]:::signal
+    PCH["pMOS<br/>precharge"]:::mos
+    DOUT(("DOUT")):::signal
+    EVAL_Q["nMOS<br/>activation"]:::mos
+    EVAL_W["nMOS<br/>weight"]:::mos
+    VSS_C["VSS"]:::rail
+    W["W<br/>weight bit"]:::signal
+    GROUP["Group MUX"]:::signal
+    NOTE["DOUT discharges only when Q · W = 1"]:::note
+
+    %% Dynamic output conduction path
+    VDD_C --> PCH --> DOUT --> EVAL_Q --> EVAL_W --> VSS_C
+
+    %% Three MOS gate connections
+    PRE -. gate .-> PCH
+    Q -. stored activation / gate .-> EVAL_Q
+    W -. gate .-> EVAL_W
+
+    %% Output destination and operating note
+    DOUT --> GROUP
+    DOUT --- NOTE
+  end
+
+  linkStyle default stroke:black,stroke-width:3px;
+  style SRAM fill:transparent,stroke:black,stroke-width:2px,stroke-dasharray:8 6
+  style COMPUTE fill:transparent,stroke:black,stroke-width:2px,stroke-dasharray:8 6

@@ -383,6 +383,11 @@ ol.steps li::marker{font-family:var(--font-mono);color:var(--accent)}
 .archfig figcaption{font-size:12.5px;color:var(--muted)}
 .tblfig{margin:6px 0 12px}
 .tblfig img{max-width:860px}
+.tblfig-grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:18px;align-items:start}
+.tblfig-grid .tblfig{margin:6px 0 12px}
+.tblfig-grid .tblfig img{max-width:none}
+.tblfig-stack{display:block}
+@media(max-width:900px){.tblfig-grid{grid-template-columns:1fr}}
 .archfig img.clear{background:none;border:0;border-radius:0}
 .refline{display:flex;gap:10px;align-items:baseline;font-size:13.5px;background:var(--surface-2);border-radius:8px;padding:8px 12px}
 .refno{font:600 12px var(--font-mono);color:var(--surface);background:var(--ink);border-radius:4px;padding:1px 6px;flex:none}

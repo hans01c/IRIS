@@ -1,0 +1,46 @@
+AMS log file mem_ams.log (TCLK = 5.00 ns, DO_DOMEM = 1)
+2270000 AMS PUF rows 0-3: ffff ffff ffff ffff
+2270000 AMS PUF row 0: ffff
+2270000 AMS PUF row 1: ffff
+2270000 AMS PUF row 2: ffff
+2270000 AMS PUF row 3: ffff
+2270000 AMS PUF row 4: ffff
+2270000 AMS PUF row 5: ffff
+2270000 AMS PUF row 6: ffff
+2270000 AMS PUF row 7: 0000
+2270000 AMS PUF row 8: ffff
+2270000 AMS PUF row 9: 0000
+2270000 AMS PUF row 10: ffff
+2270000 AMS PUF row 11: ffff
+2270000 AMS PUF row 12: ffff
+2270000 AMS PUF row 13: 0000
+2270000 AMS PUF row 14: 0000
+2270000 AMS PUF row 15: 0000
+2270000 AMS PUF row 16: 0000
+2270000 AMS PUF row 17: 0000
+2270000 AMS PUF row 18: 0000
+2270000 AMS PUF row 19: 0000
+2270000 AMS PUF row 20: 0000
+2270000 AMS PUF row 21: 0000
+2270000 AMS PUF row 22: 0000
+2270000 AMS PUF row 23: 0000
+2270000 AMS PUF row 24: 0000
+2270000 AMS PUF row 25: 0000
+2270000 AMS PUF row 26: 0000
+2270000 AMS PUF row 27: 0000
+2270000 AMS PUF row 28: 0000
+2270000 AMS PUF row 29: 0000
+2270000 AMS PUF row 30: 0000
+2270000 AMS PUF row 31: 0000
+2270000 AMS PUF summary: 2 distinct row values of 32, 176 of 512 bits are 1
+5290000 AMS Weight SRAM: 32 rows written and read back
+6730000 AMS slot 0: Y = -29489 (matches direct sum)
+7610000 AMS slot 1: Y = -1964 (matches direct sum)
+8490000 AMS slot 2: Y = -47825 (matches direct sum)
+9370000 AMS slot 3: Y = 81463 (matches direct sum)
+10250000 AMS slot 4: Y = -26518 (matches direct sum)
+11130000 AMS slot 5: Y = -32408 (matches direct sum)
+12010000 AMS slot 6: Y = 945 (matches direct sum)
+12890000 AMS slot 7: Y = 8210 (matches direct sum)
+13770000 AMS DOMEM: 16 rows written and read back
+13770000 AMS PASS: periph_ctrl with Weight SRAM, DAMEM, Group MUX, DOMEM

@@ -69,7 +69,7 @@ The v4 controller's `asc_ct_last` is not used, because the block counts the 32 w
 
 ## Verification
 
-**ASCON core.** The core matches all 1,089 official Ascon-AEAD128 test vectors (`LWC_AEAD_KAT_128_128.txt`). The core test `tb_puf_ascon` passes with 81,214 checks and 0 errors.
+**ASCON core.** The core matches all 1,089 official Ascon-AEAD128 test vectors (`LWC_AEAD_KAT_128_128.txt`). The core test `tb_puf_ascon` passes with 81,214 checks and 0 errors, and `tb_ascon_dec` with 1,459 cases and 329,333 checks.
 
 **Whole digital chip, host side only (3 serial pins).** The top has the v4 `digital_ctrl`, 07 v2, the CCU, this block, and 08 (`periph_ctrl`) with array models. The test parts:
 
@@ -111,8 +111,29 @@ The same netlist is in Virtuoso (Verilog-In) for the top schematic (re-imported 
 | File | What |
 |---|---|
 | `rtl/puf_ascon_top.v` | This block's top: width conversion, byte order, sequencing, enrollment raw reads |
+| `rtl/puf_ascon.v` | PUF control + ASCON core as one block (the key stays an internal net) |
+| `rtl/puf_ctrl.v` | PUF key: TMV, mask, 3× repetition code, KDF through the ASCON core |
+| `rtl/ascon_dec.v`, `rtl/ascon_round.v` | Ascon-AEAD128 decryption core, one round per clock |
+| `tb/puf_ascon/tb_puf_ascon.v`, `puf_array_model.v`, `puf_golden.py` | Core test: noisy PUF model, enrollment, key, weight decryption |
+| `tb/puf_ascon/tb_ascon_dec.v`, `ascon_golden.py` | ASCON core test against the official test vectors |
 
-It uses `puf_ascon.v` (PUF control + ASCON core), `puf_ctrl.v` (TMV, mask, repetition code, KDF), `ascon_dec.v` and `ascon_round.v` (Ascon-AEAD128). These are not in this repo yet.
+## How to run (core tests)
+
+In `tb/puf_ascon`:
+
+```
+python3 puf_golden.py
+vlib work_core
+vlog -sv -work work_core ../../rtl/ascon_round.v ../../rtl/ascon_dec.v ../../rtl/puf_ctrl.v ../../rtl/puf_ascon.v puf_array_model.v tb_puf_ascon.v
+vsim -c work_core.tb_puf_ascon -do "run -all; quit -f"
+
+python3 ascon_golden.py
+vlib work_asc
+vlog -sv -work work_asc ../../rtl/ascon_round.v ../../rtl/ascon_dec.v tb_ascon_dec.v
+vsim -c work_asc.tb_ascon_dec -do "run -all; quit -f"
+```
+
+The last lines should be `PASS: 23 power-ups with the right key, ... 0 errors` and `PASS: 1459 cases (103 with a bad tag), ... 0 errors`. To check the Python model against the official file, download `LWC_AEAD_KAT_128_128.txt` (ascon-c, `crypto_aead/asconaead128`) and run `python3 ascon_golden.py --kat LWC_AEAD_KAT_128_128.txt` (1089 cases, 0 mismatches).
 
 ## Integration notes (v4 controller)
 
