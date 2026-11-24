@@ -14,6 +14,9 @@
 ;;   load("~/CRN65GP/mem_ams/mem_dump.il")
 ;;   memDump()                          ; writes ./mem_dump.txt
 ;;   memDump("~/mem_dump.txt")          ; or another file
+;;   memDump("chip_dump.txt" "tb_chip_ams" "<library of tb_chip_ams>")
+;;                                      ; the whole-chip testbench (tb/full_chip/ams): its arrays are
+;;                                      ; found inside I_CORE (cim_core)
 ;; ADE settings (design variables wfbc / wpg, connect rules, analyses) are not stored in the
 ;; schematics, so they are not in this file; see the netlist (cds_globals.vams) or the ADE state.
 
@@ -218,10 +221,16 @@ procedure(memdTop(p lib top)
       foreach(k sort(memdKeys(nets) 'alphalessp)
         fprintf(p "  %s: %s\n" k buildString(sort(nets[k] 'alphalessp) " ")))
       arr = dbFindAnyInstByName(cv "I_ARR")
+      ;; whole-chip testbench: the arrays sit one level down, I_CORE (cim_core) / I_ARR
+      when(and(!arr setq(arr dbFindAnyInstByName(cv "I_CORE"))
+               setq(cv dbOpenCellViewByType(arr~>libName arr~>cellName "schematic" "" "r")))
+        nets = memdNetTable(cv)
+        top  = sprintf(nil "%s (I_CORE)" cv~>cellName)
+        arr  = dbFindAnyInstByName(cv "I_ARR"))
       when(and(arr setq(acv dbOpenCellViewByType(arr~>libName arr~>cellName "schematic" "" "r")))
         anets = memdNetTable(acv)
         fprintf(p "\n==== BOUNDARY: pins of %s/%s (I_ARR)\n" arr~>libName arr~>cellName)
-        fprintf(p "  outside = the net in %s and the Verilog ports on it (periph_ctrl / stimulus)\n" top)
+        fprintf(p "  outside = the net in %s and the Verilog ports on it (digital blocks / driver)\n" top)
         fprintf(p "  inside  = the same pin's net in the %s schematic and the pins on it (transistor side)\n"
                 arr~>cellName)
         foreach(it sort(copy(arr~>instTerms) 'memdByName)
@@ -252,7 +261,7 @@ procedure(memdWalk(p lib cell seen memo)
     t))
 
 ;; ---------------- entry point ----------------
-procedure(memDump(@optional (file "mem_dump.txt") (top "tb_mem_ams"))
+procedure(memDump(@optional (file "mem_dump.txt") (top "tb_mem_ams") (lib memLib))
   let((path p seen memo)
     path = simplifyFilename(file)
     p = outfile(path)
@@ -262,20 +271,20 @@ procedure(memDump(@optional (file "mem_dump.txt") (top "tb_mem_ams"))
     else
       seen = makeTable("memdSeen" nil)
       memo = makeTable("memdMemo" nil)
-      fprintf(p "mem_dump.txt: memory AMS testbench %s/%s as text, from memDump() in tb/periph_ctrl/ams/mem_dump.il\n"
-              memLib top)
+      fprintf(p "%s: AMS testbench %s/%s as text, from memDump() in tb/periph_ctrl/ams/mem_dump.il\n"
+              car(last(parseString(path "/"))) lib top)
       fprintf(p "date: %s\n" getCurrentTime())
       fprintf(p "format: directions in/out/io; iterated instances show xN copies; a bus keeps the name used\n")
       fprintf(p "        at each pin (WS_WLB<3> is bit 3 of WS_WLB<31:0>); transistor counts multiply\n")
       fprintf(p "        iterations but not m or nf.\n")
       fprintf(p "not here: ADE design variables (wfbc, wpg), connect rules, analyses (netlist cds_globals.vams);\n")
       fprintf(p "          insides of TSMC standard cells (tcbn*: TSMC IP, listed as instances and counted only).\n")
-      unless(errset(memdConfig(p memLib top) t)
+      unless(errset(memdConfig(p lib top) t)
         fprintf(p "(CONFIG stopped: SKILL error, see CIW)\n"))
-      unless(errset(memdTop(p memLib top) t)
+      unless(errset(memdTop(p lib top) t)
         fprintf(p "(TOP / BOUNDARY stopped: SKILL error, see CIW)\n"))
       fprintf(p "\n==== CELLS, top-down, each once\n")
-      memdWalk(p memLib top seen memo)
+      memdWalk(p lib top seen memo)
       close(p)
       printf("MEM: wrote %s (%d cells)\n" path length(memdKeys(seen)))
       t)))

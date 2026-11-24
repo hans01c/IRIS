@@ -92,7 +92,11 @@ the AMS setup in seconds. Log of the 15:18 run (times in ps):
 13770000 AMS PASS: periph_ctrl with Weight SRAM, DAMEM, Group MUX, DOMEM
 ```
 
-The PUF bits of the ideal model are fixed random numbers, not a real PUF.
+In that run the PUF bits of the ideal model were random numbers. Since 11/22 `mem_arrays.v` gives
+the nominal transistor-level pattern instead (rows 0–6, 8, 10–12 `ffff`, the others `0000`), so
+the digital run now prints the same PUF rows and the same Y values as the transistor run below.
+The whole-chip test (`tb/full_chip/ams/`) enrolls the PUF in the same run, so it works with
+either model.
 
 ![Digital run, first 260 ns](waveform_digital.png)
 
@@ -135,9 +139,10 @@ There is no `AMS ERROR` line, so every check passed:
 - 8 dot products: all 64 sets of 16 NAND bytes and all 8 results Y match the direct sum;
 - 16 DOMEM writes and read-backs.
 
-The Y values differ from the digital run (slot 0: −29489 here, −6109 there) because the test data
-differ, not because of an error: the ideal `mem_arrays.v` draws 32 `$random` values for its PUF
-model, which shifts the driver's `$random` sequence. Each run checks against its own direct sum.
+The Y values differ from the 15:18 digital log above (slot 0: −29489 here, −6109 there) because
+the test data differed, not because of an error: until 11/22 the ideal `mem_arrays.v` drew 32
+`$random` values for its PUF model, which shifted the driver's `$random` sequence. Since 11/22 both
+versions give the same values.
 
 ![Transistor-level run (11/22), 0-14 µs](waveform_transistor.png)
 
@@ -449,6 +454,7 @@ There are two ways to keep a record of what was simulated:
 | 11/19 | Simulation log | `AMS` lines only in `irun.log` | `mem_ams_driver` also writes `mem_ams.log`, with all 32 PUF rows and a PUF summary |
 | 11/19 | `puf_pulldown` | not drawn | new SKILL `memPufPulldown()` draws it (two identical `nch_mac` 480n / 60n, gate `PEVAL`); `memBuild()` adds 16. `puf_eval` is 1 only in PF_EVAL, so they are off in PF_HOLD. Weight SRAM only: the DOMEM has no PUF, and pull-downs there would only add load and leakage |
 | 11/19 | New `mem_dump.txt` | — | Alex's array and `puf_pulldown` wired as intended; `fbc8t` now has fixed widths; 11398 transistors |
+| 11/22 | Ideal `mem_arrays.v` | random PUF values; digital Y values differed from the transistor run | PUF = the nominal transistor pattern; digital run (Questa) now identical to the transistor log |
 | 11/22 | Transistor-level run to 14 µs (`tran 14u`) | — | **`AMS PASS` at 13.77 µs**; PUF identical to the 0–6 µs run; all 8 dot products and DOMEM correct |
 | 11/19 | Transistor-level rerun, 0–6 µs (`tran 6u`), Alex's array and 16 `puf_pulldown` | — | no errors; PUF rows `ffff` or `0000` (2 distinct values, 176 of 512 bits are 1); 32 writes and read-backs correct; `AMS PASS` needs `tran 14u` |
 | 11/19 | `memPufPulldown()` | one-off generator could overwrite the finished cell | removed from `mem_ams_build.il`; `memBuild()` / `memCheck()` still use `puf_pulldown` |
