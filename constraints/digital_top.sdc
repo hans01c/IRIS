@@ -29,8 +29,10 @@ set_false_path -from [get_ports {RST_N TEST_SCAN}]
 # 3. Serial pins. The host drives CS_N / MOSI on the falling edge (half a
 #    period before the rising edge that samples them) and samples MISO on the
 #    falling edge (half a period after the rising edge that launches it).
+#    They change on the falling edge only, so they also stay stable for half a
+#    period after the rising edge: min delay = HALF (no hold buffers needed).
 set_input_delay  -max $HALF -clock clk [get_ports {CS_N MOSI}]
-set_input_delay  -min 0.0   -clock clk [get_ports {CS_N MOSI}]
+set_input_delay  -min $HALF -clock clk [get_ports {CS_N MOSI}]
 set_output_delay -max $HALF -clock clk [get_ports {MISO DONE_IRQ}]
 set_output_delay -min 0.0   -clock clk [get_ports {MISO DONE_IRQ}]
 set_load 0.02 [get_ports {MISO DONE_IRQ}]
@@ -39,7 +41,7 @@ set_load 0.02 [get_ports {MISO DONE_IRQ}]
 set mem_in  [get_ports {ws_sensed* ccu_in* dm_sensed*}]
 set mem_out [remove_from_collection [all_outputs] [get_ports {MISO DONE_IRQ}]]
 set_input_delay  -max $IO_DELAY -clock clk $mem_in
-set_input_delay  -min 0.0       -clock clk $mem_in
+set_input_delay  -min 0.0       -clock clk $mem_in   ;# conservative: hold is fixed in APR (postcts_hold)
 set_output_delay -max $IO_DELAY -clock clk $mem_out
 set_output_delay -min 0.0       -clock clk $mem_out
 # each control drives one custom buffer input plus wire (placeholder, as periph_ctrl.sdc);

@@ -8,11 +8,11 @@ The goal: one simulation of the whole chip in Virtuoso. The synthesized logic is
 
 | Piece | File | In Virtuoso | Goes to layout? |
 |---|---|---|---|
-| Digital top: 01–07, 08's `periph_ctrl`, 11, PUF + ASCON, two 2-FF synchronizers, one scan flop | `rtl/digital_top.v` (+ the other RTL files) | cell `digital_top`, view `verilog` (text from `tb/chip/virtuoso/digital_top_ams.v`) | **Yes**: synthesized and placed/routed as **one block** in the course flow (DC + Innovus), then imported into Virtuoso as a schematic and a layout |
+| Digital top: 01–07, 08's `periph_ctrl`, 11, PUF + ASCON, two 2-FF synchronizers, one scan flop | `rtl/digital_top.v` (+ the other RTL files) | cell `digital_top`, view `verilog` (text from `tb/full_chip/ams/digital_top_ams.v`) | **Yes**: synthesized and placed/routed as **one block** in the course flow (DC + Innovus), then imported into Virtuoso as a schematic and a layout |
 | Memories + custom periphery (09, 10 + Group MUX, 12, 08's drivers) | Hans's cell `final_project_lib/mem_arrays` (`schematic` = transistors, `verilog` = ideal model `tb/periph_ctrl/ams/mem_arrays.v`) | already there | Yes (custom layout by the cell owners) |
-| Host (the "board") | `tb/chip/chip_host_driver.v` | cell `chip_host_driver`, view `verilog` | No (testbench only) |
+| Host (the "board") | `tb/full_chip/ams/chip_host_driver.v` | cell `chip_host_driver`, view `verilog` | No (testbench only) |
 | Core = digital top + memories | — | cell `cim_core`, schematic | Yes: this is what goes inside the padframe |
-| Testbench | `tb/chip/tb_chip_top.v` (all digital) | cell `tb_chip_ams`, schematic + config | No |
+| Testbench | `tb/full_chip/ams/tb_chip_top.v` (all digital) | cell `tb_chip_ams`, schematic + config | No |
 
 ```
  tb_chip_ams
@@ -33,7 +33,7 @@ The memory-side pins of `digital_top` have exactly the names of `mem_arrays`'s p
 4. **Weights.** The host writes NONCE and TAG and sends the 32 ASCON-encrypted LOAD_W words. The chip decrypts them and checks the tag.
 5. **One job.** LOAD_X, BIAS/SHIFT, START, DONE_IRQ, then the 8 READ_OUT bytes are checked against a golden model inside the driver.
 
-The key is K = KDF(S), so it doesn't depend on the PUF bits. That's why the encrypted weights (made by `tb/chip/gen_chip_data.py`) work with both the ideal and the transistor arrays.
+The key is K = KDF(S), so it doesn't depend on the PUF bits. That's why the encrypted weights (made by `tb/full_chip/ams/gen_chip_data.py`) work with both the ideal and the transistor arrays.
 
 Every check writes an `AMS ...` line (time in ns) to the simulator log and to `chip_ams.log`, and the last line is `AMS PASS` or `AMS FAIL`. At 5 ns the whole run takes **148.85 µs**, or 101.7 µs with `DO_ENROLL = 0` (see 3.8).
 
@@ -50,7 +50,8 @@ This is Tutorial 4 with `DESIGN_NAME = digital_top`. It isn't needed before the 
 1. Unzip a fresh `ece1388_digital_flow_tsmcN65`, then run `sh <repo>/scripts/digital_top/install.sh <flow>`. Then `cd <flow>` and `source setup.csh`; the prompt should show `[ece1388_digital_top]`.
 2. `cd sim; make compile_rtl; make sim_rtl` → the transcript ends with `AMS PASS` (`chip_ams.log` is also written in `sim/`).
 3. `cd ../synth; make synth; make shallow_clean`. Check:
-   - `digital_top_setup.rpt` and `_hold.rpt`: slack MET.
+   - `digital_top_setup.rpt`: slack MET.
+   - `_hold.rpt`: hold violations of a few tens of ps on paths that start at the memory-side input ports (`ws_sensed`, `ccu_in`, `dm_sensed`) are expected. Their minimum input delay is a conservative 0 ns, and Innovus fixes hold after clock-tree synthesis (Hans saw the same in the `periph_ctrl` block run). Any other hold violation needs a look.
    - `_constraints.rpt`: "no violated constraints".
    - `_area.rpt`: note the area for the floorplan.
 4. `cd ../sim; make compile_post_synth; make sim_post_synth` → `AMS PASS`.
@@ -75,8 +76,8 @@ Your Library Manager already shows those libraries, so only the SOFTINCLUDE line
 
 Copy two files from the repo to UG:
 
-- `tb/chip/virtuoso/digital_top_ams.v`: all digital RTL in one file. The sub-modules are renamed `dt_*`, so nothing clashes with Ana's `ccu` / `cim_if` / `puf_ascon_top` cells or Hans's `periph_ctrl` cell.
-- `tb/chip/virtuoso/chip_host_driver.v`
+- `tb/full_chip/ams/digital_top_ams.v`: all digital RTL in one file. The sub-modules are renamed `dt_*`, so nothing clashes with Ana's `ccu` / `cim_if` / `puf_ascon_top` cells or Hans's `periph_ctrl` cell.
+- `tb/full_chip/ams/chip_host_driver.v`
 
 If any RTL file or the driver changes, rerun `python3 scripts/digital_top/make_virtuoso_files.py` and paste again.
 
@@ -143,7 +144,7 @@ Can you just reuse `tb_mem_ams`? Reuse its parts, not its schematic. In `tb_mem_
 ### 3.8 Main run: transistor-level arrays
 
 1. In the Hierarchy Editor set `I_ARR` (inside `I_CORE`) to **`schematic`** and save. In ADE: Accuracy **liberal**, tran **150u**, save only the nets above.
-2. Run. This is about 11 times longer in simulated time than Hans's 14 µs run, so ask Hans how long his took and plan for the run to go overnight.
+2. Run. It covers 150 µs against the 14 µs of Hans's `tb_mem_ams`, but Spectre's time goes into the memory operations, not into the idle serial frames between them. This run has 464 memory transactions: 256 PUF_EVAL (7 per row at boot for the majority vote, plus 32 for enrollment) and 208 others. Hans's run has about 275, and it took 2–6 h. So plan for roughly 2× that: start it in the evening.
    - Every AMS line is written to `chip_ams.log` and flushed at once, so stopping early still keeps what was done.
    - The driver stops by itself after the first fatal stage (no key, or tag failed), so a failing run ends early.
 3. Expected log: 32 `AMS PUF row` lines, then the key, the weights, 8 `AMS slot` lines, then `AMS PASS`.
