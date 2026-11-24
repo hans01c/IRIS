@@ -235,6 +235,10 @@ module tb_periph_ctrl;
 
     // TEST_SCAN in IDLE: nothing accepted, nothing driven
     @(negedge CLK); TEST_SCAN = 1'b1; repeat (3) @(negedge CLK); TEST_SCAN = 1'b0;
+    // After scan the state is undefined: once scan is inserted, TEST_SCAN shifts the scan chain into
+    // every flip-flop (the RTL only gates the outputs; the 11/24 block netlist has no scan yet).
+    // A real chip resets after scan as well, so reset here too.
+    reset;
 
     // ---- power-up PUF: PUF_EVAL on every weight row, before any other command ----
     for (i = 0; i < 32; i = i + 1) begin PUF_MEM[i] = $random; WS_MEM[i] = 16'h5a5a; end

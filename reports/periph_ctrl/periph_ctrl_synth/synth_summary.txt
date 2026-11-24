@@ -1,0 +1,31 @@
+periph_ctrl synthesis summary
+=============================
+Design Compiler N-2017.09, Tue Nov 24 12:54:53 2026
+Top: periph_ctrl (rtl/periph_ctrl.v, with // synopsys sync_set_reset "RST_N")
+Constraints: constraints/periph_ctrl.sdc (5 ns clock, 30% I/O delay, input/output min delay 0)
+Libraries: tcbn65gpluswc (setup), tcbn65gplusbc (hold); zero wire load; ideal clock
+Flow: course ece1388_digital_flow_tsmcN65, installed with scripts/periph_ctrl/install.sh
+
+Key numbers
+-----------
+Total cell area         2,489.8 um^2
+  combinational         1,309.0 um^2
+  sequential            1,180.8 um^2
+Cells                   806 (164 sequential)
+Setup worst slack       0.76 ns (MET)
+Hold violations         311, worst -0.05 ns
+  by slack              -0.05 ns: 165, -0.02 ns: 144, -0.01 ns: 1, 0.00 ns: 1
+  by endpoint           CTRL_Q (CN pin): 9, CTRL_Q (D pin): 1, ERROR_Q (CN pin): 1, PF_LOCK (CN pin): 1, PH_COUNT (CN pin): 4, PH_STATE (CN pin): 4, RET_HOLD (CN pin): 128, RET_HOLD (D pin): 128, W_HOLD (CN pin): 16, W_HOLD (D pin): 16, W_VALID (CN pin): 1, W_VALID (D pin): 1, grp_sel: 1
+Power                   184.4122 uW dynamic, 11.1772 uW leakage (default switching activity)
+RTL / post-synthesis simulation: PASS (tb_periph_ctrl, unit phase durations), 2026-11-24
+
+All hold violations start at input ports or are the m_addr[0] -> grp_sel feed-through:
+- the "CN pin" endpoints are RST_N going straight into the asynchronous clear pin of each flip-flop
+  (with the sync_set_reset pragma DC mapped RST_N to clearable flip-flops; see README 7.6 A);
+- the "D pin" endpoints are ws_sensed, dm_sensed, ccu_in and the command inputs going into registers.
+They come from the placeholder 0 ns minimum I/O delay of the block-level SDC; hold is fixed after clock-tree synthesis in the digital_top APR.
+Explanation: reports/periph_ctrl/README.md section 7.6 A.
+
+Only design-level totals are kept here. The raw DC reports (*.rpt, in .gitignore) stay local:
+besides tool paths they list every standard cell on the timing paths with its delay, which is
+characterization data of the TSMC library and is not published.
