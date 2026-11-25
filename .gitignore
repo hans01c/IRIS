@@ -36,6 +36,9 @@ command.log
 *.mr
 *.syn
 *.pvl
+# Raw synthesis / timing reports carry tool and library paths: commit a cleaned summary instead
+# (for example reports/periph_ctrl/periph_ctrl_synth/synth_summary.txt)
+*.rpt
 
 # Python
 __pycache__/

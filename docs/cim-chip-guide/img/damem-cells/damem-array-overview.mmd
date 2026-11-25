@@ -1,0 +1,57 @@
+%% DAMEM 16x16 logical cell map.
+%% Fixed block grid: every visible cell names the activation bit stored in it.
+%% The expanded generic row k repeats for k = 0..15.
+
+block-beta
+  columns 8
+
+  TITLE["DAMEM 16 × 16<br/>Expanded row k — same mapping for k = 0…15"]:8
+
+  WWL["WWL[k]<br/>select row k"]:2
+  BL["BL / BLB [15:0]<br/>one write bit per physical column"]:3
+  W["WEIGHT[k]<br/>broadcast compute input<br/>not stored in DAMEM"]:3
+
+  A0H["PHYSICAL COLUMNS 0–7<br/>stored byte A0[k][7:0]"]:8
+  C0["9T cell [k,0]<br/>stores A0[k][0]"]
+  C1["9T cell [k,1]<br/>stores A0[k][1]"]
+  C2["9T cell [k,2]<br/>stores A0[k][2]"]
+  C3["9T cell [k,3]<br/>stores A0[k][3]"]
+  C4["9T cell [k,4]<br/>stores A0[k][4]"]
+  C5["9T cell [k,5]<br/>stores A0[k][5]"]
+  C6["9T cell [k,6]<br/>stores A0[k][6]"]
+  C7["9T cell [k,7]<br/>stores A0[k][7]"]
+
+  A1H["PHYSICAL COLUMNS 8–15<br/>stored byte A1[k][7:0]"]:8
+  C8["9T cell [k,8]<br/>stores A1[k][0]"]
+  C9["9T cell [k,9]<br/>stores A1[k][1]"]
+  C10["9T cell [k,10]<br/>stores A1[k][2]"]
+  C11["9T cell [k,11]<br/>stores A1[k][3]"]
+  C12["9T cell [k,12]<br/>stores A1[k][4]"]
+  C13["9T cell [k,13]<br/>stores A1[k][5]"]
+  C14["9T cell [k,14]<br/>stores A1[k][6]"]
+  C15["9T cell [k,15]<br/>stores A1[k][7]"]
+
+  D0["ROW-k OUTPUTS FROM A0 CELLS<br/>DOUT[16k + p] = A0[k][p] · WEIGHT[k]"]:4
+  D1["ROW-k OUTPUTS FROM A1 CELLS<br/>DOUT[16k + 8 + p] = A1[k][p] · WEIGHT[k]"]:4
+  ALL["ALL 16 ROWS<br/>DOUT[16k + 8g + p] = Ag[k][p] · WEIGHT[k]"]:8
+  MUX["GROUP MUX<br/>256 → 128 DOUT bits"]:3
+  CCU["CCU<br/>accumulate"]:2
+  DOMEM["DOMEM<br/>stores 8 results"]:3
+
+  D0 --> ALL
+  D1 --> ALL
+  ALL --> MUX
+  MUX --> CCU
+  CCU --> DOMEM
+
+  classDef title fill:#ffffff,stroke:#123b68,stroke-width:3px,color:#102a43,font-weight:bold;
+  classDef input fill:#fff4df,stroke:#9b5b08,stroke-width:2px,color:#563100,font-weight:bold;
+  classDef a0 fill:#eaf2ff,stroke:#174a7e,stroke-width:2px,color:#092f57,font-weight:bold;
+  classDef a1 fill:#e9f8f1,stroke:#177253,stroke-width:2px,color:#07513a,font-weight:bold;
+  classDef output fill:#f3edff,stroke:#6841a5,stroke-width:2px,color:#392267,font-weight:bold;
+
+  class TITLE title
+  class WWL,BL,W input
+  class A0H,C0,C1,C2,C3,C4,C5,C6,C7 a0
+  class A1H,C8,C9,C10,C11,C12,C13,C14,C15 a1
+  class D0,D1,ALL,MUX,CCU,DOMEM output

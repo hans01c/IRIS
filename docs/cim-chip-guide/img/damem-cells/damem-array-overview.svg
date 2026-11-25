@@ -1,0 +1,107 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="1120" viewBox="0 0 1400 1120">
+  <defs>
+    <marker id="arrow" markerWidth="12" markerHeight="12" refX="12" refY="6" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L12,6 L0,12 Z" fill="#1f2933"/>
+    </marker>
+    <style>
+      .wire{fill:none;stroke:#1f2933;stroke-width:4;stroke-linecap:square;stroke-linejoin:miter}
+      .thin{fill:none;stroke:#9aa1a8;stroke-width:2}
+      .cell{fill:#fff;stroke:#1f2933;stroke-width:3}
+      .title{font:700 34px Arial,sans-serif;fill:#123b68}
+      .label{font:28px Arial,sans-serif;fill:#111827}
+      .small{font:22px Arial,sans-serif;fill:#374151}
+      .tiny{font:16px Arial,sans-serif;fill:#374151}
+      .equation{font:24px Arial,sans-serif;fill:#123b68}
+      .mini{fill:#f8fafc;stroke:#1f2933;stroke-width:3;rx:8}
+      .miniTitle{font:700 21px Arial,sans-serif;fill:#123b68}
+      .miniText{font:17px Arial,sans-serif;fill:#374151}
+      .bold{font-weight:700}
+    </style>
+  </defs>
+
+  <rect width="1400" height="1120" fill="#fff"/>
+  <text x="60" y="70" class="title">DAMEM array: 16 × 16 9T cells</text>
+
+  <text x="700" y="145" class="label" text-anchor="middle">BL / BLB[15:0] — full-row write data</text>
+  <path class="wire" marker-end="url(#arrow)" d="M430 170 V275"/>
+  <path class="wire" marker-end="url(#arrow)" d="M535 170 V275"/>
+  <path class="wire" marker-end="url(#arrow)" d="M865 170 V275"/>
+  <path class="wire" marker-end="url(#arrow)" d="M970 170 V275"/>
+  <text x="700" y="220" class="label" text-anchor="middle">…</text>
+
+  <rect x="365" y="275" width="670" height="500" fill="#fff" stroke="#1f2933" stroke-width="4"/>
+
+  <text x="545" y="320" class="label" text-anchor="middle">A0[k] — columns 0–7</text>
+  <text x="855" y="320" class="label" text-anchor="middle">A1[k] — columns 8–15</text>
+
+  <path class="thin" d="M365 350 H1035 M365 440 H1035 M365 685 H1035"/>
+  <path class="wire" d="M340 350 H365 M340 440 H365 M340 685 H365"/>
+
+  <!-- representative row 0 -->
+  <rect class="cell" x="405" y="325" width="64" height="50"/>
+  <text x="437" y="345" class="tiny bold" text-anchor="middle">9T</text>
+  <text x="437" y="366" class="tiny" text-anchor="middle">A0[k][0]</text>
+  <rect class="cell" x="505" y="325" width="64" height="50"/>
+  <text x="537" y="345" class="tiny bold" text-anchor="middle">9T</text>
+  <text x="537" y="366" class="tiny" text-anchor="middle">A0[k][1]</text>
+  <text x="620" y="357" class="label" text-anchor="middle">…</text>
+  <rect class="cell" x="830" y="325" width="64" height="50"/>
+  <text x="862" y="345" class="tiny bold" text-anchor="middle">9T</text>
+  <text x="862" y="366" class="tiny" text-anchor="middle">A1[k][6]</text>
+  <rect class="cell" x="930" y="325" width="64" height="50"/>
+  <text x="962" y="345" class="tiny bold" text-anchor="middle">9T</text>
+  <text x="962" y="366" class="tiny" text-anchor="middle">A1[k][7]</text>
+
+  <!-- representative row 1 -->
+  <rect class="cell" x="405" y="415" width="64" height="50"/>
+  <rect class="cell" x="505" y="415" width="64" height="50"/>
+  <text x="620" y="447" class="label" text-anchor="middle">…</text>
+  <rect class="cell" x="830" y="415" width="64" height="50"/>
+  <rect class="cell" x="930" y="415" width="64" height="50"/>
+
+  <text x="430" y="575" class="label" text-anchor="middle">⋮</text>
+  <text x="970" y="575" class="label" text-anchor="middle">⋮</text>
+
+  <!-- representative row 15 -->
+  <rect class="cell" x="405" y="660" width="64" height="50"/>
+  <rect class="cell" x="505" y="660" width="64" height="50"/>
+  <text x="620" y="692" class="label" text-anchor="middle">…</text>
+  <rect class="cell" x="830" y="660" width="64" height="50"/>
+  <rect class="cell" x="930" y="660" width="64" height="50"/>
+
+  <!-- left inputs -->
+  <text x="140" y="500" class="label">WEIGHT[15:0]</text>
+  <path class="wire" marker-end="url(#arrow)" d="M120 530 H365"/>
+  <text x="140" y="570" class="small" style="font-size:18px">one compute weight bit per row</text>
+
+  <text x="140" y="635" class="label">WL[15:0]</text>
+  <path class="wire" marker-end="url(#arrow)" d="M120 665 H365"/>
+  <text x="140" y="715" class="small" style="font-size:18px">decoded row write select</text>
+
+  <!-- output -->
+  <path class="wire" marker-end="url(#arrow)" d="M700 775 V903" stroke-width="7"/>
+  <text x="750" y="825" class="label bold">DOUT[255:0]</text>
+  <text x="750" y="860" class="small">256 independent 1-bit products</text>
+
+  <!-- One equation defines every independent cell output. -->
+  <text x="60" y="930" class="equation bold">DOUT[16k + 8g + p]</text>
+  <text x="60" y="962" class="equation bold">= A<tspan baseline-shift="sub" font-size="17">g</tspan>[k][p] · WEIGHT[k]</text>
+  <text x="60" y="992" class="small">k = 0…15, g = 0 or 1, p = 0…7</text>
+
+  <!-- Compact downstream CIM path. -->
+  <rect class="mini" x="605" y="900" width="190" height="65"/>
+  <text x="700" y="928" class="miniTitle" text-anchor="middle">Group MUX</text>
+  <text x="700" y="953" class="miniText" text-anchor="middle">256 → 128 DOUT bits</text>
+  <path class="wire" marker-end="url(#arrow)" d="M795 933 H875"/>
+
+  <rect class="mini" x="875" y="900" width="150" height="65"/>
+  <text x="950" y="928" class="miniTitle" text-anchor="middle">CCU</text>
+  <text x="950" y="953" class="miniText" text-anchor="middle">accumulate</text>
+  <path class="wire" marker-end="url(#arrow)" d="M1025 933 H1105"/>
+
+  <rect class="mini" x="1105" y="900" width="190" height="65"/>
+  <text x="1200" y="928" class="miniTitle" text-anchor="middle">DOMEM</text>
+  <text x="1200" y="953" class="miniText" text-anchor="middle">stores 8 results</text>
+
+  <text x="60" y="1095" class="small">Each row k stores {A1[k], A0[k]}; each 9T cell emits one activation-bit × weight-bit product on its own DOUT line.</text>
+</svg>

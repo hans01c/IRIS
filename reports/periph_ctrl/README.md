@@ -1,6 +1,6 @@
 # B08 WL drivers, phase sequencing and memory periphery (periph_ctrl)
 
-Owners: Hans, Irene (the guide says the split is still to be confirmed). Last updated: 2026-11-16.
+Owners: Hans, Irene (the guide says the split is still to be confirmed). Last updated: 2026-11-24.
 
 Spec sources: `docs/cim-chip-guide/blocks/wl-driver.js` (B08), `weight-sram.js` (PUF sequence),
 `damem.js`, `domem.js`; the phase table is `CIMModel.PH` / `CIMModel.CTRL` in `site/model.js`.
@@ -19,11 +19,12 @@ Files: see [Files and locations](#files-and-locations).
 | 11/12 | **Write driver schematic** | **Schematic done; drive, high-Z and release checks pass with 20 fF loads; PUF mode (BL = BLB = 0) not yet added** (see [9](#9-write-driver-schematic-1112)) |
 | 11/12 | **Bitline precharge / equalize** | Schematic done; precharges both lines with 20 fF loads (see [10](#10-bitline-precharge-1112)) |
 | 11/12 | **Precharge + write driver on one bitline pair** | Write after precharge and re-precharge pass (see [11](#11-precharge-and-write-driver-together-1112)) |
+| 11/24 | **Write driver: enable transistors moved to the output** | Gates swapped, same sizes; tests 1–3 pass again; the DIN coupling into a high-Z bitline drops from about 97 / 77 mV to about 3 / 6 mV peak to peak (see [9](#9-write-driver-schematic-1112)) |
 | 11/13 | **Weight-line buffer** | Schematic done, first functional check passes (see [12](#12-weight-line-buffer-1113)) |
 | 11/13 | **CUTB driver** | Schematic done, first functional check passes (see [13](#13-cutb-driver-1113)) |
 | 11/13 | **Sense amp** | Schematic done; resolves a 50 mV input in one direction (see [14](#14-sense-amp-1113)) |
 | 11/16 | **Per-row CUTB** (proposal, Alex to agree) | RTL: `puf_fbcut` replaced by `ws_fbcut[31:0]`; testbench and AMS testbench updated, pass in Questa (see [15](#15-per-row-cutb-1116)) |
-| — | Synthesis (`scripts/periph_ctrl/`) | Not yet run on UG |
+| 11/24 | **Synthesis** (`scripts/periph_ctrl/`) | **Done on UG at 5 ns**: 2,490 µm², 164 flip-flops, setup MET (+0.76 ns); RTL and post-synthesis simulation PASS (after adding the sync-reset pragma). 311 hold violations (at most 0.05 ns), all on input-port paths under the block-level placeholder constraints (see [7.6 A](#a-synthesis-of-periph_ctrl-course-flow-scriptsperiph_ctrl)) |
 | — | Real loads (cells, bitlines, wires), corners, layout | Not started for any custom circuit |
 
 ## Files and locations
@@ -45,7 +46,7 @@ Files: see [Files and locations](#files-and-locations).
 | `reports/periph_ctrl/weight_line_buffer/*.png` | Weight-line buffer schematic, testbench, waveform (section 12) |
 | `reports/periph_ctrl/cutb_driver/*.png` | CUTB driver schematic, testbench, waveform (section 13) |
 | `reports/periph_ctrl/sense_amp/*.png` | Sense amp schematic, testbench, waveform (section 14) |
-| `reports/periph_ctrl/*.rpt` | Synthesis reports, once run on UG (area, constraints, setup, hold, power) |
+| `reports/periph_ctrl/periph_ctrl_synth/synth_summary.txt` | Synthesis of 11/24: design-level totals only (area, slack, violation counts, power). The raw `*.rpt` stay local (`*.rpt` is in `.gitignore`): they hold tool paths and list every standard cell on the timing paths with its delay, which is TSMC library data |
 
 No block-level APR: periph_ctrl is placed and routed with the whole digital top (proposal).
 
@@ -271,7 +272,7 @@ rows and PF_LOCK. Every clock it checks: one-hot0 wordlines, one array active at
 overlapping a wordline, `ws_fbcut` one-hot0 and only on the addressed row, `puf_eval` only while its WL row
 is cut, and the WL off before the feedback rejoins (11/16: three injected CUTB bugs are caught: cutting
 every row, cutting the wrong row, rejoining in PF_HOLD).
-Synthesis scripts are in `scripts/periph_ctrl/`; **not yet run on UG**.
+Synthesis scripts are in `scripts/periph_ctrl/`; synthesized on UG on 11/24 (section 7.6 A).
 
 ---
 
@@ -291,20 +292,24 @@ Synthesis scripts are in `scripts/periph_ctrl/`; **not yet run on UG**.
 
 1. **B08 split**: after merging Irene's wl-driver and Hans's pulse-gen, who builds which custom circuits (see 7.3).
 2. **PUF_EVAL phase order** is Ana's proposal (the guide says "Hans and Irene to confirm").
-3. **Every phase duration**: waits for the custom circuit measurements.
+3. **Every phase duration**: Weight SRAM phases fit in 1 clock at schematic level (Alex's table of
+   11/19, section 7.5); still waiting for PEX, our buffer and sense amp delays, and DOMEM / DAMEM numbers.
 4. **Whether DAMEM compute needs a precharge**: depends on the 9T cell's compute path (`da_pre` kept for now).
 5. **Digital top** and where periph_ctrl sits in it (proposal).
-6. **Write driver PUF mode**: the Weight SRAM copy needs BL = BLB = 0 while `puf_eval` = 1; the 11/12
-   schematic does not have it yet (section 9).
+6. **Write driver PUF mode**: the Weight SRAM copy needs BL = BLB = 0 while `puf_eval` = 1. Agreed with
+   Alex on 11/18 as a separate `puf_pulldown` cell, not drawn yet: one `nch_mac` 480n / 60n on each of
+   BL and BLB, identical and mirror-symmetric. Alex's 11/19 table confirms PF_EVAL then takes 313 ps.
 7. **Precharge polarity**: `bl_precharge` takes an active-low `PRE_B`, but periph_ctrl drives an
    active-high `ws_pre` / `dm_pre`; one inverter per array is needed between them (section 10).
 8. **DOMEM sense amp**: the sense amp in section 14 is differential (BL vs BLB). If DOMEM uses a
    single-ended read port (8T cell, still open), it needs a reference on the BLB input or a different
    sense circuit.
-9. **Per-row CUTB** (11/16): changed on the B08 side; Alex must agree and route CUTB per row in the
-   Weight SRAM layout, and weight-sram.js / puf.js (Alex's pages) still say `puf_fbcut` (section 15).
+9. **Per-row CUTB** (11/16): changed on the B08 side; Alex agreed on 11/18 and will route CUTB per row
+   in the Weight SRAM layout (his array takes `CUTB<31:0>`). weight-sram.js / puf.js (Alex's pages) may
+   still say `puf_fbcut` (section 15).
 10. Digital (VDD_DIG) to custom (VDD_CIM) interface: both supplies are nominally 1.0 V, so no level
    shifters, but this must be confirmed with the PDK.
+11. **Synthesis and layout**: the full to-do list is in section 7.6.
 
 ---
 
@@ -363,23 +368,186 @@ The decode is already done in periph_ctrl (its outputs are one-hot WLs), so the 
 4. **Layout**: pitch-match to the cells; DRC and LVS.
 5. **Re-measure after extraction**, and update the counts again.
 
-### 7.5 Measurement table (to fill in)
+### 7.5 Measurement table (partly filled in)
 
-| What to measure | Phase | Parameter |
+The Weight SRAM column comes from Alex's array timing table of 2026-11-19 (second version, with
+`I_read_pk`, a write-driver width sweep, load capacitances and Monte Carlo). It is schematic level (no
+PEX) and covers the full 32 × 16 `weight_sram_array`, with C_BL,tot ≈ 20 fF: 8 fF added plus about
+12 fF of device capacitance, which Alex fitted from a `cbl` sweep, so it is an estimate. It uses the
+worst data pattern: the target cell writes Q = 0 while the other 31 rows hold Q = 1. The periphery
+is an ideal stand-in:
+
+| Periphery in Alex's run | Compared with ours |
+|---|---|
+| Precharge: 3 × 1 µm PMOS | Same as `bl_precharge` |
+| Write pull-down: 1 µm NMOS | Stronger than our `write_driver`, whose 1u + 1u series stack is about half as wide |
+| PUF pull-down: 480n NMOS | Same as the agreed `puf_pulldown` |
+| WL and CUTB | Ideal sources, without our buffer delays |
+
+Worst case of TT/27 °C/1.0 V and of TT or SS at 27 or 85 °C and 0.85 V. The slowest corner is
+**SS/0.85 V/27 °C** (temperature inversion at low VDD), not 85 °C.
+
+| What to measure | Phase | Parameter | Weight SRAM, worst corner (Alex 11/19) | 1 clock = 5 ns? |
+|---|---|---|---|---|
+| Precharge restoring the bitlines to VDD | PREP | [3:0] of `T_WS_RD`, `T_DM_RD`, `T_DA_CP` | 133 ps to VDD − 10 mV, after a write or a read | Yes |
+| Gap between precharge off and WL on | GAP | [7:4] | not measured (set by our buffer delays) | — |
+| WL fully on and enough bitline difference developed | ACCESS | [11:8] | 100 mV in 80 ps, 200 mV in 161 ps (Monte Carlo max 123 ps / 257 ps); read current about 18 µA (estimated from the slope), peak 27.4 µA (`I_read_pk`, measured) | Yes |
+| Sense amp output settled | SENSE | [15:12] | not measured (our sense amp, with full-swing bitlines after 5 ns) | — |
+| Write: overpowering the cell while the WL is on | ACCESS | [11:8] of `T_WS_WR`, `T_DA_WR`, `T_DM_WR` | 32 ps with BL already at 0; 147 / 91 / 68 ps when the write driver (pull-down 300n / 600n / 1u) and the WL turn on together | Yes |
+| Write: how long the data must be held after the WL falls | RELEASE | [19:16] | not measured | — |
+| Nodes settled before the next command | RECOVER | [23:20] | not measured | — |
+| DAMEM compute output settled through the Group MUX | ACCESS + SENSE | `T_DA_CP` | (DAMEM, not in this table) | — |
+| PF_EVAL: both bitlines and QX / QBX pulled to 0 | PF_EVAL | `T_WS_PF` [7:4] | 313 ps (QX + QBX < 1 mV), with the 480n pull-downs (Monte Carlo max 308 ps) | Yes |
+| PF_HOLD | PF_HOLD | `T_WS_PF` [11:8] | Alex verified 1 or 2 clocks; enrollment and use must match | Yes, keep `16'h1111` |
+
+**Result**: at schematic level, every Weight SRAM phase fits in 1 clock with a large margin (16 to 60
+times), so `T_WS_RD`, `T_WS_WR` and `T_WS_PF` stay at their 1-clock defaults and the RTL does not
+change. 1 clock is already the shortest the RTL can give. Even if PEX tripled C_BL, Alex estimates
+t_200mV at about 0.5 ns. With `Qpuf` = 1 at every corner, the nominal runs (no mismatch) resolve the
+same way, as in our AMS run; PUF randomness needs Alex's Monte Carlo.
+
+**Second version of the table (11/19), what it means for our cells:**
+
+| Alex's number (schematic, device capacitance only, no wire) | Our cell | Meaning |
 |---|---|---|
-| Precharge restoring the bitlines to VDD | PREP | [3:0] of `T_WS_RD`, `T_DM_RD`, `T_DA_CP` |
-| Gap between precharge off and WL on | GAP | [7:4] |
-| WL fully on and enough bitline difference developed | ACCESS | [11:8] |
-| Sense amp output settled | SENSE | [15:12] |
-| Write: overpowering the cell while the WL is on | ACCESS | [11:8] of `T_WS_WR`, `T_DA_WR`, `T_DM_WR` |
-| Write: how long the data must be held after the WL falls | RELEASE | [19:16] |
-| Nodes settled before the next command | RECOVER | [23:20] |
-| DAMEM compute output settled through the Group MUX | ACCESS + SENSE | `T_DA_CP` |
-| CUTB low, WL on, WL off first, settling after the feedback rejoins | PF_CUT … PF_JOIN | `T_WS_PF` |
+| Write-driver sweep: write takes 147 ps with a 300n pull-down, 91 ps with 600n, 68 ps with 1u (worst corner). Alex: ≥ 300n meets timing; about 600n leaves room for a 2–3× C_BL after PEX | `write_driver`: two 1u NMOS in series, about 500n effective | Meets timing (about 100 ps by t ∝ 1/w, an estimate). Widening the stack to 1.2u + 1.2u would reach Alex's 600n (proposal) |
+| `C_WL0` = 3.2 fF (16 cells, 32 access gates) | `wl_buffer` tested with 20 fF | Covered with margin; wire load comes with PEX |
+| `C_CUTB0` = 8.1 fF per row (it would be about 260 fF with one global CUTB) | `cutb_driver`: last stage 4 fingers × 2u / 4u, sized for the global line | Far larger than one row needs (Alex suggests a minimum inverter or 2–4×), but kept as it is for the strongest drive (decided 11/24); it also drives `PRE_B` |
+| Monte Carlo, 50 points at SS/0.85 V/27 °C: t_100mV ≤ 123 ps, t_200mV ≤ 257 ps, t_pf_eval ≤ 308 ps, t_pre_w ≤ 138 ps | — | Still far below 5 ns; every phase stays at 1 clock |
+| Data remanence: PUF bit after writing 0 and after writing 1 is the same in 50 of 50 Monte Carlo points | — | **No Write Reset needed** before PUF_EVAL |
+
+Still to measure or receive:
+
+- From Alex: the whole table again after PEX (BL, WL and CUTB wire capacitance).
+- On our side: the sense amp offset and the SAE timing with post-PEX numbers; our own buffer delays and
+  the GAP / SENSE / RELEASE / RECOVER entries; DOMEM and DAMEM columns.
+- The 0.85 V corners assume the periphery runs on the same 0.85 V supply as the array. If the Weight
+  SRAM gets its own adjustable supply while periph_ctrl stays at 1.0 V, level shifters may be needed
+  (open item 10).
 
 These measurements are also the deliverable of guide B08 task 7 (Tclk and the clock count of each phase).
 
 ---
+
+### 7.6 To do: synthesis and layout (added 11/24)
+
+Two kinds of work:
+- **periph_ctrl itself (digital)** is synthesized, but not placed and routed on its own. It goes into
+  Jiawei's `rtl/digital_top.v`, which is synthesized and placed/routed as one block
+  (`docs/jiawei/full_chip_sim.md` section 2).
+- **The custom periphery** is drawn by hand in `final_project_lib`.
+
+#### A. Synthesis of periph_ctrl (course flow, `scripts/periph_ctrl/`)
+
+1. On UG:
+   - install the files into a fresh `ece1388_digital_flow_tsmcN65` (`scripts/periph_ctrl/README.md`);
+   - run `make sim_rtl`: `tb_periph_ctrl` must PASS.
+2. `make synth` at 5 ns. Check:
+   - setup and hold slack MET;
+   - the constraints report has no violations;
+   - write down the area.
+
+   Copy the area, constraints, setup, hold and power reports to `reports/periph_ctrl/*.rpt`, without
+   paths (sensitive-data rule).
+3. `make sim_post_synth`: the same testbench must PASS on the netlist.
+
+   **Results of 11/24** (Design Compiler N-2017.09, `tcbn65gplus` WC library for setup, BC for hold,
+   5 ns clock, zero wire load, `constraints/periph_ctrl.sdc`; second run, with the sync-reset pragma):
+
+   | Item | Result |
+   |---|---|
+   | Area | **2,489.8 µm²** (combinational 1,309.0, sequential 1,180.8); 806 cells |
+   | Flip-flops | **164** = 160 + CW (CW = 4), as counted in section 4.5 |
+   | Setup | **MET, worst slack +0.76 ns** (`RST_N` → `m_rdata`, input port to output port through the `m_rdata` gate) |
+   | Hold | **311 violations, worst −0.05 ns**, all on input-port paths (see below) |
+   | Power | 196 µW (184.4 µW dynamic, 11.2 µW leakage; DC's default switching activity, so only a rough figure) |
+   | RTL and post-synthesis simulation | **PASS** (`tb_periph_ctrl`, unit phase durations) |
+
+   **First run: the post-synthesis simulation failed, and why.** The first netlist (2,439.7 µm²,
+   setup +0.53 ns, 154 hold violations) failed with 723 errors from the first PUF_EVAL on. `PH_COUNT[1]`
+   was X from power-up and never cleared: DC had merged the synchronous reset into the counter logic,
+   so during reset its D input was `NOT(PH_COUNT[1] OR NOT PH_COUNT[1])`. That is 0 in silicon, but X in
+   a gate-level simulation that starts from X. The first PUF_EVAL used it (`last` in PF_CUT), and
+   `PH_STATE` and every output became X. Fixes:
+   - `rtl/periph_ctrl.v`: the pragma `// synopsys sync_set_reset "RST_N"`, which every other team RTL
+     file already has. It is a comment, so the RTL behaviour does not change. With it DC maps `RST_N`
+     onto the **asynchronous clear pin `CN` of all 164 flip-flops** (clearable flip-flops, about
+     +59 µm² of sequential area, +50 µm² in total). So in the netlist the reset asserts without a
+     clock edge, while the RTL and the team spec say synchronous. Because `RST_N` comes from the
+     reset synchronizer in `digital_top`, it still releases on a clock edge (asynchronous assert,
+     synchronous release, a common and safe style); recovery and removal are then checked in the
+     `digital_top` APR.
+   - `tb/periph_ctrl/tb_periph_ctrl.v`: a reset after the TEST_SCAN check, because the state after scan
+     is undefined (the netlist has no scan flip-flops yet, so this was not the cause, but a real chip
+     resets after scan as well).
+
+   **Why the hold violations do not mean a design change.** Every violating path starts at an input
+   port and has almost no logic before its end point:
+   - `RST_N` goes straight into the clear pin `CN` of every flip-flop (164 paths at −0.05 ns, since
+     the pragma; a removal check);
+   - `ws_sensed`, `dm_sensed` and `ccu_in` go straight into `W_HOLD` / `RET_HOLD`;
+   - the command inputs go into the state and control registers;
+   - `m_addr[0]` → `grp_sel` is the feed-through (also LINT-29).
+
+   The block SDC sets the input and output minimum delay to 0 with 0.05 ns hold uncertainty, an ideal
+   clock and no wire load, so a direct path cannot meet the 0.05–0.06 ns it asks for. On the chip:
+   - `RST_N` comes from the reset synchronizer in `digital_top`, and the command inputs come from 07's
+     flip-flops; their clock-to-Q adds delay;
+   - the sense amp and Group MUX data are sampled at the end of CAPTURE while SAE / EVAL are still on,
+     so they do not change at that edge;
+   - hold is fixed by Innovus after clock-tree synthesis in the `digital_top` APR.
+
+   So the real hold check is the `digital_top` post-CTS / post-APR report (step 5). A realistic
+   minimum input delay (for example 0.1 ns, about one clock-to-Q) would also clear most of these at
+   block level; that is a proposal, the SDC is not changed.
+4. When the phase counts change (section 7.5 after PEX), change the parameter defaults in
+   `rtl/periph_ctrl.v`, then repeat steps 1–3.
+5. **Inside the digital top** (with Jiawei):
+   - check the periph_ctrl paths in the `digital_top` setup and hold reports;
+   - check that the memory-side pins on its LEFT edge (`scripts/digital_top/pin_placement.tcl`) come
+     in the same order and pitch as the pins of the memory macro (step B6).
+
+#### B. Layout of the custom periphery (`final_project_lib`)
+
+Copies are counted from the `mem_arrays` schematic that `memBuild()` builds:
+
+| Cell | Copies | Pitch to match | Notes |
+|---|---|---|---|
+| `wl_buffer` | 86 (WS 32 WL + 3 control, DA 16 + 1, DM 32 + 2) | cell row height of each array | the per-row ones sit at the row ends |
+| `cutb_driver` | 34 (32 CUTB rows + `WS_PREB` + `DM_PREB`) | Weight SRAM row height | size kept for the strongest drive (11/24) |
+| `write_driver` | 48 (16 per array) | cell column width | BL / BLB symmetric: same off devices on both lines (PUF) |
+| `bl_precharge` | 32 (WS 16, DM 16) | cell column width | |
+| `sense_amp` | 32 (WS 16, DM 16) | cell column width | check the DOMEM single-ended read (open item 8) |
+| `puf_pulldown` | 16 (Weight SRAM only) | Weight SRAM column width | the two NMOS mirror-symmetric |
+| `weight_line_buffer` | 16 (DAMEM) | DAMEM row height | DAMEM side, split with Irene (7.3) |
+
+1. **Get the pitches**: the cell row height and column width of the Weight SRAM (Alex), DAMEM (Irene)
+   and DOMEM (`domem8t_cell`, mine). Also get the side where each array expects its WL, CUTB, BL and
+   BLB pins.
+2. **Agree the split** (open item 1): who draws the DAMEM-side periphery.
+3. **Each cell**:
+   - layout at its pitch;
+   - DRC clean, LVS against the schematic;
+   - PEX, then rerun its own testbench with the extracted view (sections 8–14) and the real load: one
+     row of cells or one bitline plus wire, instead of 20 fF.
+4. **Strips**:
+   - a column strip per array (write driver, precharge, sense amp, and `puf_pulldown` for the Weight
+     SRAM), one per column;
+   - a row strip (WL buffer, and the CUTB driver for the Weight SRAM), one per row.
+
+   DRC and LVS each strip.
+5. **Supplies**: replace the global `VDD!` / `gnd!` with explicit `VDD_CIM` / `VSS_CIM` pins
+   (open item 10, padframe page). Plan the power rails along the strips.
+6. **Memory macro (`mem_arrays` layout)**:
+   - place the arrays, the strips and the shared control buffers;
+   - DRC and LVS of the whole macro;
+   - put the interface pins on the side facing `digital_top`, in the order of `pin_placement.tcl`.
+7. **Post-layout check**:
+   - PEX of the macro;
+   - rerun `tb_mem_ams` with the extracted `mem_arrays`, and Alex's timing table after PEX;
+   - update the measurement table (7.5) and the phase counts, then go back to A4 if a count changes.
+8. **Core**: Jiawei's `cim_core` = `digital_top` layout + memory macro. Then the core LVS with the
+   imported `digital_top` schematic (`docs/jiawei/full_chip_sim.md` section 4).
 
 ## Summary of the custom circuits (11/13)
 
@@ -391,7 +559,7 @@ All are schematics in `final_project_lib`, L = 60 nm, VDD = 1 V, tested with lum
 | `write_driver` | 9 | `*_wdrv_en` (WE), `m_wdata[k]` from 07 (DIN) | BL, BLB | 12 | Function OK, 20 fF; no PUF mode |
 | `bl_precharge` | 10 | `ws_pre`, `dm_pre` (through an inverter) | BL, BLB | 3 | Function OK, 20 fF |
 | `weight_line_buffer` | 12 | `weight_lines[k]` | Weight line to 16 DAMEM cells | 4 | Function OK, 20 fF |
-| `cutb_driver` | 13, 15 | `ws_fbcut[i]` (one per row) | `CUTB<i>` to one row's FBC switches | 6 | Function OK, load `cload`; to be resized for one row |
+| `cutb_driver` | 13, 15 | `ws_fbcut[i]` (one per row) | `CUTB<i>` to one row's FBC switches | 6 | Function OK, load `cload`; one row is 8.1 fF + wire (Alex 11/19), size kept for the strongest drive (11/24) |
 | `sense_amp` | 14 | `ws_sae`, `dm_sae` | `ws_sensed[k]`, `dm_sensed[k]` | 15 | 50 mV, one polarity, 5 fF |
 
 ---
@@ -439,11 +607,17 @@ all L = 60 nm):
 | Part | Devices | W | Function |
 |---|---|---|---|
 | Input inverters | `MP_DIN` / `MN_DIN`, `MP_WE` / `MN_WE` | P 1 µm, N 500 nm | Make `DIN_B` and `WE_B` |
-| BL tri-state inverter | `MP_BL_EN` (gate `WE_B`) + `MP_BL_DATA` (gate `DIN_B`) in series to VDD; `MN_BL_DATA` (gate `DIN_B`) + `MN_BL_EN` (gate `WE`) in series to VSS | P 2 µm each, N 1 µm each | `BL = DIN` while `WE` = 1 |
+| BL tri-state inverter | VDD → `MP_BL_DATA` (gate `DIN_B`) → `MP_BL_EN` (gate `WE_B`) → BL; BL → `MN_BL_EN` (gate `WE`) → `MN_BL_DATA` (gate `DIN_B`) → VSS | P 2 µm each, N 1 µm each | `BL = DIN` while `WE` = 1 |
 | BLB tri-state inverter | Same, with the data gates on `DIN` | Same | `BLB = DIN_B` while `WE` = 1 |
 
 With `WE` = 0 both enable devices in each stack are off, so BL and BLB float (high-Z) and the precharge
 and the cell can drive them during reads.
+
+**11/24: the stacks were swapped** so the enable transistors sit next to BL / BLB and the data
+transistors next to the rails (gates swapped, the same 12 transistors and sizes). With `WE` = 0 each
+bitline then sees the same off transistors whatever `DIN` is: same load on BL and BLB for the PUF,
+and no `DIN` coupling into a precharged bitline. Until 11/24 the data transistors were next to
+BL / BLB. Tests 1–3 below were rerun on 11/24 with the new schematic (same testbenches).
 
 | Pin | Connects to (top level) |
 |---|---|
@@ -455,12 +629,13 @@ and the cell can drive them during reads.
 
 ### 9.1 Test 1: drive (WE = 1)
 
-`tb_write_driver`: VDD = 1 V, `WE` = 1 V DC, `DIN` a 0 → 1 V pulse (50 ps edges, 5 ns period, 1 ns delay),
-20 fF on each of BL and BLB.
+`tb_write_driver`: VDD = 1 V, `WE` = 1 V DC, `DIN` a 0 → 1 V pulse (`vpulse`: 1 ns delay, 50 ps edges,
+2 ns width, 5 ns period), 20 fF on each of BL and BLB.
 
 ![Write driver testbench](write_driver/tb_write_driver.png)
 
-**Result**: BL follows DIN and BLB is its complement, full 0 to 1 V swing, over 15 ns.
+**Result** (11/24, swapped stacks, same as 11/12): BL follows DIN and BLB is its complement, full 0 to
+1 V swing, over 15 ns.
 
 ![Drive waveform, WE = 1](write_driver/tb_write_driver_waveform_we1.png)
 
@@ -469,12 +644,25 @@ and the cell can drive them during reads.
 Same sources with `WE` = 0 V; BL is held up by 100 kΩ to VDD and BLB held down by 100 kΩ to ground
 (weak keepers standing in for a precharged line), plus the 20 fF loads.
 
-![High-Z testbench](write_driver/tb_write_buffer_hi-z.png)
+![High-Z testbench](write_driver/tb_write_driver_hi-z.png)
 
-**Result**: the driver does not pull the lines: BL stays near 1 V and BLB near 0 V. On every DIN edge
-there is a small spike (BL about 0.93 to 1.03 V, BLB about −25 to +50 mV, read off the plot) that
-decays with τ = 100 kΩ × 20 fF = 2 ns. The likely cause is gate-drain coupling from the data
-transistors, which sit next to BL/BLB in the stack.
+**Result**: the driver does not pull the lines: BL stays near 1 V and BLB near 0 V. What changes is
+how much each `DIN` edge disturbs them (read off the plots):
+
+| | 11/12: data transistors next to BL / BLB | 11/24: enable transistors next to BL / BLB |
+|---|---|---|
+| BL | 0.935–1.032 V, about 97 mV peak to peak | 996.8–999.9 mV, about 3 mV peak to peak |
+| BLB | −27 to +50 mV, about 77 mV peak to peak | +4.3 to +10.4 mV, about 6 mV peak to peak |
+| Shape | a step at every `DIN` edge, then back with τ = 100 kΩ × 20 fF = 2 ns | no step; a slow bump of about 1 ns |
+
+- **Before**: the data transistor's drain was on the bitline, so a `DIN` edge kicked the bitline at once
+  through its gate–drain capacitance.
+- **Now**: the bitline only touches enable transistors whose gates (`WE` = 0, `WE_B` = 1) do not move.
+  A `DIN` edge only moves the node inside the stack (`N_BL`, `P_BLB`, ...), and a little of that charge
+  reaches the bitline through the off transistor. The coupling is about 15–30 times smaller.
+- **Small DC offset**: BLB rests at about +4.3 mV and BL at about 998.9 mV instead of 0 / 1 V. This is
+  leakage through the off transistors into the 100 kΩ keepers (with `DIN` = 0, BLB sees one off
+  PMOS to VDD). A real precharge holds the bitline much harder than 100 kΩ, so this can be ignored.
 
 ![High-Z waveform, WE = 0](write_driver/tb_write_driver_waveform_hi-z_we0.png)
 
@@ -484,7 +672,8 @@ transistors, which sit next to BL/BLB in the stack.
 
 ![Dynamic testbench, DIN = 0](write_driver/tb_write_driver_dynamic_din0.png)
 
-**Result**: while WE = 1 the driver pulls BL from 1 V to 0 and BLB from 0 to 1 V, overpowering the keepers.
+**Result** (11/24, same as 11/12): while WE = 1 the driver pulls BL from 1 V to 0 and BLB from 0 to 1 V,
+overpowering the keepers.
 After WE falls it lets go and the lines return through the 100 kΩ resistors (τ = 2 ns; back at the
 rails by about 20 ns). This is the behaviour periph_ctrl expects: drive during PREP, GAP, ACCESS and
 RELEASE of a write, then release in RECOVER.
@@ -503,10 +692,10 @@ RELEASE of a write, then release in RECOVER.
    which this topology cannot do (BL and BLB are always complementary when enabled). One option is an
    identical NMOS pull-down on each of BL and BLB gated by `puf_eval`; they must match exactly to keep the
    BL/BLB loads symmetric (Alex's PUF requirement). Agree with Alex before drawing.
-5. **Coupling** (suggestion): during a read, a changing `m_wdata` couples tens of mV into a precharged
-   bitline (test 2). Either keep `m_wdata` stable while any read is in SENSE, or swap each stack so the
-   enable transistors sit next to BL/BLB (their gate `WE` does not move during reads). Check against the
-   sense amp margin once it exists.
+5. **Coupling**: during a read, a changing `m_wdata` coupled tens of mV into a precharged bitline
+   (test 2). **Done 11/24**: each stack now has the enable transistor next to BL/BLB (its gate `WE`
+   does not move during reads); test 2 now shows about 3 mV on BL and 6 mV on BLB instead of about
+   97 and 77 mV.
 6. **Sharing**: the `WE` → `WE_B` inverter can be one per array instead of one per column; size it for 16
    loads.
 
