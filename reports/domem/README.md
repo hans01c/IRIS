@@ -291,7 +291,7 @@ The results are in section 5.
 Every phase length in 08 is a parameter (`T_DM_WR`, `T_DM_RD` in `rtl/periph_ctrl.v`; now
 `24'h111111`, 1 clock each). Measure each window at the worst corner, convert it with
 `N = ceil(minimum time / Tclk)`, check `N × Tclk` against any maximum window, and update the defaults
-(`reports/periph_ctrl/README.md` section 2).
+(`reports/periph_ctrl/README.md` section 3.3).
 
 | What to measure | Phase | B08 parameter |
 |---|---|---|
