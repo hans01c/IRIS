@@ -66,7 +66,9 @@ The guide has each block's detailed status. The repo currently holds:
 | 08 periph_ctrl | `rtl/periph_ctrl.v` | `tb/periph_ctrl/`, `scripts/periph_ctrl/` | [reports/periph_ctrl/](reports/periph_ctrl/) |
 | 11 CCU | `rtl/ccu.v` | `tb/ccu/`, `scripts/ccu/` | [reports/ccu/](reports/ccu/) |
 | Group MUX | (custom circuit) | — | [reports/group_mux/](reports/group_mux/) |
+| 09 Weight SRAM | (custom circuit) | `scripts/weight_sram/` | [reports/weight_sram/](reports/weight_sram/) |
 | 12 DOMEM | (custom circuit) | — | [reports/domem/](reports/domem/) |
+| SRAM-PUF cell (single-cell simulation) | (custom circuit) | `scripts/puf/` | [reports/puf/](reports/puf/) |
 | PUF + ASCON | `rtl/puf_ascon_top.v` | — | [reports/puf_ascon_top/](reports/puf_ascon_top/) |
 | Memory AMS integration | `periph_ctrl` + transistor-level 09 / 10 / Group MUX / 12 | `tb/periph_ctrl/ams/` | [reports/tb_mem_ams/](reports/tb_mem_ams/) |
 

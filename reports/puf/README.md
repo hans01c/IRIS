@@ -27,7 +27,7 @@ PUF 评估：CUTB 拉低切断反馈 → WL 打开、BL = BLB = 0 把 QX、QBX �
 |---|---|---|---|---|
 | A | 标称瞬态，时序 | 时序正确；预放电约 1.25 ns 完成 | 通过 | — |
 | B | 失配 MC：均匀性 $U$、片间 HD | $U$ = 48.8%，HD 50.9%，$t_{res}$ 2.478 ns ± 12.7 ps | 通过 | `results_stage_B_resize.md` |
-| C | Q 侧负载不对称容差 | $\Delta C$ = 0.05 / 0.1 / 0.2 fF → $U$ = 53.5 / 59.5 / 74% | 容差 $\lesssim 0.05$ fF，版图必须镜像对称 | `results_stage_C.md`（旧尺寸，原理性） |
+| C | Q 侧负载不对称容差 | $\Delta C$ = 0.05 / 0.1 / 0.2 fF → $U$ = 53.5 / 59.5 / 74% | 容差 $\lesssim 0.05$ fF，版图两半几何要相同（11-24 版图用 180° 旋转对称；PEX 后 Q/QB 差 0.008 fF、QX/QBX 差 0.010 fF，见 `../weight_sram/results_layout_pex.md`） | `results_stage_C.md`（旧尺寸，原理性） |
 | D | 瞬态噪声下重复评估 | 9 个噪声 seed，原始 BER 1.4% | 通过 | `results_stage_D.md`、`results_stage_B_resize.md` |
 | E | 电压 / 温度角（0.9–1.1 V，−20–85 °C） | 每角 $U$ 48.5–49.2%，翻转 0.6–1.8% | 通过 | `results_stage_E.md`、`results_stage_B_resize.md` |
 | F | 一般模式读写裕度 | hold SNM 333 mV，read SNM 161.9 mV（6T 161.8），写入裕度 446 mV（6T 361） | 通过 | `results_stage_F.md` |
@@ -52,7 +52,7 @@ $p=1.8\times10^{-4}$ 时 $P_{fail}\approx10^{-5}$。只靠重复码不屏蔽（$
 - ~~`thold` 扫描~~：已完成，见 stage T。
 - ~~数据残留测试~~：已在阵列 MC 里完成，写 0 / 写 1 后 PUF 位 0/50 不同，不需要 Write Reset（`../weight_sram/results_mc_remanence.md`）。
 - ~~带列负载的阵列仿真~~：已完成，见 `../weight_sram/`。
-- cell 版图、PEX 后重跑 B。
+- cell 版图和 PEX 已完成（11-24，`../weight_sram/results_layout_pex.md`）；还要用 calibre view 重跑 B。
 
 ## 和论文的差别
 
