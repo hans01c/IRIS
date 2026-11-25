@@ -1,6 +1,6 @@
 # reports/weight_sram/
 
-32×16 weight SRAM 阵列（`fbc8t` cell）的原理图级仿真结果（Alex）。外围电路 (periphery) 由 Hans（block 08）负责；这里的数字是交给 08 定相位长度和驱动尺寸用的。单 cell 的 PUF 验证见 `../puf/`。
+32×16 weight SRAM 阵列（`fbc8t` cell）的原理图级仿真结果，以及单 cell 版图和 PEX（Alex）。外围电路 (periphery) 由 Hans（block 08）负责；这里的数字是交给 08 定相位长度和驱动尺寸用的。单 cell 的 PUF 验证见 `../puf/`。
 
 ## 阵列和 testbench
 
@@ -19,8 +19,10 @@
 | 写驱动宽度 | `wwd` 0.3/0.6/1 µm，WDL 与 WL 同时开 | 全部写成功；最差 `t_write` 147 / 91 / 68 ps；建议 600n 左右（给 PEX 留余量） | `results_corner_timing.md` §6 |
 | 负载电容 | 同上 5 个角 | WL0 3.2 fF，CUTB0 8.1 fF（只算器件，不含导线） | `results_corner_timing.md` §7 |
 | 失配 MC + 数据残留 | SS/0.85 V/27 °C，50 点，写 0 与写 1 各一次 | 最坏 $t_{100\text{mV}}$ 123 ps；PUF 位 0/50 不同 → **不需要 Write Reset** | `results_mc_remanence.md` |
+| 单 cell 版图 | DRC、LVS、2×2 拼接 DRC | 全部 clean；cell $3.325\times2.68\,\mu$m（8.91 µm²），列间距 3.325 µm；32×16 阵列约 0.0046 mm² | `results_layout_pex.md` |
+| 单 cell PEX | Calibre xRC，R + C + CC | 每 cell BL 导线 0.31 fF → 整列约 9.8 fF（tb 假设 8 fF），$C_{BL,tot}$ 约 22 fF；Q/QB 差 0.008 fF、QX/QBX 差 0.010 fF，在 PUF 容差 0.05 fF 以内 | `results_layout_pex.md` |
 
-**结论**：在原理图级，读、写、预充、PUF 每个阶段 1 个时钟（5 ns）都够，余量 15 倍以上。
+**结论**：在原理图级，读、写、预充、PUF 每个阶段 1 个时钟（5 ns）都够，余量 15 倍以上。单 cell PEX 之后，BL 电容估计只多约 10%，这个结论不变。
 
 ## 设置文件
 
@@ -29,6 +31,6 @@
 
 ## 还没做
 
-- 单 cell 版图、DRC/LVS/PEX、面积和列间距 (column pitch)。
-- PEX 之后重跑这里的时序表和单 cell stage B；检查 Q/QB 两侧电容是否对称（容差见 `../puf/results_stage_C.md`）。
+- 用 PEX 的 calibre view 重跑单 cell stage B（确认 PUF 均匀性）和阵列时序表（目标 cell 用 calibre view，`cbl` 改成约 9.5 fF）。
+- 拼 32×16 阵列版图，和 Hans 的外围电路对齐列间距。
 - 在 Hans 的 AMS 全芯片仿真里，用真实外围电路做失配 MC。
