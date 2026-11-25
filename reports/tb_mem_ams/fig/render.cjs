@@ -527,4 +527,44 @@ async function figCells() {
   await f.save('mem_cells');
 }
 
-(async () => { await figSystem(); await figPhases(); await figCells(); })();
+// =====================================================================================
+// 4. mem_timeline: what the stimulus runs, and when (times of the 11/22 run, same in the ideal run)
+// =====================================================================================
+async function figTimeline() {
+  const f = new Fig(1900, 580, 'tb_mem_ams test sequence');
+  f.text(950, 36, 'tb_mem_ams: the test sequence (one run, 0–13.77 µs, every command checked as it returns)', { size: 25, bold: true, anchor: 'middle' });
+  f.text(950, 62, 'periph_ctrl counts clocks, so the ideal and the transistor-level runs issue every command at the same time. CLK = 5 ns, every phase 1 clock.', { size: 14.5, anchor: 'middle' });
+  const x0 = 90, px = 125, y = 200, h = 70, X = t => x0 + t * px;
+  const COL = { puf: ['#e2d2f5', '#6b3fa0'], err: ['#fde2e2', '#c62828'], ws: ['#dfe6fb', '#1f5fa8'], da: ['#cdeec4', '#2e7d32'], dot: ['#fff1c9', '#9a7200'], dm: ['#ffc06e', '#a25200'] };
+  const seg = (a, b, k, title, sub, lab) => {
+    f.rect(X(a), y, X(b) - X(a), h, { fill: COL[k][0], stroke: COL[k][1], sw: 1.5 });
+    if (lab === 'in') { f.text((X(a) + X(b)) / 2, y + 30, title, { size: 15, bold: true, anchor: 'middle' }); f.text((X(a) + X(b)) / 2, y + 50, sub, { size: 12.5, anchor: 'middle' }); }
+    else { const up = lab === 'up', ly = up ? y - 60 : y + h + 40; f.line((X(a) + X(b)) / 2, up ? y : y + h, (X(a) + X(b)) / 2, up ? ly + 24 : ly - 18, { stroke: COL[k][1] }); f.text((X(a) + X(b)) / 2, ly, [title, sub], { size: 13, anchor: 'middle', lh: 16 }); }
+  };
+  seg(0.04, 2.27, 'puf', 'PUF_EVAL × 32', 'rows 0–31, before anything else (PF_LOCK)', 'in');
+  seg(2.28, 2.42, 'err', 'checks', 'row 7 = its PUF bits; 2 error cmds + resets', 'up');
+  seg(2.42, 3.70, 'ws', 'WS WRITE × 32', 'weights as bit planes', 'in');
+  seg(3.70, 5.29, 'ws', 'WS READ × 32', 'read back, compared', 'in');
+  seg(5.30, 5.94, 'da', 'DA WRITE × 16', 'activations', 'up');
+  seg(5.94, 12.97, 'dot', '8 dot products (slots 0–7)', 'each: 8 × (WS READ → DA COMPUTE), then 2 × DM WRITE', 'in');
+  seg(12.98, 13.77, 'dm', 'DM READ × 16', 'then AMS PASS', 'up');
+  // axis
+  f.line(X(0), y + h + 6, X(14), y + h + 6, { stroke: '#444' });
+  for (let t = 0; t <= 14; t++) { f.line(X(t), y + h + 2, X(t), y + h + 12, { stroke: '#444' }); f.text(X(t), y + h + 28, t + (t === 14 ? ' µs' : ''), { size: 12.5, anchor: 'middle', fill: '#444' }); }
+  // zoom of one slot
+  const zy = 400, zx = 90, cw = 92;
+  f.text(zx, zy - 22, 'One slot (one 32-bit result), about 0.88 µs: the stimulus plays 07 and the CCU', { size: 17, bold: true });
+  const cmds = [['WS READ', 'plane 7', 'ws'], ['COMPUTE', 'g', 'da'], ['WS READ', 'plane 6', 'ws'], ['COMPUTE', 'g', 'da'], ['…', '', 'dot'], ['WS READ', 'plane 0', 'ws'], ['COMPUTE', 'g', 'da'], ['DM WRITE', 'row 2s, low', 'dm'], ['DM WRITE', 'row 2s+1, high', 'dm']];
+  cmds.forEach(([a, b, k], i) => { const x = zx + i * (cw + 30); f.rect(x, zy, cw + 14, 62, { fill: COL[k][0], stroke: COL[k][1], sw: 1.5, rx: 6 }); f.text(x + (cw + 14) / 2, zy + 26, a, { size: 13.5, bold: true, anchor: 'middle' }); f.text(x + (cw + 14) / 2, zy + 46, b, { size: 12, anchor: 'middle' }); if (i < cmds.length - 1) f.wire([[x + cw + 14, zy + 31], [x + cw + 28, zy + 31]], 'status'); });
+  f.text(zx, zy + 100, [
+    'WS READ loads one weight bit plane into W_HOLD → weight_lines; DA COMPUTE returns 16 NAND bytes S_q in RET_HOLD.',
+    'The stimulus accumulates MSB first: ACC = S_7, then ACC = 2·ACC − S_q, and Y = ACC − 4080; Y must equal the direct sum (mac() in site/model.js).',
+    'Y is then written to the DOMEM as two 16-bit halves; after slot 7 all 16 DOMEM rows are read back and compared.'], { size: 14, lh: 21 });
+  await f.save('mem_timeline');
+}
+
+(async () => {
+  const all = { mem_system: figSystem, mem_phases: figPhases, mem_cells: figCells, mem_timeline: figTimeline };
+  const pick = process.argv.slice(2);                 // e.g. `node render.cjs mem_timeline`; none = all
+  for (const [name, fn] of Object.entries(all)) if (!pick.length || pick.includes(name)) await fn();
+})();

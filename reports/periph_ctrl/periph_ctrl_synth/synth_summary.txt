@@ -24,7 +24,7 @@ All hold violations start at input ports or are the m_addr[0] -> grp_sel feed-th
   (with the sync_set_reset pragma DC mapped RST_N to clearable flip-flops; see README 7.6 A);
 - the "D pin" endpoints are ws_sensed, dm_sensed, ccu_in and the command inputs going into registers.
 They come from the placeholder 0 ns minimum I/O delay of the block-level SDC; hold is fixed after clock-tree synthesis in the digital_top APR.
-Explanation: reports/periph_ctrl/README.md section 7.6 A.
+Explanation: reports/periph_ctrl/README.md section 5.2 (steps: section 4, step 3).
 
 Only design-level totals are kept here. The raw DC reports (*.rpt, in .gitignore) stay local:
 besides tool paths they list every standard cell on the timing paths with its delay, which is

@@ -1,0 +1,98 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1900" height="580" viewBox="0 0 1900 580"><title>tb_mem_ams test sequence</title><defs>
+<marker id="m_data" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#008000"/></marker>
+<marker id="m_address" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#004dff"/></marker>
+<marker id="m_control" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#d00000"/></marker>
+<marker id="m_status" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#111111"/></marker>
+</defs><rect width="1900" height="580" fill="white"/>
+<text x="950" y="36" font-family="Arial,Helvetica,sans-serif" font-size="25" font-weight="700" text-anchor="middle" fill="#111"><tspan x="950" dy="0">tb_mem_ams: the test sequence (one run, 0–13.77 µs, every command checked as it returns)</tspan></text>
+<text x="950" y="62" font-family="Arial,Helvetica,sans-serif" font-size="14.5" font-weight="400" text-anchor="middle" fill="#111"><tspan x="950" dy="0">periph_ctrl counts clocks, so the ideal and the transistor-level runs issue every command at the same time. CLK = 5 ns, every phase 1 clock.</tspan></text>
+<rect x="95" y="200" width="278.75" height="70" rx="0" fill="#e2d2f5" stroke="#6b3fa0" stroke-width="1.5"/>
+<text x="234.375" y="230" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="700" text-anchor="middle" fill="#111"><tspan x="234.375" dy="0">PUF_EVAL × 32</tspan></text>
+<text x="234.375" y="250" font-family="Arial,Helvetica,sans-serif" font-size="12.5" font-weight="400" text-anchor="middle" fill="#111"><tspan x="234.375" dy="0">rows 0–31, before anything else (PF_LOCK)</tspan></text>
+<rect x="375" y="200" width="17.5" height="70" rx="0" fill="#fde2e2" stroke="#c62828" stroke-width="1.5"/>
+<line x1="383.75" y1="200" x2="383.75" y2="164" stroke="#c62828" stroke-width="1.6" stroke-linecap="round"/>
+<text x="383.75" y="140" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="400" text-anchor="middle" fill="#111"><tspan x="383.75" dy="0">checks</tspan><tspan x="383.75" dy="16">row 7 = its PUF bits; 2 error cmds + resets</tspan></text>
+<rect x="392.5" y="200" width="160" height="70" rx="0" fill="#dfe6fb" stroke="#1f5fa8" stroke-width="1.5"/>
+<text x="472.5" y="230" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="700" text-anchor="middle" fill="#111"><tspan x="472.5" dy="0">WS WRITE × 32</tspan></text>
+<text x="472.5" y="250" font-family="Arial,Helvetica,sans-serif" font-size="12.5" font-weight="400" text-anchor="middle" fill="#111"><tspan x="472.5" dy="0">weights as bit planes</tspan></text>
+<rect x="552.5" y="200" width="198.75" height="70" rx="0" fill="#dfe6fb" stroke="#1f5fa8" stroke-width="1.5"/>
+<text x="651.875" y="230" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="700" text-anchor="middle" fill="#111"><tspan x="651.875" dy="0">WS READ × 32</tspan></text>
+<text x="651.875" y="250" font-family="Arial,Helvetica,sans-serif" font-size="12.5" font-weight="400" text-anchor="middle" fill="#111"><tspan x="651.875" dy="0">read back, compared</tspan></text>
+<rect x="752.5" y="200" width="80" height="70" rx="0" fill="#cdeec4" stroke="#2e7d32" stroke-width="1.5"/>
+<line x1="792.5" y1="200" x2="792.5" y2="164" stroke="#2e7d32" stroke-width="1.6" stroke-linecap="round"/>
+<text x="792.5" y="140" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="400" text-anchor="middle" fill="#111"><tspan x="792.5" dy="0">DA WRITE × 16</tspan><tspan x="792.5" dy="16">activations</tspan></text>
+<rect x="832.5" y="200" width="878.75" height="70" rx="0" fill="#fff1c9" stroke="#9a7200" stroke-width="1.5"/>
+<text x="1271.875" y="230" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="700" text-anchor="middle" fill="#111"><tspan x="1271.875" dy="0">8 dot products (slots 0–7)</tspan></text>
+<text x="1271.875" y="250" font-family="Arial,Helvetica,sans-serif" font-size="12.5" font-weight="400" text-anchor="middle" fill="#111"><tspan x="1271.875" dy="0">each: 8 × (WS READ → DA COMPUTE), then 2 × DM WRITE</tspan></text>
+<rect x="1712.5" y="200" width="98.75" height="70" rx="0" fill="#ffc06e" stroke="#a25200" stroke-width="1.5"/>
+<line x1="1761.875" y1="200" x2="1761.875" y2="164" stroke="#a25200" stroke-width="1.6" stroke-linecap="round"/>
+<text x="1761.875" y="140" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="400" text-anchor="middle" fill="#111"><tspan x="1761.875" dy="0">DM READ × 16</tspan><tspan x="1761.875" dy="16">then AMS PASS</tspan></text>
+<line x1="90" y1="276" x2="1840" y2="276" stroke="#444" stroke-width="1.6" stroke-linecap="round"/>
+<line x1="90" y1="272" x2="90" y2="282" stroke="#444" stroke-width="1.6" stroke-linecap="round"/>
+<text x="90" y="298" font-family="Arial,Helvetica,sans-serif" font-size="12.5" font-weight="400" text-anchor="middle" fill="#444"><tspan x="90" dy="0">0</tspan></text>
+<line x1="215" y1="272" x2="215" y2="282" stroke="#444" stroke-width="1.6" stroke-linecap="round"/>
+<text x="215" y="298" font-family="Arial,Helvetica,sans-serif" font-size="12.5" font-weight="400" text-anchor="middle" fill="#444"><tspan x="215" dy="0">1</tspan></text>
+<line x1="340" y1="272" x2="340" y2="282" stroke="#444" stroke-width="1.6" stroke-linecap="round"/>
+<text x="340" y="298" font-family="Arial,Helvetica,sans-serif" font-size="12.5" font-weight="400" text-anchor="middle" fill="#444"><tspan x="340" dy="0">2</tspan></text>
+<line x1="465" y1="272" x2="465" y2="282" stroke="#444" stroke-width="1.6" stroke-linecap="round"/>
+<text x="465" y="298" font-family="Arial,Helvetica,sans-serif" font-size="12.5" font-weight="400" text-anchor="middle" fill="#444"><tspan x="465" dy="0">3</tspan></text>
+<line x1="590" y1="272" x2="590" y2="282" stroke="#444" stroke-width="1.6" stroke-linecap="round"/>
+<text x="590" y="298" font-family="Arial,Helvetica,sans-serif" font-size="12.5" font-weight="400" text-anchor="middle" fill="#444"><tspan x="590" dy="0">4</tspan></text>
+<line x1="715" y1="272" x2="715" y2="282" stroke="#444" stroke-width="1.6" stroke-linecap="round"/>
+<text x="715" y="298" font-family="Arial,Helvetica,sans-serif" font-size="12.5" font-weight="400" text-anchor="middle" fill="#444"><tspan x="715" dy="0">5</tspan></text>
+<line x1="840" y1="272" x2="840" y2="282" stroke="#444" stroke-width="1.6" stroke-linecap="round"/>
+<text x="840" y="298" font-family="Arial,Helvetica,sans-serif" font-size="12.5" font-weight="400" text-anchor="middle" fill="#444"><tspan x="840" dy="0">6</tspan></text>
+<line x1="965" y1="272" x2="965" y2="282" stroke="#444" stroke-width="1.6" stroke-linecap="round"/>
+<text x="965" y="298" font-family="Arial,Helvetica,sans-serif" font-size="12.5" font-weight="400" text-anchor="middle" fill="#444"><tspan x="965" dy="0">7</tspan></text>
+<line x1="1090" y1="272" x2="1090" y2="282" stroke="#444" stroke-width="1.6" stroke-linecap="round"/>
+<text x="1090" y="298" font-family="Arial,Helvetica,sans-serif" font-size="12.5" font-weight="400" text-anchor="middle" fill="#444"><tspan x="1090" dy="0">8</tspan></text>
+<line x1="1215" y1="272" x2="1215" y2="282" stroke="#444" stroke-width="1.6" stroke-linecap="round"/>
+<text x="1215" y="298" font-family="Arial,Helvetica,sans-serif" font-size="12.5" font-weight="400" text-anchor="middle" fill="#444"><tspan x="1215" dy="0">9</tspan></text>
+<line x1="1340" y1="272" x2="1340" y2="282" stroke="#444" stroke-width="1.6" stroke-linecap="round"/>
+<text x="1340" y="298" font-family="Arial,Helvetica,sans-serif" font-size="12.5" font-weight="400" text-anchor="middle" fill="#444"><tspan x="1340" dy="0">10</tspan></text>
+<line x1="1465" y1="272" x2="1465" y2="282" stroke="#444" stroke-width="1.6" stroke-linecap="round"/>
+<text x="1465" y="298" font-family="Arial,Helvetica,sans-serif" font-size="12.5" font-weight="400" text-anchor="middle" fill="#444"><tspan x="1465" dy="0">11</tspan></text>
+<line x1="1590" y1="272" x2="1590" y2="282" stroke="#444" stroke-width="1.6" stroke-linecap="round"/>
+<text x="1590" y="298" font-family="Arial,Helvetica,sans-serif" font-size="12.5" font-weight="400" text-anchor="middle" fill="#444"><tspan x="1590" dy="0">12</tspan></text>
+<line x1="1715" y1="272" x2="1715" y2="282" stroke="#444" stroke-width="1.6" stroke-linecap="round"/>
+<text x="1715" y="298" font-family="Arial,Helvetica,sans-serif" font-size="12.5" font-weight="400" text-anchor="middle" fill="#444"><tspan x="1715" dy="0">13</tspan></text>
+<line x1="1840" y1="272" x2="1840" y2="282" stroke="#444" stroke-width="1.6" stroke-linecap="round"/>
+<text x="1840" y="298" font-family="Arial,Helvetica,sans-serif" font-size="12.5" font-weight="400" text-anchor="middle" fill="#444"><tspan x="1840" dy="0">14 µs</tspan></text>
+<text x="90" y="378" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="700" text-anchor="start" fill="#111"><tspan x="90" dy="0">One slot (one 32-bit result), about 0.88 µs: the stimulus plays 07 and the CCU</tspan></text>
+<rect x="90" y="400" width="106" height="62" rx="6" fill="#dfe6fb" stroke="#1f5fa8" stroke-width="1.5"/>
+<text x="143" y="426" font-family="Arial,Helvetica,sans-serif" font-size="13.5" font-weight="700" text-anchor="middle" fill="#111"><tspan x="143" dy="0">WS READ</tspan></text>
+<text x="143" y="446" font-family="Arial,Helvetica,sans-serif" font-size="12" font-weight="400" text-anchor="middle" fill="#111"><tspan x="143" dy="0">plane 7</tspan></text>
+<polyline points="196,431 210,431" fill="none" stroke="#111111" stroke-width="2.2" marker-end="url(#m_status)"/>
+<rect x="212" y="400" width="106" height="62" rx="6" fill="#cdeec4" stroke="#2e7d32" stroke-width="1.5"/>
+<text x="265" y="426" font-family="Arial,Helvetica,sans-serif" font-size="13.5" font-weight="700" text-anchor="middle" fill="#111"><tspan x="265" dy="0">COMPUTE</tspan></text>
+<text x="265" y="446" font-family="Arial,Helvetica,sans-serif" font-size="12" font-weight="400" text-anchor="middle" fill="#111"><tspan x="265" dy="0">g</tspan></text>
+<polyline points="318,431 332,431" fill="none" stroke="#111111" stroke-width="2.2" marker-end="url(#m_status)"/>
+<rect x="334" y="400" width="106" height="62" rx="6" fill="#dfe6fb" stroke="#1f5fa8" stroke-width="1.5"/>
+<text x="387" y="426" font-family="Arial,Helvetica,sans-serif" font-size="13.5" font-weight="700" text-anchor="middle" fill="#111"><tspan x="387" dy="0">WS READ</tspan></text>
+<text x="387" y="446" font-family="Arial,Helvetica,sans-serif" font-size="12" font-weight="400" text-anchor="middle" fill="#111"><tspan x="387" dy="0">plane 6</tspan></text>
+<polyline points="440,431 454,431" fill="none" stroke="#111111" stroke-width="2.2" marker-end="url(#m_status)"/>
+<rect x="456" y="400" width="106" height="62" rx="6" fill="#cdeec4" stroke="#2e7d32" stroke-width="1.5"/>
+<text x="509" y="426" font-family="Arial,Helvetica,sans-serif" font-size="13.5" font-weight="700" text-anchor="middle" fill="#111"><tspan x="509" dy="0">COMPUTE</tspan></text>
+<text x="509" y="446" font-family="Arial,Helvetica,sans-serif" font-size="12" font-weight="400" text-anchor="middle" fill="#111"><tspan x="509" dy="0">g</tspan></text>
+<polyline points="562,431 576,431" fill="none" stroke="#111111" stroke-width="2.2" marker-end="url(#m_status)"/>
+<rect x="578" y="400" width="106" height="62" rx="6" fill="#fff1c9" stroke="#9a7200" stroke-width="1.5"/>
+<text x="631" y="426" font-family="Arial,Helvetica,sans-serif" font-size="13.5" font-weight="700" text-anchor="middle" fill="#111"><tspan x="631" dy="0">…</tspan></text>
+<text x="631" y="446" font-family="Arial,Helvetica,sans-serif" font-size="12" font-weight="400" text-anchor="middle" fill="#111"><tspan x="631" dy="0"> </tspan></text>
+<polyline points="684,431 698,431" fill="none" stroke="#111111" stroke-width="2.2" marker-end="url(#m_status)"/>
+<rect x="700" y="400" width="106" height="62" rx="6" fill="#dfe6fb" stroke="#1f5fa8" stroke-width="1.5"/>
+<text x="753" y="426" font-family="Arial,Helvetica,sans-serif" font-size="13.5" font-weight="700" text-anchor="middle" fill="#111"><tspan x="753" dy="0">WS READ</tspan></text>
+<text x="753" y="446" font-family="Arial,Helvetica,sans-serif" font-size="12" font-weight="400" text-anchor="middle" fill="#111"><tspan x="753" dy="0">plane 0</tspan></text>
+<polyline points="806,431 820,431" fill="none" stroke="#111111" stroke-width="2.2" marker-end="url(#m_status)"/>
+<rect x="822" y="400" width="106" height="62" rx="6" fill="#cdeec4" stroke="#2e7d32" stroke-width="1.5"/>
+<text x="875" y="426" font-family="Arial,Helvetica,sans-serif" font-size="13.5" font-weight="700" text-anchor="middle" fill="#111"><tspan x="875" dy="0">COMPUTE</tspan></text>
+<text x="875" y="446" font-family="Arial,Helvetica,sans-serif" font-size="12" font-weight="400" text-anchor="middle" fill="#111"><tspan x="875" dy="0">g</tspan></text>
+<polyline points="928,431 942,431" fill="none" stroke="#111111" stroke-width="2.2" marker-end="url(#m_status)"/>
+<rect x="944" y="400" width="106" height="62" rx="6" fill="#ffc06e" stroke="#a25200" stroke-width="1.5"/>
+<text x="997" y="426" font-family="Arial,Helvetica,sans-serif" font-size="13.5" font-weight="700" text-anchor="middle" fill="#111"><tspan x="997" dy="0">DM WRITE</tspan></text>
+<text x="997" y="446" font-family="Arial,Helvetica,sans-serif" font-size="12" font-weight="400" text-anchor="middle" fill="#111"><tspan x="997" dy="0">row 2s, low</tspan></text>
+<polyline points="1050,431 1064,431" fill="none" stroke="#111111" stroke-width="2.2" marker-end="url(#m_status)"/>
+<rect x="1066" y="400" width="106" height="62" rx="6" fill="#ffc06e" stroke="#a25200" stroke-width="1.5"/>
+<text x="1119" y="426" font-family="Arial,Helvetica,sans-serif" font-size="13.5" font-weight="700" text-anchor="middle" fill="#111"><tspan x="1119" dy="0">DM WRITE</tspan></text>
+<text x="1119" y="446" font-family="Arial,Helvetica,sans-serif" font-size="12" font-weight="400" text-anchor="middle" fill="#111"><tspan x="1119" dy="0">row 2s+1, high</tspan></text>
+<text x="90" y="500" font-family="Arial,Helvetica,sans-serif" font-size="14" font-weight="400" text-anchor="start" fill="#111"><tspan x="90" dy="0">WS READ loads one weight bit plane into W_HOLD → weight_lines; DA COMPUTE returns 16 NAND bytes S_q in RET_HOLD.</tspan><tspan x="90" dy="21">The stimulus accumulates MSB first: ACC = S_7, then ACC = 2·ACC − S_q, and Y = ACC − 4080; Y must equal the direct sum (mac() in site/model.js).</tspan><tspan x="90" dy="21">Y is then written to the DOMEM as two 16-bit halves; after slot 7 all 16 DOMEM rows are read back and compared.</tspan></text>
+</svg>
