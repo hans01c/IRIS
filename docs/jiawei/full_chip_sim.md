@@ -56,8 +56,22 @@ This is Tutorial 4 with `DESIGN_NAME = digital_top`. It isn't needed before the 
    - `_area.rpt`: note the area for the floorplan.
 4. `cd ../sim; make compile_post_synth; make sim_post_synth` → `AMS PASS`.
 5. `cd ../apr; make all`. Check the four reports of Tutorial 4 §6.8. The pins come from `apr/user_scripts/pin_placement.tcl`: memory-side pins on the LEFT edge (facing the CIM core), the 7 chip pins on the RIGHT edge. The block is twice as tall as it is wide (`floorplan.tcl`).
+   - Since 11-24, `install.sh` also turns on three Innovus plug-ins (`scripts/digital_top/plug/`) and sets `fix_hold_allow_tns_degradation FALSE` in `apr/innovus_config.tcl`. Each plug-in file explains its reason. In short:
+     - `pre_cts.tcl` stops CTS from shifting the clock source latency. In the first two runs, the reports after routing applied that shift to the launching flop but not to the capturing one. Hold then looked 75 ps worse (2,000+ false violations, 3,000 delay cells), and setup looked 150 ps better.
+     - `pre_postcts_hold.tcl` and `pre_postroute.tcl` stop hold fixing from adding delay on setup-critical paths, and make the optimization aim for +50 ps setup and +30 ps hold.
+     - `pre_postroute.tcl` also makes the post-route optimization extract wire coupling the same way signoff does, and aims for +150 ps setup. Signoff's crosstalk analysis is more exact than the optimizer's: in run 4, one `CS_N` → ASCON path through two weakest cells (`XOR3D0` → `XNR3D0`) was +65 ps after post-route and −28 ps at signoff. The larger target makes the optimizer strengthen such cells.
+   - Results of every run and the final numbers: [reports/digital_top/README.md](../../reports/digital_top/README.md).
+   - Routing stops at M8 (`vars(max_route_layer) 8` in `apr/setup.tcl`, set by `install.sh`). The course Calibre deck has an ultra-thick M9 that the Innovus LEF doesn't describe, so any M9 routing fails DRC. M9 stays free above the block for chip-level routing.
+   - If you installed before, run `install.sh` again on the same flow, then `cd apr; make clean; make all`. Synthesis does not need to run again.
+   - Check that it worked: `grep "Executing: set_clock_latency" LOG/cts.log` must print nothing. In `RPT/signoff_hold.tarpt.gz`, the launching and capturing flops of a flop-to-flop path must start from the same CLK time.
+   - Expected and safe to ignore:
+     - metal-density violations on M7–M10 (Tutorial 4 §6.9);
+     - in synthesis, about 150 hold violations of 10–30 ps at `RET_HOLD`, `W_HOLD` and the synchronizer flops (the clock is still ideal there; Innovus fixes hold after CTS).
+   - Check in Calibre: `signoff.geometry.rpt` may list one M1 "short" between a via and a standard-cell blockage while `verify_drc` (`digital_top.geom.rpt`) is clean. Calibre DRC after the import decides.
 6. `cd ../sim; make compile_post_apr; make sim_post_apr` → `AMS PASS`.
 7. Tutorial 4 §8: create a library for the imported block, e.g. `JWY_DIG_IMPORT`, attached to `tsmcN65`. Import `apr/outputs/digital_top_apr_for_virtuoso.v` (schematic + symbol, with DVDD/DVSS pins) and `digital_top.gds` (layout). Run Calibre DRC and LVS on it.
+   - Run Calibre DRC and LVS from the imported layout window (Calibre menu, Inputs: "Export from layout viewer"), not on `apr/outputs/digital_top.gds`. That file holds only the routing and refers to the standard cells by name, so Calibre stops with "Cell … is referenced but not defined". The import links them to `tcbn65gplus` through `virtuoso_import.liblist` (XStream In → More Options → Mapping → Ref Lib File Name).
+   - Run 6 (11-25) is DRC and LVS clean this way: `reports/digital_top/README.md`.
    - Keep this separate from the simulation cell of step 3. The two `digital_top` cells have different pins: the imported one has power pins.
 
 ## 3. Virtuoso AMS (UG machine)
