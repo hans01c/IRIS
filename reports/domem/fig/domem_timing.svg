@@ -1,0 +1,129 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1260" height="1130" viewBox="0 0 1260 1130"><title>DOMEM timing</title><defs>
+<marker id="m_pa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#1f5fa8"/></marker>
+<marker id="m_pb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#b8560b"/></marker>
+<marker id="m_data" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#008000"/></marker>
+<marker id="m_address" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#004dff"/></marker>
+<marker id="m_control" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#d00000"/></marker>
+<marker id="m_status" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#111111"/></marker>
+</defs><rect width="1260" height="1130" fill="white"/>
+<text xml:space="preserve" x="630" y="36" font-family="Arial,Helvetica,sans-serif" font-size="24" font-weight="700" text-anchor="middle" fill="#111"><tspan x="630" dy="0">DM WRITE and DM READ, clock by clock (every phase 1 clock = 5 ns now)</tspan></text>
+<text xml:space="preserve" x="630" y="60" font-family="Arial,Helvetica,sans-serif" font-size="13.5" font-weight="400" text-anchor="middle" fill="#111"><tspan x="630" dy="0">Logic rows are periph_ctrl outputs (grey: the net after the B08 buffer). Analog rows are sketches of the transistor-level behaviour, not measured curves.</tspan></text>
+<rect x="20" y="85" width="1155" height="428" rx="0" fill="#fcfcfc" stroke="#888" stroke-width="1.5"/>
+<text xml:space="preserve" x="32" y="111" font-family="Arial,Helvetica,sans-serif" font-size="18" font-weight="700" text-anchor="start" fill="#111"><tspan x="32" dy="0">DM WRITE (row r, port A)</tspan></text>
+<text xml:space="preserve" x="32" y="131" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="400" text-anchor="start" fill="#111"><tspan x="32" dy="0">07 offers the command with m_wdata = one half of ACC; 30 ns from accept to response</tspan></text>
+<line x1="255" y1="143" x2="255" y2="455" stroke="#ddd" stroke-width="1" stroke-linecap="round"/>
+<line x1="345" y1="143" x2="345" y2="455" stroke="#ddd" stroke-width="1" stroke-linecap="round"/>
+<line x1="435" y1="143" x2="435" y2="455" stroke="#ddd" stroke-width="1" stroke-linecap="round"/>
+<line x1="525" y1="143" x2="525" y2="455" stroke="#ddd" stroke-width="1" stroke-linecap="round"/>
+<line x1="615" y1="143" x2="615" y2="455" stroke="#ddd" stroke-width="1" stroke-linecap="round"/>
+<line x1="705" y1="143" x2="705" y2="455" stroke="#ddd" stroke-width="1" stroke-linecap="round"/>
+<line x1="795" y1="143" x2="795" y2="455" stroke="#ddd" stroke-width="1" stroke-linecap="round"/>
+<line x1="885" y1="143" x2="885" y2="455" stroke="#ddd" stroke-width="1" stroke-linecap="round"/>
+<line x1="975" y1="143" x2="975" y2="455" stroke="#ddd" stroke-width="1" stroke-linecap="round"/>
+<line x1="1065" y1="143" x2="1065" y2="455" stroke="#ddd" stroke-width="1" stroke-linecap="round"/>
+<line x1="1155" y1="143" x2="1155" y2="455" stroke="#ddd" stroke-width="1" stroke-linecap="round"/>
+<text xml:space="preserve" x="300" y="153" font-family="Arial,Helvetica,sans-serif" font-size="11.5" font-weight="400" text-anchor="middle" fill="#333"><tspan x="300" dy="0">IDLE</tspan></text>
+<text xml:space="preserve" x="390" y="153" font-family="Arial,Helvetica,sans-serif" font-size="11.5" font-weight="700" text-anchor="middle" fill="#333"><tspan x="390" dy="0">PREP</tspan></text>
+<text xml:space="preserve" x="480" y="153" font-family="Arial,Helvetica,sans-serif" font-size="11.5" font-weight="700" text-anchor="middle" fill="#333"><tspan x="480" dy="0">GAP</tspan></text>
+<text xml:space="preserve" x="570" y="153" font-family="Arial,Helvetica,sans-serif" font-size="11.5" font-weight="700" text-anchor="middle" fill="#333"><tspan x="570" dy="0">ACCESS</tspan></text>
+<text xml:space="preserve" x="660" y="153" font-family="Arial,Helvetica,sans-serif" font-size="11.5" font-weight="700" text-anchor="middle" fill="#333"><tspan x="660" dy="0">RELEASE</tspan></text>
+<text xml:space="preserve" x="750" y="153" font-family="Arial,Helvetica,sans-serif" font-size="11.5" font-weight="700" text-anchor="middle" fill="#333"><tspan x="750" dy="0">RECOVER</tspan></text>
+<text xml:space="preserve" x="840" y="153" font-family="Arial,Helvetica,sans-serif" font-size="11.5" font-weight="400" text-anchor="middle" fill="#333"><tspan x="840" dy="0">RESP</tspan></text>
+<text xml:space="preserve" x="930" y="153" font-family="Arial,Helvetica,sans-serif" font-size="11.5" font-weight="400" text-anchor="middle" fill="#333"><tspan x="930" dy="0">IDLE</tspan></text>
+<text xml:space="preserve" x="1020" y="153" font-family="Arial,Helvetica,sans-serif" font-size="11.5" font-weight="400" text-anchor="middle" fill="#333"><tspan x="1020" dy="0">IDLE</tspan></text>
+<text xml:space="preserve" x="1110" y="153" font-family="Arial,Helvetica,sans-serif" font-size="11.5" font-weight="400" text-anchor="middle" fill="#333"><tspan x="1110" dy="0">IDLE</tspan></text>
+<text xml:space="preserve" x="30" y="181" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="700" text-anchor="start" fill="#111111"><tspan x="30" dy="0">CLK</tspan></text>
+<polyline points="255,193 255,171 300,171 300,193 345,193 345,193 345,171 390,171 390,193 435,193 435,193 435,171 480,171 480,193 525,193 525,193 525,171 570,171 570,193 615,193 615,193 615,171 660,171 660,193 705,193 705,193 705,171 750,171 750,193 795,193 795,193 795,171 840,171 840,193 885,193 885,193 885,171 930,171 930,193 975,193 975,193 975,171 1020,171 1020,193 1065,193 1065,193 1065,171 1110,171 1110,193 1155,193" fill="none" stroke="#111111" stroke-width="1.8" stroke-linejoin="round"/>
+<text xml:space="preserve" x="30" y="221" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="700" text-anchor="start" fill="#004dff"><tspan x="30" dy="0">m_req_valid</tspan></text>
+<text xml:space="preserve" x="30" y="236" font-family="Arial,Helvetica,sans-serif" font-size="11.5" font-weight="400" text-anchor="start" fill="#555"><tspan x="30" dy="0">from 07</tspan></text>
+<polyline points="255,211 345,211 345,211 345,233 435,233 435,233 525,233 525,233 615,233 615,233 705,233 705,233 795,233 795,233 885,233 885,233 975,233 975,233 1065,233 1065,233 1155,233" fill="none" stroke="#004dff" stroke-width="2.2" stroke-linejoin="round"/>
+<text xml:space="preserve" x="30" y="261" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="700" text-anchor="start" fill="#1f5fa8"><tspan x="30" dy="0">dm_wdrv_en</tspan></text>
+<text xml:space="preserve" x="30" y="276" font-family="Arial,Helvetica,sans-serif" font-size="11.5" font-weight="400" text-anchor="start" fill="#555"><tspan x="30" dy="0">→ DM_WE</tspan></text>
+<polyline points="255,273 345,273 345,273 345,251 435,251 435,251 525,251 525,251 615,251 615,251 705,251 705,251 705,273 795,273 795,273 885,273 885,273 975,273 975,273 1065,273 1065,273 1155,273" fill="none" stroke="#1f5fa8" stroke-width="2.2" stroke-linejoin="round"/>
+<text xml:space="preserve" x="30" y="301" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="700" text-anchor="start" fill="#1f5fa8"><tspan x="30" dy="0">BL_A / BLB_A</tspan></text>
+<text xml:space="preserve" x="30" y="316" font-family="Arial,Helvetica,sans-serif" font-size="11.5" font-weight="400" text-anchor="start" fill="#555"><tspan x="30" dy="0">write-driver outputs</tspan></text>
+<polyline points="255,302 345,302" fill="none" stroke="#999" stroke-width="1.6" stroke-linejoin="round"/>
+<polyline points="705,302 1155,302" fill="none" stroke="#999" stroke-width="1.6" stroke-linejoin="round"/>
+<polyline points="345,302 350,291 700,291 705,302 700,313 350,313 345,302" fill="#eaf6ea" stroke="#1f5fa8" stroke-width="1.8" stroke-linejoin="round"/>
+<text xml:space="preserve" x="525" y="306" font-family="Arial,Helvetica,sans-serif" font-size="11.5" font-weight="400" text-anchor="middle" fill="#1f5fa8"><tspan x="525" dy="0">BL_A = DIN, BLB_A = NOT DIN</tspan></text>
+<text xml:space="preserve" x="259" y="297" font-family="Arial,Helvetica,sans-serif" font-size="10.5" font-weight="400" text-anchor="start" fill="#777"><tspan x="259" dy="0">float</tspan></text>
+<text xml:space="preserve" x="30" y="341" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="700" text-anchor="start" fill="#1f5fa8"><tspan x="30" dy="0">dm_wwl[r]</tspan></text>
+<text xml:space="preserve" x="30" y="356" font-family="Arial,Helvetica,sans-serif" font-size="11.5" font-weight="400" text-anchor="start" fill="#555"><tspan x="30" dy="0">→ WL_A&lt;r&gt;</tspan></text>
+<polyline points="255,353 345,353 345,353 435,353 435,353 525,353 525,353 525,331 615,331 615,331 615,353 705,353 705,353 795,353 795,353 885,353 885,353 975,353 975,353 1065,353 1065,353 1155,353" fill="none" stroke="#1f5fa8" stroke-width="2.2" stroke-linejoin="round"/>
+<text xml:space="preserve" x="30" y="381" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="700" text-anchor="start" fill="#111"><tspan x="30" dy="0">Q, QB of row r</tspan></text>
+<text xml:space="preserve" x="30" y="396" font-family="Arial,Helvetica,sans-serif" font-size="11.5" font-weight="400" text-anchor="start" fill="#555"><tspan x="30" dy="0">writing 1 over 0</tspan></text>
+<line x1="255" y1="371" x2="1155" y2="371" stroke="#eee" stroke-width="1" stroke-dasharray="3 3" stroke-linecap="round"/>
+<text xml:space="preserve" x="251" y="375" font-family="Arial,Helvetica,sans-serif" font-size="10" font-weight="400" text-anchor="end" fill="#888"><tspan x="251" dy="0">VDD</tspan></text>
+<polyline points="255,413 538.5,413 570,371 1155,371" fill="none" stroke="#111" stroke-width="2.2" stroke-linejoin="round"/>
+<text xml:space="preserve" x="579" y="380.24" font-family="Arial,Helvetica,sans-serif" font-size="11.5" font-weight="700" text-anchor="start" fill="#111" stroke="white" stroke-width="4" stroke-linejoin="round" paint-order="stroke"><tspan x="579" dy="0">Q</tspan></text>
+<polyline points="255,371 538.5,371 565.5,413 1155,413" fill="none" stroke="#777" stroke-width="2.2" stroke-linejoin="round" stroke-dasharray="5 3"/>
+<text xml:space="preserve" x="579" y="406.7" font-family="Arial,Helvetica,sans-serif" font-size="11.5" font-weight="700" text-anchor="start" fill="#777" stroke="white" stroke-width="4" stroke-linejoin="round" paint-order="stroke"><tspan x="579" dy="0">QB</tspan></text>
+<text xml:space="preserve" x="30" y="441" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="700" text-anchor="start" fill="#111111"><tspan x="30" dy="0">m_rsp_valid</tspan></text>
+<polyline points="255,453 345,453 345,453 435,453 435,453 525,453 525,453 615,453 615,453 705,453 705,453 795,453 795,453 795,431 885,431 885,431 885,453 975,453 975,453 1065,453 1065,453 1155,453" fill="none" stroke="#111111" stroke-width="2.2" stroke-linejoin="round"/>
+<text xml:space="preserve" x="32" y="499" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="400" text-anchor="start" fill="#222"><tspan x="32" dy="0">Data on BL_A / BLB_A one clock before and one after the WL_A pulse; no precharge, no sense amp on port A.</tspan></text>
+<rect x="20" y="533" width="1155" height="528" rx="0" fill="#fcfcfc" stroke="#888" stroke-width="1.5"/>
+<text xml:space="preserve" x="32" y="559" font-family="Arial,Helvetica,sans-serif" font-size="18" font-weight="700" text-anchor="start" fill="#111"><tspan x="32" dy="0">DM READ (row r, port B)</tspan></text>
+<text xml:space="preserve" x="32" y="579" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="400" text-anchor="start" fill="#111"><tspan x="32" dy="0">m_rdata = RET_HOLD[15:0] with the response; 40 ns from accept to response</tspan></text>
+<line x1="255" y1="591" x2="255" y2="1003" stroke="#ddd" stroke-width="1" stroke-linecap="round"/>
+<line x1="345" y1="591" x2="345" y2="1003" stroke="#ddd" stroke-width="1" stroke-linecap="round"/>
+<line x1="435" y1="591" x2="435" y2="1003" stroke="#ddd" stroke-width="1" stroke-linecap="round"/>
+<line x1="525" y1="591" x2="525" y2="1003" stroke="#ddd" stroke-width="1" stroke-linecap="round"/>
+<line x1="615" y1="591" x2="615" y2="1003" stroke="#ddd" stroke-width="1" stroke-linecap="round"/>
+<line x1="705" y1="591" x2="705" y2="1003" stroke="#ddd" stroke-width="1" stroke-linecap="round"/>
+<line x1="795" y1="591" x2="795" y2="1003" stroke="#ddd" stroke-width="1" stroke-linecap="round"/>
+<line x1="885" y1="591" x2="885" y2="1003" stroke="#ddd" stroke-width="1" stroke-linecap="round"/>
+<line x1="975" y1="591" x2="975" y2="1003" stroke="#ddd" stroke-width="1" stroke-linecap="round"/>
+<line x1="1065" y1="591" x2="1065" y2="1003" stroke="#ddd" stroke-width="1" stroke-linecap="round"/>
+<line x1="1155" y1="591" x2="1155" y2="1003" stroke="#ddd" stroke-width="1" stroke-linecap="round"/>
+<text xml:space="preserve" x="300" y="601" font-family="Arial,Helvetica,sans-serif" font-size="11.5" font-weight="400" text-anchor="middle" fill="#333"><tspan x="300" dy="0">IDLE</tspan></text>
+<text xml:space="preserve" x="390" y="601" font-family="Arial,Helvetica,sans-serif" font-size="11.5" font-weight="700" text-anchor="middle" fill="#333"><tspan x="390" dy="0">PREP</tspan></text>
+<text xml:space="preserve" x="480" y="601" font-family="Arial,Helvetica,sans-serif" font-size="11.5" font-weight="700" text-anchor="middle" fill="#333"><tspan x="480" dy="0">GAP</tspan></text>
+<text xml:space="preserve" x="570" y="601" font-family="Arial,Helvetica,sans-serif" font-size="11.5" font-weight="700" text-anchor="middle" fill="#333"><tspan x="570" dy="0">ACCESS</tspan></text>
+<text xml:space="preserve" x="660" y="601" font-family="Arial,Helvetica,sans-serif" font-size="11.5" font-weight="700" text-anchor="middle" fill="#333"><tspan x="660" dy="0">SENSE</tspan></text>
+<text xml:space="preserve" x="750" y="601" font-family="Arial,Helvetica,sans-serif" font-size="11.5" font-weight="700" text-anchor="middle" fill="#333"><tspan x="750" dy="0">CAPTURE</tspan></text>
+<text xml:space="preserve" x="840" y="601" font-family="Arial,Helvetica,sans-serif" font-size="11.5" font-weight="700" text-anchor="middle" fill="#333"><tspan x="840" dy="0">RELEASE</tspan></text>
+<text xml:space="preserve" x="930" y="601" font-family="Arial,Helvetica,sans-serif" font-size="11.5" font-weight="700" text-anchor="middle" fill="#333"><tspan x="930" dy="0">RECOVER</tspan></text>
+<text xml:space="preserve" x="1020" y="601" font-family="Arial,Helvetica,sans-serif" font-size="11.5" font-weight="400" text-anchor="middle" fill="#333"><tspan x="1020" dy="0">RESP</tspan></text>
+<text xml:space="preserve" x="1110" y="601" font-family="Arial,Helvetica,sans-serif" font-size="11.5" font-weight="400" text-anchor="middle" fill="#333"><tspan x="1110" dy="0">IDLE</tspan></text>
+<text xml:space="preserve" x="30" y="629" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="700" text-anchor="start" fill="#111111"><tspan x="30" dy="0">CLK</tspan></text>
+<polyline points="255,641 255,619 300,619 300,641 345,641 345,641 345,619 390,619 390,641 435,641 435,641 435,619 480,619 480,641 525,641 525,641 525,619 570,619 570,641 615,641 615,641 615,619 660,619 660,641 705,641 705,641 705,619 750,619 750,641 795,641 795,641 795,619 840,619 840,641 885,641 885,641 885,619 930,619 930,641 975,641 975,641 975,619 1020,619 1020,641 1065,641 1065,641 1065,619 1110,619 1110,641 1155,641" fill="none" stroke="#111111" stroke-width="1.8" stroke-linejoin="round"/>
+<text xml:space="preserve" x="30" y="669" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="700" text-anchor="start" fill="#004dff"><tspan x="30" dy="0">m_req_valid</tspan></text>
+<text xml:space="preserve" x="30" y="684" font-family="Arial,Helvetica,sans-serif" font-size="11.5" font-weight="400" text-anchor="start" fill="#555"><tspan x="30" dy="0">from 07</tspan></text>
+<polyline points="255,659 345,659 345,659 345,681 435,681 435,681 525,681 525,681 615,681 615,681 705,681 705,681 795,681 795,681 885,681 885,681 975,681 975,681 1065,681 1065,681 1155,681" fill="none" stroke="#004dff" stroke-width="2.2" stroke-linejoin="round"/>
+<text xml:space="preserve" x="30" y="709" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="700" text-anchor="start" fill="#b8560b"><tspan x="30" dy="0">dm_pre</tspan></text>
+<text xml:space="preserve" x="30" y="724" font-family="Arial,Helvetica,sans-serif" font-size="11.5" font-weight="400" text-anchor="start" fill="#555"><tspan x="30" dy="0">→ PRE_B = NOT dm_pre</tspan></text>
+<polyline points="255,721 345,721 345,721 345,699 435,699 435,699 435,721 525,721 525,721 615,721 615,721 705,721 705,721 795,721 795,721 885,721 885,721 975,721 975,721 1065,721 1065,721 1155,721" fill="none" stroke="#b8560b" stroke-width="2.2" stroke-linejoin="round"/>
+<text xml:space="preserve" x="30" y="749" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="700" text-anchor="start" fill="#b8560b"><tspan x="30" dy="0">dm_rwl[r]</tspan></text>
+<text xml:space="preserve" x="30" y="764" font-family="Arial,Helvetica,sans-serif" font-size="11.5" font-weight="400" text-anchor="start" fill="#555"><tspan x="30" dy="0">→ WL_B&lt;r&gt;</tspan></text>
+<polyline points="255,761 345,761 345,761 435,761 435,761 525,761 525,761 525,739 615,739 615,739 705,739 705,739 795,739 795,739 795,761 885,761 885,761 975,761 975,761 1065,761 1065,761 1155,761" fill="none" stroke="#b8560b" stroke-width="2.2" stroke-linejoin="round"/>
+<text xml:space="preserve" x="30" y="789" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="700" text-anchor="start" fill="#111"><tspan x="30" dy="0">BL_B, BLB_B</tspan></text>
+<text xml:space="preserve" x="30" y="804" font-family="Arial,Helvetica,sans-serif" font-size="11.5" font-weight="400" text-anchor="start" fill="#555"><tspan x="30" dy="0">cell stores Q = 1;</tspan><tspan x="30" dy="14">float between commands</tspan></text>
+<line x1="255" y1="779" x2="1155" y2="779" stroke="#eee" stroke-width="1" stroke-dasharray="3 3" stroke-linecap="round"/>
+<text xml:space="preserve" x="251" y="783" font-family="Arial,Helvetica,sans-serif" font-size="10" font-weight="400" text-anchor="end" fill="#888"><tspan x="251" dy="0">VDD</tspan></text>
+<polyline points="255,796.36 345,796.36 376.5,779 1155,779" fill="none" stroke="#b8560b" stroke-width="2.2" stroke-linejoin="round"/>
+<text xml:space="preserve" x="813" y="790.16" font-family="Arial,Helvetica,sans-serif" font-size="11.5" font-weight="700" text-anchor="start" fill="#b8560b" stroke="white" stroke-width="4" stroke-linejoin="round" paint-order="stroke"><tspan x="813" dy="0">BL_B stays high</tspan></text>
+<polyline points="255,813.1 345,813.1 376.5,779 525,779 570,791.4 615,806.9 705,828.6 795,837.9 1155,837.9" fill="none" stroke="#7a3a00" stroke-width="2.2" stroke-linejoin="round" stroke-dasharray="6 3"/>
+<text xml:space="preserve" x="723" y="821.16" font-family="Arial,Helvetica,sans-serif" font-size="11.5" font-weight="700" text-anchor="start" fill="#7a3a00" stroke="white" stroke-width="4" stroke-linejoin="round" paint-order="stroke"><tspan x="723" dy="0">BLB_B discharges</tspan></text>
+<text xml:space="preserve" x="30" y="869" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="700" text-anchor="start" fill="#b8560b"><tspan x="30" dy="0">dm_sae</tspan></text>
+<text xml:space="preserve" x="30" y="884" font-family="Arial,Helvetica,sans-serif" font-size="11.5" font-weight="400" text-anchor="start" fill="#555"><tspan x="30" dy="0">→ DM_SAE</tspan></text>
+<polyline points="255,881 345,881 345,881 435,881 435,881 525,881 525,881 615,881 615,881 615,859 705,859 705,859 795,859 795,859 795,881 885,881 885,881 975,881 975,881 1065,881 1065,881 1155,881" fill="none" stroke="#b8560b" stroke-width="2.2" stroke-linejoin="round"/>
+<text xml:space="preserve" x="30" y="909" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="700" text-anchor="start" fill="#008000"><tspan x="30" dy="0">dm_sensed</tspan></text>
+<text xml:space="preserve" x="30" y="924" font-family="Arial,Helvetica,sans-serif" font-size="11.5" font-weight="400" text-anchor="start" fill="#555"><tspan x="30" dy="0">sense-amp DOUT</tspan></text>
+<polyline points="255,910 615,910" fill="none" stroke="#999" stroke-width="1.6" stroke-linejoin="round"/>
+<polyline points="795,910 1155,910" fill="none" stroke="#999" stroke-width="1.6" stroke-linejoin="round"/>
+<polyline points="615,910 620,899 790,899 795,910 790,921 620,921 615,910" fill="#eaf6ea" stroke="#008000" stroke-width="1.8" stroke-linejoin="round"/>
+<text xml:space="preserve" x="705" y="914" font-family="Arial,Helvetica,sans-serif" font-size="11.5" font-weight="400" text-anchor="middle" fill="#008000"><tspan x="705" dy="0">resolve / valid</tspan></text>
+<text xml:space="preserve" x="259" y="905" font-family="Arial,Helvetica,sans-serif" font-size="10.5" font-weight="400" text-anchor="start" fill="#777"><tspan x="259" dy="0">0 (SA reset)</tspan></text>
+<text xml:space="preserve" x="30" y="949" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="700" text-anchor="start" fill="#008000"><tspan x="30" dy="0">RET_HOLD[15:0]</tspan></text>
+<text xml:space="preserve" x="30" y="964" font-family="Arial,Helvetica,sans-serif" font-size="11.5" font-weight="400" text-anchor="start" fill="#555"><tspan x="30" dy="0">in 08</tspan></text>
+<polyline points="255,950 795,950" fill="none" stroke="#999" stroke-width="1.6" stroke-linejoin="round"/>
+<polyline points="1155,950 1155,950" fill="none" stroke="#999" stroke-width="1.6" stroke-linejoin="round"/>
+<polyline points="795,950 800,939 1150,939 1155,950 1150,961 800,961 795,950" fill="#eaf6ea" stroke="#008000" stroke-width="1.8" stroke-linejoin="round"/>
+<text xml:space="preserve" x="975" y="954" font-family="Arial,Helvetica,sans-serif" font-size="11.5" font-weight="400" text-anchor="middle" fill="#008000"><tspan x="975" dy="0">row r data, sent to 07 as m_rdata</tspan></text>
+<text xml:space="preserve" x="30" y="989" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="700" text-anchor="start" fill="#111111"><tspan x="30" dy="0">m_rsp_valid</tspan></text>
+<polyline points="255,1001 345,1001 345,1001 435,1001 435,1001 525,1001 525,1001 615,1001 615,1001 705,1001 705,1001 795,1001 795,1001 885,1001 885,1001 975,1001 975,1001 975,979 1065,979 1065,979 1065,1001 1155,1001" fill="none" stroke="#111111" stroke-width="2.2" stroke-linejoin="round"/>
+<line x1="795" y1="591" x2="795" y2="1003" stroke="#008000" stroke-width="1.6" stroke-dasharray="5 4" stroke-linecap="round"/>
+<text xml:space="preserve" x="799" y="1017" font-family="Arial,Helvetica,sans-serif" font-size="12" font-weight="400" text-anchor="start" fill="#008000"><tspan x="799" dy="0">RET_HOLD loads here</tspan></text>
+<text xml:space="preserve" x="32" y="1047" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="400" text-anchor="start" fill="#222"><tspan x="32" dy="0">GAP keeps precharge and WL_B apart; RET_HOLD loads on the edge that ends CAPTURE, while SAE is still on.</tspan></text>
+<text xml:space="preserve" x="20" y="1091" font-family="Arial,Helvetica,sans-serif" font-size="13.5" font-weight="400" text-anchor="start" fill="#111"><tspan x="20" dy="0">Every phase length is a 4-bit field of T_DM_WR / T_DM_RD in rtl/periph_ctrl.v (now 24'h111111 = 1 clock each).</tspan><tspan x="20" dy="20">The real counts come from DOMEM measurements after extraction: N = ceil(minimum time / Tclk) per phase (README section 4, step 6).</tspan></text>
+</svg>

@@ -11,17 +11,21 @@ CIM.block({
   },
   "kind": "both",
   "stage": "design",
-  "updated": "2026-11-18",
+  "updated": "2026-11-24",
   "ref": {
     "no": "08",
     "diagram": null,
     "src": "docs/architecture/08-wl-driver/",
     "status": {
-      "zh": "11/18（Hans）：整個記憶體部分已經在 Virtuoso AMS 裡一起模擬（`tb_mem_ams`：periph_ctrl RTL ＋ 09／10／Group MUX／12 全部電晶體級，共 11362 顆）。理想 array 版在 13.77 µs `AMS PASS`；電晶體版（`wfbc` = 400n、`wpg` = 120n）已跑完，log 待記錄。Alex 11/18 同意每列一條 CUTB，也確認 PUF 下拉的規格；`puf_pulldown` 還要畫。說明：`reports/tb_mem_ams/README.md`（另有中文版）。以下是 11/16 以前的狀態。11/11（Hans）：`rtl/periph_ctrl.v`（hans 分支）加上 PUF_EVAL：7 種命令、11 個 phase（7 個一般 + 4 個 PUF）、`CTRL_Q[8:0]`、`W_HOLD`／`RET_HOLD`、`PF_LOCK`，WL 在 08 裡解碼。自我檢查 testbench 在 Questa PASS（每個 phase 1 拍，以及 2–3 拍的 `+define+SLOW`），另外故意做的 4 種 PUF 錯誤都抓得到。區塊合成腳本在 `scripts/periph_ctrl/`（還沒在 UG 跑；APR 跟 digital top 一起）。客製電路：WL buffer schematic 完成、初步功能驗證通過，待負載與時序驗證；11/12–11/13 寫入驅動、bitline precharge／equalize、weight-line buffer、CUTB 驅動、sense amp（StrongARM 型）的 schematic 都完成，用集總電容測過功能（寫入驅動還沒有 PUF 的 BL = BLB = 0 模式）；全部還沒接真實負載、跑角落或畫 layout。11/16：CUTB 改成每列一條（提案，待 Alex 同意）：`puf_fbcut` 換成 `ws_fbcut[31:0]`，和 WL 同一個解碼，只切斷正在評估的那一列。phase 拍數都是暫定的 1 拍。說明文件：`reports/periph_ctrl/README.md`。",
-      "en": "11/18 (Hans): the whole memory part is simulated together in Virtuoso AMS (`tb_mem_ams`: the periph_ctrl RTL plus 09 / 10 / Group MUX / 12 all at transistor level, 11362 transistors). With ideal arrays: `AMS PASS` at 13.77 µs; the transistor-level run (`wfbc` = 400n, `wpg` = 120n) has finished, log still to be recorded. On 11/18 Alex agreed to one CUTB per row and confirmed the PUF pull-down spec; `puf_pulldown` is still to be drawn. Write-up: `reports/tb_mem_ams/README.md` (Chinese version alongside). Status up to 11/16 follows. 11/11 (Hans): `rtl/periph_ctrl.v` (hans branch) now has PUF_EVAL: 7 commands, 11 phases (7 normal + 4 PUF), `CTRL_Q[8:0]`, `W_HOLD`/`RET_HOLD`, `PF_LOCK`, with the WL decode inside 08. The self-checking testbench passes in Questa (1 clock per phase, and 2–3 clocks with `+define+SLOW`) and catches four deliberately injected PUF bugs. Block synthesis scripts are in `scripts/periph_ctrl/` (not yet run on UG; APR goes with the digital top). Custom circuits: the WL buffer schematic is done and passes a first functional check, with loaded and timing verification next; on 11/12–11/13 the write driver, bitline precharge/equalize, weight-line buffer, CUTB driver and a StrongARM-style sense amp were drawn and pass functional tests with lumped capacitors (the write driver has no PUF BL = BLB = 0 mode yet); none has real loads, corners or layout yet. On 11/16 CUTB became one line per row (proposal, Alex to agree): `puf_fbcut` is replaced by `ws_fbcut[31:0]`, decoded like the WL, so only the row under evaluation is cut. Every phase is a 1-clock placeholder. Write-up: `reports/periph_ctrl/README.md`."
+      "zh": "11/24（Hans）：記憶體部分的電晶體級 AMS 模擬（`tb_mem_ams`：periph_ctrl RTL ＋ Alex 的 `weight_sram_array`、16 個 `puf_pulldown`、DAMEM、Group MUX、DOMEM，共 11398 顆電晶體）11/22 跑完 14 µs，**13.77 µs `AMS PASS`**：PUF 32 列、32 列權重讀寫、8 個內積和 DOMEM 都正確。write driver 改成 enable 電晶體在輸出端（11/24，尺寸不變），`DIN` 耦合到 high-Z bitline 從約 97／77 mV 降到約 3／6 mV。決定：`cutb_driver` 維持原尺寸、write driver NMOS 維持 1u + 1u、閒置時 bitline 維持浮接。**periph_ctrl 合成完成（11/24，DC，5 ns）：2,489.8 µm²，164 個 flip-flop，setup MET（+0.76 ns），RTL 和合成後模擬都 PASS**；hold 有 311 條違規（最多 −0.05 ns），全在 block 輸入 port 的路徑上，由暫定的 0 ns 最小輸入延遲造成，真正的 hold 在 `digital_top` 的 APR 檢查。第一次合成後模擬失敗：RTL 少了 `// synopsys sync_set_reset \"RST_N\"`（團隊其他 RTL 都有），DC 把同步 reset 合進 `PH_COUNT` 的邏輯，gate-level 模擬裡開機的 X 清不掉；補上之後通過。下一步：用新的 write driver 重跑 `tb_mem_ams`、custom periphery 的 layout（`reports/periph_ctrl/README.md` 7.6）。以下是 11/18 的狀態。11/18（Hans）：整個記憶體部分已經在 Virtuoso AMS 裡一起模擬（`tb_mem_ams`：periph_ctrl RTL ＋ 09／10／Group MUX／12 全部電晶體級，共 11362 顆）。理想 array 版在 13.77 µs `AMS PASS`；電晶體版（`wfbc` = 400n、`wpg` = 120n）已跑完，log 待記錄。Alex 11/18 同意每列一條 CUTB，也確認 PUF 下拉的規格；`puf_pulldown` 還要畫。說明：`reports/tb_mem_ams/README.md`（另有中文版）。以下是 11/16 以前的狀態。11/11（Hans）：`rtl/periph_ctrl.v`（hans 分支）加上 PUF_EVAL：7 種命令、11 個 phase（7 個一般 + 4 個 PUF）、`CTRL_Q[8:0]`、`W_HOLD`／`RET_HOLD`、`PF_LOCK`，WL 在 08 裡解碼。自我檢查 testbench 在 Questa PASS（每個 phase 1 拍，以及 2–3 拍的 `+define+SLOW`），另外故意做的 4 種 PUF 錯誤都抓得到。區塊合成腳本在 `scripts/periph_ctrl/`（還沒在 UG 跑；APR 跟 digital top 一起）。客製電路：WL buffer schematic 完成、初步功能驗證通過，待負載與時序驗證；11/12–11/13 寫入驅動、bitline precharge／equalize、weight-line buffer、CUTB 驅動、sense amp（StrongARM 型）的 schematic 都完成，用集總電容測過功能（寫入驅動還沒有 PUF 的 BL = BLB = 0 模式）；全部還沒接真實負載、跑角落或畫 layout。11/16：CUTB 改成每列一條（提案，待 Alex 同意）：`puf_fbcut` 換成 `ws_fbcut[31:0]`，和 WL 同一個解碼，只切斷正在評估的那一列。phase 拍數都是暫定的 1 拍。說明文件：`reports/periph_ctrl/README.md`。",
+      "en": "11/24 (Hans): the transistor-level AMS run of the memory part (`tb_mem_ams`: the periph_ctrl RTL plus Alex’s `weight_sram_array`, 16 `puf_pulldown`, DAMEM, Group MUX and DOMEM, 11398 transistors) ran the full 14 µs on 11/22: **`AMS PASS` at 13.77 µs**, with the PUF on all 32 rows, 32 weight writes and read-backs, all 8 dot products and the DOMEM correct. The write driver now has the enable transistors at the output (11/24, sizes unchanged); the `DIN` coupling into a high-Z bitline fell from about 97 / 77 mV to about 3 / 6 mV. Decided: `cutb_driver` keeps its size, the write-driver NMOS stays 1u + 1u, and the bitlines stay floating while idle. **periph_ctrl synthesized (11/24, DC, 5 ns): 2,489.8 µm², 164 flip-flops, setup met (+0.76 ns), RTL and post-synthesis simulation PASS**; 311 hold violations (at most −0.05 ns), all on paths from the block’s input ports under the placeholder 0 ns minimum input delay; the real hold check is the `digital_top` APR. The first post-synthesis simulation failed: the RTL lacked `// synopsys sync_set_reset \"RST_N\"` (every other team RTL file has it), so DC merged the synchronous reset into the `PH_COUNT` logic and the power-up X never cleared in the gate-level simulation; with the pragma it passes. Next: rerun `tb_mem_ams` with the new write driver, and the layout of the custom periphery (`reports/periph_ctrl/README.md` section 7.6). Status of 11/18 follows. 11/18 (Hans): the whole memory part is simulated together in Virtuoso AMS (`tb_mem_ams`: the periph_ctrl RTL plus 09 / 10 / Group MUX / 12 all at transistor level, 11362 transistors). With ideal arrays: `AMS PASS` at 13.77 µs; the transistor-level run (`wfbc` = 400n, `wpg` = 120n) has finished, log still to be recorded. On 11/18 Alex agreed to one CUTB per row and confirmed the PUF pull-down spec; `puf_pulldown` is still to be drawn. Write-up: `reports/tb_mem_ams/README.md` (Chinese version alongside). Status up to 11/16 follows. 11/11 (Hans): `rtl/periph_ctrl.v` (hans branch) now has PUF_EVAL: 7 commands, 11 phases (7 normal + 4 PUF), `CTRL_Q[8:0]`, `W_HOLD`/`RET_HOLD`, `PF_LOCK`, with the WL decode inside 08. The self-checking testbench passes in Questa (1 clock per phase, and 2–3 clocks with `+define+SLOW`) and catches four deliberately injected PUF bugs. Block synthesis scripts are in `scripts/periph_ctrl/` (not yet run on UG; APR goes with the digital top). Custom circuits: the WL buffer schematic is done and passes a first functional check, with loaded and timing verification next; on 11/12–11/13 the write driver, bitline precharge/equalize, weight-line buffer, CUTB driver and a StrongARM-style sense amp were drawn and pass functional tests with lumped capacitors (the write driver has no PUF BL = BLB = 0 mode yet); none has real loads, corners or layout yet. On 11/16 CUTB became one line per row (proposal, Alex to agree): `puf_fbcut` is replaced by `ws_fbcut[31:0]`, decoded like the WL, so only the row under evaluation is cut. Every phase is a 1-clock placeholder. Write-up: `reports/periph_ctrl/README.md`."
     }
   },
   "changed": [
+    {
+      "zh": "11/19–11/24（Hans）：(1) Alex 的時間表（兩版，schematic 級）：Weight SRAM 每個 phase 1 拍都夠，`T_*` 不變；WL0 3.2 fF、每列 CUTB0 8.1 fF；write driver 下拉 ≥ 300n 就夠；Monte Carlo 下仍遠小於 5 ns，不需要 Write Reset。(2) `tb_mem_ams` 改用 Alex 的 `weight_sram_array`（每列一條 CUTB、寬度固定）和 16 個 `puf_pulldown`，電晶體版 11/22 跑到 14 µs，13.77 µs `AMS PASS`；nominal 模擬沒有 mismatch，每列 16 個 PUF 位元相同，列和列之間有差。(3) write driver：enable 電晶體移到輸出端（只對調 gate），`tb_write_driver` 重跑通過，DIN 耦合約 97／77 mV → 3／6 mV。(4) 決定：`cutb_driver` 維持原尺寸（它也推 `PRE_B`）、NMOS 維持 1u + 1u、閒置時 bitline 浮接（PREP 一拍 5 ns，只需要 133 ps）。(5) periph_ctrl 合成：2,489.8 µm²、164 個 flip-flop、setup +0.76 ns，合成後模擬 PASS（補上 `sync_set_reset` pragma 之後）；311 條 hold 違規都在 block 輸入路徑上，等 `digital_top` APR 處理。(6) 合成與 layout 的待辦清單：`reports/periph_ctrl/README.md` 7.6。",
+      "en": "11/19–11/24 (Hans): (1) Alex’s timing table (two versions, schematic level): every Weight SRAM phase fits in 1 clock, so `T_*` stay; WL0 3.2 fF, CUTB0 8.1 fF per row; a write-driver pull-down ≥ 300n is enough; Monte Carlo worst cases stay far below 5 ns, and no Write Reset is needed. (2) `tb_mem_ams` now uses Alex’s `weight_sram_array` (one CUTB per row, fixed widths) and 16 `puf_pulldown`; the transistor-level run reached 14 µs on 11/22 with `AMS PASS` at 13.77 µs. Without mismatch the 16 PUF bits of a row are equal, while rows differ. (3) Write driver: enable transistors moved to the output (gates swapped); `tb_write_driver` passes again and the DIN coupling fell from about 97 / 77 mV to 3 / 6 mV. (4) Decided: `cutb_driver` keeps its size (it also drives `PRE_B`), the NMOS stays 1u + 1u, and the bitlines float while idle (one 5 ns PREP against 133 ps needed). (5) periph_ctrl synthesis: 2,489.8 µm², 164 flip-flops, setup +0.76 ns, post-synthesis simulation PASS (after adding the `sync_set_reset` pragma); the 311 hold violations are all on block input paths and are left to the `digital_top` APR. (6) To-do list for synthesis and layout: section 7.6 of `reports/periph_ctrl/README.md`."
+    },
     {
       "zh": "11/17–11/18（Hans）：AMS 整合模擬與 Alex 的回覆。`tb_mem_ams`（`tb/periph_ctrl/ams/`，SKILL 自動建）把 periph_ctrl RTL 接到電晶體級的 Weight SRAM（Alex 的 `fbc8t`）、DAMEM（Irene）、Group MUX（Ana）、DOMEM 和全部 B08 客製周邊。理想 array 版 13.77 µs `AMS PASS`，電晶體版已跑完。0–6 µs 的波形顯示：控制順序照 RTL 傳到電晶體、每次只有一列 WL／CUTB；沒有下拉時 PF_EVAL 會把上一次讀出的值寫進下一列，所以 PUF 位元全一樣；指令之間 bitline 浮接。Alex 11/18：400n／120n 定案（會寫進 `fbc8t`）、CUTB 每列一條（他的 array 會改成 `CUTB<31:0>`）、BL／BLB 各一顆相同的下拉 NMOS（W ≥ 480n、鏡像對稱、PF_HOLD 時關掉，RTL 已符合）；讀寫時間表他在做。另外讀 schematic 發現：write driver 的串聯是資料管接輸出端，PUF 時 BL、BLB 的負載和殘留電荷不一樣（提案：把 enable 管換到輸出端）。",
       "en": "11/17–11/18 (Hans): AMS integration and Alex’s answers. `tb_mem_ams` (`tb/periph_ctrl/ams/`, built by SKILL) connects the periph_ctrl RTL to the transistor-level Weight SRAM (Alex’s `fbc8t`), DAMEM (Irene), Group MUX (Ana), DOMEM and all the B08 custom periphery. Ideal arrays: `AMS PASS` at 13.77 µs; the transistor-level run has finished. The 0–6 µs waveform shows the control sequence reaching the transistors as in the RTL, one WL / CUTB row at a time; without pull-downs PF_EVAL writes the previous read into the next row, so every PUF bit is the same; bitlines float between commands. Alex on 11/18: 400n / 120n are final (he writes them into `fbc8t`), CUTB is per row (his array will take `CUTB<31:0>`), one identical pull-down NMOS on each of BL and BLB (W ≥ 480n, mirror-symmetric, off in PF_HOLD, which the RTL already does); he is preparing the timing table. Also found from the schematic: the write driver stacks put the data transistor at the output, so during PUF BL and BLB see different loads and leftover charge (proposal: move the enable transistor to the output)."
@@ -99,23 +103,23 @@ CIM.block({
       "done": false
     },
     {
-      "zh": "AMS 整合模擬：periph_ctrl RTL 接上電晶體級的 09／10／Group MUX／12 和全部 B08 周邊（`tb_mem_ams`）。（11/17 Hans 完成：理想 array 版 `AMS PASS`，電晶體版已跑完；說明在 `reports/tb_mem_ams/README.md`）",
-      "en": "AMS integration: the periph_ctrl RTL with the transistor-level 09 / 10 / Group MUX / 12 and all B08 periphery (`tb_mem_ams`). (Done by Hans on 11/17: `AMS PASS` with ideal arrays, transistor-level run finished; write-up in `reports/tb_mem_ams/README.md`)",
+      "zh": "AMS 整合模擬：periph_ctrl RTL 接上電晶體級的 09／10／Group MUX／12 和全部 B08 周邊（`tb_mem_ams`）。（11/17 Hans 完成：理想 array 版 `AMS PASS`，電晶體版已跑完；說明在 `reports/tb_mem_ams/README.md`）（11/22：電晶體版跑到 14 µs，13.77 µs `AMS PASS`，用 Alex 的 array 和 16 個 `puf_pulldown`。）",
+      "en": "AMS integration: the periph_ctrl RTL with the transistor-level 09 / 10 / Group MUX / 12 and all B08 periphery (`tb_mem_ams`). (Done by Hans on 11/17: `AMS PASS` with ideal arrays, transistor-level run finished; write-up in `reports/tb_mem_ams/README.md`) (11/22: transistor-level run to 14 µs, `AMS PASS` at 13.77 µs, with Alex’s array and 16 `puf_pulldown`.)",
       "done": true
     },
     {
-      "zh": "畫 `puf_pulldown`（只給 Weight SRAM 用）：BL、BLB 各一顆 `nch_mac`，W = 480n、L = 60n，gate 接 `puf_eval`，兩顆完全一樣、layout 鏡像對稱（11/18 和 Alex 確認）。畫好後用 AMS 確認每列的 PUF 不再一樣，並讓 Alex 在上面跑 mismatch Monte Carlo。",
-      "en": "Draw `puf_pulldown` (Weight SRAM only): one `nch_mac` on each of BL and BLB, W = 480n, L = 60n, gated by `puf_eval`, the two identical and mirror-symmetric in layout (agreed with Alex on 11/18). Then check in AMS that the PUF rows differ, and let Alex run a mismatch Monte Carlo on it.",
-      "done": false
+      "zh": "畫 `puf_pulldown`（只給 Weight SRAM 用）：BL、BLB 各一顆 `nch_mac`，W = 480n、L = 60n，gate 接 `puf_eval`，兩顆完全一樣、layout 鏡像對稱（11/18 和 Alex 確認）。畫好後用 AMS 確認每列的 PUF 不再一樣，並讓 Alex 在上面跑 mismatch Monte Carlo。（11/19：schematic 和 symbol 完成，`tb_mem_ams` 裡 16 個都接上，電晶體版 AMS PASS；layout 在最後一項。）",
+      "en": "Draw `puf_pulldown` (Weight SRAM only): one `nch_mac` on each of BL and BLB, W = 480n, L = 60n, gated by `puf_eval`, the two identical and mirror-symmetric in layout (agreed with Alex on 11/18). Then check in AMS that the PUF rows differ, and let Alex run a mismatch Monte Carlo on it. (11/19: schematic and symbol done, all 16 wired in `tb_mem_ams`, transistor-level AMS passes; layout is part of the last task.)",
+      "done": true
     },
     {
-      "zh": "提案：write driver 把每組串聯的 enable 管換到輸出端、資料管換到電源端（gate 對調，尺寸不變），讓 WE = 0 時 BL、BLB 的負載對稱、不受 DIN 影響。PUF 對兩邊對稱很敏感（Alex）。",
-      "en": "Proposal: in the write driver, put the enable transistor of each stack at the output and the data transistor at the rail (swap the gates; sizes unchanged), so that with WE = 0 BL and BLB see the same load whatever DIN is. The PUF is sensitive to that symmetry (Alex).",
-      "done": false
+      "zh": "提案：write driver 把每組串聯的 enable 管換到輸出端、資料管換到電源端（gate 對調，尺寸不變），讓 WE = 0 時 BL、BLB 的負載對稱、不受 DIN 影響。PUF 對兩邊對稱很敏感（Alex）。（11/24 完成：`tb_write_driver` 重跑通過，DIN 耦合到 high-Z bitline 約 97／77 mV → 3／6 mV；`reports/periph_ctrl/README.md` 第 9 節。）",
+      "en": "Proposal: in the write driver, put the enable transistor of each stack at the output and the data transistor at the rail (swap the gates; sizes unchanged), so that with WE = 0 BL and BLB see the same load whatever DIN is. The PUF is sensitive to that symmetry (Alex). (Done 11/24: `tb_write_driver` passes again, DIN coupling into a high-Z bitline about 97 / 77 mV → 3 / 6 mV; section 9 of `reports/periph_ctrl/README.md`.)",
+      "done": true
     },
     {
-      "zh": "量測下表每一項（含有負載的線、角落、mismatch），解出一個共同 Tclk＋整數 phase 數，**同時**滿足最小和最大視窗；解不出來再加最小的局部脈衝整形。",
-      "en": "Measure every entry in the characterization plan (loaded lines, corners, mismatch) and solve one common Tclk + integer phase counts that meet **both** minimum and maximum windows; only if none exists, add the smallest local pulse shaping.",
+      "zh": "量測下表每一項（含有負載的線、角落、mismatch），解出一個共同 Tclk＋整數 phase 數，**同時**滿足最小和最大視窗；解不出來再加最小的局部脈衝整形。（11/19：Alex 的 Weight SRAM 陣列時間表，schematic 級、還沒 PEX，最慢的 corner 是 SS／0.85 V／27 °C：precharge 133 ps、bitline 拉開 100 mV 要 80 ps、寫入 32 ps、PF_EVAL 313 ps，都遠小於 5 ns，所以 Weight SRAM 的 phase 全部維持 1 拍。第二版加上負載和 Monte Carlo：WL0 3.2 fF、每列 CUTB0 8.1 fF（`cutb_driver` 仍維持原尺寸，取最大驅動能力），write driver 下拉 ≥ 300n 就夠（我們的約 500n），Monte Carlo 最差仍遠小於 5 ns，不需要 Write Reset。還要等 PEX、我們自己的 buffer 和 sense amp 延遲，以及 DOMEM／DAMEM 的數字。細節在 `reports/periph_ctrl/README.md` 7.5 節）",
+      "en": "Measure every entry in the characterization plan (loaded lines, corners, mismatch) and solve one common Tclk + integer phase counts that meet **both** minimum and maximum windows; only if none exists, add the smallest local pulse shaping. (11/19: Alex’s Weight SRAM array timing table, schematic level without PEX, slowest corner SS/0.85 V/27 °C: precharge 133 ps, 100 mV of bitline split in 80 ps, write 32 ps, PF_EVAL 313 ps, all far below 5 ns, so every Weight SRAM phase stays at 1 clock. The second version adds loads and Monte Carlo: WL0 3.2 fF, CUTB0 8.1 fF per row (`cutb_driver` keeps its size for the strongest drive), a write-driver pull-down ≥ 300n is enough (ours is about 500n), Monte Carlo worst cases stay far below 5 ns, and no Write Reset is needed. Still waiting for PEX, our own buffer and sense amp delays, and the DOMEM/DAMEM numbers. Details: section 7.5 of `reports/periph_ctrl/README.md`)",
       "done": false
     },
     {
@@ -124,8 +128,13 @@ CIM.block({
       "done": false
     },
     {
-      "zh": "Layout／post-layout：客製電路 DRC/LVS、抽出有負載的線，重新量時間並更新 phase 常數。",
-      "en": "Layout/post-layout: DRC/LVS for the custom circuits, extract loaded nets, re-measure timing and update the phase constants.",
+      "zh": "區塊合成（課程 flow，`scripts/periph_ctrl/`）：合成、看報告、合成後模擬；之後在 `digital_top` 裡檢查 periph_ctrl 的路徑和記憶體 pin 的順序。（11/24：DC、5 ns，2,489.8 µm²、164 個 flip-flop、setup +0.76 ns MET，RTL 和合成後模擬 PASS；311 條 hold 違規都在 block 輸入路徑上，交給 `digital_top` APR。`digital_top` 裡的檢查還要和 Jiawei 一起做。）",
+      "en": "Block synthesis (course flow, `scripts/periph_ctrl/`): synthesize, read the reports, post-synthesis simulation; then check the periph_ctrl paths and the memory pin order inside `digital_top`. (11/24: DC, 5 ns, 2,489.8 µm², 164 flip-flops, setup +0.76 ns met, RTL and post-synthesis simulation PASS; 311 hold violations, all on block input paths, left to the `digital_top` APR. The checks inside `digital_top` are still to do with Jiawei.)",
+      "done": true
+    },
+    {
+      "zh": "Layout／post-layout：客製電路 DRC/LVS、抽出有負載的線，重新量時間並更新 phase 常數。（11/24：完整的待辦清單、各 cell 份數和要對齊的 pitch 在 `reports/periph_ctrl/README.md` 7.6 B。）",
+      "en": "Layout/post-layout: DRC/LVS for the custom circuits, extract loaded nets, re-measure timing and update the phase constants. (11/24: the full to-do list, copy counts and pitches are in section 7.6 B of `reports/periph_ctrl/README.md`.)",
       "done": false
     },
     {
@@ -218,7 +227,70 @@ CIM.block({
       }
     ]
   },
-  "tables": [],
+  "tables": [
+    {
+      "title": {
+        "zh": "驗證與合成（2026-11-24）",
+        "en": "Verification and synthesis (2026-11-24)"
+      },
+      "head": [
+        {
+          "zh": "項目",
+          "en": "Item"
+        },
+        {
+          "zh": "結果",
+          "en": "Result"
+        }
+      ],
+      "rows": [
+        [
+          {
+            "zh": "RTL",
+            "en": "RTL"
+          },
+          {
+            "zh": "`tb/periph_ctrl/tb_periph_ctrl.v`：Questa PASS（每個 phase 1 拍，和 `+define+SLOW`）；故意做的 PUF、CUTB 錯誤都抓得到",
+            "en": "`tb/periph_ctrl/tb_periph_ctrl.v`: Questa PASS (1 clock per phase, and `+define+SLOW`); injected PUF and CUTB bugs are caught"
+          }
+        ],
+        [
+          {
+            "zh": "合成（11/24，DC，WC，5 ns）",
+            "en": "Synthesis (11/24, DC, WC, 5 ns)"
+          },
+          {
+            "zh": "2,489.8 µm²（組合 1,309.0、時序 1,180.8）；164 個 flip-flop；setup +0.76 ns（MET）；RTL 和合成後模擬 PASS；hold 311 條違規、最多 −0.05 ns，全在 block 輸入 port 的路徑上（暫定的 0 ns 最小輸入延遲），由 `digital_top` APR 處理",
+            "en": "2,489.8 µm² (combinational 1,309.0, sequential 1,180.8); 164 flip-flops; setup +0.76 ns (met); RTL and post-synthesis simulation PASS; hold: 311 violations, at most −0.05 ns, all on paths from the block’s input ports (placeholder 0 ns minimum input delay), left to the `digital_top` APR"
+          }
+        ],
+        [
+          {
+            "zh": "記憶體 AMS（電晶體級）",
+            "en": "Memory AMS (transistor level)"
+          },
+          {
+            "zh": "`tb_mem_ams`，11398 顆電晶體：13.77 µs `AMS PASS`（11/22）",
+            "en": "`tb_mem_ams`, 11398 transistors: `AMS PASS` at 13.77 µs (11/22)"
+          }
+        ],
+        [
+          {
+            "zh": "整顆晶片（數位）",
+            "en": "Whole chip (digital)"
+          },
+          {
+            "zh": "Jiawei 的 `tb/full_chip/ams/tb_chip_top.v`（`digital_top` ＋ 理想 `mem_arrays`）：PASS，148.85 µs",
+            "en": "Jiawei’s `tb/full_chip/ams/tb_chip_top.v` (`digital_top` + ideal `mem_arrays`): PASS, 148.85 µs"
+          }
+        ]
+      ],
+      "note": {
+        "zh": "細節：`reports/periph_ctrl/README.md`（7.6 節、第 9 節）、`reports/tb_mem_ams/README.md`。",
+        "en": "Details: `reports/periph_ctrl/README.md` (sections 7.6 and 9) and `reports/tb_mem_ams/README.md`."
+      }
+    }
+  ],
   "code": "// periph_ctrl.v — parameters and ports from Hans's 11/16 RTL (hans branch: rtl/periph_ctrl.v, tb/periph_ctrl/).\n// Behavioural RTL + self-checking testbench pass in Questa, including PUF_EVAL; phase durations are 1-clock placeholders.\n// Write data does not pass through this block: the top wires cim_if.m_wdata straight to the three write drivers.\nmodule periph_ctrl #(\n  parameter integer CW = 4,                     // phase counter width; every duration must be 1..2^CW\n  // Phase durations in clocks, one nibble per phase: {RECOVER, RELEASE, SENSE, ACCESS, GAP, PREP}.\n  // CAPTURE is always 1 clock. SENSE is ignored for writes. Placeholders until characterization.\n  parameter [23:0] T_WS_RD = 24'h111111,        // also the read part of PUF_EVAL\n  parameter [23:0] T_WS_WR = 24'h111111,\n  parameter [23:0] T_DA_WR = 24'h111111,\n  parameter [23:0] T_DA_CP = 24'h111111,\n  parameter [23:0] T_DM_RD = 24'h111111,\n  parameter [23:0] T_DM_WR = 24'h111111,\n  // PUF phases, one nibble each: {PF_JOIN, PF_HOLD, PF_EVAL, PF_CUT}. Placeholders; Alex's cell\n  // simulation needs CUTB low for about 1.4 ns and WL on for about 1.0 ns.\n  parameter [15:0] T_WS_PF = 16'h1111\n)(\n  input  wire         CLK,\n  input  wire         RST_N,                    // synchronous, active-low (top-level synchronizer)\n  input  wire         TEST_SCAN,                // enter only while idle or in reset\n\n  // ---- CI side (cim_if.v) ----\n  input  wire         m_req_valid,              // ISSUE: one-clock offer\n  input  wire [1:0]   m_target,                 // held for the whole transaction\n  input  wire [1:0]   m_op,\n  input  wire [4:0]   m_addr,\n  output wire         m_req_ready,\n  output wire         m_idle,\n  output wire         m_rsp_valid,              // held in RESP until m_rsp_ready\n  output wire         m_rsp_error,\n  output wire         m_quiescent,              // recovery done, every qualifier off\n  output wire [127:0] m_rdata,                  // {112'b0, W_HOLD} | RET_HOLD | 0\n  input  wire         m_rsp_ready,\n\n  // ---- Weight SRAM local periphery (B09) ----\n  output wire [31:0]  ws_wl,                    // one-hot0 row wordline (read, write or PUF eval)\n  output wire         ws_pre,                   // bitline precharge / equalize\n  output wire         ws_sae,                   // sense enable\n  output wire         ws_wdrv_en,               // BL/BLB write drivers\n  output wire [31:0]  ws_fbcut,                 // one-hot0; 1 = cut row i's feedback (CUTB<i> = 0); PUF_EVAL only\n  output wire         puf_eval,                 // 1 = write drivers pull BL and BLB low; only while its WL row is cut\n  input  wire [15:0]  ws_sensed,                // sense-amp outputs, valid while ws_sae\n\n  // ---- DAMEM local periphery (B10) ----\n  output wire [15:0]  da_wwl,                   // one-hot0 write wordline\n  output wire         da_wdrv_en,\n  output wire         da_pre,                   // only if the 3T NAND path needs a precharge\n  output wire         da_eval,                  // compute window (da_compute); never writes storage\n  output wire [15:0]  weight_lines,             // W_HOLD through 16 buffers, masked if !W_VALID\n  output wire         grp_sel,                  // Group MUX select = held m_addr[0]\n  input  wire [127:0] ccu_in,                   // Group MUX output, valid while da_eval\n\n  // ---- DOMEM local periphery (B12) ----\n  output wire [15:0]  dm_wwl,                   // port-A write wordline\n  output wire [15:0]  dm_rwl,                   // port-B read wordline\n  output wire         dm_pre,                   // port-B precharge\n  output wire         dm_sae,\n  output wire         dm_wdrv_en,\n  input  wire [15:0]  dm_sensed\n);\n\n  // ---------------- encodings ----------------\n  localparam [1:0] TGT_WS = 2'b00, TGT_DA = 2'b01, TGT_DM = 2'b10;\n  localparam [1:0] OP_RD  = 2'b00, OP_WR  = 2'b01, OP_CP  = 2'b10, OP_PF = 2'b11;\n\n  localparam [3:0] BOOT = 4'd0, IDLE = 4'd1, PREP = 4'd2, GAP = 4'd3, ACCESS = 4'd4, SENSE = 4'd5,\n                   CAPTURE = 4'd6, RELEASE = 4'd7, RECOVER = 4'd8, RESP = 4'd9, HALT = 4'd10,\n                   PF_CUT = 4'd11, PF_EVAL = 4'd12, PF_HOLD = 4'd13, PF_JOIN = 4'd14;\n\n  // CTRL_Q bit positions: {PEVAL, FBCUT, CAP, EVAL, SAE, RWL, WWL, WDRV, PRE}\n  localparam integer B_PRE = 0, B_WDRV = 1, B_WWL = 2, B_RWL = 3, B_SAE = 4, B_EVAL = 5, B_CAP = 6,\n                     B_FBCUT = 7, B_PEVAL = 8;\n  // ... full file: rtl/periph_ctrl.v (hans branch); write-up: reports/periph_ctrl/README.md\nendmodule",
   "about": [
     {
@@ -234,8 +306,8 @@ CIM.block({
       "en": "W_HOLD retains a plane through group-word capture/completion; no p loop."
     },
     {
-      "zh": "儲存成本 160 + CW bits（157 + CW，加上 2 個 PUF qualifier 和 `PF_LOCK`）。",
-      "en": "Logical storage 160 + CW bits (157 + CW plus the two PUF qualifiers and `PF_LOCK`); physical area and timing remain unmeasured."
+      "zh": "儲存成本 160 + CW bits（157 + CW，加上 2 個 PUF qualifier 和 `PF_LOCK`）。合成（11/24，CW = 4）：164 個 flip-flop、2,489.8 µm²。",
+      "en": "Logical storage 160 + CW bits (157 + CW plus the two PUF qualifiers and `PF_LOCK`). Synthesized on 11/24 with CW = 4: 164 flip-flops, 2,489.8 µm²."
     }
   ],
   "widgets": [

@@ -1,0 +1,114 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2200" height="1100" viewBox="0 0 2200 1100">
+  <defs>
+    <style>
+      .wire{fill:none;stroke:#000;stroke-width:5;stroke-linecap:round;stroke-linejoin:round}
+      .channel{fill:none;stroke:#000;stroke-width:5;stroke-linecap:butt}
+      .gate{fill:none;stroke:#000;stroke-width:5;stroke-linecap:round}
+      .box{fill:none;stroke:#000;stroke-width:3;stroke-dasharray:12 10}
+      .dot{fill:#000}
+      .label{font-family:Arial,Helvetica,sans-serif;fill:#000;font-size:38px;font-weight:700}
+      .section{font-family:Arial,Helvetica,sans-serif;fill:#000;font-size:44px;font-weight:700}
+    </style>
+
+    <!-- Horizontal MOS convention matching the supplied symbol.
+         S/D terminals: (-70,25), (70,25). Gate terminal: (0,-70). -->
+    <g id="nmos">
+      <path class="gate" d="M0,-70 V0 M-36,0 H36"/>
+      <path class="channel" d="M-36,12 H36"/>
+      <path class="wire" d="M-70,35 H-36 V12 M36,12 V35 H70"/>
+    </g>
+
+    <!--
+      Horizontal pMOS using the same S/D geometry. The gate wire touches
+      the bubble, and the bubble touches the upper gate plate.
+    -->
+    <g id="pmos">
+      <path class="gate" d="M0,-70 V-20 M-36,0 H36"/>
+      <circle cx="0" cy="-10" r="10" fill="#fff" stroke="#000" stroke-width="5"/>
+      <path class="channel" d="M-36,12 H36"/>
+      <path class="wire" d="M-70,35 H-36 V12 M36,12 V35 H70"/>
+    </g>
+  </defs>
+
+  <!-- Integrated 9T cell headings -->
+  <text class="section" x="120" y="65">6T SRAM storage</text>
+  <text class="section" x="1540" y="65">3T compute</text>
+  <rect class="box" x="60" y="82" width="1250" height="920"/>
+  <rect class="box" x="1380" y="82" width="750" height="920"/>
+
+  <!-- Shared power rails across both storage and compute -->
+  <path class="wire" d="M70,120 H2000"/>
+  <text class="label" x="2020" y="132">VDD</text>
+  <path class="wire" d="M70,950 H2000"/>
+  <text class="label" x="2020" y="962">VSS</text>
+
+  <!-- Bitlines and wordline -->
+  <path class="wire" d="M140,210 V875"/>
+  <text class="label" x="95" y="190">BL</text>
+  <path class="wire" d="M1260,210 V875"/>
+  <text class="label" x="1210" y="190" style="text-decoration:overline">BL</text>
+  <path class="wire" d="M215,270 H1185"/>
+  <text class="label" x="650" y="245">WWL</text>
+
+  <!-- Access nMOS devices; rotated symbols retain complete source/drain bodies. -->
+  <g transform="translate(300 465)"><use href="#nmos"/></g>
+  <path class="wire" d="M140,500 H230 M370,500 H500 M300,395 V270"/>
+  <circle class="dot" cx="300" cy="270" r="7"/>
+
+  <g transform="translate(1100 465)"><use href="#nmos"/></g>
+  <path class="wire" d="M900,500 H1030 M1170,500 H1260 M1100,395 V270"/>
+  <circle class="dot" cx="1100" cy="270" r="7"/>
+
+  <!-- Storage nodes -->
+  <circle class="dot" cx="500" cy="500" r="10"/>
+  <circle class="dot" cx="900" cy="500" r="10"/>
+  <text class="label" x="405" y="550">QB</text>
+  <text class="label" x="920" y="550">Q</text>
+
+  <!-- Left inverter: shared VDD -> pMOS -> QB -> nMOS -> shared VSS. -->
+  <g transform="translate(535 325) rotate(90)"><use href="#pmos"/></g>
+  <g transform="translate(535 720) rotate(90)"><use href="#nmos"/></g>
+  <path class="wire" d="M500,120 V255 M500,395 V500 M500,500 V650 M500,790 V950"/>
+
+  <!-- Right inverter: shared VDD -> pMOS -> Q -> nMOS -> shared VSS. -->
+  <g transform="translate(865 325) rotate(-90)"><use href="#pmos"/></g>
+  <g transform="translate(865 720) rotate(-90)"><use href="#nmos"/></g>
+  <path class="wire" d="M900,120 V255 M900,395 V500 M900,500 V650 M900,790 V950"/>
+
+  <!-- Cross-coupling: Q drives the inward-facing gates of the mirrored left inverter. -->
+  <path class="wire" d="M900,500 V425 H650 V325 H605 M650,425 V720 H605"/>
+  <circle class="dot" cx="900" cy="425" r="7"/>
+  <circle class="dot" cx="650" cy="425" r="7"/>
+  <circle class="dot" cx="650" cy="325" r="7"/>
+  <circle class="dot" cx="650" cy="720" r="7"/>
+
+  <!-- Cross-coupling: QB drives both right-inverter gates. -->
+  <path class="wire" d="M500,500 V585 H750 V325 H795 M750,585 V720 H795"/>
+  <circle class="dot" cx="750" cy="585" r="7"/>
+
+  <!-- Precharge pMOS: source on shared VDD, drain on DOUT, gate on PRE. -->
+  <g transform="translate(1665 315) rotate(-90)"><use href="#pmos"/></g>
+  <path class="wire" d="M1700,120 V245 M1700,385 V470"/>
+  <path class="wire" d="M1515,315 H1595"/>
+  <text class="label" x="1430" y="326">PRE</text>
+
+  <!-- Dynamic output -->
+  <circle class="dot" cx="1700" cy="470" r="10"/>
+  <path class="wire" d="M1700,470 H2020"/>
+  <path d="M2020,470 L1986,451 L1986,489 Z" fill="#000"/>
+  <text class="label" x="1800" y="440">DOUT</text>
+
+  <!-- Upper evaluation nMOS: drain on DOUT, source on internal series node, gate driven by SRAM Q. -->
+  <g transform="translate(1665 610) rotate(-90)"><use href="#nmos"/></g>
+  <path class="wire" d="M1700,470 V540 M1700,680 V750"/>
+
+  <!-- The storage Q node physically connects the 6T SRAM to the compute gate. -->
+  <path class="wire" d="M900,500 V560 H950 V900 H1450 V610 H1595"/>
+  <text class="label" x="1500" y="590">Q</text>
+
+  <!-- Lower evaluation nMOS: drain on series node, source on shared VSS, gate driven by W. -->
+  <g transform="translate(1665 815) rotate(-90)"><use href="#nmos"/></g>
+  <path class="wire" d="M1700,885 V950"/>
+  <path class="wire" d="M1515,815 H1595"/>
+  <text class="label" x="1535" y="795">W</text>
+</svg>
