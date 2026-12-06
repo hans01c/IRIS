@@ -131,15 +131,31 @@ function renderSecSpec() {
 }
 
 // ---------------- nav ----------------
+function initGuideTabs() {
+  const tabs = $$('.guide-tabs a');
+  const showPage = () => {
+    const isPresentation = location.hash === '#presentation';
+    $('#guide-content').hidden = isPresentation;
+    $('#rail').hidden = isPresentation;
+    $('#presentation').hidden = !isPresentation;
+    tabs.forEach(tab => {
+      if ((tab.hash === '#presentation') === isPresentation) tab.setAttribute('aria-current', 'page');
+      else tab.removeAttribute('aria-current');
+    });
+  };
+  showPage();
+  window.addEventListener('hashchange', showPage);
+}
+initGuideTabs();
 function initNav() {
-  const links = $$('#rail a');
+  const links = $$('#rail a[href^="#"]');
   const secs = links.map(a => $(a.getAttribute('href'))).filter(Boolean);
   document.addEventListener('click', e => {
     if (e.defaultPrevented) return;
     const g = e.target.closest('[data-goto]');
     if (g) { e.preventDefault(); selectBlock(g.dataset.goto, true, true); return; }
     const a = e.target.closest('a[href^="#"]');
-    if (a && a.getAttribute('href').length > 1) {
+    if (a && !a.closest('.guide-tabs') && a.getAttribute('href').length > 1) {
       const t = document.getElementById(a.getAttribute('href').slice(1));
       if (t) { e.preventDefault(); jump(t); }
       return;
@@ -1683,6 +1699,6 @@ loadMissingBlocks().then(() => {
   buildFsm();
   const h = decodeURIComponent((location.hash || '').slice(1));
   if (h && D.blocks[h]) selectBlock(h, true);
-  else if (h && document.getElementById(h)) jump(document.getElementById(h));
+  else if (h && h !== 'presentation' && document.getElementById(h)) jump(document.getElementById(h));
 });
 })();
