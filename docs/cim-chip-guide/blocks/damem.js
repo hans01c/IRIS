@@ -10,17 +10,25 @@ CIM.block({
   },
   "kind": "layout",
   "stage": "verify",
-  "updated": "2026-11-23",
+  "updated": "2026-12-05",
   "ref": {
     "no": "10",
     "diagram": "arch/10-damem.svg",
     "src": "docs/architecture/10-damem/",
     "status": {
-      "zh": "16 × 16 DAMEM 的 schematic nominal suites 0–9 全部零錯誤；`damem_row16` 與 `damem_array16x16` 已通過 fresh Calibre DRC 與 LVS。獨立 DAMEM macro 完成，接下來是 256 DOUT 的 Group MUX 實體整合與 top-level PEX／timing。",
-      "en": "The 16 × 16 DAMEM passed all nominal schematic suites 0–9 with zero errors; `damem_row16` and `damem_array16x16` now pass fresh Calibre DRC and LVS. The standalone DAMEM macro is complete; next is physical integration of its 256 DOUTs with the Group MUX, followed by top-level PEX and timing."
+      "zh": "16 × 16 DAMEM 已通過 DRC／LVS。獨立 DAMEM 與 DAMEM + Group MUX 均已完成寄生萃取。獨立 DAMEM 的 extracted suites 4、5、7 均為零 checker errors（TT、1.0 V、27 °C）。整合 macro 的 extracted functional test 尚待完成。",
+      "en": "The 16 × 16 DAMEM passed DRC/LVS. Parasitic extraction is complete for both standalone DAMEM and DAMEM + Group MUX. Standalone extracted Suites 4, 5, and 7 passed with zero checker errors at TT, 1.0 V, 27 °C. The combined macro still needs extracted functional testing."
     }
   },
   "changed": [
+    {
+      "zh": "獨立 DAMEM 的 PEX view 位於 `IL_1388_final_project/damem_array16x16/calibre`。",
+      "en": "Standalone DAMEM PEX view in Library Manager: `IL_1388_final_project/damem_array16x16/calibre`."
+    },
+    {
+      "zh": "DAMEM + Group MUX（DAGM）的 PEX 使用 Ana 的 `AL_1388_final_project/dagm_macro`。我們將其 layout 與 schematic 複製到 `IL_1388_final_project/dagm_macro_pexcopy_20261201`，並在副本上執行萃取。PEX view 位於 `IL_1388_final_project/dagm_macro_pexcopy_20261201/calibre`。",
+      "en": "For DAMEM + Group MUX (DAGM) PEX, we copied the layout and schematic from Ana’s `AL_1388_final_project/dagm_macro` into `IL_1388_final_project/dagm_macro_pexcopy_20261201` and ran extraction on the copy. The extracted view is `IL_1388_final_project/dagm_macro_pexcopy_20261201/calibre`."
+    },
     {
       "zh": "11/23（Irene）：在實作 cellview gallery 前加入整合式 9T DAMEM circuit overview 與 16 × 16 logical array diagram；repo 同時保存網站 PNG、精確可編輯 SVG，以及 Mermaid sources。",
       "en": "11/23 (Irene): added an integrated 9T DAMEM circuit overview and a 16 × 16 logical-array diagram ahead of the implementation cellview gallery; the repository now keeps the website PNGs, the exact editable SVG and the Mermaid sources."
