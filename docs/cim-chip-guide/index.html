@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;700&display=swap">
-<link rel="stylesheet" href="site/style.css?v=20261123">
+<link rel="stylesheet" href="site/style.css?v=20261206b">
 <!--/HEAD-->
 </head>
 <body>
@@ -19,6 +19,10 @@
      各區塊的內容不在這裡，在 blocks/*.js；10/25 更新的內容在 content/update-1025.js。
      Block content lives in blocks/*.js; the 10/25 update lives in content/update-1025.js. -->
 <div class="shell">
+<nav class="guide-tabs" aria-label="Project pages">
+  <a href="#guide" aria-current="page" data-en="Project guide">專案導覽</a>
+  <a href="#presentation" data-en="Presentation">簡報與回饋</a>
+</nav>
 <nav class="rail" id="rail" aria-label="Sections">
   <div class="chip-name" data-en="65nm SRAM CIM Chip">65nm SRAM CIM 晶片</div>
   <div class="seg langseg" id="langSeg" role="group" aria-label="Language">
@@ -37,7 +41,7 @@
   <a href="#team" data-en="Collaborate">協作方式</a>
 </nav>
 
-<main>
+<main id="guide-content">
 <div class="errbar" id="loadErr" hidden></div>
 
 <header class="hero" id="top">
@@ -451,6 +455,32 @@ tools/build.js          <span data-en="single-file build">打包成單一檔案<
   <span data-en="Area, clock speed, energy and pulse widths are not verified yet.">面積、頻率、能量與脈衝寬度都還沒驗證。</span>
 </footer>
 </main>
+<main id="presentation" lang="en" hidden>
+    <header class="hero">
+      <span class="eyebrow">ECE1388 · P05 IRIS</span>
+      <h1>Presentation 1 feedback</h1>
+      <p class="sub">Professor Roman Genov’s recommendations and suggestions from 49 anonymous peer responses.</p>
+      <p class="row"><a class="btn" href="presentation/ECE1388_Presentation1_Feedback_P05_IRIS.xlsx" download>Download original Excel feedback</a></p>
+    </header>
+    <section class="card" aria-labelledby="professor">
+      <h2 id="professor">Professor feedback · Highest priority</h2>
+      <p>Prof. Genov liked the topic. He recommended two improvements.</p>
+      <ul>
+        <li><strong>Explain why model weights need protection.</strong> Introduce what model weights are, why they matter, and a concrete scenario showing how someone could steal them during deployment. Then show where IRIS protects the weight-loading path.</li>
+        <li><strong>Make the delivery more engaging.</strong> The professor found the talk a bit dry and recommended more practice. Rehearse the opening and speaker handoffs, and use the security scenario to give the audience a reason to follow the design.</li>
+      </ul>
+    </section>
+    <section class="card" aria-labelledby="students">
+      <h2 id="students">Student feedback · Optional suggestions</h2>
+      <p>Peers highlighted the combination of secure weight provisioning and compute-in-memory, the SRAM-derived device key, and the diagrams, schematics, and verification examples.</p>
+      <ul>
+        <li><strong>Explain the threat and the use case.</strong> Show how weights could be copied or modified, why that matters to a user, and how authenticated loading responds. A tampered-weight example could make the authentication step concrete.</li>
+        <li><strong>Make the main story easier to follow.</strong> Spend more time on what makes IRIS distinctive. Define acronyms as they appear, simplify dense slides, enlarge plot labels, and speak clearly and audibly.</li>
+        <li><strong>Quantify the trade-offs where data is available.</strong> Separate the time and energy of secure weight loading from the cost of inference. Peers also asked about security area, power and latency overhead, and CIM energy efficiency.</li>
+        <li><strong>Show what verification establishes.</strong> Peers asked for a concrete input-to-output example and full 128-bit key recovery across voltage and temperature, with and without masking and voting.</li>
+      </ul>
+    </section>
+</main>
 </div>
 
 <!-- 互動元件：在區塊的「怎麼運作」裡顯示 ｜ Widgets shown inside a block's "How it works" -->
@@ -615,7 +645,7 @@ tools/build.js          <span data-en="single-file build">打包成單一檔案<
 <script src="content/extensions.js"></script>
 <script src="content/diagram.js"></script>
 <!--BLOCKS-->
-<script src="site/app.js?v=20261123"></script>
+<script src="site/app.js?v=20261206"></script>
 <!--/SCRIPTS-->
 </body>
 </html>
