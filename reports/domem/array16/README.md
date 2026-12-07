@@ -8,7 +8,7 @@ The array is the cell `AL_1388_final_project/domem_array16` (layout and schemati
 
 | Item | Value |
 |---|---|
-| Size | 106.2 × 71.6 µm = 7,604 µm² |
+| Size | 106.4 × 71.6 µm = 7,622 µm² |
 | Bit cell | `domem8t_cell` (dual-port 8T), 6.58 × 4.475 µm |
 | Rows, columns | 16 rows at 4.475 µm, 16 columns at 6.58 µm |
 | Metal | rows use M1–M4; the array adds the bitline stacks (M1–M5) and M5 lines |
