@@ -1666,7 +1666,7 @@ function loadMissingBlocks() {
   const missing = ALL_IDS.filter(id => !D.blocks[id]);
   return Promise.all(missing.map(id => new Promise(res => {
     const s = document.createElement('script');
-    s.src = fileOf(id);
+    s.src = fileOf(id) + (['domem', 'damem'].includes(id) ? '?v=20261206-memory' : '');
     s.onload = res;
     s.onerror = () => { D.errors.push({ file: fileOf(id), msg: 'file not found' }); res(); };
     document.body.appendChild(s);
