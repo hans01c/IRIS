@@ -1,6 +1,6 @@
 # DOMEM 16 × 16 array layout
 
-7 December 2026. The 16 × 16 bit-cell array of DOMEM (block 12) is laid out and passes Calibre DRC and LVS. The periphery (wordline buffers, write drivers, precharge, sense amps) has no layout yet.
+7 December 2026. The 16 × 16 bit-cell array of DOMEM (block 12) is laid out and passes Calibre DRC and LVS. The periphery (wordline buffers, write drivers, precharge, sense amps) is not placed next to the array yet; of these cells, only the sense amp has no layout.
 
 ## What it is
 
@@ -61,6 +61,6 @@ The layout and the LVS schematic come from a SKILL generator (kept locally). Rea
 
 | Item | Notes |
 |---|---|
-| Periphery layout | 32 wordline buffers (`wl_buffer`), 16 port-A write drivers, 16 port-B precharges and 16 sense amps, WE / SAE buffers, PRE driver; reuse the B08 cells, none has a layout yet |
+| Periphery layout | 32 wordline buffers (`wl_buffer`), 16 port-A write drivers, 16 port-B precharges and 16 sense amps, WE / SAE buffers, PRE driver; reuse the B08 cells in `final_project_lib`; all have a layout view except the sense amp, and none is placed next to the array yet |
 | PEX of the array | then rerun the DOMEM tests with the extracted netlist |
 | Full macro size | about 114 × 87–92 µm with the periphery (rough estimate) |
