@@ -16,11 +16,19 @@ CIM.block({
     "diagram": "arch/10-damem.svg",
     "src": "docs/architecture/10-damem/",
     "status": {
-      "zh": "16 × 16 DAMEM 已通過 DRC／LVS。獨立 DAMEM 與 DAMEM + Group MUX 均已完成寄生萃取。獨立 DAMEM 的 extracted suites 4、5、7 均為零 checker errors（TT、1.0 V、27 °C）。整合 macro 的 extracted functional test 尚待完成。",
-      "en": "The 16 × 16 DAMEM passed DRC/LVS. Parasitic extraction is complete for both standalone DAMEM and DAMEM + Group MUX. Standalone extracted Suites 4, 5, and 7 passed with zero checker errors at TT, 1.0 V, 27 °C. The combined macro still needs extracted functional testing."
+      "zh": "16 × 16 DAMEM 已通過 DRC／LVS。獨立 DAMEM 與 DAMEM + Group MUX 均已完成寄生萃取。獨立 DAMEM 的 extracted suites 4、5、7 均為零 checker errors（TT、1.0 V、27 °C）。12/06 重跑獨立 DAMEM extracted Suite 7，checker errors 為零。DAGM 的兩組選擇均已通過 nominal PEX 測試。",
+      "en": "The 16 × 16 DAMEM passed DRC/LVS. Parasitic extraction is complete for both standalone DAMEM and DAMEM + Group MUX. Standalone extracted Suites 4, 5, and 7 passed with zero checker errors at TT, 1.0 V, 27 °C. A December 6 replay of standalone extracted Suite 7 also passed with zero checker errors. Both Group MUX settings passed the nominal DAGM PEX trial."
     }
   },
   "changed": [
+    {
+      "zh": "12/06（Irene）：完整 9T schematic 在 TT、1.0 V、27 °C 下，hold／read SNM 分別為 338.84／170.26 mV，雙向 DC write trip 為 341–342 mV。WL 拉低時切換 WEIGHT，兩種狀態均保持，最大儲存節點擾動為 28.73 mV。",
+      "en": "12/06 (Irene): Full 9T schematic at TT, 1.0 V, 27 °C measured 338.84 mV hold SNM, 170.26 mV read SNM, and 341–342 mV DC write trip in both directions. Both states retained when WEIGHT toggled with WL low. Peak storage-node disturbance was 28.73 mV."
+    },
+    {
+      "zh": "12/05（Irene）：DAGM PEX 兩組選擇共通過 4,608／4,608 檢查，在 TT、1.0 V、27 °C、每個輸出負載 5 fF 下，每組量測全部 128 個輸出。最慢 WEIGHT 到 CCU_IN 延遲為 121.55 ps。實際 latch／driver、CCU 負載及 PVT 驗證尚待完成。",
+      "en": "12/05 (Irene): The extracted DAGM trial passed all 4,608 checks across both Group MUX settings and timed all 128 outputs per group at TT, 1.0 V, 27 °C, with 5 fF per output. The longest measured WEIGHT-to-CCU_IN propagation delay was 121.55 ps. Verification with the actual weight latch, driver, CCU load, and PVT corners is pending."
+    },
     {
       "zh": "獨立 DAMEM 的 PEX view 位於 `IL_1388_final_project/damem_array16x16/calibre`。",
       "en": "Standalone DAMEM PEX view in Library Manager: `IL_1388_final_project/damem_array16x16/calibre`."
