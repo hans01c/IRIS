@@ -1,95 +1,145 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1640" height="760" viewBox="0 0 1640 760"><title>periph_ctrl FSM</title><defs>
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1000" viewBox="0 0 1800 1000"><title>periph_ctrl FSM</title><defs>
 <marker id="m_data" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#008000"/></marker>
 <marker id="m_address" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#004dff"/></marker>
 <marker id="m_control" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#d00000"/></marker>
 <marker id="m_status" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#111111"/></marker>
 <marker id="m_grey" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#888888"/></marker>
-</defs><rect width="1640" height="760" fill="white"/>
-<text xml:space="preserve" x="820" y="36" font-family="Arial,Helvetica,sans-serif" font-size="25" font-weight="700" text-anchor="middle" fill="#111"><tspan x="820" dy="0">periph_ctrl phase FSM (PH_STATE): what is on in each state</tspan></text>
-<text xml:space="preserve" x="820" y="62" font-family="Arial,Helvetica,sans-serif" font-size="14.5" font-weight="400" text-anchor="middle" fill="#111"><tspan x="820" dy="0">R = read (WS, DM), W = write (WS, DA, DM), C = DA COMPUTE, P = PUF_EVAL. Timed phases last T_* clocks (1 now); CAPTURE is always 1 clock.</tspan></text>
-<rect x="40" y="330" width="150" height="118" rx="12" fill="#e9e9e9" stroke="#555" stroke-width="2"/>
-<text xml:space="preserve" x="115" y="354" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="700" text-anchor="middle" fill="#111"><tspan x="115" dy="0">IDLE</tspan></text>
-<text xml:space="preserve" x="115" y="372" font-family="Arial,Helvetica,sans-serif" font-size="11.5" font-weight="400" text-anchor="middle" fill="#666"><tspan x="115" dy="0">state 1</tspan></text>
-<text xml:space="preserve" x="50" y="393" font-family="Arial,Helvetica,sans-serif" font-size="12.5" font-weight="400" text-anchor="start" fill="#111"><tspan x="50" dy="0">m_req_ready = 1</tspan><tspan x="50" dy="16">all controls off</tspan></text>
-<rect x="40" y="130" width="150" height="118" rx="12" fill="#e9e9e9" stroke="#555" stroke-width="2"/>
-<text xml:space="preserve" x="115" y="154" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="700" text-anchor="middle" fill="#111"><tspan x="115" dy="0">BOOT</tspan></text>
-<text xml:space="preserve" x="115" y="172" font-family="Arial,Helvetica,sans-serif" font-size="11.5" font-weight="400" text-anchor="middle" fill="#666"><tspan x="115" dy="0">state 0</tspan></text>
-<text xml:space="preserve" x="50" y="193" font-family="Arial,Helvetica,sans-serif" font-size="12.5" font-weight="400" text-anchor="start" fill="#111"><tspan x="50" dy="0">after reset</tspan></text>
-<rect x="240" y="130" width="150" height="118" rx="12" fill="#f1e6fb" stroke="#6b3fa0" stroke-width="2"/>
-<text xml:space="preserve" x="315" y="154" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="700" text-anchor="middle" fill="#111"><tspan x="315" dy="0">PF_CUT</tspan></text>
-<text xml:space="preserve" x="315" y="172" font-family="Arial,Helvetica,sans-serif" font-size="11.5" font-weight="400" text-anchor="middle" fill="#666"><tspan x="315" dy="0">state 11</tspan></text>
-<text xml:space="preserve" x="250" y="193" font-family="Arial,Helvetica,sans-serif" font-size="12.5" font-weight="400" text-anchor="start" fill="#111"><tspan x="250" dy="0">P: FBCUT</tspan><tspan x="250" dy="16">(row r feedback</tspan><tspan x="250" dy="16"> cut, CUTB = 0)</tspan></text>
-<rect x="412" y="130" width="150" height="118" rx="12" fill="#f1e6fb" stroke="#6b3fa0" stroke-width="2"/>
-<text xml:space="preserve" x="487" y="154" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="700" text-anchor="middle" fill="#111"><tspan x="487" dy="0">PF_EVAL</tspan></text>
-<text xml:space="preserve" x="487" y="172" font-family="Arial,Helvetica,sans-serif" font-size="11.5" font-weight="400" text-anchor="middle" fill="#666"><tspan x="487" dy="0">state 12</tspan></text>
-<text xml:space="preserve" x="422" y="193" font-family="Arial,Helvetica,sans-serif" font-size="12.5" font-weight="400" text-anchor="start" fill="#111"><tspan x="422" dy="0">P: FBCUT, PEVAL,</tspan><tspan x="422" dy="16">   WL</tspan><tspan x="422" dy="16">BL = BLB = 0</tspan></text>
-<rect x="584" y="130" width="150" height="118" rx="12" fill="#f1e6fb" stroke="#6b3fa0" stroke-width="2"/>
-<text xml:space="preserve" x="659" y="154" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="700" text-anchor="middle" fill="#111"><tspan x="659" dy="0">PF_HOLD</tspan></text>
-<text xml:space="preserve" x="659" y="172" font-family="Arial,Helvetica,sans-serif" font-size="11.5" font-weight="400" text-anchor="middle" fill="#666"><tspan x="659" dy="0">state 13</tspan></text>
-<text xml:space="preserve" x="594" y="193" font-family="Arial,Helvetica,sans-serif" font-size="12.5" font-weight="400" text-anchor="start" fill="#111"><tspan x="594" dy="0">P: FBCUT</tspan><tspan x="594" dy="16">WL off first</tspan></text>
-<rect x="756" y="130" width="150" height="118" rx="12" fill="#f1e6fb" stroke="#6b3fa0" stroke-width="2"/>
-<text xml:space="preserve" x="831" y="154" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="700" text-anchor="middle" fill="#111"><tspan x="831" dy="0">PF_JOIN</tspan></text>
-<text xml:space="preserve" x="831" y="172" font-family="Arial,Helvetica,sans-serif" font-size="11.5" font-weight="400" text-anchor="middle" fill="#666"><tspan x="831" dy="0">state 14</tspan></text>
-<text xml:space="preserve" x="766" y="193" font-family="Arial,Helvetica,sans-serif" font-size="12.5" font-weight="400" text-anchor="start" fill="#111"><tspan x="766" dy="0">all off: the loop</tspan><tspan x="766" dy="16">closes, cell falls</tspan><tspan x="766" dy="16">to its PUF value</tspan></text>
-<rect x="240" y="330" width="150" height="118" rx="12" fill="#eef3fb" stroke="#4060a0" stroke-width="2"/>
-<text xml:space="preserve" x="315" y="354" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="700" text-anchor="middle" fill="#111"><tspan x="315" dy="0">PREP</tspan></text>
-<text xml:space="preserve" x="315" y="372" font-family="Arial,Helvetica,sans-serif" font-size="11.5" font-weight="400" text-anchor="middle" fill="#666"><tspan x="315" dy="0">state 2</tspan></text>
-<text xml:space="preserve" x="250" y="393" font-family="Arial,Helvetica,sans-serif" font-size="12.5" font-weight="400" text-anchor="start" fill="#111"><tspan x="250" dy="0">R, C, P: PRE</tspan><tspan x="250" dy="16">W: WDRV</tspan></text>
-<rect x="412" y="330" width="150" height="118" rx="12" fill="#eef3fb" stroke="#4060a0" stroke-width="2"/>
-<text xml:space="preserve" x="487" y="354" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="700" text-anchor="middle" fill="#111"><tspan x="487" dy="0">GAP</tspan></text>
-<text xml:space="preserve" x="487" y="372" font-family="Arial,Helvetica,sans-serif" font-size="11.5" font-weight="400" text-anchor="middle" fill="#666"><tspan x="487" dy="0">state 3</tspan></text>
-<text xml:space="preserve" x="422" y="393" font-family="Arial,Helvetica,sans-serif" font-size="12.5" font-weight="400" text-anchor="start" fill="#111"><tspan x="422" dy="0">R, C, P: off</tspan><tspan x="422" dy="16">W: WDRV</tspan><tspan x="422" dy="16">(PRE and WL apart)</tspan></text>
-<rect x="584" y="330" width="150" height="118" rx="12" fill="#eef3fb" stroke="#4060a0" stroke-width="2"/>
-<text xml:space="preserve" x="659" y="354" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="700" text-anchor="middle" fill="#111"><tspan x="659" dy="0">ACCESS</tspan></text>
-<text xml:space="preserve" x="659" y="372" font-family="Arial,Helvetica,sans-serif" font-size="11.5" font-weight="400" text-anchor="middle" fill="#666"><tspan x="659" dy="0">state 4</tspan></text>
-<text xml:space="preserve" x="594" y="393" font-family="Arial,Helvetica,sans-serif" font-size="12.5" font-weight="400" text-anchor="start" fill="#111"><tspan x="594" dy="0">R, P: RWL</tspan><tspan x="594" dy="16">W: WDRV, WWL</tspan><tspan x="594" dy="16">C: EVAL</tspan></text>
-<rect x="756" y="330" width="150" height="118" rx="12" fill="#eef3fb" stroke="#4060a0" stroke-width="2"/>
-<text xml:space="preserve" x="831" y="354" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="700" text-anchor="middle" fill="#111"><tspan x="831" dy="0">SENSE</tspan></text>
-<text xml:space="preserve" x="831" y="372" font-family="Arial,Helvetica,sans-serif" font-size="11.5" font-weight="400" text-anchor="middle" fill="#666"><tspan x="831" dy="0">state 5</tspan></text>
-<text xml:space="preserve" x="766" y="393" font-family="Arial,Helvetica,sans-serif" font-size="12.5" font-weight="400" text-anchor="start" fill="#111"><tspan x="766" dy="0">R, P: RWL, SAE</tspan><tspan x="766" dy="16">C: EVAL</tspan></text>
-<rect x="928" y="330" width="150" height="118" rx="12" fill="#eef3fb" stroke="#4060a0" stroke-width="2"/>
-<text xml:space="preserve" x="1003" y="354" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="700" text-anchor="middle" fill="#111"><tspan x="1003" dy="0">CAPTURE</tspan></text>
-<text xml:space="preserve" x="1003" y="372" font-family="Arial,Helvetica,sans-serif" font-size="11.5" font-weight="400" text-anchor="middle" fill="#666"><tspan x="1003" dy="0">state 6</tspan></text>
-<text xml:space="preserve" x="938" y="393" font-family="Arial,Helvetica,sans-serif" font-size="12.5" font-weight="400" text-anchor="start" fill="#111"><tspan x="938" dy="0">as SENSE + CAP:</tspan><tspan x="938" dy="16">load W_HOLD or</tspan><tspan x="938" dy="16">RET_HOLD at the end</tspan></text>
-<rect x="1100" y="330" width="150" height="118" rx="12" fill="#eef3fb" stroke="#4060a0" stroke-width="2"/>
-<text xml:space="preserve" x="1175" y="354" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="700" text-anchor="middle" fill="#111"><tspan x="1175" dy="0">RELEASE</tspan></text>
-<text xml:space="preserve" x="1175" y="372" font-family="Arial,Helvetica,sans-serif" font-size="11.5" font-weight="400" text-anchor="middle" fill="#666"><tspan x="1175" dy="0">state 7</tspan></text>
-<text xml:space="preserve" x="1110" y="393" font-family="Arial,Helvetica,sans-serif" font-size="12.5" font-weight="400" text-anchor="start" fill="#111"><tspan x="1110" dy="0">W: WDRV (data</tspan><tspan x="1110" dy="16">  held after WL)</tspan><tspan x="1110" dy="16">R, C, P: off</tspan></text>
-<rect x="1272" y="330" width="150" height="118" rx="12" fill="#eef3fb" stroke="#4060a0" stroke-width="2"/>
-<text xml:space="preserve" x="1347" y="354" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="700" text-anchor="middle" fill="#111"><tspan x="1347" dy="0">RECOVER</tspan></text>
-<text xml:space="preserve" x="1347" y="372" font-family="Arial,Helvetica,sans-serif" font-size="11.5" font-weight="400" text-anchor="middle" fill="#666"><tspan x="1347" dy="0">state 8</tspan></text>
-<text xml:space="preserve" x="1282" y="393" font-family="Arial,Helvetica,sans-serif" font-size="12.5" font-weight="400" text-anchor="start" fill="#111"><tspan x="1282" dy="0">all off</tspan><tspan x="1282" dy="16">(nodes settle)</tspan></text>
-<rect x="1444" y="330" width="150" height="118" rx="12" fill="#e4f5d4" stroke="#2e7d32" stroke-width="2"/>
-<text xml:space="preserve" x="1519" y="354" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="700" text-anchor="middle" fill="#111"><tspan x="1519" dy="0">RESP</tspan></text>
-<text xml:space="preserve" x="1519" y="372" font-family="Arial,Helvetica,sans-serif" font-size="11.5" font-weight="400" text-anchor="middle" fill="#666"><tspan x="1519" dy="0">state 9</tspan></text>
-<text xml:space="preserve" x="1454" y="393" font-family="Arial,Helvetica,sans-serif" font-size="12.5" font-weight="400" text-anchor="start" fill="#111"><tspan x="1454" dy="0">m_rsp_valid = 1</tspan><tspan x="1454" dy="16">wait for 07 to</tspan><tspan x="1454" dy="16">take it</tspan></text>
-<rect x="1444" y="560" width="150" height="118" rx="12" fill="#fde2e2" stroke="#c62828" stroke-width="2"/>
-<text xml:space="preserve" x="1519" y="584" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="700" text-anchor="middle" fill="#111"><tspan x="1519" dy="0">HALT</tspan></text>
-<text xml:space="preserve" x="1519" y="602" font-family="Arial,Helvetica,sans-serif" font-size="11.5" font-weight="400" text-anchor="middle" fill="#666"><tspan x="1519" dy="0">state 10</tspan></text>
-<text xml:space="preserve" x="1454" y="623" font-family="Arial,Helvetica,sans-serif" font-size="12.5" font-weight="400" text-anchor="start" fill="#111"><tspan x="1454" dy="0">after an error</tspan><tspan x="1454" dy="16">response; only</tspan><tspan x="1454" dy="16">RST_N leaves</tspan></text>
-<polyline points="390,389 410,389" fill="none" stroke="#111111" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#m_status)"/>
-<polyline points="562,389 582,389" fill="none" stroke="#111111" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#m_status)"/>
-<polyline points="734,389 754,389" fill="none" stroke="#111111" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#m_status)"/>
-<polyline points="906,389 926,389" fill="none" stroke="#111111" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#m_status)"/>
-<polyline points="1078,389 1098,389" fill="none" stroke="#111111" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#m_status)"/>
-<polyline points="1250,389 1270,389" fill="none" stroke="#111111" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#m_status)"/>
-<polyline points="1422,389 1442,389" fill="none" stroke="#111111" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#m_status)"/>
-<polyline points="659,448 659,493 1175,493 1175,450" fill="none" stroke="#004dff" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#m_address)"/>
-<text xml:space="preserve" x="776" y="486" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="400" text-anchor="start" fill="#004dff" stroke="white" stroke-width="4" stroke-linejoin="round" paint-order="stroke"><tspan x="776" dy="0">W: skips SENSE and CAPTURE</tspan></text>
-<polyline points="190,389 238,389" fill="none" stroke="#111111" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#m_status)"/>
-<text xml:space="preserve" x="194" y="381" font-family="Arial,Helvetica,sans-serif" font-size="12" font-weight="400" text-anchor="start" fill="#111111" stroke="white" stroke-width="4" stroke-linejoin="round" paint-order="stroke"><tspan x="194" dy="0">legal</tspan></text>
-<polyline points="190,352 215,352 215,189 238,189" fill="none" stroke="#111111" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#m_status)"/>
-<text xml:space="preserve" x="215" y="296" font-family="Arial,Helvetica,sans-serif" font-size="12" font-weight="400" text-anchor="middle" fill="#111111" stroke="white" stroke-width="4" stroke-linejoin="round" paint-order="stroke"><tspan x="215" dy="0">PUF_EVAL</tspan></text>
-<polyline points="390,189 410,189" fill="none" stroke="#111111" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#m_status)"/>
-<polyline points="562,189 582,189" fill="none" stroke="#111111" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#m_status)"/>
-<polyline points="734,189 754,189" fill="none" stroke="#111111" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#m_status)"/>
-<polyline points="831,248 831,278 315,278 315,328" fill="none" stroke="#111111" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#m_status)"/>
-<text xml:space="preserve" x="422" y="272" font-family="Arial,Helvetica,sans-serif" font-size="12" font-weight="400" text-anchor="start" fill="#111111" stroke="white" stroke-width="4" stroke-linejoin="round" paint-order="stroke"><tspan x="422" dy="0">then a normal read of row r</tspan></text>
-<polyline points="115,248 115,328" fill="none" stroke="#111111" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#m_status)"/>
-<polyline points="1489,448 1489,520 1272,520 1272,660 100,660 100,450" fill="none" stroke="#008000" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#m_data)"/>
-<text xml:space="preserve" x="300" y="652" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="400" text-anchor="start" fill="#008000" stroke="white" stroke-width="4" stroke-linejoin="round" paint-order="stroke"><tspan x="300" dy="0">07 takes the response (m_rsp_ready, m_quiescent) → IDLE</tspan></text>
-<polyline points="150,448 150,700 1559,700 1559,680" fill="none" stroke="#d00000" stroke-width="2.2" stroke-dasharray="7 5" stroke-linejoin="round" marker-end="url(#m_control)"/>
-<text xml:space="preserve" x="300" y="718" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="400" text-anchor="start" fill="#d00000"><tspan x="300" dy="0">illegal command, COMPUTE without W_VALID, or PUF_EVAL after PF_LOCK: no array touched → RESP with m_rsp_error = 1 → HALT</tspan></text>
-<polyline points="1559,448 1559,558" fill="none" stroke="#d00000" stroke-width="2.2" stroke-dasharray="7 5" stroke-linejoin="round" marker-end="url(#m_control)"/>
-<text xml:space="preserve" x="1565" y="530" font-family="Arial,Helvetica,sans-serif" font-size="12" font-weight="400" text-anchor="start" fill="#d00000" stroke="white" stroke-width="4" stroke-linejoin="round" paint-order="stroke"><tspan x="1565" dy="0">error</tspan></text>
+</defs><rect width="1800" height="1000" fill="white"/>
+<text xml:space="preserve" x="900" y="46" font-family="Arial,Helvetica,sans-serif" font-size="32" font-weight="700" text-anchor="middle" fill="#111"><tspan x="900" dy="0">periph_ctrl phase FSM: one state per phase, what is on in each</tspan></text>
+<text xml:space="preserve" x="250" y="86" font-family="Arial,Helvetica,sans-serif" font-size="21" font-weight="700" text-anchor="start" fill="#1f5fa8"><tspan x="250" dy="0">R</tspan></text>
+<text xml:space="preserve" x="270" y="86" font-family="Arial,Helvetica,sans-serif" font-size="21" font-weight="400" text-anchor="start" fill="#111"><tspan x="270" dy="0">= read (WS, DM)</tspan></text>
+<text xml:space="preserve" x="467.5" y="86" font-family="Arial,Helvetica,sans-serif" font-size="21" font-weight="700" text-anchor="start" fill="#d9822b"><tspan x="467.5" dy="0">W</tspan></text>
+<text xml:space="preserve" x="493.5" y="86" font-family="Arial,Helvetica,sans-serif" font-size="21" font-weight="400" text-anchor="start" fill="#111"><tspan x="493.5" dy="0">= write (WS, DA, DM)</tspan></text>
+<text xml:space="preserve" x="743.5" y="86" font-family="Arial,Helvetica,sans-serif" font-size="21" font-weight="700" text-anchor="start" fill="#2e7d32"><tspan x="743.5" dy="0">C</tspan></text>
+<text xml:space="preserve" x="763.5" y="86" font-family="Arial,Helvetica,sans-serif" font-size="21" font-weight="400" text-anchor="start" fill="#111"><tspan x="763.5" dy="0">= DA compute</tspan></text>
+<text xml:space="preserve" x="929.5" y="86" font-family="Arial,Helvetica,sans-serif" font-size="21" font-weight="700" text-anchor="start" fill="#6b3fa0"><tspan x="929.5" dy="0">P</tspan></text>
+<text xml:space="preserve" x="949.5" y="86" font-family="Arial,Helvetica,sans-serif" font-size="21" font-weight="400" text-anchor="start" fill="#111"><tspan x="949.5" dy="0">= PUF_EVAL</tspan></text>
+<text xml:space="preserve" x="1094.5" y="86" font-family="Arial,Helvetica,sans-serif" font-size="21" font-weight="400" text-anchor="start" fill="#444"><tspan x="1094.5" dy="0">·  each phase lasts T_* clocks (1 now)</tspan></text>
+<rect x="26" y="120" width="164" height="160" rx="14" fill="#ececec" stroke="#555" stroke-width="3"/>
+<text xml:space="preserve" x="108" y="152" font-family="Arial,Helvetica,sans-serif" font-size="22" font-weight="700" text-anchor="middle" fill="#1d2433"><tspan x="108" dy="0">BOOT</tspan></text>
+<text xml:space="preserve" x="108" y="174" font-family="Arial,Helvetica,sans-serif" font-size="14" font-weight="400" text-anchor="middle" fill="#777"><tspan x="108" dy="0">state 0</tspan></text>
+<text xml:space="preserve" x="38" y="204" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#1d2433"><tspan x="38" dy="0">after reset</tspan></text>
+<rect x="26" y="400" width="164" height="160" rx="14" fill="#ececec" stroke="#555" stroke-width="3"/>
+<text xml:space="preserve" x="108" y="432" font-family="Arial,Helvetica,sans-serif" font-size="22" font-weight="700" text-anchor="middle" fill="#1d2433"><tspan x="108" dy="0">IDLE</tspan></text>
+<text xml:space="preserve" x="108" y="454" font-family="Arial,Helvetica,sans-serif" font-size="14" font-weight="400" text-anchor="middle" fill="#777"><tspan x="108" dy="0">state 1</tspan></text>
+<text xml:space="preserve" x="38" y="484" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#1d2433"><tspan x="38" dy="0">ready for a</tspan></text>
+<text xml:space="preserve" x="38" y="507" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#1d2433"><tspan x="38" dy="0">command</tspan></text>
+<text xml:space="preserve" x="38" y="530" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#1d2433"><tspan x="38" dy="0">all off</tspan></text>
+<rect x="224" y="120" width="164" height="160" rx="14" fill="#f1e6fb" stroke="#6b3fa0" stroke-width="3"/>
+<text xml:space="preserve" x="306" y="152" font-family="Arial,Helvetica,sans-serif" font-size="22" font-weight="700" text-anchor="middle" fill="#1d2433"><tspan x="306" dy="0">PF_CUT</tspan></text>
+<text xml:space="preserve" x="306" y="174" font-family="Arial,Helvetica,sans-serif" font-size="14" font-weight="400" text-anchor="middle" fill="#777"><tspan x="306" dy="0">state 11</tspan></text>
+<text xml:space="preserve" x="236" y="204" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="700" text-anchor="start" fill="#6b3fa0"><tspan x="236" dy="0">P</tspan></text>
+<text xml:space="preserve" x="248" y="204" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#1d2433"><tspan x="248" dy="0">: cut row r</tspan></text>
+<text xml:space="preserve" x="236" y="227" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#1d2433"><tspan x="236" dy="0">feedback</tspan></text>
+<text xml:space="preserve" x="236" y="250" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#1d2433"><tspan x="236" dy="0">(CUTB = 0)</tspan></text>
+<rect x="422" y="120" width="164" height="160" rx="14" fill="#f1e6fb" stroke="#6b3fa0" stroke-width="3"/>
+<text xml:space="preserve" x="504" y="152" font-family="Arial,Helvetica,sans-serif" font-size="22" font-weight="700" text-anchor="middle" fill="#1d2433"><tspan x="504" dy="0">PF_EVAL</tspan></text>
+<text xml:space="preserve" x="504" y="174" font-family="Arial,Helvetica,sans-serif" font-size="14" font-weight="400" text-anchor="middle" fill="#777"><tspan x="504" dy="0">state 12</tspan></text>
+<text xml:space="preserve" x="434" y="204" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="700" text-anchor="start" fill="#6b3fa0"><tspan x="434" dy="0">P</tspan></text>
+<text xml:space="preserve" x="446" y="204" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#1d2433"><tspan x="446" dy="0">: cut + WL on</tspan></text>
+<text xml:space="preserve" x="434" y="227" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#1d2433"><tspan x="434" dy="0">BL = BLB = 0</tspan></text>
+<rect x="620" y="120" width="164" height="160" rx="14" fill="#f1e6fb" stroke="#6b3fa0" stroke-width="3"/>
+<text xml:space="preserve" x="702" y="152" font-family="Arial,Helvetica,sans-serif" font-size="22" font-weight="700" text-anchor="middle" fill="#1d2433"><tspan x="702" dy="0">PF_HOLD</tspan></text>
+<text xml:space="preserve" x="702" y="174" font-family="Arial,Helvetica,sans-serif" font-size="14" font-weight="400" text-anchor="middle" fill="#777"><tspan x="702" dy="0">state 13</tspan></text>
+<text xml:space="preserve" x="632" y="204" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="700" text-anchor="start" fill="#6b3fa0"><tspan x="632" dy="0">P</tspan></text>
+<text xml:space="preserve" x="644" y="204" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#1d2433"><tspan x="644" dy="0">: WL off</tspan></text>
+<text xml:space="preserve" x="632" y="227" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#1d2433"><tspan x="632" dy="0">(still cut)</tspan></text>
+<rect x="818" y="120" width="164" height="160" rx="14" fill="#f1e6fb" stroke="#6b3fa0" stroke-width="3"/>
+<text xml:space="preserve" x="900" y="152" font-family="Arial,Helvetica,sans-serif" font-size="22" font-weight="700" text-anchor="middle" fill="#1d2433"><tspan x="900" dy="0">PF_JOIN</tspan></text>
+<text xml:space="preserve" x="900" y="174" font-family="Arial,Helvetica,sans-serif" font-size="14" font-weight="400" text-anchor="middle" fill="#777"><tspan x="900" dy="0">state 14</tspan></text>
+<text xml:space="preserve" x="830" y="204" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#1d2433"><tspan x="830" dy="0">all off: loop</tspan></text>
+<text xml:space="preserve" x="830" y="227" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#1d2433"><tspan x="830" dy="0">rejoins, cell</tspan></text>
+<text xml:space="preserve" x="830" y="250" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#1d2433"><tspan x="830" dy="0">falls to its bit</tspan></text>
+<rect x="224" y="400" width="164" height="160" rx="14" fill="#eef3fb" stroke="#4060a0" stroke-width="3"/>
+<text xml:space="preserve" x="306" y="432" font-family="Arial,Helvetica,sans-serif" font-size="22" font-weight="700" text-anchor="middle" fill="#1d2433"><tspan x="306" dy="0">PREP</tspan></text>
+<text xml:space="preserve" x="306" y="454" font-family="Arial,Helvetica,sans-serif" font-size="14" font-weight="400" text-anchor="middle" fill="#777"><tspan x="306" dy="0">state 2</tspan></text>
+<text xml:space="preserve" x="236" y="484" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="700" text-anchor="start" fill="#1f5fa8"><tspan x="236" dy="0">R</tspan></text>
+<text xml:space="preserve" x="250" y="484" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="700" text-anchor="start" fill="#2e7d32"><tspan x="250" dy="0">C</tspan></text>
+<text xml:space="preserve" x="264" y="484" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="700" text-anchor="start" fill="#6b3fa0"><tspan x="264" dy="0">P</tspan></text>
+<text xml:space="preserve" x="276" y="484" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#1d2433"><tspan x="276" dy="0">: PRE</tspan></text>
+<text xml:space="preserve" x="236" y="507" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="700" text-anchor="start" fill="#d9822b"><tspan x="236" dy="0">W</tspan></text>
+<text xml:space="preserve" x="252" y="507" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#1d2433"><tspan x="252" dy="0">: WDRV</tspan></text>
+<rect x="422" y="400" width="164" height="160" rx="14" fill="#eef3fb" stroke="#4060a0" stroke-width="3"/>
+<text xml:space="preserve" x="504" y="432" font-family="Arial,Helvetica,sans-serif" font-size="22" font-weight="700" text-anchor="middle" fill="#1d2433"><tspan x="504" dy="0">GAP</tspan></text>
+<text xml:space="preserve" x="504" y="454" font-family="Arial,Helvetica,sans-serif" font-size="14" font-weight="400" text-anchor="middle" fill="#777"><tspan x="504" dy="0">state 3</tspan></text>
+<text xml:space="preserve" x="434" y="484" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="700" text-anchor="start" fill="#1f5fa8"><tspan x="434" dy="0">R</tspan></text>
+<text xml:space="preserve" x="448" y="484" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="700" text-anchor="start" fill="#2e7d32"><tspan x="448" dy="0">C</tspan></text>
+<text xml:space="preserve" x="462" y="484" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="700" text-anchor="start" fill="#6b3fa0"><tspan x="462" dy="0">P</tspan></text>
+<text xml:space="preserve" x="474" y="484" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#1d2433"><tspan x="474" dy="0">: off</tspan></text>
+<text xml:space="preserve" x="434" y="507" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="700" text-anchor="start" fill="#d9822b"><tspan x="434" dy="0">W</tspan></text>
+<text xml:space="preserve" x="450" y="507" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#1d2433"><tspan x="450" dy="0">: WDRV</tspan></text>
+<text xml:space="preserve" x="434" y="530" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#1d2433"><tspan x="434" dy="0">(PRE, WL apart)</tspan></text>
+<rect x="620" y="400" width="164" height="160" rx="14" fill="#eef3fb" stroke="#4060a0" stroke-width="3"/>
+<text xml:space="preserve" x="702" y="432" font-family="Arial,Helvetica,sans-serif" font-size="22" font-weight="700" text-anchor="middle" fill="#1d2433"><tspan x="702" dy="0">ACCESS</tspan></text>
+<text xml:space="preserve" x="702" y="454" font-family="Arial,Helvetica,sans-serif" font-size="14" font-weight="400" text-anchor="middle" fill="#777"><tspan x="702" dy="0">state 4</tspan></text>
+<text xml:space="preserve" x="632" y="484" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="700" text-anchor="start" fill="#1f5fa8"><tspan x="632" dy="0">R</tspan></text>
+<text xml:space="preserve" x="646" y="484" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="700" text-anchor="start" fill="#6b3fa0"><tspan x="646" dy="0">P</tspan></text>
+<text xml:space="preserve" x="658" y="484" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#1d2433"><tspan x="658" dy="0">: RWL</tspan></text>
+<text xml:space="preserve" x="632" y="507" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="700" text-anchor="start" fill="#d9822b"><tspan x="632" dy="0">W</tspan></text>
+<text xml:space="preserve" x="648" y="507" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#1d2433"><tspan x="648" dy="0">: WDRV + WWL</tspan></text>
+<text xml:space="preserve" x="632" y="530" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="700" text-anchor="start" fill="#2e7d32"><tspan x="632" dy="0">C</tspan></text>
+<text xml:space="preserve" x="644" y="530" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#1d2433"><tspan x="644" dy="0">: EVAL</tspan></text>
+<rect x="818" y="400" width="164" height="160" rx="14" fill="#eef3fb" stroke="#4060a0" stroke-width="3"/>
+<text xml:space="preserve" x="900" y="432" font-family="Arial,Helvetica,sans-serif" font-size="22" font-weight="700" text-anchor="middle" fill="#1d2433"><tspan x="900" dy="0">SENSE</tspan></text>
+<text xml:space="preserve" x="900" y="454" font-family="Arial,Helvetica,sans-serif" font-size="14" font-weight="400" text-anchor="middle" fill="#777"><tspan x="900" dy="0">state 5</tspan></text>
+<text xml:space="preserve" x="830" y="484" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="700" text-anchor="start" fill="#1f5fa8"><tspan x="830" dy="0">R</tspan></text>
+<text xml:space="preserve" x="844" y="484" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="700" text-anchor="start" fill="#6b3fa0"><tspan x="844" dy="0">P</tspan></text>
+<text xml:space="preserve" x="856" y="484" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#1d2433"><tspan x="856" dy="0">: RWL + SAE</tspan></text>
+<text xml:space="preserve" x="830" y="507" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="700" text-anchor="start" fill="#2e7d32"><tspan x="830" dy="0">C</tspan></text>
+<text xml:space="preserve" x="842" y="507" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#1d2433"><tspan x="842" dy="0">: EVAL</tspan></text>
+<rect x="1016" y="400" width="164" height="160" rx="14" fill="#eef3fb" stroke="#4060a0" stroke-width="3"/>
+<text xml:space="preserve" x="1098" y="432" font-family="Arial,Helvetica,sans-serif" font-size="22" font-weight="700" text-anchor="middle" fill="#1d2433"><tspan x="1098" dy="0">CAPTURE</tspan></text>
+<text xml:space="preserve" x="1098" y="454" font-family="Arial,Helvetica,sans-serif" font-size="14" font-weight="400" text-anchor="middle" fill="#777"><tspan x="1098" dy="0">state 6</tspan></text>
+<text xml:space="preserve" x="1028" y="484" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#1d2433"><tspan x="1028" dy="0">as SENSE</tspan></text>
+<text xml:space="preserve" x="1028" y="507" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#1d2433"><tspan x="1028" dy="0">+ latch the</tspan></text>
+<text xml:space="preserve" x="1028" y="530" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#1d2433"><tspan x="1028" dy="0">result</tspan></text>
+<rect x="1214" y="400" width="164" height="160" rx="14" fill="#eef3fb" stroke="#4060a0" stroke-width="3"/>
+<text xml:space="preserve" x="1296" y="432" font-family="Arial,Helvetica,sans-serif" font-size="22" font-weight="700" text-anchor="middle" fill="#1d2433"><tspan x="1296" dy="0">RELEASE</tspan></text>
+<text xml:space="preserve" x="1296" y="454" font-family="Arial,Helvetica,sans-serif" font-size="14" font-weight="400" text-anchor="middle" fill="#777"><tspan x="1296" dy="0">state 7</tspan></text>
+<text xml:space="preserve" x="1226" y="484" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="700" text-anchor="start" fill="#d9822b"><tspan x="1226" dy="0">W</tspan></text>
+<text xml:space="preserve" x="1242" y="484" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#1d2433"><tspan x="1242" dy="0">: WDRV (data</tspan></text>
+<text xml:space="preserve" x="1226" y="507" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#1d2433"><tspan x="1226" dy="0">held, WL off)</tspan></text>
+<text xml:space="preserve" x="1226" y="530" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="700" text-anchor="start" fill="#1f5fa8"><tspan x="1226" dy="0">R</tspan></text>
+<text xml:space="preserve" x="1240" y="530" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="700" text-anchor="start" fill="#2e7d32"><tspan x="1240" dy="0">C</tspan></text>
+<text xml:space="preserve" x="1254" y="530" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="700" text-anchor="start" fill="#6b3fa0"><tspan x="1254" dy="0">P</tspan></text>
+<text xml:space="preserve" x="1266" y="530" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#1d2433"><tspan x="1266" dy="0">: off</tspan></text>
+<rect x="1412" y="400" width="164" height="160" rx="14" fill="#eef3fb" stroke="#4060a0" stroke-width="3"/>
+<text xml:space="preserve" x="1494" y="432" font-family="Arial,Helvetica,sans-serif" font-size="22" font-weight="700" text-anchor="middle" fill="#1d2433"><tspan x="1494" dy="0">RECOVER</tspan></text>
+<text xml:space="preserve" x="1494" y="454" font-family="Arial,Helvetica,sans-serif" font-size="14" font-weight="400" text-anchor="middle" fill="#777"><tspan x="1494" dy="0">state 8</tspan></text>
+<text xml:space="preserve" x="1424" y="484" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#1d2433"><tspan x="1424" dy="0">all off</tspan></text>
+<text xml:space="preserve" x="1424" y="507" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#1d2433"><tspan x="1424" dy="0">(settle)</tspan></text>
+<rect x="1610" y="400" width="164" height="160" rx="14" fill="#e4f5d4" stroke="#2e7d32" stroke-width="3"/>
+<text xml:space="preserve" x="1692" y="432" font-family="Arial,Helvetica,sans-serif" font-size="22" font-weight="700" text-anchor="middle" fill="#1d2433"><tspan x="1692" dy="0">RESP</tspan></text>
+<text xml:space="preserve" x="1692" y="454" font-family="Arial,Helvetica,sans-serif" font-size="14" font-weight="400" text-anchor="middle" fill="#777"><tspan x="1692" dy="0">state 9</tspan></text>
+<text xml:space="preserve" x="1622" y="484" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#1d2433"><tspan x="1622" dy="0">m_rsp_valid = 1</tspan></text>
+<text xml:space="preserve" x="1622" y="507" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#1d2433"><tspan x="1622" dy="0">wait for 07</tspan></text>
+<rect x="1610" y="760" width="164" height="160" rx="14" fill="#fde2e2" stroke="#c62828" stroke-width="3"/>
+<text xml:space="preserve" x="1692" y="792" font-family="Arial,Helvetica,sans-serif" font-size="22" font-weight="700" text-anchor="middle" fill="#1d2433"><tspan x="1692" dy="0">HALT</tspan></text>
+<text xml:space="preserve" x="1692" y="814" font-family="Arial,Helvetica,sans-serif" font-size="14" font-weight="400" text-anchor="middle" fill="#777"><tspan x="1692" dy="0">state 10</tspan></text>
+<text xml:space="preserve" x="1622" y="844" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#1d2433"><tspan x="1622" dy="0">stop until</tspan></text>
+<text xml:space="preserve" x="1622" y="867" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#1d2433"><tspan x="1622" dy="0">RST_N</tspan></text>
+<polyline points="190,480 221,480" fill="none" stroke="#111111" stroke-width="3" stroke-linejoin="round" marker-end="url(#m_status)"/>
+<polyline points="388,480 419,480" fill="none" stroke="#111111" stroke-width="3" stroke-linejoin="round" marker-end="url(#m_status)"/>
+<polyline points="586,480 617,480" fill="none" stroke="#111111" stroke-width="3" stroke-linejoin="round" marker-end="url(#m_status)"/>
+<polyline points="784,480 815,480" fill="none" stroke="#111111" stroke-width="3" stroke-linejoin="round" marker-end="url(#m_status)"/>
+<polyline points="982,480 1013,480" fill="none" stroke="#111111" stroke-width="3" stroke-linejoin="round" marker-end="url(#m_status)"/>
+<polyline points="1180,480 1211,480" fill="none" stroke="#111111" stroke-width="3" stroke-linejoin="round" marker-end="url(#m_status)"/>
+<polyline points="1378,480 1409,480" fill="none" stroke="#111111" stroke-width="3" stroke-linejoin="round" marker-end="url(#m_status)"/>
+<polyline points="1576,480 1607,480" fill="none" stroke="#111111" stroke-width="3" stroke-linejoin="round" marker-end="url(#m_status)"/>
+<polyline points="66,280 66,397" fill="none" stroke="#111111" stroke-width="3" stroke-linejoin="round" marker-end="url(#m_status)"/>
+<polyline points="190,430 207,430 207,200 221,200" fill="none" stroke="#111111" stroke-width="3" stroke-linejoin="round" marker-end="url(#m_status)"/>
+<text xml:space="preserve" x="199" y="350" font-family="Arial,Helvetica,sans-serif" font-size="18" font-weight="700" text-anchor="end" fill="#6b3fa0" stroke="white" stroke-width="4" stroke-linejoin="round" paint-order="stroke"><tspan x="199" dy="0">PUF_EVAL</tspan></text>
+<polyline points="388,200 419,200" fill="none" stroke="#111111" stroke-width="3" stroke-linejoin="round" marker-end="url(#m_status)"/>
+<polyline points="586,200 617,200" fill="none" stroke="#111111" stroke-width="3" stroke-linejoin="round" marker-end="url(#m_status)"/>
+<polyline points="784,200 815,200" fill="none" stroke="#111111" stroke-width="3" stroke-linejoin="round" marker-end="url(#m_status)"/>
+<polyline points="900,280 900,340 306,340 306,397" fill="none" stroke="#111111" stroke-width="3" stroke-linejoin="round" marker-end="url(#m_status)"/>
+<text xml:space="preserve" x="514" y="330" font-family="Arial,Helvetica,sans-serif" font-size="18" font-weight="700" text-anchor="start" fill="#6b3fa0" stroke="white" stroke-width="4" stroke-linejoin="round" paint-order="stroke"><tspan x="514" dy="0">then a normal read of row r</tspan></text>
+<polyline points="702,560 702,605 1296,605 1296,563" fill="none" stroke="#111111" stroke-width="3" stroke-linejoin="round" marker-end="url(#m_status)"/>
+<text xml:space="preserve" x="910" y="595" font-family="Arial,Helvetica,sans-serif" font-size="18" font-weight="700" text-anchor="start" fill="#d9822b" stroke="white" stroke-width="4" stroke-linejoin="round" paint-order="stroke"><tspan x="910" dy="0">W: skips SENSE and CAPTURE</tspan></text>
+<polyline points="1642,560 1642,655 148,655 148,563" fill="none" stroke="#008000" stroke-width="3" stroke-linejoin="round" marker-end="url(#m_data)"/>
+<text xml:space="preserve" x="306" y="645" font-family="Arial,Helvetica,sans-serif" font-size="18" font-weight="700" text-anchor="start" fill="#2e7d32" stroke="white" stroke-width="4" stroke-linejoin="round" paint-order="stroke"><tspan x="306" dy="0">07 takes the response → back to IDLE</tspan></text>
+<polyline points="68,560 68,715 1692,715 1692,563" fill="none" stroke="#d00000" stroke-width="3" stroke-dasharray="10 7" stroke-linejoin="round" marker-end="url(#m_control)"/>
+<text xml:space="preserve" x="78" y="745" font-family="Arial,Helvetica,sans-serif" font-size="18" font-weight="700" text-anchor="start" fill="#c62828"><tspan x="78" dy="0">error: illegal command, COMPUTE before a weight row is loaded, or PUF_EVAL after PF_LOCK</tspan><tspan x="78" dy="25">→ no array touched, RESP with m_rsp_error = 1, then HALT</tspan></text>
+<polyline points="1742,560 1742,757" fill="none" stroke="#d00000" stroke-width="3" stroke-dasharray="10 7" stroke-linejoin="round" marker-end="url(#m_control)"/>
+<text xml:space="preserve" x="1596" y="800" font-family="Arial,Helvetica,sans-serif" font-size="18" font-weight="700" text-anchor="end" fill="#c62828"><tspan x="1596" dy="0">after an error</tspan><tspan x="1596" dy="24">response</tspan></text>
 </svg>
