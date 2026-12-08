@@ -1,4 +1,4 @@
-# fbc8t 单 cell 版图、DRC/LVS 和 PEX（2026-11-24）
+# fbc8t 单 cell 版图、DRC/LVS、PEX 和 32×16 阵列版图（2026-11-24，12-05 更新）
 
 单 cell `fbc8t`（FBC 400n、访问管 120n、PD 300n、PU 120n，L 60n）的版图。目标是：DRC/LVS 通过，能直接拼接 (abutment) 成 32×16 阵列，并把列间距 (column pitch) 和 PEX 后的寄生电容交给 08（Hans）。
 
@@ -89,3 +89,40 @@ Stage C（`../puf/results_stage_C.md`）给出的容差是：内部节点两侧�
 1. 单 cell stage B 用 calibre view 重跑：看 $U$ 和 $\Delta V$ 的 σ。
 2. 阵列 tb：只把目标 cell `I0<0>` 在 Hierarchy Editor 里绑定 calibre view，`cbl` 改成 $31\times0.307\approx9.5$ fF，重跑 REF 和 SS/0.85 V/27 °C。
 3. 拼 32×16 阵列版图，和 Hans 的外围电路对齐列间距。
+
+## 6. 12-05 更新：最终版 cell 和 32×16 阵列版图
+
+### 6.1 cell 的两处修改
+
+1. **PUF 配平 stub**：用 calibre view 重跑 PUF stage B 时 $U$ = 45.8%，偏向 Q = 0。原因是 WL 对 QX、QBX 的耦合不对称：$C_{QX\text{-}WL}=60.9$ aF，$C_{QBX\text{-}WL}=44.5$ aF。把 WL 挪开 0.115 µm 只把差从 16.4 降到 14.9 aF。最后在 QBX 一侧加一段和 WL 平行的 M1 stub（长 0.15 µm，离 WL 0.145 µm），差降到 −0.7 aF，$U$ = 51.6%。详见 `../puf/results_stage_PEX.md`。
+2. **WL、CUTB 的 M3 拉到左右边界**：第一次跑阵列 LVS 时，版图多了 1024 个 net（$512\times2$），WL<31:0>、CUTB<31:0> 这 64 个 port 都没认出来。原因是 cell 里 WL 和 CUTB 的 M3 没有正好画到 x = 0 和 3.325，相邻 cell 拼接后接不上。**DRC 查不出这种断线**，只有阵列 LVS 能发现。修好后重新 PEX，cell 内部节点的寄生完全不变。
+
+### 6.2 最终版 PEX（每个 cell，只含导线）
+
+| net | $C_{tot}$ (fF) | 和 11-24 比 |
+|---|---|---|
+| BL / BLB | 0.307 / 0.312 | 基本不变 |
+| WL | 0.640 | +0.064（M3 加长、stub） |
+| CUTB | 0.627 | +0.013 |
+| QX / QBX | 0.371 / 0.387 | QBX 多了 stub |
+| Q / QB | 0.278 / 0.283 | 基本不变 |
+
+| 耦合 (aF) | QX | QBX | 差 |
+|---|---|---|---|
+| 对 WL | 59.4 | 60.2 | −0.7 |
+| 对 CUTB | 80.1 | 86.1 | −6.1 |
+| 对 VDD | 28.7 | 28.9 | −0.2 |
+
+按单 cell 乘出来的估算：每行 WL 导线约 $16\times0.640\approx10.2$ fF，CUTB 约 $16\times0.627\approx10.0$ fF；每列 BL 约 $32\times0.307\approx9.8$ fF。没有算相邻 cell 之间的耦合。
+
+### 6.3 32×16 阵列版图
+
+- 512 个 `fbc8t` 直接拼接，row 0 在最下面，column 0 在最左边。
+- pin：`WL<31:0>`、`CUTB<31:0>` 在左边，M3；`BL<15:0>`、`BLB<15:0>` 在下边，M2；`VSS` 在任一条 M3 VSS rail 上（各行 M3 rail 和 M4 strap 已经连成网格）；`VDD` 在阵列外加的一条 M3 横线上，用 VIA2 连到 16 条 M2 VDD 竖线。这条线在阵列外面，不进入 cell，所以不影响 PUF 对称。
+- **整个阵列 DRC clean，LVS clean**（对 `weight_sram_array` 原理图）。
+
+### 6.4 还没做
+
+1. 对整个阵列跑 PEX，拿到真实的 $C_{BL}$ 和相邻列 BL 之间的耦合（超过约 1 fF 要告诉 Hans）。
+2. 用阵列的 calibre view 重跑阵列时序表（REF 和 SS/0.85 V/27 °C）。
+3. 最终 layout 里所有 memory 放在一起：建议阵列上方 M1–M4（最好到 M5）禁止走线，四周加一圈 dummy `fbc8t`（34×18，约 0.0055 mm²），和邻近模块留 2–3 µm。还没定。

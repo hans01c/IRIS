@@ -30,7 +30,7 @@
   color-scheme:dark}
 
 /* language switch: both languages are in the page; one is hidden */
-:root:not([data-lang="en"]) [lang="en"]{display:none!important}
+:root:not([data-lang="en"]) [lang="en"]:not(#presentation){display:none!important}
 :root[data-lang="en"] [lang="zh-Hant"]{display:none!important}
 
 *{box-sizing:border-box}
@@ -645,3 +645,9 @@ td.signame{min-width:150px;max-width:300px}
 .fpstats .v .arr{color:var(--muted);margin:0 4px}
 .fpstats .v small{font-size:11px;color:var(--muted)}
 .fpstats .c{font-size:12.5px;font-weight:600;color:var(--ana)}
+
+.guide-tabs{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;border-bottom:1px solid var(--line)}
+.guide-tabs a{padding:8px 14px;color:var(--muted);text-decoration:none;border-bottom:3px solid transparent}
+.guide-tabs a:hover{color:var(--ink)}
+.guide-tabs a[aria-current="page"]{color:var(--ink);border-bottom-color:var(--accent);font-weight:600}
+#presentation{grid-column:1/-1;max-width:960px;width:100%;justify-self:center}
