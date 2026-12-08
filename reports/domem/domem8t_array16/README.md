@@ -49,7 +49,7 @@ The LVS source is the schematic `AL_1388_final_project/domem_array16`: 256 `dome
 
 | DRC | LVS |
 |---|---|
-| ![DOMEM array DRC](drc.png) | ![DOMEM array LVS](lvs.png) |
+| ![DOMEM array DRC](domem8t_array16_drc.png) | ![DOMEM array LVS](domem8t_array16_lvs.png) |
 
 The first DRC run had three kinds of errors, and all were in the added metal: the M1 extension at BL_A made a wide M1 shape that needs two vias, and the M3 and M4 at the stacks were below the minimum area. The generator was fixed (narrower M1 extension, M3 and M4 pads), and the second run was clean. Rows meet with no gap, and DRC found nothing where they meet.
 
