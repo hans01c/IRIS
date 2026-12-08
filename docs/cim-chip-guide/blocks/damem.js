@@ -10,17 +10,33 @@ CIM.block({
   },
   "kind": "layout",
   "stage": "verify",
-  "updated": "2026-11-23",
+  "updated": "2026-12-05",
   "ref": {
     "no": "10",
     "diagram": "arch/10-damem.svg",
     "src": "docs/architecture/10-damem/",
     "status": {
-      "zh": "16 × 16 DAMEM 的 schematic nominal suites 0–9 全部零錯誤；`damem_row16` 與 `damem_array16x16` 已通過 fresh Calibre DRC 與 LVS。獨立 DAMEM macro 完成，接下來是 256 DOUT 的 Group MUX 實體整合與 top-level PEX／timing。",
-      "en": "The 16 × 16 DAMEM passed all nominal schematic suites 0–9 with zero errors; `damem_row16` and `damem_array16x16` now pass fresh Calibre DRC and LVS. The standalone DAMEM macro is complete; next is physical integration of its 256 DOUTs with the Group MUX, followed by top-level PEX and timing."
+      "zh": "16 × 16 DAMEM 已通過 DRC／LVS。獨立 DAMEM 與 DAMEM + Group MUX 均已完成寄生萃取。獨立 DAMEM 的 extracted suites 4、5、7 均為零 checker errors（TT、1.0 V、27 °C）。12/06 重跑獨立 DAMEM extracted Suite 7，checker errors 為零。DAGM 的兩組選擇均已通過 nominal PEX 測試。",
+      "en": "The 16 × 16 DAMEM passed DRC/LVS. Parasitic extraction is complete for both standalone DAMEM and DAMEM + Group MUX. Standalone extracted Suites 4, 5, and 7 passed with zero checker errors at TT, 1.0 V, 27 °C. A December 6 replay of standalone extracted Suite 7 also passed with zero checker errors. Both Group MUX settings passed the nominal DAGM PEX trial."
     }
   },
   "changed": [
+    {
+      "zh": "12/06（Irene）：完整 9T schematic 在 TT、1.0 V、27 °C 下，hold／read SNM 分別為 338.84／170.26 mV，雙向 DC write trip 為 341–342 mV。WL 拉低時切換 WEIGHT，兩種狀態均保持，最大儲存節點擾動為 28.73 mV。",
+      "en": "12/06 (Irene): Full 9T schematic at TT, 1.0 V, 27 °C measured 338.84 mV hold SNM, 170.26 mV read SNM, and 341–342 mV DC write trip in both directions. Both states retained when WEIGHT toggled with WL low. Peak storage-node disturbance was 28.73 mV."
+    },
+    {
+      "zh": "12/05（Irene）：DAGM PEX 兩組選擇共通過 4,608／4,608 檢查，在 TT、1.0 V、27 °C、每個輸出負載 5 fF 下，每組量測全部 128 個輸出。最慢 WEIGHT 到 CCU_IN 延遲為 121.55 ps。實際 latch／driver、CCU 負載及 PVT 驗證尚待完成。",
+      "en": "12/05 (Irene): The extracted DAGM trial passed all 4,608 checks across both Group MUX settings and timed all 128 outputs per group at TT, 1.0 V, 27 °C, with 5 fF per output. The longest measured WEIGHT-to-CCU_IN propagation delay was 121.55 ps. Verification with the actual weight latch, driver, CCU load, and PVT corners is pending."
+    },
+    {
+      "zh": "獨立 DAMEM 的 PEX view 位於 `IL_1388_final_project/damem_array16x16/calibre`。",
+      "en": "Standalone DAMEM PEX view in Library Manager: `IL_1388_final_project/damem_array16x16/calibre`."
+    },
+    {
+      "zh": "DAMEM + Group MUX（DAGM）的 PEX 使用 Ana 的 `AL_1388_final_project/dagm_macro`。我們將其 layout 與 schematic 複製到 `IL_1388_final_project/dagm_macro_pexcopy_20261201`，並在副本上執行萃取。PEX view 位於 `IL_1388_final_project/dagm_macro_pexcopy_20261201/calibre`。",
+      "en": "For DAMEM + Group MUX (DAGM) PEX, we copied the layout and schematic from Ana’s `AL_1388_final_project/dagm_macro` into `IL_1388_final_project/dagm_macro_pexcopy_20261201` and ran extraction on the copy. The extracted view is `IL_1388_final_project/dagm_macro_pexcopy_20261201/calibre`."
+    },
     {
       "zh": "11/23（Irene）：在實作 cellview gallery 前加入整合式 9T DAMEM circuit overview 與 16 × 16 logical array diagram；repo 同時保存網站 PNG、精確可編輯 SVG，以及 Mermaid sources。",
       "en": "11/23 (Irene): added an integrated 9T DAMEM circuit overview and a 16 × 16 logical-array diagram ahead of the implementation cellview gallery; the repository now keeps the website PNGs, the exact editable SVG and the Mermaid sources."
@@ -377,6 +393,118 @@ CIM.block({
       }
     },
     {
+      "title": { "zh": "DAMEM 功耗、效能與面積（PPA）", "en": "DAMEM power, performance, and area (PPA)" },
+      "open": true,
+      "head": [{ "zh": "項目", "en": "Measurement" }, { "zh": "結果", "en": "Result" }],
+      "rows": [
+        [{ "zh": "面積（Area）｜獨立陣列佈局", "en": "Area — standalone array layout" }, { "zh": "含陣列周邊走線，約 103.18 × 281.59 µm = 29,054 µm²（0.0291 mm²）。不含 Group MUX 與外部驅動器。", "en": "Routed bounding rectangle, including peripheral array wiring: approximately 103.18 × 281.59 µm = 29,054 µm² (0.0291 mm²). Excludes the Group MUX and external drivers." }],
+        [{ "zh": "獨立陣列 PEX 功能驗證", "en": "Standalone extracted functional checks" }, { "zh": "TT、1.0 V、27 °C：Suite 4、5、7 均零功能錯誤，分別量測 256、128、1 個切換的輸出。", "en": "TT, 1.0 V, 27 °C: Suites 4, 5, and 7 each reported zero functional errors, with timing on 256, 128, and 1 switching outputs, respectively." }],
+        [{ "zh": "效能（Performance）｜WEIGHT → DOUT", "en": "Performance — WEIGHT → DOUT" }, { "zh": "Suite 7 DOUT[0]：上升 7.27 ps、下降 7.75 ps。Suite 4 的 DOUT[30] 下降 8.69 ps，是這三組測試中最慢的一次。", "en": "Suite 7 DOUT[0]: 7.27 ps rising and 7.75 ps falling. Suite 4 DOUT[30] had the slowest observed transition across these runs, at 8.69 ps falling." }],
+        [{ "zh": "功耗（Power）", "en": "Power" }, { "zh": "待量測。需記錄陣列與權重驅動器的供電電流，再計算指定運算區間的平均功耗與能量。", "en": "Measurement pending. Record supply currents for the array and weight driver to calculate average power and energy over a defined compute interval." }]
+      ],
+      "note": { "zh": "延遲取同一列 WEIGHT 與 DOUT 的 50% 交越時間差；結果採用獨立陣列測試負載。實際接收負載及 PVT 尚待驗證。", "en": "Delays use the matching 50% crossings of row WEIGHT and DOUT under the saved standalone testbench load. Timing with the final receiver load and across PVT remains to be verified." }
+    },
+    {
+      "title": {
+        "zh": "效能（Performance）｜DAMEM 佈局延遲計算",
+        "en": "Performance — DAMEM layout delay calculations"
+      },
+      "open": true,
+      "head": [
+        {
+          "zh": "路徑",
+          "en": "Path"
+        },
+        {
+          "zh": "上升延遲",
+          "en": "Rising delay"
+        },
+        {
+          "zh": "下降延遲",
+          "en": "Falling delay"
+        },
+        {
+          "zh": "DOUT 上升時間（10–90%）",
+          "en": "DOUT rise time (10–90%)"
+        },
+        {
+          "zh": "DOUT 下降時間（90–10%）",
+          "en": "DOUT fall time (90–10%)"
+        }
+      ],
+      "rows": [
+        [
+          "WEIGHT[1] → DOUT[30]",
+          "6.67 ps",
+          "8.69 ps",
+          "33.49 ps",
+          "25.16 ps"
+        ],
+        [
+          "WEIGHT[15] → DOUT[254]",
+          "7.61 ps",
+          "8.45 ps",
+          "33.60 ps",
+          "22.37 ps"
+        ],
+        [
+          "WEIGHT[13] → DOUT[222]",
+          "7.13 ps",
+          "8.57 ps",
+          "33.74 ps",
+          "23.72 ps"
+        ],
+        [
+          "WEIGHT[0] → DOUT[0]",
+          "5.65 ps",
+          "7.61 ps",
+          "30.89 ps",
+          "22.59 ps"
+        ]
+      ],
+      "figs": [
+        {
+          "src": "img/damem-cells/damem-pex-suite4-delay-detail.png",
+          "caption": {
+            "zh": "WEIGHT[1] → DOUT[30]，最慢下降延遲。",
+            "en": "WEIGHT[1] → DOUT[30], the slowest observed falling propagation delay."
+          }
+        },
+        {
+          "src": "img/damem-cells/damem-pex-suite4-delay-dout254.png",
+          "caption": {
+            "zh": "WEIGHT[15] → DOUT[254]，最慢上升延遲。",
+            "en": "WEIGHT[15] → DOUT[254], the slowest observed rising propagation delay."
+          }
+        },
+        {
+          "src": "img/damem-cells/damem-pex-suite4-delay-dout222.png",
+          "caption": {
+            "zh": "WEIGHT[13] → DOUT[222]，最長 10–90% 上升時間。",
+            "en": "WEIGHT[13] → DOUT[222], the longest observed 10–90% output rise time. The plot markers show propagation delay."
+          }
+        },
+        {
+          "src": "img/damem-cells/damem-pex-suite4-delay-dout0.png",
+          "caption": {
+            "zh": "WEIGHT[0] → DOUT[0]，參考路徑。",
+            "en": "WEIGHT[0] → DOUT[0], the reference path."
+          }
+        },
+        {
+          "src": "img/damem-cells/damem-pex-suite4-delay-overview.png",
+          "caption": {
+            "zh": "DOUT[30] 全段瞬態波形（0–300 ns）。約 5 ns 的高電位區間是測試脈衝。",
+            "en": "DOUT[30] full transient (0–300 ns). The approximately 5 ns high interval is the testbench pulse width."
+          }
+        }
+      ],
+      "note": {
+        "zh": "獨立 DAMEM PEX，TT／1.0 V／27 °C。Verilog-A 測試台逐列寫入 activation，再驅動各列權重並核對全部輸出。Suite 4 寫入全 1、脈衝驅動全部 16 條 WEIGHT；256 個輸出皆切換且功能檢查零錯誤。傳播延遲是同一邊緣 DOUT 與 WEIGHT 的 0.500 V 交越時間差；上升／下降時間量測 DOUT 自身的 0.1 V 與 0.9 V 交越。表格採用內插值；圖中時間為顯示用的四捨五入值。最大觀測傳播延遲為 8.69 ps，適用於本次測試條件。",
+        "en": "Standalone DAMEM PEX at TT, 1.0 V and 27 °C. The Verilog-A testbench writes activations row by row, applies the weights, and checks all outputs. Suite 4 writes all ones and pulses all 16 WEIGHT lines. All 256 outputs switch and the checker reports zero functional errors. Propagation delay is the time from WEIGHT to DOUT at the matching 0.500 V crossings. Rise and fall times use the 0.1 V and 0.9 V crossings of DOUT itself. The table uses interpolated crossings; the plots round their timestamps. The largest observed propagation delay was 8.69 ps under these test conditions."
+      }
+    },
+    {
       "title": {
         "zh": "Group MUX handoff 與剩餘 top-level connections",
         "en": "Group MUX handoff and remaining top-level connections"
@@ -442,24 +570,25 @@ CIM.block({
         "Suite",
         { "zh": "Activation pattern", "en": "Activation pattern" },
         { "zh": "Weight pattern", "en": "Weight pattern" },
+        { "zh": "預期 DOUT", "en": "Expected DOUT" },
         { "zh": "目的", "en": "Purpose" },
         { "zh": "狀態", "en": "Status" }
       ],
       "rows": [
-        ["0", { "zh": "自訂 16-row contents", "en": "User-defined sixteen-row contents" }, { "zh": "自訂", "en": "User-defined" }, { "zh": "Debug／directed patterns", "en": "Custom debugging and directed patterns" }, { "zh": "完成；零 errors", "en": "Complete; zero errors" }],
-        ["1", { "zh": "Walking activation column", "en": "Walking activation column" }, { "zh": "全部 weights enabled", "en": "All weights enabled" }, { "zh": "驗證每個 activation column", "en": "Verify every activation column" }, { "zh": "完成；零 errors", "en": "Complete; zero errors" }],
-        ["2", { "zh": "Diagonal data", "en": "Diagonal activation data" }, { "zh": "Walking one-hot weight", "en": "Walking one-hot weight" }, { "zh": "驗證 row-to-weight 和 diagonal mapping", "en": "Verify row-to-weight and diagonal mapping" }, { "zh": "完成；零 errors", "en": "Complete; zero errors" }],
-        ["3", { "zh": "全 0", "en": "All zeros" }, { "zh": "全部 enabled", "en": "All enabled" }, { "zh": "確認沒有 false-high output", "en": "Check that no false-high output occurs" }, { "zh": "完成；ViVA 直接檢查", "en": "Complete; directly inspected in ViVA" }],
-        ["4", { "zh": "全 1", "en": "All ones" }, { "zh": "全部 enabled", "en": "All enabled" }, { "zh": "確認 256 compute paths 為 high", "en": "Check all 256 compute paths high" }, { "zh": "完成；零 errors", "en": "Complete; zero errors" }],
-        ["5", "0x5555 checkerboard", { "zh": "全部 enabled", "en": "All enabled" }, { "zh": "驗證 alternating columns", "en": "Verify alternating columns" }, { "zh": "完成；零 errors", "en": "Complete; zero errors" }],
-        ["6", "0xAAAA checkerboard", { "zh": "全部 enabled", "en": "All enabled" }, { "zh": "驗證 complementary alternating columns", "en": "Verify complementary alternating columns" }, { "zh": "完成；零 errors", "en": "Complete; zero errors" }],
-        ["7", { "zh": "row 0, column 0 = 1", "en": "One at row 0, column 0" }, { "zh": "只有 weight 0 enabled", "en": "Only weight 0 enabled" }, { "zh": "驗證第一個 array corner 和修正後 bus mapping", "en": "Verify the first array corner and corrected bus mapping" }, { "zh": "介面修正後完成", "en": "Complete after interface correction" }],
-        ["8", { "zh": "row 15, column 15 = 1", "en": "One at row 15, column 15" }, { "zh": "只有 weight 15 enabled", "en": "Only weight 15 enabled" }, { "zh": "驗證相反 corner", "en": "Verify the opposite corner" }, { "zh": "完成；零 errors", "en": "Complete; zero errors" }],
-        ["9", { "zh": "全 1（suite definition）", "en": "All ones (suite definition)" }, { "zh": "全部 disabled", "en": "All disabled" }, { "zh": "驗證 weight-off isolation", "en": "Verify weight-off isolation" }, { "zh": "完成；零 errors", "en": "Complete; zero errors" }]
+        ["0", {"zh": "自訂 16-row contents", "en": "User-defined sixteen-row contents"}, {"zh": "自訂", "en": "User-defined"}, {"zh": "各 cell 的儲存位元 AND 該列權重。", "en": "Stored bit AND row weight, for every cell."}, {"zh": "Debug／directed patterns", "en": "Custom debugging and directed patterns"}, {"zh": "完成；零 errors", "en": "Complete; zero errors"}],
+        ["1", {"zh": "Walking activation column", "en": "Walking activation column"}, {"zh": "全部 weights enabled", "en": "All weights enabled"}, {"zh": "選定欄的 16 個輸出為 1，其餘為 0。", "en": "The 16 outputs in the selected column are high. All others are low."}, {"zh": "驗證每個 activation column", "en": "Verify every activation column"}, {"zh": "完成；零 errors", "en": "Complete; zero errors"}],
+        ["2", {"zh": "Diagonal data", "en": "Diagonal activation data"}, {"zh": "Walking one-hot weight", "en": "Walking one-hot weight"}, {"zh": "選定列的對角線 cell 輸出為 1，其餘為 0。", "en": "The diagonal output in the enabled row is high. All others are low."}, {"zh": "驗證 row-to-weight 和 diagonal mapping", "en": "Verify row-to-weight and diagonal mapping"}, {"zh": "完成；零 errors", "en": "Complete; zero errors"}],
+        ["3", {"zh": "全 0", "en": "All zeros"}, {"zh": "全部 enabled", "en": "All enabled"}, {"zh": "全部 256 個輸出為 0。", "en": "All 256 outputs are low."}, {"zh": "確認沒有 false-high output", "en": "Check that no false-high output occurs"}, {"zh": "完成；ViVA 直接檢查", "en": "Complete; directly inspected in ViVA"}],
+        ["4", {"zh": "全 1", "en": "All ones"}, {"zh": "全部 enabled", "en": "All enabled"}, {"zh": "全部 256 個輸出為 1。", "en": "All 256 outputs are high."}, {"zh": "確認 256 compute paths 為 high", "en": "Check all 256 compute paths high"}, {"zh": "完成；零 errors", "en": "Complete; zero errors"}],
+        ["5", "0x5555 checkerboard", {"zh": "全部 enabled", "en": "All enabled"}, {"zh": "每列偶數欄為 1、奇數欄為 0，共 128 個高輸出。", "en": "Even columns are high and odd columns are low in every row (128 highs)."}, {"zh": "驗證 alternating columns", "en": "Verify alternating columns"}, {"zh": "完成；零 errors", "en": "Complete; zero errors"}],
+        ["6", "0xAAAA checkerboard", {"zh": "全部 enabled", "en": "All enabled"}, {"zh": "每列奇數欄為 1、偶數欄為 0，共 128 個高輸出。", "en": "Odd columns are high and even columns are low in every row (128 highs)."}, {"zh": "驗證 complementary alternating columns", "en": "Verify complementary alternating columns"}, {"zh": "完成；零 errors", "en": "Complete; zero errors"}],
+        ["7", {"zh": "row 0, column 0 = 1", "en": "One at row 0, column 0"}, {"zh": "只有 weight 0 enabled", "en": "Only weight 0 enabled"}, {"zh": "只有 DOUT[0] 隨 WEIGHT[0] 切換，其餘為 0。", "en": "Only DOUT[0] follows WEIGHT[0]. All other outputs stay low."}, {"zh": "驗證第一個 array corner 和修正後 bus mapping", "en": "Verify the first array corner and corrected bus mapping"}, {"zh": "介面修正後完成", "en": "Complete after interface correction"}],
+        ["8", {"zh": "row 15, column 15 = 1", "en": "One at row 15, column 15"}, {"zh": "只有 weight 15 enabled", "en": "Only weight 15 enabled"}, {"zh": "只有 DOUT[255] 隨 WEIGHT[15] 切換，其餘為 0。", "en": "Only DOUT[255] follows WEIGHT[15]. All other outputs stay low."}, {"zh": "驗證相反 corner", "en": "Verify the opposite corner"}, {"zh": "完成；零 errors", "en": "Complete; zero errors"}],
+        ["9", {"zh": "全 1（suite definition）", "en": "All ones (suite definition)"}, {"zh": "全部 disabled", "en": "All disabled"}, {"zh": "全部 256 個輸出為 0。", "en": "All 256 outputs are low."}, {"zh": "驗證 weight-off isolation", "en": "Verify weight-off isolation"}, {"zh": "完成；零 errors", "en": "Complete; zero errors"}]
       ],
       "note": {
-        "zh": "目前只有 suites 3–9 有 PNG plots；suites 0–2 仍應補 archive plot／checker excerpt。Plots 只顯示 representative nodes，完整 256-output pass 來自 self-checker。",
-        "en": "PNG plots are currently available only for suites 3–9; suites 0–2 still need archived plots/checker excerpts. The plots show representative nodes; the complete 256-output pass comes from the self-checker."
+        "zh": "預期輸出使用邏輯 DOUT 索引，表示施加表中權重時的結果。目前只有 suites 3–9 有 PNG plots；suites 0–2 仍應補 archive plot／checker excerpt。Plots 只顯示 representative nodes，完整 256-output pass 來自 self-checker。",
+        "en": "Expected outputs use logical DOUT indices and refer to the interval when the listed weights are applied. PNG plots are currently available only for suites 3–9; suites 0–2 still need archived plots/checker excerpts. The plots show representative nodes; the complete 256-output pass comes from the self-checker."
       }
     },
     {

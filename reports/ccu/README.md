@@ -61,7 +61,7 @@ cd ../sim; make compile_post_synth; make sim_post_synth
 
 ## 16T full adder study
 
-Does the paper's 16T full adder really save power? Pre-layout Spectre study, 15–16 November 2026. Study only: the CCU in the chip stays synthesized with standard cells (digital top).
+Does the paper's 16T full adder really save power? Spectre study on 15–16 November 2026; cell layout and a transistor-level run of the whole CCU on 7 December 2026. Study only: the CCU in the chip stays synthesized with standard cells (digital top).
 
 ### 1. Short answer
 
@@ -73,8 +73,10 @@ The base paper (Fig. 9) says a custom 16-transistor (16T) full adder saves 28% p
 | Delay | worst case 28% to 51% slower at TT, up to 74% slower at SS 0.9 V; average delay about the same |
 | Correctness | 0 errors in every check (single cell at TT, 8-bit chain in all 5 corners), full swing |
 | Sizing | minimum size is both the fastest and the lowest-energy 16T size |
+| Area (layout, DRC and LVS clean) | 7.83 µm² vs. 9.00 µm² for FA1D0: 13% smaller |
+| Whole CCU, transistor level, TT | 51% less power with input drivers (61% less for the CCU cells); 0 errors at a 10 ns and a 5 ns clock |
 
-So the energy claim holds, and the saving is even larger than the paper says. But the 16T is slower in the worst case, and the gap grows with chain length and at slow corners. The paper does not report delay.
+So the energy claim holds, and the saving is even larger than the paper says: 51% for the whole CCU with input drivers. The cell is also 13% smaller. But the 16T is slower in the worst case, and the gap grows with chain length and at slow corners. The paper does not report delay.
 
 ### 2. Why we looked at the adder
 
@@ -236,11 +238,77 @@ Worst delay per output (from source, ps):
 - The energy saving holds in every corner: 48% (FF) to 58% (SS) less total energy. At FF both cells use much more energy than at TT (16T ×1.82, FA1D0 ×1.54, more than the 1.1² = 1.21 from VDD alone). We think the extra is short-circuit current and leakage, but we did not measure it separately.
 - The delay cost is largest at SS 0.9 V (carry ×1.71) and smallest at FF (×1.39). TG logic suffers most at low voltage and slow corners.
 
+#### 6.5 Cell layout (7 December)
+
+The 16T cell is drawn by a SKILL script (kept locally). It has three groups from left to right: the stage 1 XOR, the two inverters, and the stage 2 XOR with the carry mux. The PMOS row is on top and the NMOS row below, with P and N gates in the same columns: 8 gates and 11 source/drain columns at a 0.26 µm gate pitch. Signals run on M2 in the channel between the rows and on M3 above the source/drain columns. Like the Group MUX bit, the check cell `fa16t_chk` adds a well and substrate tap cell (`fa16_tap`) on the left.
+
+![fa16t_chk layout: tap cell (left) and fa16t](fa16t_layout.png)
+
+| | 16T (`fa16t`) | FA1D0 |
+|---|---|---|
+| Transistors | 16 | 28 |
+| Cell size | 3.170 × 2.470 µm | standard cell |
+| Cell area | 7.830 µm² | 9.000 µm² |
+| Area ratio | 0.87 (−13%) | 1 |
+
+| Cell | Size |
+|---|---|
+| `fa16_tap` (N-well tap and substrate tap) | 0.740 × 2.470 µm |
+| `fa16t_chk` (tap + fa16t) | 3.910 × 2.470 µm |
+
+| Check | Result |
+|---|---|
+| Calibre DRC, `fa16t_chk` | 0 results |
+| Calibre LVS, `fa16t_chk` vs. `fa16t` schematic | CORRECT: ports 7 / 7, nets 10 / 10, instances 12 / 12 |
+
+| DRC | LVS |
+|---|---|
+| ![fa16t_chk DRC](fa16t_drc.png) | ![fa16t_chk LVS](fa16t_lvs.png) |
+
+- The tap is not in the cell area. One tap serves a row of cells, as in a standard-cell row.
+- The cell is 2.470 µm high, which is not the standard-cell row height. So it cannot go into the APR rows as it is. A CCU with 16T adders needs a hand-placed adder array, or the cell redrawn to the row height.
+- The height is set by the five routing levels in the channel, so the cell can still shrink.
+- The first DRC / LVS run failed for two reasons: the tap had no contact (the well and the substrate were floating), and the vias on the source/drain columns were too wide for the 0.26 µm column pitch. Both were fixed in the script, and the second run was clean.
+
+#### 6.6 Whole CCU with 16T adders (transistor level, TT, 7 December)
+
+The tests above use our own drivers. To see the effect in the real block, we simulated the whole CCU at transistor level in Spectre. We used the post-APR CCU netlist twice: once with its standard-cell full adders, and once with every full adder (FA1D0 and FA1D1) replaced by `fa16t`. All other cells stay the same standard cells. The stimulus is the CCU testbench itself: a gate-level simulation of the post-APR netlist, recorded at the CCU ports.
+
+| Item | Value |
+|---|---|
+| Simulator, corner | Spectre APS 23.10, TT, 1.0 V, 25 °C |
+| Netlist | post-APR CCU (`ccu_eco_apr.v`): 672 cells, 248 full adders (FA1D0 ×222, FA1D1 ×26) |
+| Transistors in the CCU | 9,834 (standard) → 6,702 (16T): −32% |
+| Cell netlists | 16T and FA1D0 from the chain test bench; other cells from the standard-cell SPICE netlist (no parasitics) |
+| Stimulus | CCU testbench, 0–2000 ns; inputs through BUFFD1 (BUFFD4 for CLK); outputs loaded by INVD1 |
+| Energy window | 450–2000 ns: 155 cycles, from 5 cycles after reset |
+| Output check | all 34 output bits before every clock edge in the window: 5,270 checks |
+
+| Run | Clock | Outputs wrong | Full adders | Other CCU cells | Input drivers | Total | Energy per cycle |
+|---|---|---|---|---|---|---|---|
+| Standard (FA1D0, FA1D1) | 10 ns | 0 / 5,270 | 137.3 µW | 28.2 µW | 13.5 µW | 179.1 µW | 1.791 pJ |
+| 16T | 10 ns | 0 / 5,270 | 14.3 µW | 50.0 µW | 24.1 µW | 88.4 µW | 0.884 pJ |
+| 16T, 2× clock | 5 ns | 0 / 5,270 | 26.7 µW | 93.0 µW | 45.4 µW | 165.1 µW | 0.826 pJ |
+
+| 16T vs. standard, 10 ns clock | Change |
+|---|---|
+| Full adders only | −89.6% |
+| CCU cells (full adders + other cells) | −61.1% |
+| CCU cells + input drivers | −50.6% |
+
+- The full adders alone drop by 90%, but for pass logic this number is misleading: the 16T takes its charge from the cells that drive it. So the other CCU cells go up from 28.2 to 50.0 µW, and the input drivers from 13.5 to 24.1 µW. The fair numbers are −61% for the CCU cells and −51% with the input drivers. The paper says −28%.
+- The full adders are 82.9% of the CCU power in the standard run (the gate-level estimate for the whole CCU test was 75.5%), so the adder choice really sets the block power.
+- The 16T CCU is also correct at a 5 ns clock, and the energy per cycle stays about the same (0.83 vs. 0.88 pJ).
+- The output loads (INVD1) use 0.3–0.4 µW and are not in the totals.
+- Limits of this run: pre-layout netlists for every cell in both versions (no wire or layout parasitics; the 16T layout in 6.5 is not extracted yet); TT only; one window of the CCU test, not the whole test; the same netlist for both versions (no re-synthesis, and no buffers added on the carry chains).
+
 ### 7. Paper vs this study
 
 | | Paper (Fig. 9) | This study (65 nm, pre-layout) |
 |---|---|---|
 | Energy / power | −28% power vs. conventional 28T | −38% (single cell, DUT + drivers) to −60% (whole lane); −56% for the 8-bit chain at TT |
+| Whole CCU power | not stated whether the 28% is for one cell or the CCU | −51% with input drivers, −61% for the CCU cells (TT, transistor level, pre-layout) |
+| Area | not reported | −13% cell area (7.83 vs. 9.00 µm², layout DRC and LVS clean) |
 | Delay | not reported | worst case +28% to +51% at TT, up to +74% at SS; average about the same |
 | Test conditions | sizes, loads and corners not given | min-size 16T vs. standard cell; real drivers and loads; 5 corners |
 | Correctness | not discussed | 0 errors in all checks; full swing in all corners |
@@ -252,13 +320,15 @@ Our saving is larger than the paper's. One possible reason: our 16T is minimum s
 1. **The energy claim holds.** With drivers counted, the 16T uses 38–60% less energy than FA1D0, and the saving holds in all 5 corners.
 2. **But it is slower.** Worst delay is 28–51% higher at TT. The carry gap grows with chain length and is largest at SS 0.9 V.
 3. **Keep it minimum size.** Upsizing only adds load on the driver.
+4. **Smaller, and lower power in the real block.** The cell is 13% smaller than FA1D0, and the whole CCU uses 51% less power with input drivers at TT. The 16T CCU still works at a 5 ns clock at TT, but the slow-corner carry gap (6.4) is not checked at block level yet.
 
 For the CCU: the 16T is a good energy choice where timing has slack. A 32-bit accumulator would need a buffer every few stages. By the N² trend, an unbuffered 32-bit 16T carry chain could pass 5 ns at SS (estimate only, not simulated).
 
 ### 9. Limits and open items
 
 Limits:
-- Pre-layout only: no wire or layout parasitics.
+- All simulations are pre-layout: no wire or layout parasitics. The cell layout exists now (6.5), but it is not extracted yet.
+- The whole-CCU run (6.6) is TT only and covers one window (450–2000 ns) of the CCU test.
 - Inputs are driven by our own inverters, not by the real Group MUX output.
 - FA1D0 keeps its vendor sizing, so the two cells are not the same size.
 - The chain is 8 bits; the CCU has longer carry paths.
@@ -268,8 +338,9 @@ Not done (optional, rough time):
 
 | Item | What it adds | Time |
 |---|---|---|
-| 16T layout + DRC/LVS | real area | half to one day |
-| PEX rerun | compare with FA1D0's extracted netlist | another half to one day |
+| PEX rerun | compare with FA1D0's extracted netlist | half to one day |
+| Whole-CCU run at the other corners | block-level delay margin at SS 0.9 V | about 1 h |
+| Smaller cell layout | lower cell height (fewer channel levels) | half a day |
 | Same-size 28T mirror adder | pure architecture comparison (transistor table is ready in the log) | 3–4 h |
 | Buffered 16T chain | a buffer every 4 stages, for a 32-bit accumulator | 2–3 h |
 
@@ -283,5 +354,7 @@ Not done (optional, rough time):
 | `tb_fa_cell`, `tb_fa_cell_sw` | single-cell test benches |
 | `chain_tbgen` | Verilog-A vector source for the chain |
 | `tb_fa_chain` | 8-bit chain test bench |
+| `fa16_tap` | tap cell for the 16T row (layout) |
+| `fa16t_chk` | check cell: `fa16_tap` + `fa16t`, for DRC and LVS (layout) |
 
-The evaluation scripts (truth table / sum check, levels, delay from the pin and from the source, glitches, energy, netlist check of the chain) and the raw results are kept locally.
+The evaluation scripts (truth table / sum check, levels, delay from the pin and from the source, glitches, energy, netlist check of the chain), the layout script, the whole-CCU Spectre flow and the raw results are kept locally.

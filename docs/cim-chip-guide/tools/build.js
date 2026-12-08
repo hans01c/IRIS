@@ -15,10 +15,15 @@ const safeJs = js => js.replace(/<\/script/gi, '<\\/script');
 
 const html = read('index.html');
 let head = between(html, '<!--HEAD-->', '<!--/HEAD-->');
-const body = between(html, '<!--BODY-->', '<!--/BODY-->');
+const workbookMime = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+const body = between(html, '<!--BODY-->', '<!--/BODY-->')
+  .replace(/href="(presentation\/([^"]+\.xlsx))" download/, (_, file, name) => {
+    const bytes = fs.readFileSync(path.join(ROOT, file)).toString('base64');
+    return `href="data:${workbookMime};base64,${bytes}" download="${name}"`;
+  });
 const scripts = between(html, '<!--SCRIPTS-->', '<!--/SCRIPTS-->');
 
-head = head.replace(/<link rel="stylesheet" href="(site\/[^"]+)">/g, (_, f) => `<style>\n${read(f)}\n</style>`);
+head = head.replace(/<link rel="stylesheet" href="(site\/[^"]+)">/g, (_, f) => `<style>\n${read(f.split('?')[0])}\n</style>`);
 
 const ctx = { console };
 ctx.window = ctx; ctx.globalThis = ctx;
@@ -44,7 +49,7 @@ const imgScript = `<script>\n/* arch drawings */\nCIM.set('img', ${JSON.stringif
 
 const inline = s => s
   .replace('<!--BLOCKS-->', blocks.map(id => `<script src="blocks/${id}.js"></script>`).join('\n') + '\n<!--IMG-->')
-  .replace(/<script src="([^"]+)"><\/script>/g, (_, f) => `<script>\n/* ${f} */\n${safeJs(read(f))}\n</script>`)
+  .replace(/<script src="([^"]+)"><\/script>/g, (_, f) => `<script>\n/* ${f} */\n${safeJs(read(f.split('?')[0]))}\n</script>`)
   .replace('<!--IMG-->', imgScript);
 const js = inline(scripts);
 
