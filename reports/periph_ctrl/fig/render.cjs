@@ -114,51 +114,75 @@ async function figOverview() {
 // 2. periph_fsm: the phase state machine with the controls on in each state
 // =====================================================================================
 async function figFsm() {
-  const f = new Fig(1640, 760, 'periph_ctrl FSM');
-  f.text(820, 36, 'periph_ctrl phase FSM (PH_STATE): what is on in each state', { size: 25, bold: true, anchor: 'middle' });
-  f.text(820, 62, 'R = read (WS, DM), W = write (WS, DA, DM), C = DA COMPUTE, P = PUF_EVAL. Timed phases last T_* clocks (1 now); CAPTURE is always 1 clock.', { size: 14.5, anchor: 'middle' });
-  const W = 150, H = 118;
-  const st = (x, y, name, code, lines, kind) => {
-    const fill = { main: '#eef3fb', puf: '#f1e6fb', idle: '#e9e9e9', err: '#fde2e2', resp: '#e4f5d4' }[kind];
-    const edge = { main: '#4060a0', puf: '#6b3fa0', idle: '#555', err: '#c62828', resp: '#2e7d32' }[kind];
-    f.rect(x, y, W, H, { fill, stroke: edge, rx: 12 });
-    f.text(x + W / 2, y + 24, name, { size: 16, bold: true, anchor: 'middle' });
-    f.text(x + W / 2, y + 42, 'state ' + code, { size: 11.5, anchor: 'middle', fill: '#666' });
-    f.text(x + 10, y + 63, lines, { size: 12.5, lh: 16 });
-  };
-  const y1 = 130, y2 = 330, y3 = 560, X = i => 240 + i * 172;
-  st(40, y2, 'IDLE', 1, ['m_req_ready = 1', 'all controls off'], 'idle');
-  st(40, y1, 'BOOT', 0, ['after reset'], 'idle');
-  st(X(0), y1, 'PF_CUT', 11, ['P: FBCUT', '(row r feedback', ' cut, CUTB = 0)'], 'puf');
-  st(X(1), y1, 'PF_EVAL', 12, ['P: FBCUT, PEVAL,', '   WL', 'BL = BLB = 0'], 'puf');
-  st(X(2), y1, 'PF_HOLD', 13, ['P: FBCUT', 'WL off first'], 'puf');
-  st(X(3), y1, 'PF_JOIN', 14, ['all off: the loop', 'closes, cell falls', 'to its PUF value'], 'puf');
-  st(X(0), y2, 'PREP', 2, ['R, C, P: PRE', 'W: WDRV'], 'main');
-  st(X(1), y2, 'GAP', 3, ['R, C, P: off', 'W: WDRV', '(PRE and WL apart)'], 'main');
-  st(X(2), y2, 'ACCESS', 4, ['R, P: RWL', 'W: WDRV, WWL', 'C: EVAL'], 'main');
-  st(X(3), y2, 'SENSE', 5, ['R, P: RWL, SAE', 'C: EVAL'], 'main');
-  st(X(4), y2, 'CAPTURE', 6, ['as SENSE + CAP:', 'load W_HOLD or', 'RET_HOLD at the end'], 'main');
-  st(X(5), y2, 'RELEASE', 7, ['W: WDRV (data', '  held after WL)', 'R, C, P: off'], 'main');
-  st(X(6), y2, 'RECOVER', 8, ['all off', '(nodes settle)'], 'main');
-  st(X(7), y2, 'RESP', 9, ['m_rsp_valid = 1', 'wait for 07 to', 'take it'], 'resp');
-  st(X(7), y3, 'HALT', 10, ['after an error', 'response; only', 'RST_N leaves'], 'err');
+  const f = new Fig(1800, 1000, 'periph_ctrl FSM');
+  const K = { R: '#1f5fa8', W: '#d9822b', C: '#2e7d32', P: '#6b3fa0', ok: '#2e7d32', err: '#c62828', ink: '#1d2433' };
+  f.text(900, 46, 'periph_ctrl phase FSM: one state per phase, what is on in each', { size: 32, bold: true, anchor: 'middle' });
+  // legend: colored op letters
+  const leg = [['R', 'read (WS, DM)'], ['W', 'write (WS, DA, DM)'], ['C', 'DA compute'], ['P', 'PUF_EVAL']];
+  let lx = 250;
+  for (const [k, t] of leg) { f.text(lx, 86, k, { size: 21, bold: true, fill: K[k] }); const lw = k === 'W' ? 26 : 20; f.text(lx + lw, 86, '= ' + t, { size: 21 }); lx += lw + (t.length + 2) * 10.5 + 40; }
+  f.text(lx, 86, '·  each phase lasts T_* clocks (1 now)', { size: 21, fill: '#444' });
 
-  const ym = y2 + H / 2;
-  for (let i = 0; i < 7; i++) f.wire([[X(i) + W, ym], [X(i + 1) - 2, ym]], 'status');
-  // write skips SENSE and CAPTURE
-  f.wire([[X(2) + W / 2, y2 + H], [X(2) + W / 2, y2 + H + 45], [X(5) + W / 2, y2 + H + 45], [X(5) + W / 2, y2 + H + 2]], 'address', { label: 'W: skips SENSE and CAPTURE', at: [X(3) + 20, y2 + H + 38], size: 13 });
-  // IDLE -> PREP (legal) and IDLE -> PF_CUT
-  f.wire([[40 + W, ym], [X(0) - 2, ym]], 'status', { label: 'legal', at: [40 + W + 4, ym - 8], size: 12 });
-  f.wire([[40 + W, y2 + 22], [215, y2 + 22], [215, y1 + H / 2], [X(0) - 2, y1 + H / 2]], 'status', { label: 'PUF_EVAL', at: [215, 296], size: 12, anchor: 'middle' });
-  for (let i = 0; i < 3; i++) f.wire([[X(i) + W, y1 + H / 2], [X(i + 1) - 2, y1 + H / 2]], 'status');
-  f.wire([[X(3) + W / 2, y1 + H], [X(3) + W / 2, y1 + H + 30], [X(0) + W / 2, y1 + H + 30], [X(0) + W / 2, y2 - 2]], 'status', { label: 'then a normal read of row r', at: [X(1) + 10, y1 + H + 24], size: 12 });
+  const BW = 164, BH = 160, X = i => 26 + i * 198, y1 = 120, y2 = 400, y3 = 760;
+  const st = (col, y, name, code, lines, kind) => {
+    const fill = { main: '#eef3fb', puf: '#f1e6fb', idle: '#ececec', err: '#fde2e2', resp: '#e4f5d4' }[kind];
+    const edge = { main: '#4060a0', puf: '#6b3fa0', idle: '#555', err: '#c62828', resp: '#2e7d32' }[kind];
+    const x = X(col);
+    f.rect(x, y, BW, BH, { fill, stroke: edge, rx: 14, sw: 3 });
+    f.text(x + BW / 2, y + 32, name, { size: 22, bold: true, anchor: 'middle', fill: K.ink });
+    f.text(x + BW / 2, y + 54, 'state ' + code, { size: 14, anchor: 'middle', fill: '#777' });
+    lines.forEach((l, i) => {                       // "R P: RWL" -> colored op letters, then the rest
+      const m = /^([RWCP ]+): (.*)$/.exec(l), yy = y + 84 + i * 23;
+      if (!m) { f.text(x + 12, yy, l, { size: 17, fill: K.ink }); return; }
+      let xx = x + 12;
+      for (const ch of m[1].split(' ')) { f.text(xx, yy, ch, { size: 17, bold: true, fill: K[ch] }); xx += ch === 'W' ? 18 : 14; }
+      f.text(xx - 2, yy, ': ' + m[2], { size: 17, fill: K.ink });
+    });
+  };
+  st(0, y1, 'BOOT', 0, ['after reset'], 'idle');
+  st(0, y2, 'IDLE', 1, ['ready for a', 'command', 'all off'], 'idle');
+  st(1, y1, 'PF_CUT', 11, ['P: cut row r', 'feedback', '(CUTB = 0)'], 'puf');
+  st(2, y1, 'PF_EVAL', 12, ['P: cut + WL on', 'BL = BLB = 0'], 'puf');
+  st(3, y1, 'PF_HOLD', 13, ['P: WL off', '(still cut)'], 'puf');
+  st(4, y1, 'PF_JOIN', 14, ['all off: loop', 'rejoins, cell', 'falls to its bit'], 'puf');
+  st(1, y2, 'PREP', 2, ['R C P: PRE', 'W: WDRV'], 'main');
+  st(2, y2, 'GAP', 3, ['R C P: off', 'W: WDRV', '(PRE, WL apart)'], 'main');
+  st(3, y2, 'ACCESS', 4, ['R P: RWL', 'W: WDRV + WWL', 'C: EVAL'], 'main');
+  st(4, y2, 'SENSE', 5, ['R P: RWL + SAE', 'C: EVAL'], 'main');
+  st(5, y2, 'CAPTURE', 6, ['as SENSE', '+ latch the', 'result'], 'main');
+  st(6, y2, 'RELEASE', 7, ['W: WDRV (data', 'held, WL off)', 'R C P: off'], 'main');
+  st(7, y2, 'RECOVER', 8, ['all off', '(settle)'], 'main');
+  st(8, y2, 'RESP', 9, ['m_rsp_valid = 1', 'wait for 07'], 'resp');
+  st(8, y3, 'HALT', 10, ['stop until', 'RST_N'], 'err');
+
+  const o = { sw: 3 }, ym = y2 + BH / 2, cx = i => X(i) + BW / 2;
+  // main chain
+  for (let i = 0; i < 8; i++) f.wire([[X(i) + BW, ym], [X(i + 1) - 3, ym]], 'status', o);
   // BOOT -> IDLE
-  f.wire([[115, y1 + H], [115, y2 - 2]], 'status');
-  // RESP -> IDLE (normal) and illegal path
-  f.wire([[X(7) + W / 2 - 30, y2 + H], [X(7) + W / 2 - 30, 520], [X(6), 520], [X(6), 660], [100, 660], [100, y2 + H + 2]], 'data', { label: '07 takes the response (m_rsp_ready, m_quiescent) → IDLE', at: [300, 652], size: 13 });
-  f.wire([[150, y2 + H], [150, 700], [X(7) + W / 2 + 40, 700], [X(7) + W / 2 + 40, y3 + H + 2]], 'control', { dash: '7 5' });
-  f.text(300, 718, 'illegal command, COMPUTE without W_VALID, or PUF_EVAL after PF_LOCK: no array touched → RESP with m_rsp_error = 1 → HALT', { size: 13, fill: C.control });
-  f.wire([[X(7) + W / 2 + 40, y2 + H], [X(7) + W / 2 + 40, y3 - 2]], 'control', { dash: '7 5', label: 'error', at: [X(7) + W / 2 + 46, y3 - 30], size: 12 });
+  f.wire([[X(0) + 40, y1 + BH], [X(0) + 40, y2 - 3]], 'status', o);
+  // IDLE -> PF_CUT (PUF_EVAL)
+  const gx = X(0) + BW + 17;
+  f.wire([[X(0) + BW, y2 + 30], [gx, y2 + 30], [gx, y1 + BH / 2], [X(1) - 3, y1 + BH / 2]], 'status', o);
+  f.text(gx - 8, 350, 'PUF_EVAL', { size: 18, bold: true, fill: K.P, anchor: 'end', halo: true });
+  // PUF chain, then a normal read
+  for (let i = 1; i < 4; i++) f.wire([[X(i) + BW, y1 + BH / 2], [X(i + 1) - 3, y1 + BH / 2]], 'status', o);
+  const yj = (y1 + BH + y2) / 2;
+  f.wire([[cx(4), y1 + BH], [cx(4), yj], [cx(1), yj], [cx(1), y2 - 3]], 'status', o);
+  f.text(cx(2) + 10, yj - 10, 'then a normal read of row r', { size: 18, bold: true, fill: K.P, halo: true });
+  // write skips SENSE and CAPTURE
+  const ys = y2 + BH + 45;
+  f.wire([[cx(3), y2 + BH], [cx(3), ys], [cx(6), ys], [cx(6), y2 + BH + 3]], 'status', o);
+  f.text(cx(4) + 10, ys - 10, 'W: skips SENSE and CAPTURE', { size: 18, bold: true, fill: K.W, halo: true });
+  // RESP -> IDLE when 07 takes the response
+  const yg = ys + 50;
+  f.wire([[cx(8) - 50, y2 + BH], [cx(8) - 50, yg], [cx(0) + 40, yg], [cx(0) + 40, y2 + BH + 3]], 'data', o);
+  f.text(cx(1), yg - 10, '07 takes the response → back to IDLE', { size: 18, bold: true, fill: K.ok, halo: true });
+  // error: IDLE -> RESP (error = 1) -> HALT
+  const ye = yg + 60;
+  f.wire([[cx(0) - 40, y2 + BH], [cx(0) - 40, ye], [cx(8), ye], [cx(8), y2 + BH + 3]], 'control', { sw: 3, dash: '10 7' });
+  f.text(cx(0) - 30, ye + 30, ['error: illegal command, COMPUTE before a weight row is loaded, or PUF_EVAL after PF_LOCK', '→ no array touched, RESP with m_rsp_error = 1, then HALT'], { size: 18, bold: true, fill: K.err, lh: 25 });
+  f.wire([[cx(8) + 50, y2 + BH], [cx(8) + 50, y3 - 3]], 'control', { sw: 3, dash: '10 7' });
+  f.text(X(8) - 14, y3 + 40, ['after an error', 'response'], { size: 18, bold: true, fill: K.err, anchor: 'end', lh: 24 });
   await f.save('periph_fsm');
 }
 

@@ -1,6 +1,6 @@
 # B08 periph_ctrl: WL drivers, phase sequencing and memory periphery
 
-Owners: Hans, Irene (the guide says the split is still to be confirmed). Last updated: 2026-11-25.
+Owners: Hans, Irene (the guide says the split is still to be confirmed). Last updated: 2026-12-08.
 
 B08 sits between the CIM interface (07) and the three memories (09 Weight SRAM, 10 DAMEM with the
 Group MUX, 12 DOMEM). It turns one command from 07 into a timed sequence of wordlines, enables,
@@ -8,14 +8,16 @@ precharge and sense pulses. It then captures what the memory returns. This page 
 does, how it is built, how it operates, and how to design it step by step. It also records the
 results so far.
 
-> **Status (11/25).**
+> **Status (12/08).**
 >
 > - **Digital (`rtl/periph_ctrl.v`):** done. RTL and post-synthesis simulation PASS. Synthesized on UG
 >   at 5 ns: 2,490 µm², 164 flip-flops, setup MET (+0.76 ns).
 > - **Custom periphery (7 cells in `final_project_lib`):** schematics drawn; each passes a first
 >   functional check with lumped loads. The whole memory with this periphery passes the
 >   transistor-level AMS run (`reports/tb_mem_ams/`, `AMS PASS` on 11/22).
-> - **Not done yet:** real loads, corners, layout and extraction.
+> - **Layout:** all 7 custom cells are drawn, and each is Calibre DRC clean and LVS correct on its
+>   own (11/26–12/08, section 4, step 7).
+> - **Not done yet:** PEX, real loads, corners, the strips and the memory macro.
 > - Every phase duration is a 1-clock placeholder. Alex's 11/19 table shows that this is enough for
 >   the Weight SRAM at schematic level.
 >
@@ -259,7 +261,7 @@ checked.
 | 4 | Design each custom circuit and check it alone | Schematics done; lumped loads only |
 | 5 | Measure the timing and set the phase counts | Weight SRAM from Alex (schematic); ours and DAMEM / DOMEM to do |
 | 6 | Whole-memory simulation | Done: `tb_mem_ams`, `AMS PASS` at transistor level |
-| 7 | Layout, extraction, re-measure | Not started |
+| 7 | Layout, extraction, re-measure | In progress: all 7 cells DRC / LVS clean (12/08); PEX, strips and macro to do |
 | 8 | Integrate into `digital_top` and the memory macro | Not started |
 
 ### Step 1: define the commands and phases
@@ -438,6 +440,62 @@ Pitch to match, per cell:
 | `puf_pulldown` | 16 | Weight SRAM column width | The two NMOS mirror-symmetric |
 | `weight_line_buffer` | 16 | DAMEM row height | DAMEM side, split with Irene |
 
+#### Layout status (single cells, Calibre)
+
+| Cell | Date | DRC | LVS (after device reduction) | PEX |
+|---|---|---|---|---|
+| `weight_line_buffer` | 11/26 | 0 results | CORRECT: 4 ports, 4 nets | Not yet |
+| `wl_buffer` | 12/01 | 0 results | CORRECT: 4 ports, 4 nets | Not yet |
+| `bl_precharge` | 12/01 | 0 results | CORRECT: 4 ports, 4 nets, 3 PMOS | Not yet |
+| `write_driver` | 12/04 | 0 results | CORRECT: 6 ports, 8 nets, 12 transistors | Not yet |
+| `cutb_driver` | 12/04 | 0 results | CORRECT: 4 ports, 4 nets | Not yet |
+| `puf_pulldown` | 12/04 | 0 results | CORRECT: 4 ports, 4 nets, 2 NMOS | Not yet |
+| `sense_amp` | 12/08 | 0 results | CORRECT: 7 ports, 12 nets, 15 transistors | Not yet |
+
+- `cutb_driver`: the layout has 12 devices against 6 in the schematic before reduction, because each
+  finger of the last stage is extracted as its own device. Calibre merges them, and the reduced
+  netlists match.
+- Only these totals go into git. The Calibre screenshots and the layout screenshots stay local
+  (TSMC rule decks and PDK device shapes; see `CLAUDE.md`).
+- None of these is checked yet in its strip, next to the array cells (sub-step 4).
+
+#### PEX: what it is for, cell by cell (proposal)
+
+PEX of one small cell is cheap once LVS is clean, and it gives the extracted view that
+`tb_mem_ams` needs (sub-step 7). The numbers that matter, though, come from the load each cell
+drives: a WL, a bitline or a weight line across 16 or 32 cells plus the wire. So: extract every cell
+for its view, and get the timing from the row and column extractions.
+
+| Priority | Cell | Why its parasitics matter | What to run |
+|---|---|---|---|
+| 1 | `sense_amp` | Internal-node capacitance sets the resolve time and the offset; an asymmetric layout adds a systematic offset. It sets SENSE | Single-cell PEX, then Monte Carlo for offset, minimum ΔV, kickback and SAE → DOUT delay (open item 7) |
+| 2 | `wl_buffer` | Sets ACCESS. The load is one row of access gates plus the WL wire | Cell PEX for the view; delay from the row extraction |
+| 2 | `bl_precharge`, `write_driver` | Set PREP and the write time. The load is the bitline (about 9.8 fF of wire per Weight SRAM column after Alex's PEX, against 8 fF assumed). The 3 / 6 mV coupling into a high-Z bitline may change | Cell PEX, then with the column extraction |
+| 3 | `cutb_driver` | As the PRE_B driver it drives about 48 µm of gate, the heaviest net here; the per-row CUTB timing is loose | Rise and fall of PRE_B |
+| 3 | `puf_pulldown` | Must pull BL and BLB to 0 within PF_EVAL; the two halves must stay symmetric | Cell PEX |
+| 3 | `weight_line_buffer` | The weight line changes only after a WS READ, several phases before COMPUTE, so timing is loose | Cell PEX for the view; the DAMEM row extraction with Irene |
+
+`periph_ctrl.v` itself has no Calibre PEX: its parasitics come from APR in `digital_top` (SPEF and
+STA, step 8).
+
+#### Metal layers (proposal, to confirm with the team)
+
+| Layer | Used by |
+|---|---|
+| M1 (M2 if needed) | Inside each periphery cell |
+| M2, vertical | Bitlines (Weight SRAM BL, BLB, VDD): column-periphery pins on M2 |
+| M3, horizontal | Weight SRAM WL, CUTB, VSS rails: row-driver outputs on M3 |
+| M4 | Weight SRAM VSS strap; DAMEM DOUT going down |
+| M5 | DAMEM (it uses M1–M5) |
+| M6 / M7 | Group MUX routing over DAMEM |
+| M8 | `digital_top` (M1–M8 after run 6) |
+| M9 / AP | Chip top only (power); M9 is not in the Innovus LEF |
+
+So the periphery cells should stay on M1–M3, with M4 at most for straps, and leave M5 and up for
+the macro routing. The `weight_line_buffer` output must use the layer of the weight line in Irene's
+DAMEM cell (to ask). A cell already drawn above M4 is not wrong; move it only if it blocks the
+routing above.
+
 ### Step 8: integration
 
 - `periph_ctrl` is synthesized, but **not placed and routed on its own**. It goes into Jiawei's
@@ -520,13 +578,14 @@ at block level too. That is a proposal; the SDC is not changed.
 
 | Circuit | Date | Load | Result |
 |---|---|---|---|
-| `wl_buffer` | 11/11 | 20 fF | Function OK |
-| `write_driver` | 11/12, rerun 11/24 | 20 fF | Drive, high-Z and release OK; coupling into a high-Z bitline about 3 / 6 mV after the 11/24 swap |
-| `bl_precharge` | 11/12 | 20 fF | Function OK |
+| `wl_buffer` | 11/11; layout 12/01 | 20 fF | Function OK; layout DRC clean, LVS correct |
+| `write_driver` | 11/12, rerun 11/24; layout 12/04 | 20 fF | Drive, high-Z and release OK; coupling into a high-Z bitline about 3 / 6 mV after the 11/24 swap; layout DRC clean, LVS correct |
+| `bl_precharge` | 11/12; layout 12/01 | 20 fF | Function OK; layout DRC clean, LVS correct |
 | `bl_precharge` + `write_driver` | 11/12 | 20 fF | Work on one pair without fighting |
-| `weight_line_buffer` | 11/13 | 20 fF | Function OK |
-| `cutb_driver` | 11/13 | `cload` | Function OK |
-| `sense_amp` | 11/13 | 5 fF | Resolves 50 mV, one polarity |
+| `weight_line_buffer` | 11/13; layout 11/26 | 20 fF | Function OK; layout DRC clean, LVS correct |
+| `cutb_driver` | 11/13; layout 12/04 | `cload` | Function OK; layout DRC clean, LVS correct |
+| `sense_amp` | 11/13; layout 12/08 | 5 fF | Resolves 50 mV, one polarity; layout DRC clean, LVS correct |
+| `puf_pulldown` | 12/04 (layout) | — | No testbench yet; layout DRC clean, LVS correct |
 
 #### `wl_buffer` (11/11)
 
@@ -708,6 +767,9 @@ N 2 µm), so `W_OUT` follows `W_IN`. There are 16 copies, one per DAMEM row, dri
 
 ![Weight-line buffer waveform](weight_line_buffer/tb_weight_line_buffer_waveform.png)
 
+**Layout (11/26).** DRC clean, LVS correct (section 4, step 7). Not done yet: PEX, and abutment
+with the DAMEM row pitch.
+
 **Next.** The real load is the compute inputs of the 16 cells in one DAMEM row plus the wire (ask
 Irene for the 9T cell's input capacitance). The weight line changes only after a WS READ (CAPTURE),
 never during COMPUTE, so speed matters less than for the WL. Check that it settles before the next
@@ -744,6 +806,20 @@ floats.
 **Next.** Set `cload` to one row (8.1 fF, Alex 11/19) plus wire, and measure the CUTB fall and rise
 times. This driver was sized for all 512 cells and is much larger than one row needs, but it is
 kept as it is (section 6.1).
+
+#### `puf_pulldown` (12/04)
+
+Two identical `nch_mac` 480n / 60n NMOS, `MN_BL` (BL to VSS) and `MN_BLB` (BLB to VSS), both gated by
+`PEVAL`. Pins: `BL`, `BLB`, `PEVAL`, `VSS`. One per Weight SRAM column (16); `PEVAL` is
+`puf_eval` through a `wl_buffer`. It makes BL = BLB = 0 in PF_EVAL (section 6.1).
+
+![PUF pull-down schematic](puf_pulldown/puf_pulldown.png)
+
+**Layout (12/04).** DRC clean, LVS correct (section 4, step 7).
+
+**Next.** A testbench with one bitline pair: from the precharge level (1 V) to below 10 mV within
+PF_EVAL, with the real bitline load. Keep the two devices mirror-symmetric in the column strip, so
+BL and BLB see the same load (PUF).
 
 #### `sense_amp` (11/13)
 
@@ -873,7 +949,11 @@ Unchanged: the PUF phase order, `puf_eval` (one line), the latency (15 clocks fo
 10. **Supplies**: VDD_DIG and VDD_CIM are both 1.0 V, so no level shifters; confirm with the PDK, and
     revisit if the Weight SRAM gets its own 0.85 V supply.
 11. **Rerun `tb_mem_ams`** with the 11/24 `write_driver` (`reports/tb_mem_ams/README.md`).
-12. **Layout** of every custom cell (section 4, step 7).
+12. **Layout** of every custom cell (section 4, step 7). DRC clean and LVS correct: `weight_line_buffer`
+    (11/26), `wl_buffer`, `bl_precharge` (12/01), `write_driver`, `cutb_driver`, `puf_pulldown` (12/04),
+    `sense_amp` (12/08). Still to do: PEX of each cell, the strips and the macro.
+13. **Metal layers** for the periphery (section 4, step 7, proposal), and the weight-line layer in
+    the DAMEM cell (Irene).
 
 ### History
 
@@ -889,6 +969,10 @@ Unchanged: the PUF phase order, `puf_eval` (one line), the latency (15 clocks fo
 | 11/19 | Alex's Weight SRAM timing table (two versions): every phase fits in 1 clock |
 | 11/22 | `tb_mem_ams` at transistor level: `AMS PASS` |
 | 11/24 | Synthesis on UG (2,490 µm², +0.76 ns) with the sync-reset pragma; `write_driver` stacks swapped; bitlines float while idle |
+| 11/26 | `weight_line_buffer` layout: Calibre DRC clean, LVS correct |
+| 12/01 | `wl_buffer` and `bl_precharge` layouts: DRC clean, LVS correct |
+| 12/04 | `write_driver`, `cutb_driver` and `puf_pulldown` layouts: DRC clean, LVS correct; `puf_pulldown` schematic |
+| 12/08 | `sense_amp` layout: DRC clean, LVS correct; all 7 cells now have a layout |
 
 ---
 
@@ -904,7 +988,7 @@ Unchanged: the PUF phase order, `puf_eval` (one line), the latency (15 clocks fo
 | `reports/periph_ctrl/README.md` | This page |
 | `reports/periph_ctrl/fig/` | `periph_overview` and `periph_fsm` (`render.cjs` draws the SVG and PNG; run `node render.cjs`, which needs `sharp`, or set `CIM_NODE_MODULES`) |
 | `reports/periph_ctrl/periph_ctrl_synth/synth_summary.txt` | Synthesis of 11/24: design-level totals only |
-| `reports/periph_ctrl/<cell>/*.png` | Schematic, testbench and waveform of each custom circuit (section 5.3) |
+| `reports/periph_ctrl/<cell>/*.png` | Schematic, testbench and waveform of each custom circuit (section 5.3). Calibre and layout screenshots (`*_drc.png`, `*_lvs.png`, `*_layout.png`) stay local |
 | `reports/tb_mem_ams/fig/` | `mem_system`, `mem_phases`, `mem_cells`, `mem_timeline` (used above) |
 
 The Cadence views live in `final_project_lib` on EECG, not in git. `periph_ctrl` has no block-level
