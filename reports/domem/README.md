@@ -336,9 +336,9 @@ Where it stands (12/08):
 
 The array routes the four bitlines of each column up to vertical M5 lines (pins on M5 at the top
 edge), the wordlines on M4 (pins at the left end of each row), and VDD / VSS on M5 straps. How it is
-routed and how it was generated is in `array16/README.md`. Still to do: place the periphery next to
+routed and how it was generated is in `domem8t_array16/README.md`. Still to do: place the periphery next to
 the array (sub-step 1), then PEX of the array and the macro (sub-steps 3–4). The macro with its
-periphery is roughly 114 × 87–92 µm (estimate in `array16/README.md`).
+periphery is roughly 114 × 87–92 µm (estimate in `domem8t_array16/README.md`).
 
 ---
 
@@ -379,7 +379,7 @@ Columns 0 and 15 are shown, and both read back correctly.
 The bit cell and the row were drawn first (12/06), then the 16 × 16 array was built from the row
 (12/07); the bit cell and row checks were rerun on 12/08 with the same results. All three are DRC
 clean and LVS correct; the numbers are in section 4, step 7. The Calibre and layout screenshots stay
-local (see section 8), except the array's `array16/drc.png` and `array16/lvs.png`.
+local (see section 8), except the array's `domem8t_array16/domem8t_array16_drc.png` and `domem8t_array16/domem8t_array16_lvs.png`.
 
 ### Whole memory, transistor level (11/22)
 
@@ -448,7 +448,7 @@ again, and the whole-memory run has not been repeated since.
 | 11/22 | Transistor-level `tb_mem_ams` to 14 µs: `AMS PASS`, DOMEM correct |
 | 11/24 | Bitlines float between commands (whole memory); `write_driver` enable transistors moved to the output |
 | 12/06 | Bit cell and 16-bit row layouts: DRC clean, LVS correct |
-| 12/07 | 16 × 16 array layout from the row: DRC clean, LVS correct (`array16/README.md`) |
+| 12/07 | 16 × 16 array layout from the row: DRC clean, LVS correct (`domem8t_array16/README.md`) |
 | 12/08 | Every B08 periphery cell has a layout (the sense amp last); cell and row checks rerun |
 
 ---
@@ -459,8 +459,8 @@ again, and the whole-memory run has not been repeated since.
 |---|---|
 | `reports/domem/README.md` | This page |
 | `reports/domem/fig/` | Explanation diagrams (`render.cjs` draws the SVG and PNG; run `node render.cjs`, which needs `sharp`, or set `CIM_NODE_MODULES`) |
-| `reports/domem/domem8t_cell/`, `domem8t_row16/`, `domem8t_array16/` | Cadence schematics, testbenches and waveforms of each level (sections 2 and 5). The Calibre and layout screenshots (`*_drc.png`, `*_lvs.png`, `*_layout.png`) stay local |
-| `reports/domem/array16/` | 16 × 16 array layout: routing, pins, DRC / LVS (12/07) |
+| `reports/domem/domem8t_cell/`, `domem8t_row16/`, `domem8t_array16/` | Cadence schematics, testbenches and waveforms of each level (sections 2 and 5). The Calibre and layout screenshots (`*_drc.png`, `*_lvs.png`, `*_layout.png`) stay local, except the array's DRC / LVS screenshots |
+| `reports/domem/domem8t_array16/README.md` | 16 × 16 array layout: routing, pins, DRC / LVS (12/07) |
 | `docs/cim-chip-guide/blocks/domem.js` | Guide page for B12 (the spec) |
 | `docs/architecture/12-domem/` | Block drawing (10/26; older signal names, see section 2.4) |
 | `rtl/periph_ctrl.v` | B08 control that drives every DOMEM wordline and enable |
