@@ -1,0 +1,4 @@
+case,icg_cells,dc_cell_area_um2,compute_phase_nJ,u_dc_nJ,u_sec_nJ,u_pctrl_nJ,u_ci_nJ,u_ccu_nJ,top_nJ,energy_per_plane_pJ,power_mW_200MHz,TOPS_per_W,security_share_pct,change_pct
+post-APR (reference),0,47178.4,664.0,289.2,204.4,35.9,32.9,12.3,89.2,516.1,4.692,0.0078,30.8,+0.0
+security block gated,29,45282.6,471.9,294.7,32.5,35.9,33.0,12.3,63.4,368.9,3.354,0.0108,6.9,-28.5
+all blocks gated,160,41941.4,124.9,55.5,32.6,7.5,5.7,6.8,16.8,103.1,0.937,0.0388,26.1,-80.0

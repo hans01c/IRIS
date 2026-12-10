@@ -1,0 +1,48 @@
+MNIST on the chip (I/O pads + post-APR core)  run 1208_144101
+netlist ~/ci_work/dtop_flow/apr/DBS/LEC/signoff.v.gz | SDF /tmp/$USER/ppa_v8/timing/cim_chip_core_tt.sdf | SPEF /tmp/$USER/ppa_v8/timing/rc_typical.spef.gz
+pads: CLK PDIDGZ, RST_N PDIDGZ, TEST_SCAN PDDDGZ, CS_N PDIDGZ, MOSI PDIDGZ, MISO PDO02CDG, DONE_IRQ PDO02CDG (cell types from the full-chip LVS source netlist; models /CMC/kits/tsmc_65nm_libs/OA_libs/tpfn65gpgv2od3/tpfn65gpgv2od3_200c/TSMCHOME/digital/Front_End/verilog/tpfn65gpgv2od3_140c/tpfn65gpgv2od3.v)
+network: MLP 784-32-10, U8 activations x S8 weights; 398 weight loads (64 B, Ascon-AEAD128 + tag each), 4 jobs per load (2 images per job), 8 test images
+
+Gate-level run (post-APR netlist with TT SDF, pads with their library models, macros = behavioural models)
+  MNIST run on chip_top (pads + core): 398 loads, 4 of 4 jobs per load, 8 images
+  CLOCK period 10.000 ns
+  BOOT cycles 9409
+  CYCLES boot 9409  loads 1891694 (4753 per load)  jobs 9354592 (5876 per job)
+  frames 84872, BUSY retries 31, WEIGHTS_READY polls 0
+  PASS: 398 loads, 1592 jobs, 12736 output bytes, 99569 checks, 0 errors
+
+Digital energy per part at the test clock (100 MHz), PrimePower TT 1.0 V 25 C with SPEF:
+  part                                time (us)     cycles  energy (nJ) power (mW)
+  boot + key                              94.14       9414       226.22      2.403
+  weight load 0 (layer 1, chunk 0)        47.53       4753       114.36      2.406
+  jobs of load 0 (4)                     235.04      23504       567.30      2.414
+  weight load 199 (layer 1, chunk 24)      47.53       4753       114.69      2.413
+  jobs of load 199 (4)                   235.04      23504       567.15      2.413
+  all MNIST loads + jobs              112463.83   11246383    271376.16      2.413
+  nets annotated from the SAIF: 100.0-100.0%
+
+Per image at 200 MHz TT (digital from the run above: dynamic energy per cycle kept, leakage x time at 200 MHz;
++ macros: 1.686 pJ per bit-plane + 52.5 uW leakage, Spectre ppa_v8 1208_104751; weight-SRAM write energy and pads not included)
+  one weight load 111.0 nJ, 4753 cycles; one job (64 planes) 137.6 nJ, 5876 cycles
+  this run (8 images, weights loaded once for all of them)       32.90 uJ     7.03 ms    142.3 images/s
+  weights reloaded for every image                               98.92 uJ    21.15 ms     47.3 images/s
+  large batch (weight loads shared, 2 images per job)            27.37 uJ     5.85 ms    171.0 images/s
+  earlier estimate from RTL cycles x energy per cycle: reload 98.96, batch of 8 32.89, large batch 27.36 uJ
+
+Digital energy by block over the MNIST part (100 MHz test clock):
+  u_dc       117777.0 nJ   43.4%
+  u_sec       83583.2 nJ   30.8%
+  u_pctrl     14654.1 nJ    5.4%
+  u_ci        13569.3 nJ    5.0%
+  u_ccu        5156.8 nJ    1.9%
+  top         36635.8 nJ   13.5%  (clock tree, synchronizers, buffers)
+
+Test images (label, class from the chip outputs + host sums):
+  image 0: label 7, predicted 7
+  image 1: label 2, predicted 2
+  image 2: label 1, predicted 1
+  image 3: label 0, predicted 0
+  image 4: label 4, predicted 4
+  image 5: label 1, predicted 1
+  image 6: label 4, predicted 4
+  image 7: label 9, predicted 9

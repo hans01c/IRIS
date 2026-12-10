@@ -1,0 +1,15 @@
+MNIST on the chip (I/O pads + post-APR core), mode tamper, run 1209_155442
+netlist ~/ci_work/dtop_flow/apr/DBS/LEC/signoff.v.gz | SDF /tmp/$USER/ppa_v8/timing/cim_chip_core_tt.sdf
+pads: CLK PDIDGZ, RST_N PDIDGZ, TEST_SCAN PDDDGZ, CS_N PDIDGZ, MOSI PDIDGZ, MISO PDO02CDG, DONE_IRQ PDO02CDG; models /CMC/kits/tsmc_65nm_libs/OA_libs/tpfn65gpgv2od3/tpfn65gpgv2od3_200c/TSMCHOME/digital/Front_End/verilog/tpfn65gpgv2od3_140c/tpfn65gpgv2od3.v
+
+Gate-level run (post-APR netlist with TT SDF, pads with their library models, macros = behavioural models)
+  MNIST run on chip_top (pads + core): 398 loads, 4 of 50 jobs per load, 8 images
+  CLOCK period 10.000 ns
+  BOOT cycles 9409
+  TAMPER load 396, ciphertext bit 104 (LOAD_W word 6, bit 7 of 16)
+  TAMPER weight SRAM rows not zero before the load: 32 of 32
+  TAMPER status 0x00031804: AUTH_ERROR 1, ERROR 1, WEIGHTS_READY 0, state 24 (24 = FAULT)
+  TAMPER weight SRAM rows not zero: 32 of 32 while the load ran (decrypted words), 0 of 32 after the tag check
+  TAMPER LOAD_X status 2, START status 1 after 20 tries, READ_OUT status 1 (0 OK, 1 BUSY, 2 ERROR)
+  TAMPER after the tries: DONE 0, OUTPUT_READY 0, ERROR 1; DONE_IRQ pin 1 (DONE_IRQ = DONE or ERROR)
+  TAMPER PASS: tampered load refused (weights cleared, no output); after reset the untouched load gave 32 of 32 bytes right; 407 checks, 0 errors

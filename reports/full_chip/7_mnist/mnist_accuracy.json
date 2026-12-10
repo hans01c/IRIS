@@ -1,0 +1,14 @@
+{
+ "network": "MLP 784-32-10, U8 activations x S8 weights",
+ "test_images": 10000,
+ "accuracy": {
+  "float": 0.9723,
+  "bit_exact_integer": 0.9722,
+  "chip_readout_path": 0.9713
+ },
+ "cycles": {
+  "boot": 9409,
+  "weight_load": 4753,
+  "job": 5876
+ }
+}

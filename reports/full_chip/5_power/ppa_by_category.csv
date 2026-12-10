@@ -1,0 +1,5 @@
+category,blocks,area_um2,energy_per_plane_pJ,power_mW_200MHz
+Control,u_dc u_pctrl u_ci top,23818.3,342.625,3.115
+Memory,u_ws u_dm,21529.8,6.182,0.056
+Compute,u_dagm u_ccu,38074.2,10.727,0.098
+Security,u_sec,20881.4,156.576,1.423
