@@ -33,7 +33,7 @@ PUF 评估：CUTB 拉低切断反馈 → WL 打开、BL = BLB = 0 把 QX、QBX �
 | F | 一般模式读写裕度 | hold SNM 333 mV，read SNM 161.9 mV（6T 161.8），写入裕度 446 mV（6T 361） | 通过 | `results_stage_F.md` |
 | G | 注册 (enrollment) 时挑弱位 | 1.0 V 读 3 次 + 0.85 / 1.15 V 各 1 次，不一致就屏蔽：屏蔽 6.4%，剩约 479 位，留出测试出错率 $1.8\times10^{-4}$ | 通过 | `results_stage_G.md` |
 | T | PF_HOLD 保持时间 0.2 / 5 / 10 ns（27、85 °C） | 5 ns 和 10 ns 相对 0.2 ns 只改变 1–2% 的弱位；27↔85 °C 翻转数 14 / 13 / 17 位，不随保持时间增加 | 通过：PF_HOLD 1 或 2 拍都可以，注册和使用要用同样长度 | `results_stage_T.md` |
-| PEX | 用 calibre view 重跑 B、D、E、G（12-04 至 12-06） | 配平 stub 之后：$U$ = 51.6%；噪声原始 BER 1.08%；V/T 角 $U$ 50.9–51.8%；注册后出错率 $1.7\times10^{-4}$ | 通过 | `results_stage_PEX.md` |
+| PEX | 用 calibre view 重跑 B、D、E、G（12-04 至 12-06） | 配平 stub 之后：$U$ = 51.6%；噪声原始 BER 1.08%；V/T 角 $U$ 50.9–51.8%；注册后出错率 $1.7\times10^{-4}$；FF/85 °C/1.0 V（200 点）$U$ = 49.5%，无系统偏置，FF 芯片 27→85 °C 只翻转 2/200（12-09） | 通过 | `results_stage_PEX.md` |
 | P | 工艺角（TT/SS/FF/FS/SF） | PUF：SS $U$ = 49.0%，FF 48.6%（剔除 13 个模型假象点）；read SNM 最差 FS 110.2 mV，FS / 0.9 V / 85 °C 100.2 mV（6T 100.6）；hold SNM 最差 FF 289.5 mV；写入裕度最差 SS 390.8 mV | 通过，8T 每个角都和 6T 相当 | `results_stage_P.md` |
 
 D、E 的报告文件主体是旧尺寸的数据，新尺寸的 D、E 结果写在 `results_stage_B_resize.md` 里。
