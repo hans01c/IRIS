@@ -7,7 +7,7 @@ CIM.block({
   ownerFrom: { zh: '11/19 Ana 寫了第一版 `puf_ctrl.v`（ana branch d83d06f），之後以這版為基礎修改', en: 'Ana wrote the first `puf_ctrl.v` on 11/19 (ana branch d83d06f); further changes build on it' },
   kind: 'rtl',
   stage: 'verify',
-  updated: '2026-11-20',
+  updated: '2026-12-10',
   name:   { zh: 'PUF 控制與金鑰', en: 'PUF control and key' },
   short:  { zh: 'PUF 控制', en: 'PUF control' },
   oneLine: {
@@ -72,7 +72,7 @@ endmodule`,
     { zh: '11/11：PUF 不直接操作 Weight SRAM。所有記憶體存取都由 07 下命令、08 執行：PUF 向 07 要求，07 發 PUF_EVAL 給 08，08 照 weight-sram 頁的順序操作 cell 再讀出。key 做好後 07 看 `key_valid`，不再接受 PUF 的請求；08 另外建議加 PF_LOCK（收過一般命令後 PUF_EVAL 一律報錯），兩層保險。', en: '11/11: the PUF does not drive the weight SRAM itself. Every memory access is issued by 07 and run by 08: the PUF asks 07, 07 sends PUF_EVAL to 08, and 08 runs the cell sequence from the weight-SRAM page and reads the row. Once the key is made, 07 sees `key_valid` and stops taking PUF requests; 08 is also asked to add PF_LOCK (PUF_EVAL errors after any normal command), so there are two locks.' },
     { zh: '金鑰只連到 ASCON，讀不出來；金鑰暫存器也不能接上掃描鏈。', en: 'The key goes only to ASCON and cannot be read out. Keep the key register off the scan chain.' },
     { zh: '參考論文把錯誤修正（BCH）放在片外；全部放片內的話，面積要另外估。', en: 'The reference paper does error correction (BCH) off-chip. Doing it all on-chip needs its own area estimate.' },
-    { zh: '**位元夠不夠（11/15 stage G 更新）**：512 個 cell 按註冊結果遮掉約 6.4% 後約剩 479 位（最多可遮 25%）；128-bit 金鑰加 3 倍重複碼要 384 位，夠用。重複碼每 3 位取多數，所以單一金鑰位元錯的機率 p_bit = 3p²(1−p) + p³，整把金鑰失敗 P_fail = 1 − (1 − p_bit)^128。要 P_fail ≤ 10⁻³，遮罩後每位錯誤率 p 要 ≲ 0.1%（p = 0.1% 時 P_fail ≈ 4×10⁻⁴）。不遮罩只靠重複碼不夠（p ≈ 1% 時 P_fail ≈ 4%），所以遮罩是必需的。', en: '**Enough bits? (updated 11/15, stage G)**: masking about 6.4% of 512 cells by enrollment leaves about 479 bits (up to 25% may be masked); a 128-bit key with a 3× repetition code needs 384, so it fits. The code votes over 3 bits, so one key bit fails with p_bit = 3p²(1−p) + p³ and the whole key with P_fail = 1 − (1 − p_bit)^128. For P_fail ≤ 10⁻³ the per-bit error after masking must be p ≲ 0.1% (p = 0.1% gives P_fail ≈ 4×10⁻⁴). The repetition code alone is not enough (p ≈ 1% gives P_fail ≈ 4%), so masking is required.' }
+    { zh: '**位元夠不夠（11/15 stage G 更新）**：512 個 cell 按註冊結果遮掉約 6.4% 後約剩 479 位（最多可遮 25%）；128-bit 金鑰加 3 倍重複碼要 384 位，夠用。重複碼每 3 位取多數，所以單一金鑰位元錯的機率 p_bit = 3p²(1−p) + p³，整把金鑰失敗 P_fail = 1 − (1 − p_bit)^128。要 P_fail ≤ 10⁻³，遮罩後每位錯誤率 p 要 ≲ 0.1%（p = 0.1% 時 P_fail ≈ 4×10⁻⁴）。不遮罩只靠重複碼不夠（p ≈ 1% 時 P_fail ≈ 4%），所以遮罩是必需的。**PEX 後（12/06）**：用最終版 cell 重跑註冊，遮掉約 7% 後錯誤率 1.7×10⁻⁴，P_fail ≈ 1.1×10⁻⁵（`reports/puf/results_stage_PEX.md`）。', en: '**Enough bits? (updated 11/15, stage G)**: masking about 6.4% of 512 cells by enrollment leaves about 479 bits (up to 25% may be masked); a 128-bit key with a 3× repetition code needs 384, so it fits. The code votes over 3 bits, so one key bit fails with p_bit = 3p²(1−p) + p³ and the whole key with P_fail = 1 − (1 − p_bit)^128. For P_fail ≤ 10⁻³ the per-bit error after masking must be p ≲ 0.1% (p = 0.1% gives P_fail ≈ 4×10⁻⁴). The repetition code alone is not enough (p ≈ 1% gives P_fail ≈ 4%), so masking is required. **After PEX (12/06)**: enrollment rerun with the final cell masks about 7% and leaves an error rate of 1.7×10⁻⁴, so P_fail ≈ 1.1×10⁻⁵ (`reports/puf/results_stage_PEX.md`).' }
   ],
   widgets: ['puf-est'],
   signals: [
