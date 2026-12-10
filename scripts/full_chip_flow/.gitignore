@@ -1,0 +1,16 @@
+# Design-rule numbers stay local (copy the *_template files and fill them in)
+tech_local.py
+pa_rules_local.il
+# Data read from Virtuoso, downloads and generated files
+2_macros/data/
+2_macros/out/
+8_mnist_tamper/mnist_data/
+8_mnist_tamper/mnist_vec.hex
+8_mnist_tamper/mnist_expect.txt
+8_mnist_tamper/tamper_sweep.json
+__pycache__/
+1_periphery_cells/defs.il
+4_synthesis/sim/chip_vec_v2.hex
+4_synthesis/sim/kat_vector.txt
+6_padframe/pf_build.il
+6_padframe/pf_wire.il
