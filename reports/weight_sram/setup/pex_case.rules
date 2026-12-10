@@ -1,0 +1,8 @@
+// Case-sensitive wrapper for the foundry PEX deck (Calibre xRC).
+// Without it Calibre upper-cases all names, the calibre view pins (WS_PRE, WS_WL<0> ...)
+// no longer match the lower-case ws_macro symbol (ws_pre, ws_wl<0> ...), and the
+// control inputs of the calibre view are left floating.
+// Use as "PEX Rules File" in Calibre Interactive PEX; set the INCLUDE path to your local deck copy.
+LAYOUT CASE YES
+SOURCE CASE YES
+INCLUDE "<path to your local copy>/Calibre/rcx/calibre.rcx"
