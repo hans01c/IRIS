@@ -1,0 +1,4 @@
+corner,start,end,clock_period_ns,slack_ns,data_path_ns,cell_arcs,min_period_ns,fmax_MHz
+SS,rst_sync_reg_1_/Q,u_ccu/acc_q_reg_31_/D,5.0,0.083,4.713,46,4.917,203.4
+TT,ts_sync_reg_1_/Q,u_ccu/acc_q_reg_31_/D,5.0,1.948,2.896,46,3.052,327.7
+FF,u_dc/u_agu_SLOT_REG_reg_1_/Q,u_dc/u_outbuf_O0_reg_7__5_/D,5.0,2.875,2.008,47,2.125,470.6

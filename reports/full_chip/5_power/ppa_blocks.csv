@@ -1,0 +1,10 @@
+block,function,area_um2,power_compute_uW,energy_per_plane_pJ,boot_key_nJ,weight_load_nJ,tt_slack_ns,tt_fmax_MHz,worst_path
+u_dc,"digital control: SPI, CSR, input / output buffers, AGU, post-processing",18631.4,1050.9185711394125,221.5617,101.54700196830251,89.92237049415853,2.165514,352.79765008541233,"u_dc/u_agu_SLOT_REG_reg_0_/CP -> u_dc/u_outbuf_O1_reg_5__0_/D"
+u_sec,"PUF + Ascon (key, weight decryption, tag)",20881.4,742.6782945972091,156.5764,72.67311571909983,64.22087228353232,2.382317,382.0172266848201,"rst_sync_reg_1_/CP -> u_sec/u_core_u_asc_S_reg_98_/D"
+top,"clock tree, reset / scan synchronizers",258.8,324.1939831699124,68.3487,31.52721348699211,27.810633242897207,4.757391,,"rst_sync_reg_0_/CP -> rst_sync_reg_1_/D"
+u_pctrl,"08 memory periphery control",2573.3,130.53315158064032,27.5199,12.742314017611676,10.739272012607513,3.335301,600.7091972783068,"u_pctrl/PH_STATE_reg_3_/CP -> u_pctrl/PH_COUNT_reg_3_/D"
+u_ci,"07 CIM interface",2354.8,119.50408872246437,25.1947,11.232264922335913,9.609661320129753,2.234182,361.5566895580259,"rst_sync_reg_1_/CP -> u_ci/DATA_REG_reg_0_/D"
+u_ccu,"11 CCU (adder tree + accumulator)",3134.5,44.82471657450939,9.4502,3.837674885657999,3.3885506466746715,2.19968,357.1020454805165,"ts_sync_reg_1_/CP -> u_ccu/acc_q_reg_31_/D"
+u_ws,"Weight SRAM 32 x 16 + periphery",10799.4,,5.2561,,,,,""
+u_dagm,"DAMEM 16 x 16 + Group MUX + periphery",34939.7,,1.2764,,,,,""
+u_dm,"DOMEM 16 x 16 + periphery",10730.4,,0.9256,,,,,""

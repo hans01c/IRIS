@@ -1,0 +1,20 @@
+DRC and LVS summary (Calibre, run on the layout imported into Virtuoso)
+Counts only. layout / source.
+
+Core: cim_chip_core (APR v8 run 3)
+  DRC   0 results
+  LVS   CORRECT
+        nets 43,417 / 43,417, instances 76,694 / 76,694, ports 10 / 10
+
+Full chip: chip_top (pad frame + core, 2026-12-08)
+  DRC   72 results (456 flat), two kinds only.
+        Nothing comes from the pad-frame wiring, the decap rows or the clamp cell.
+          8  metal density gradient between neighbouring windows: the dense core sits next to
+             empty die area. Dummy metal fill at tape-out removes this.
+         64  one ESD check inside a TSMC I/O sub-cell. The sub-cell is in each of the 7 signal
+             pads (64 x 7 = 448 flat). This is the vendor's geometry.
+        The course example pad frame (PadFrame 2x2) gives the same two kinds.
+  LVS   CORRECT
+        nets 44,755 / 44,755, instances 79,368 / 79,368, ports 13 / 13
+        Two information warnings: unbalanced smashed MOSFETs were matched; ambiguity points
+        (parallel devices) were resolved arbitrarily.

@@ -1,0 +1,17 @@
+# pf_dcap.py, 2026-12-08: decap cells of the standard-cell library, TT 1.0 V, AC at 1 MHz (Spectre, library SPICE netlist with TT models)
+
+cell              w um   h um  area um2      C fF  fF/um2   leak nA
+DCAP              0.60   1.80      1.08       0.8    0.77       nan
+DCAP16            3.20   1.80      5.76      24.8    4.30       nan
+DCAP32            6.40   1.80     11.52      57.4    4.98       nan
+DCAP4             0.80   1.80      1.44       1.8    1.27       nan
+DCAP64           12.80   1.80     23.04     117.4    5.10       nan
+DCAP8             1.60   1.80      2.88      10.9    3.80       nan
+GDCAP             0.80   1.80      1.44       0.9    0.63       nan
+GDCAP10           8.00   1.80     14.40       9.1    0.63       nan
+GDCAP2            1.60   1.80      2.88       1.8    0.63       nan
+GDCAP3            2.40   1.80      4.32       2.7    0.63       nan
+GDCAP4            3.20   1.80      5.76       3.6    0.63       nan
+
+20 pF with DCAP64: 171 cells, 3,940 um2 of rows, leakage 0.00 uA
+30 pF with DCAP64: 256 cells, 5,898 um2 of rows, leakage 0.00 uA

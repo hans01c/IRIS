@@ -1,0 +1,45 @@
+Clock gating what-if (1208_121133), design cim_chip_core
+A) Synthesis netlists: DC compile_ultra (WC library, ideal clock, no clock tree, no wires); gate sim with the DC SDF
+   (clock-gate delays set to 0, as a balanced clock tree would give); PrimePower TT 1.0 V 25 C without SPEF; same test
+   as ppa_v8. Compare the columns with each other.
+
+                                             no clock gating    security block gated        all blocks gated
+clock gates (ICG cells)                                    0                      29                     160
+  u_dc gated / registers                            0 / 1342                0 / 1342              123 / 1342
+  u_ci gated / registers                             0 / 160                 0 / 160                 4 / 160
+  u_pctrl gated / registers                          0 / 164                 0 / 164                 3 / 164
+  u_ccu gated / registers                             0 / 32                  0 / 32                  1 / 32
+  u_sec gated / registers                            0 / 910                29 / 910                29 / 910
+cell area (um2, DC)                                 47,178.4                45,282.6                41,941.4
+setup WNS (ns, DC, 5 ns clock)                           0.4                     0.0                     0.0
+testbench                                               PASS                    PASS                    PASS
+digital power, compute (uW, 100 MHz)                 1,860.7        1,323.0 (-28.9%)          352.8 (-81.0%)
+leakage (uW)                                           188.3           188.7 (+0.2%)           182.7 (-3.0%)
+
+   compute-phase energy by block (nJ, 4 jobs) and share of the digital total
+  u_dc                                         253.2 (49.4%)           258.0 (70.8%)            48.6 (50.0%)
+  u_sec                                        181.8 (35.5%)             28.9 (7.9%)            29.0 (29.8%)
+  u_pctrl                                        32.5 (6.3%)             32.5 (8.9%)              6.8 (7.0%)
+  u_ci                                           31.9 (6.2%)             32.0 (8.8%)              5.5 (5.7%)
+  u_ccu                                          12.0 (2.4%)             12.1 (3.3%)              6.6 (6.8%)
+  top                                             0.6 (0.1%)              0.7 (0.2%)              0.7 (0.7%)
+  total                                                512.1          364.1 (-28.9%)           97.1 (-81.0%)
+
+B) Estimate for the post-APR chip: compute-phase block energies of PPA run 1208_104751 (post-APR netlist, clock tree, SPEF)
+   times the change that block shows in A); the top level (clock tree root, syncs) scaled by the change of all blocks together.
+   An estimate, not a run: the clock tree after CTS would change with the gates.
+   (Recomputed: the B table first written by run 1208_121133 read a non-compute phase column of block_energy_nJ.csv.
+    The current 7_ppa/cg_compare.py reads the compute phase, as below.)
+
+                                        post-APR (reference)    security block gated        all blocks gated
+  u_dc                                              289.2 nJ                294.7 nJ                 55.5 nJ
+  u_sec                                             204.4 nJ                 32.5 nJ                 32.6 nJ
+  u_pctrl                                            35.9 nJ                 35.9 nJ                  7.5 nJ
+  u_ci                                               32.9 nJ                 33.0 nJ                  5.7 nJ
+  u_ccu                                              12.3 nJ                 12.3 nJ                  6.8 nJ
+  top                                                89.2 nJ                 63.4 nJ                 16.8 nJ
+  total (compute phase, 4 jobs)                     664.0 nJ                471.9 nJ                124.9 nJ
+  per plane at 200 MHz (SoC)                516.1 pJ (+0.0%)       368.9 pJ (-28.5%)       103.1 pJ (-80.0%)
+  power at 200 MHz                                  4.692 mW                3.354 mW                0.937 mW
+  TOPS/W (SoC)                                        0.0078                  0.0108                  0.0388
+  security share of digital energy                     30.8%                    6.9%                   26.1%
