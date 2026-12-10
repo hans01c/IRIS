@@ -32,6 +32,10 @@ MAP_WIN = 0.5          # dmMap() lists shapes within this distance of each pin .
 # via may move up to (window - 0.15). write_driver BLB: a 0.09-wide M1 strip with other-net M1 0.115
 # below and 0.18 above near the pin; only its far end (x ~4.1) is free.
 MAP_WIN_WIDE = {("write_driver", "BLB"): 1.4}
+# Pins whose M1 sits right against the cell's own VIA1 (the via's bBox is larger than its M1, so the
+# map cannot show where the M1 ends): no M1 patch; VIA2 onto the pin's own M2 line, clear of the
+# cell's VIA1 cuts (DAMEM DRC 12/09: M1.S.1 0.01 gaps at W_IN, VIA1.W.1 at VSS).
+FORCE_M2 = {("weight_line_buffer", "W_IN"), ("weight_line_buffer", "VSS")}
 
 
 # Cell vias the first map did not list (dmMap() before 12/09 skipped OA vias); found by dmCheck().
@@ -51,7 +55,7 @@ def parse_map(path=MAP):
         m = re.match(rf"^(\S+) (\S+) at \({num} {num}\)(?: window {num})?", line)
         if m:
             cur = {"pt": (float(m[3]), float(m[4])), "own": [], "near": [],
-                   "win": float(m[5]) if m[5] else MAP_WIN}
+                   "win": float(m[5]) if m[5] else MAP_WIN, "key": (m[1], m[2])}
             out.setdefault((m[1], m[2]), cur)
             continue
         m = re.match(rf"^\s+(OWN|NET|near)\s+(M\d) \(\({num} {num}\) \({num} {num}\)\) \((.*)\)", line)
@@ -67,6 +71,54 @@ def parse_map(path=MAP):
             for b in boxes:
                 for lay in ("M1", "M2"):
                     out[key]["near"].append((lay, b, "cell via (from dmCheck)"))
+    # dmMap() lists the pin shapes (purpose "pin") as metal. Calibre does not: in weight_line_buffer
+    # the 0.2 um pin squares are larger than the metal under them, and landings designed on them left
+    # 0.01 gaps and 0.045 steps (DAMEM DRC 12/09). Drop a pin shape (mem_layout_probe.txt) that sticks
+    # out of the other metal listed; one that lies inside it changes nothing and stays.
+    # Not for domem_macro_map.txt: DOMEM passed DRC / LVS with its landings as they are (only
+    # bl_precharge VDD has a pin 5 nm wider than its metal, and that landing is clean).
+    pins = probe_pins() if Path(path).resolve() != MAP.resolve() else {}
+    for (cell, _), e in out.items():
+        for kind in ("own", "near"):
+            keep = []
+            for sh in e[kind]:
+                is_pin = any(sh[0] == lay and all(abs(u - v) < 1e-4 for u, v in zip(sh[1], b))
+                             for lay, b in pins.get(cell, []))
+                others = [o[1] for k2 in ("own", "near") for o in e[k2] if o[0] == sh[0] and o is not sh]
+                if is_pin and not covered(sh[1], others):
+                    continue
+                keep.append(sh)
+            e[kind] = keep
+    return out
+
+
+def covered(b, boxes, step=0.005):
+    """Is box b inside the union of boxes (checked on a 5 nm grid of points)?"""
+    nx = max(1, round((b[2] - b[0]) / step))
+    ny = max(1, round((b[3] - b[1]) / step))
+    for i in range(nx + 1):
+        for j in range(ny + 1):
+            x, y = b[0] + (b[2] - b[0]) * i / nx, b[1] + (b[3] - b[1]) * j / ny
+            if not any(o[0] - 1e-6 <= x <= o[2] + 1e-6 and o[1] - 1e-6 <= y <= o[3] + 1e-6 for o in boxes):
+                return False
+    return True
+
+
+def probe_pins():
+    """cell -> [(layer, box)] of every pin shape in mem_layout_probe.txt."""
+    probe = ROOT / "reports/mem_array/mem_layout_probe.txt"
+    out, cell = {}, None
+    if not probe.exists():
+        return out
+    box = r"\(([-\d.]+) ([-\d.]+)\)-\(([-\d.]+) ([-\d.]+)\)"
+    for line in probe.read_text(encoding="utf-8").splitlines():
+        m = re.match(r"^== \S+/(\S+)", line)
+        if m:
+            cell = m[1]
+            continue
+        m = re.match(r"^\s+pin \S+\s+(\S+) pin " + box, line)
+        if m and cell:
+            out.setdefault(cell, []).append((m[1], tuple(float(v) for v in m.groups()[1:5])))
     return out
 
 
@@ -252,6 +304,8 @@ def _features(a, min_edge_px, min_gap_px):
 def design(entry, o, top):
     """M1 patch + VIA1 point (+ M2 pad) for one landing, master coordinates.
     -> (cost, dx, dy, patch, o2, slide, min_edge) or None."""
+    if entry.get("key") in FORCE_M2:
+        return on_m2_clear(entry, top)
     same, other = split(entry)
     px, py = entry["pt"]
     S, O1, O2 = same["M1"], other["M1"], other["M2"]
@@ -363,13 +417,16 @@ VIA_SP = 0.10          # VIA1 to VIA1 space (assumed, like the other generic rul
 
 
 def cell_vias(entry):
-    """VIA1 cuts of the cell in the map window: centre of each 'via M2_M1' box +- CUT/2."""
+    """VIA1 cuts of the cell in the map window: each 'via M2_M1' box less its enclosure (up to 0.04 a
+    side). A multi-cut via (weight_line_buffer VSS: 0.18 x 0.42, two cuts) then covers all its cuts;
+    taking only the centre missed one (VIA1.W.1, DAMEM DRC 12/09)."""
     out = set()
     for kind in ("own", "near"):
         for lay, b, desc in entry[kind]:
             if lay == "M1" and "M2_M1" in desc:
-                cx, cy = round((b[0] + b[2]) / 2, 4), round((b[1] + b[3]) / 2, 4)
-                out.add((cx - CUT / 2, cy - CUT / 2, cx + CUT / 2, cy + CUT / 2))
+                ex = min(0.04, max(0.0, (b[2] - b[0] - CUT) / 2))
+                ey = min(0.04, max(0.0, (b[3] - b[1] - CUT) / 2))
+                out.add(tuple(round(v, 4) for v in (b[0] + ex, b[1] + ey, b[2] - ex, b[3] - ey)))
     return sorted(out)
 
 
@@ -410,6 +467,39 @@ def on_m2(entry, top):
     return best
 
 
+
+def on_m2_clear(entry, top):
+    """VIA2 on an M2 line of the pin's own net (no via bBoxes), every 0.05 along it, at least VIA_SP
+    from every VIA1 cut of the cell; the point nearest the pin. -> as on_m2, or None."""
+    if top < 2:
+        return None
+    same, other = split(entry)
+    px, py = entry["pt"]
+    vias = cell_vias(entry)
+    lines = [b for lay, b, desc in entry["own"] if lay == "M2" and "via" not in desc]
+    best = None
+    for b in lines:
+        w, h = b[2] - b[0], b[3] - b[1]
+        if min(w, h) < CUT - 1e-9:
+            continue
+        vert = h >= w
+        lo = (b[1] if vert else b[0]) + CUT / 2 + ENC2
+        hi = (b[3] if vert else b[2]) - CUT / 2 - ENC2
+        c = round(((b[0] + b[2]) / 2 if vert else (b[1] + b[3]) / 2) / GRID) * GRID
+        k = 0
+        while lo + 0.05 * k <= hi + 1e-9:
+            v = round((lo + 0.05 * k) / GRID) * GRID
+            k += 1
+            x, y = (c, v) if vert else (v, c)
+            cut = (x - CUT / 2, y - CUT / 2, x + CUT / 2, y + CUT / 2)
+            if any(gap(cut, cv) < VIA_SP - 1e-9 for cv in vias):
+                continue
+            d = ((x - px) ** 2 + (y - py) ** 2) ** 0.5
+            if d <= max(0.6, entry.get("win", MAP_WIN) - 0.15) and (best is None or d < best[0]):
+                best = (d, round(x - px, 3), round(y - py, 3), None, "v", 0.0, 0.0)
+    return best
+
+
 CUT = 0.10
 
 
@@ -417,8 +507,12 @@ def landing_offsets(specs, path=MAP, verbose=False):
     """specs: iterable of (cell, pin, o1, o, top), orientations in master coordinates.
     -> {spec: (dx, dy, m1_patch, o2, m2_slide)} for every landing found in the map (master
     coordinates): the via moves by (dx, dy), M1 is the patch, the M2 pad has orientation o2 and
-    slides by m2_slide along its long side."""
-    m = parse_map(path)
+    slides by m2_slide along its long side. path may be a list of maps (the first one that has a
+    cell / pin wins): the entries are in master coordinates, so any macro's map fits any macro."""
+    m = {}
+    for one in (path if isinstance(path, (list, tuple)) else [path]):
+        for k, v in parse_map(one).items():
+            m.setdefault(k, v)
     fixes, report = {}, []
     for spec in sorted(set(specs)):
         cell, pin, o1, o, top = spec

@@ -7,11 +7,12 @@ Uses the cell sizes and pins in reports/mem_array/mem_layout_probe.txt, the DAME
 reports/mem_array/dagm_band_probe.txt, and the primitives of domem_macro_gen.py (placement, via
 stacks, spacing check). Writes figures to reports/mem_array/fig/:
   weight_sram_array_macro_plan.png (+ _zoom)  Weight SRAM array + B08 periphery
-  dagm_macro_plan.png (+ _zoom)               AL dagm_macro (unchanged) + B08 DAMEM periphery
+  (the DAMEM macro figures come from damem_macro_gen.py --fig)
   mem_array_plan.png                          the three macros next to digital_top
 
-These are PLANS: placement and routing with a self-check of the spacing between the shapes drawn
-here and the known pins. No SKILL is written yet; that follows once domem_macro passes DRC / LVS.
+The Weight SRAM part is a PLAN: placement and routing with a self-check of the spacing between the
+shapes drawn here and the known pins; no SKILL is written for it yet (domem_macro and damem_macro
+have their own generators and passed DRC / LVS).
 Unverified assumptions are marked "ASSUMED" below.
 """
 import sys
@@ -26,7 +27,8 @@ FIG = ROOT / "reports/mem_array/fig"
 
 # M8 (the 1Z layer) for signals that cross dagm_macro (which uses M1..M7). ASSUMED rules.
 M8W, M8S = 0.40, 0.40
-CUT7, M7PAD7, M8PAD = 0.36, 0.46, 0.50
+# VIA7 enclosure 0.10 on every side: 0.05 (M7) / 0.07 (M8) gave VIA7.EN.2 and M8.EN.2 (DAMEM DRC 12/09)
+CUT7, M7PAD7, M8PAD = 0.36, 0.56, 0.56
 SPACE = dict(dg.SPACE, M8=M8S)
 COLORS = dict(dg.COLORS, M8="#1aa6a6")
 
@@ -41,7 +43,9 @@ class PlanGen(dg.Gen):
             return super().stack(x, y, lo, hi, net, o1, o, m2)
         super().stack(x, y, lo, 6, net, o1, o, m2)
         if lo <= 6:
-            self.cut(6, x, y, net)
+            # two VIA6 cuts along the M6 pad: one cut under the wide M7 pad gave VIA6.R (DAMEM DRC 12/09)
+            for d in (-0.10, 0.10):
+                self.cut(6, x + (d if o == "h" else 0.0), y + (0.0 if o == "h" else d), net)
         self.rect("M7", x - M7PAD7 / 2, y - M7PAD7 / 2, x + M7PAD7 / 2, y + M7PAD7 / 2, net, "pad")
         self.rect("VIA7", x - CUT7 / 2, y - CUT7 / 2, x + CUT7 / 2, y + CUT7 / 2, net, "cut")
         self.rect("M8", x - M8PAD / 2, y - M8PAD / 2, x + M8PAD / 2, y + M8PAD / 2, net, "pad")
@@ -335,140 +339,7 @@ def build_ws(cells, fixes):
     return g
 
 
-# ================================================================ DAMEM (dagm_macro)
-DA_N, DA_RP = 16, 17.6
-
-
-def dagm_known(g):
-    """The DAMEM column wiring inside dagm_macro, from dagm_band_probe.txt (12/09): bl<c> on an M4
-    spine at x = 15 - c, blb<c> on an M4 spine at x = 100 - c, both running down the whole array,
-    and the top fan-out (bl on M3, blb on M5). Added as known shapes so the check sees them."""
-    for c in range(DA_N):
-        bl, blb = f"DA_BL<{c}>", f"DA_BLB<{c}>"
-        g.extra += [("M4", (15 - c, 12.91 + 0.3 * c, 15.18 - c, 277.09 + 0.3 * c), bl, "cellpin"),
-                    ("M3", (15 - c, 276.91 + 0.3 * c, 16.87 + 4.3 * c, 277.09 + 0.3 * c), bl, "cellpin"),
-                    ("M4", (100 - c, 17.41 - 0.3 * c, 100.18 - c, 281.59 - 0.3 * c), blb, "cellpin"),
-                    ("M5", (16.28 + 4.3 * c, 281.41 - 0.3 * c, 100.18 - c, 281.59 - 0.3 * c), blb, "cellpin")]
-
-
-def build_da(cells, fixes):
-    g = PlanGen(cells)
-    g.fixes = fixes
-    dm = cells["dagm_macro"]
-    net = {}
-    for p in dm["pins"]:
-        base = p.split("<")[0]
-        idx = p[len(base):]
-        net[p] = {"wl": "DA_WLB", "weight": "DA_W", "bl": "DA_BL", "blb": "DA_BLB"}.get(base, base) + idx
-    arr = g.place("dagm_macro", "XDAGM", 0, 0, "R0", net)
-    ab = (0.0, 0.0, 112.0, 281.59)
-    dagm_known(g)
-    wl, wn, wd = cells["wl_buffer"], cells["weight_line_buffer"], cells["write_driver"]
-    y_wl = [11.40 + DA_RP * r for r in range(DA_N)]
-    y_w = [3.35 + DA_RP * r for r in range(DA_N)]
-    x_right = 113.0                                   # macro right edge (dagm ccu_in / grp_sel pins)
-
-    # ---- left strip: wl_buffer (inner column) and weight_line_buffer (outer column), R0, one per row
-    ox_wl = -1.0 - wl["bbox"][2]
-    ox_wn = ox_wl + wl["bbox"][0] - 1.0 - wn["bbox"][2]
-    x_left = q(ox_wn + wn["bbox"][0] - 1.5)
-    wls, wns = [], []
-    for r in range(DA_N):
-        i = g.place("wl_buffer", f"XDA_WLD_{r}", ox_wl, y_wl[r] - 1.34, "R0",
-                    {"IN": f"da_wwl<{r}>", "WL": f"DA_WLB<{r}>", "VDD": "VDD", "VSS": "VSS"})
-        wls.append(i)
-        x, y = g.land(i, "WL", 2)
-        g.hline("M2", y, x, 17.2, i.conns["WL"], w=0.18)          # into the row's M2 at x 17.08
-        x, y = g.land(i, "IN", 8)
-        g.rect("M8", x, y - M8W / 2, x_right, y + M8W / 2, i.conns["IN"])
-        g.pin(i.conns["IN"], "M8", (x_right - 0.5, y - M8W / 2, x_right, y + M8W / 2), "input")
-        j = g.place("weight_line_buffer", f"XDA_WLN_{r}", ox_wn, y_w[r] - 4.995, "R0",
-                    {"W_IN": f"weight_lines<{r}>", "W_OUT": f"DA_W<{r}>", "VDD": "VDD", "VSS": "VSS"})
-        wns.append(j)
-        x, y = g.land(j, "W_OUT", 2)
-        g.hline("M2", y, x, 16.3, j.conns["W_OUT"])
-        g.cut(1, 16.3, y, j.conns["W_OUT"])
-        g.rect("M1", 16.2, 3.30 + DA_RP * r, 18.25, 3.40 + DA_RP * r, j.conns["W_OUT"])  # into weight<r>
-        x, y = g.land(j, "W_IN", 8)
-        g.rect("M8", x, y - M8W / 2, x_right, y + M8W / 2, j.conns["W_IN"])
-        g.pin(j.conns["W_IN"], "M8", (x_right - 0.5, y - M8W / 2, x_right, y + M8W / 2), "input")
-
-    # ---- above dagm_macro: bitline channel (M5 tracks), write-driver row
-    TR0, TRP = 282.3, 0.40
-    y_tr = [q(TR0 + TRP * c) for c in range(DA_N)]
-    y_row = q(y_tr[-1] + 1.4 - wd["bbox"][1])          # write-driver origin y
-    X0, PITCH = 1.0, 6.2
-    drv = []
-    for c in range(DA_N):
-        # column c in slot 15 - c: then bl<c> (spine at x 15 - c) ends left of the driver's BL pin and
-        # blb<c> (spine at x 100 - c) starts right of its BLB pin, so both share track c
-        i = g.place("write_driver", f"XDA_WD_{c}", X0 - wd["bbox"][0] + PITCH * (DA_N - 1 - c), y_row, "R0",
-                    {"BL": f"DA_BL<{c}>", "BLB": f"DA_BLB<{c}>", "DIN": f"m_wdata<{c}>", "WE": "DA_WE",
-                     "VDD": "VDD", "VSS": "VSS"})
-        drv.append(i)
-        for n, xs, ytop in (("BL", 15 - c + 0.09, 277.09 + 0.3 * c), ("BLB", 100 - c + 0.09, 281.59 - 0.3 * c)):
-            netn = i.conns[n]
-            g.vline("M4", xs, ytop - 0.1, y_tr[c], netn, w=0.18, ext=0.1)     # spine, extended up
-            g.pad("M4", xs, y_tr[c], netn, o="h")
-            g.cut(4, xs, y_tr[c], netn)
-            x, y = g.land(i, n, 6)
-            g.hline("M5", y_tr[c], xs, x, netn)
-            g.pad("M5", x, y_tr[c], netn, o="h")
-            g.cut(5, x, y_tr[c], netn)
-            g.vline("M6", x, y_tr[c], y, netn, w=RW)
-        for n, o in (("WE", "h"), ("VSS", "h"), ("VDD", "v")):
-            x, y = g.land(i, n, 2, o=o)
-            g.cut(2, x, y, i.conns[n])
-            g.rail(f"wd_{n}", "M3", y, i.conns[n], x)
-    # WE buffer above the row, right end: WL down on M4 to the WE rail; VDD / VSS down on M2
-    x_web = max(i.bbox()[2] for i in drv) + 1.5 - wl["bbox"][0]
-    web = g.place("wl_buffer", "XDA_WEB", x_web, max(i.bbox()[3] for i in drv) + 1.5 - wl["bbox"][1], "R0",
-                  {"IN": "da_wdrv_en", "WL": "DA_WE", "VDD": "VDD", "VSS": "VSS"})
-    y_top = q(max(i.bbox()[3] for i in drv + [web]) + 1.5)
-    for i in drv:
-        x, y = g.land(i, "DIN", 7)
-        g.vline("M7", x, y, y_top, i.conns["DIN"], w=RW, ext=0)
-        g.pin(i.conns["DIN"], "M7", (x - RW / 2, y_top - 0.3, x + RW / 2, y_top), "input")
-
-    i = web
-    x, y = g.land(i, "WL", 4)
-    yr = g.rails["wd_WE"]["y"]
-    g.vline("M4", x, yr, y, "DA_WE")
-    g.cut(3, x, yr, "DA_WE")
-    g.rail("wd_WE", "M3", yr, "DA_WE", x)
-    for n in ("VSS", "VDD"):
-        x, y = g.land(i, n, 1)
-        g.cut(1, x, y, n)
-        yr = g.rails[f"wd_{n}"]["y"]
-        g.vline("M2", x, y, yr, n)
-        g.cut(2, x, yr, n)
-        g.rail(f"wd_{n}", "M3", yr, n, x)
-    x, y = g.land(i, "IN", 8)
-    g.rect("M8", x, y - M8W / 2, x_right, y + M8W / 2, "da_wdrv_en")
-    g.pin("da_wdrv_en", "M8", (x_right - 0.5, y - M8W / 2, x_right, y + M8W / 2), "input")
-
-    # ---- power: dagm VDD / VSS (M6 pins at its top right) up to the driver rails; strip straps
-    for n, x in (("VDD", 108.08), ("VSS", 110.68)):
-        yr = g.rails[f"wd_{n}"]["y"]
-        g.rect("M6", x - 0.4, 280.59, x + 0.4, y_top, n)
-        g.stack(x, yr, 3, 6, n)
-        g.rails[f"wd_{n}"]["xs"].append(x)
-        g.pin(n, "M6", (x - 0.4, y_top - 0.5, x + 0.4, y_top), "inputOutput")
-    for lst, pins in ((wls, (("VSS", "M4"), ("VDD", "M4"))), (wns, (("VSS", "M2"), ("VDD", "M2")))):
-        for n, lay in pins:
-            yr = g.rails[f"wd_{n}"]["y"]
-            x = straps(g, lst, n, lay, yr, n)
-            if lay == "M2":
-                g.cut(2, x, yr, n)
-            else:
-                g.cut(3, x, yr, n)
-            g.rails[f"wd_{n}"]["xs"].append(x)
-    for key, r in g.rails.items():
-        g.hline("M3", r["y"], min(r["xs"]), max(r["xs"]), r["net"], w=RW)
-    dg.absorb_pads(g)
-    g.meta = dict(box=(x_left, -1.5, x_right, y_top), arr=ab,
-                  label={"XDAGM": "AL dagm_macro (unchanged)\nDAMEM 16x16 + Group MUX"})
-    return g
+# The DAMEM macro (dagm_macro + periphery) is built by damem_macro_gen.py.
 
 
 # ================================================================ drawing
@@ -580,17 +451,14 @@ def main():
     cells = ws_cells(dg.parse_probe(dg.PROBE))
     FIG.mkdir(parents=True, exist_ok=True)
     ws = with_fixes(build_ws, cells)
-    da = with_fixes(build_da, cells)
+    import damem_macro_gen as dag      # imports this module; loaded here to avoid a cycle
+    da = dag.build(cells)
     dm = dg.build(cells)
     n = len(report("weight_sram_macro", ws)) + len(report("damem_macro", da))
     draw(ws, FIG / "weight_sram_array_macro_plan.png",
          title="Weight SRAM macro plan (generated, not yet DRC / LVS checked)")
     draw(ws, FIG / "weight_sram_array_macro_plan_zoom.png", window=(-18, -44, 12, -10),
          title="Zoom: periphery tiers under columns 0-2, left end")
-    draw(da, FIG / "dagm_macro_plan.png",
-         title="DAMEM macro plan: AL dagm_macro (unchanged) + B08 periphery (generated, not checked)")
-    draw(da, FIG / "dagm_macro_plan_zoom.png", window=(-12, 270, 30, 300),
-         title="Zoom: top left, bitline spines, channel and the first write drivers")
     # top-level arrangement: left column = Weight SRAM (top) over DOMEM (bottom, mirrored so its
     # inputs face right); right column = DAMEM macro, next to digital_top
     def size(b):

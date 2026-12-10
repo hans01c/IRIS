@@ -602,22 +602,32 @@ def write_skill(g, path):
     w(f'dmLib = "{LIB}"')
     w(f'dmCell = "{CELL}"')
     w('dmMemBuild = "~/CRN65GP/mem_ams/mem_ams_build.il"')
+    skill_tables(g, w, "dm", skip=("XDM_ARR",))
+    w("")
+    w(SKILL_BODY)
+    path.write_text("\n".join(L) + "\n", encoding="utf-8")
+
+
+def skill_tables(g, w, p, skip=()):
+    """The data part of a build file: map windows, instances, shapes, pins and the landings to check,
+    as SKILL lists named <p>MapWide, <p>Insts, <p>Shapes, <p>Pins, <p>Landings. Instances in `skip`
+    (hard macros) get no M2 crossing check."""
     import domem_landing_fix as lf_
-    w(";; dmMap() window (um) for pins that need a wider look than 0.5 um")
-    w("dmMapWide = '(" + " ".join(f'("{c}/{p}" {r})' for (c, p), r in lf_.MAP_WIN_WIDE.items()) + ")")
+    w(f";; {p}Map() window (um) for pins that need a wider look than 0.5 um")
+    w(f"{p}MapWide = '(" + " ".join(f'("{c}/{pn}" {r})' for (c, pn), r in lf_.MAP_WIN_WIDE.items()) + ")")
     w("")
     w(";; instances: lib cell name x y orient")
-    w("dmInsts = '(")
+    w(f"{p}Insts = '(")
     for i in g.insts:
         w(f'  ("{g.cells[i.cell]["lib"]}" "{i.cell}" "{i.name}" {fmt(i.x)} {fmt(i.y)} "{i.o}")')
     w(")")
     w(";; shapes: layer x1 y1 x2 y2 (purpose drawing)")
-    w("dmShapes = '(")
+    w(f"{p}Shapes = '(")
     for lay, b, net, kind in g.shapes:
         w(f'  ("{lay}" {" ".join(fmt(v) for v in b)})')
     w(")")
     w(";; pins: net layer x1 y1 x2 y2 direction")
-    w("dmPins = '(")
+    w(f"{p}Pins = '(")
     for net, lay, b, d in g.pins:
         w(f'  ("{net}" "{lay}" {" ".join(fmt(v) for v in b)} "{d}")')
     w(")")
@@ -636,7 +646,7 @@ def write_skill(g, path):
         land.append((i.cell, i.name, pin, mp, out))
     # M2 straps / jogs that cross a cell (not at its own pin): check them too
     for i in g.insts:
-        if i.name == "XDM_ARR":
+        if i.name in skip:
             continue
         ib = i.bbox()
         for lay, b, net, kind in g.shapes:
@@ -647,18 +657,16 @@ def write_skill(g, path):
                     seen.add(key)
                     land.append((i.cell, i.name, "-", None, [(lay, mb)]))
     w(";; landings to check, master coordinates: cell example-instance pin (pinX pinY) ((layer x1 y1 x2 y2) ...)")
-    w("dmLandings = '(")
+    w(f"{p}Landings = '(")
     for cell, iname, pin, mp, out in land:
         pp = f"({fmt(mp[0])} {fmt(mp[1])})" if mp else "nil"
         boxes = " ".join(f'("{lay}" {" ".join(fmt(v) for v in b)})' for lay, b in out)
         w(f'  ("{cell}" "{iname}" "{pin}" {pp} ({boxes}))')
     w(")")
-    w("")
-    w(SKILL_BODY)
-    path.write_text("\n".join(L) + "\n", encoding="utf-8")
 
 
-SKILL_BODY = r''';; ---------------------------------------------------------------- code
+# Shared by every macro build file: damem_macro_gen.py renames dm* -> da* (skill_common).
+SKILL_COMMON = r''';; ---------------------------------------------------------------- code
 dmSpace = list(list("M1" 0.09) list("M2" 0.10))
 
 procedure(dmGap(a b)
@@ -814,7 +822,9 @@ procedure(dmLayout()
     printf("DM: saved %s/%s/layout\n" dmLib dmCell)
     t))
 
-dmPorts = list(
+'''
+
+SKILL_DM_SCH = r'''dmPorts = list(
   list("dm_wwl<15:0>" "input") list("dm_rwl<15:0>" "input") list("dm_pre" "input")
   list("dm_sae" "input") list("dm_wdrv_en" "input") list("m_wdata<15:0>" "input")
   list("dm_sensed<15:0>" "output") list("VDD" "inputOutput") list("VSS" "inputOutput"))
@@ -851,6 +861,13 @@ procedure(dmSchematic()
     memSymbol(dmLib dmCell dmPorts)
     t))
 '''
+SKILL_BODY = SKILL_COMMON + SKILL_DM_SCH
+
+
+def skill_common(p, cell):
+    """SKILL_COMMON for another macro: procedures and globals dm* -> <p>*, files domem_macro_* -> <cell>_*."""
+    s = re.sub(r"\bdm(?=[A-Z])", p, SKILL_COMMON)
+    return s.replace("domem_macro", cell).replace('"DM:', f'"{p.upper()}:').replace("DM ERROR", f"{p.upper()} ERROR")
 
 
 # ---------------------------------------------------------------- preview
