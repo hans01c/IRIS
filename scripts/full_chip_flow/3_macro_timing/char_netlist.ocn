@@ -1,0 +1,21 @@
+;; char_netlist.ocn -- step 1 of the macro characterization: netlist the 3 macro cells of AL_top
+;; (ws_macro, dagm_macro, dm_macro) with the same netlister ADE uses, so char_gen.py can read the
+;; exact net names. Run in the CIW (Virtuoso started as usual from ~/CRN65GP):
+;;   load("~/CRN65GP/pd_char/char_netlist.ocn")
+;; Work folder: /tmp/<user>_char on this machine (local disk, not the 3 GB home), mode 700.
+charRoot = strcat("/tmp/" getShellEnvVar("USER") "_char")
+sh(sprintf(nil "mkdir -p %s && chmod 700 %s" charRoot charRoot))
+;; ADE writes netlists under its project folder (default ~/simulation, in the 3 GB home):
+;; point it to the work folder while netlisting, then put it back.
+charOldProj = envGetVal("asimenv.startup" "projectDir")
+envSetVal("asimenv.startup" "projectDir" 'string charRoot)
+foreach(m list("ws_macro" "dagm_macro" "dm_macro")
+  simulator('spectre)
+  design("AL_top" m "schematic")
+  resultsDir(strcat(charRoot "/netlist_" m))
+  if(createNetlist(?recreateAll t ?display nil) then
+    printf("CHAR: netlist of %s done (char_gen.py finds it)\n" m)
+  else
+    printf("CHAR ERROR: netlist of %s failed (see the CIW messages above)\n" m)))
+when(charOldProj envSetVal("asimenv.startup" "projectDir" 'string charOldProj))
+printf("CHAR: next, in the terminal: cd ~/CRN65GP/pd_char ; python3 char_gen.py\n")
