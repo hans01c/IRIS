@@ -24,6 +24,7 @@
 | 整阵列 PEX（12-08/09） | Calibre xRC，R + C + CC，32×16 | 导线 $C_{BL}$ 约 10.2 fF（$C_{BL,tot}$ 约 22 fF），WL 10.4–11.0 fF/行，CUTB 9.4–10.3 fF/行；同列 BL–BLB 约 0，相邻列 68 aF；同行 WL–CUTB 2.7 fF（PUF 时 WL 驱动必须保持 0） | `results_array_pex.md` |
 | PEX 后时序表（给 08，12-09） | calibre view，`cbl` = 0，REF + 0.85 V × {TT, SS} × {27, 85 °C} | 最差 `t_pf_eval` 359 ps、$t_{200\text{mV}}$ 192 ps、`t_pre_w` 158 ps、`t_write` 92 ps，每个阶段 1 clk 都够（余量约 14 倍以上）；$C_{WL0}$ 约 18 fF、$C_{CUTB0}$ 约 20 fF（含导线） | `results_corner_timing.md` §9 |
 | PEX 后能量和漏电（12-09/10） | 同上 + FF/85 °C/1.0 V | 每行（16 bit）读 204–336 fJ、写 291–425 fJ、PUF 529–886 fJ（REF 最大）；空闲漏电 0.47–14.3 µW（0.85 V 角）、FF/85 °C 173 µW；FF/85 °C 下 BL 拉 0 时阵列漏电 396 µW，若待机预充常开，最坏待机约 0.4 mW（估算） | `results_array_pex_timing_power.md`、`results_corner_timing.md` §9.3–9.4 |
+| ws_macro（阵列 + 外围）PEX（12-10） | Ana 流程生成 macro（`AL_periph`），DRC/LVS clean；PEX + calibre view；TT/27 °C/1.0 V 标称 + MC 50 点 × 16 cell | U = 48.9 %（CI 45.4–52.3 %，单 cell PEX 51.6 %），无行内相关、无边缘效应 → **macro 不影响 PUF 均匀性**；`t_pf_eval` 707 ps，最小余量约 7 倍 | `results_ws_macro_pex.md` |
 | 单 cell PEX | Calibre xRC，R + C + CC | 每 cell BL 导线 0.31 fF → 整列约 9.8 fF（tb 假设 8 fF），$C_{BL,tot}$ 约 22 fF；Q/QB 差 0.008 fF、QX/QBX 差 0.010 fF，在 PUF 容差 0.05 fF 以内 | `results_layout_pex.md` |
 
 **结论**：原理图级和整阵列 PEX 后，读、写、预充、PUF 每个阶段 1 个时钟（5 ns）都够；PEX 后最小余量约 14 倍（PUF 预放电，SS/0.85 V/85 °C）。
@@ -34,12 +35,17 @@
 - `setup/corner_mc_setup.md`：corner、写驱动扫描、负载电容和 MC 的 ADE 设置步骤。
 - `setup/array_pex_timing_power_setup.md`：整阵列 PEX、calibre view 时序重跑和能量/漏电测量的步骤。
 - `setup/ic_array_resolved.scs`：512 个 cell 的初始条件（ADE Definition File），避免 calibre view tb 从亚稳态 DC 起点开始。
+- `setup/ws_macro_flow_and_tb.md`：用 Ana 的 macro builder 只生成 WS macro 的步骤、PEX 判据、和 Ana 其余部分合并的步骤；§7 是 macro tb 和旧 array tb 的区别（极性表）。
+- `setup/pex_case.rules`：Calibre PEX 区分大小写的规则包装（否则 calibre view 的控制 pin 悬空）。
+- `setup/ic_macro_resolved.scs`、`setup/save_macro.scs`：macro tb 的初始条件和 Spectre 原生 save（ADE 在 calibre view 里勾不上 Save）。
+- `setup/ws_macro_ade_outputs.csv`、`setup/ws_macro_mc_add.csv`：macro tb 的 ADE Outputs（Import Outputs 直接导入）。
 
 ## 还没做
 
 - ~~用 calibre view 重跑单 cell PUF~~：已完成（B、D、E、G 都通过）。
 - ~~拼 32×16 阵列版图~~：已完成，DRC/LVS clean（12-05）。
 - ~~整个阵列 PEX 和时序表重跑~~：已完成（`results_array_pex.md`、`results_corner_timing.md` §9）。
+- ~~阵列 + 外围拼成 macro 后的 PEX 验证~~：已完成（`results_ws_macro_pex.md`）。下一步：LEF 加 M7 OBS，和 Ana 的其余部分合并做全芯片 DRC/LVS。
 - 和 Hans 对齐金属层：fbc8t 的 VSS 用了竖向 M4 strap，和"cell 只用 M1–M3"的提议冲突，待定。
 - 告诉 Hans 阵列的 pitch、pin 位置和编号方向；最终 layout 里阵列边缘的 dummy cell 和走线禁区还没定。
 - 在 Hans 的 AMS 全芯片仿真里，用真实外围电路做失配 MC。

@@ -1,0 +1,13 @@
+Name,Type,Output,Plot,Save
+Qpuf_c2,expr,value(VT("/IARR/XARR_I0_0__I0_2__Q") 3.3e-08),t,
+Qpuf_c3,expr,value(VT("/IARR/XARR_I0_0__I0_3__Q") 3.3e-08),t,
+Qpuf_c4,expr,value(VT("/IARR/XARR_I0_0__I0_4__Q") 3.3e-08),t,
+Qpuf_c5,expr,value(VT("/IARR/XARR_I0_0__I0_5__Q") 3.3e-08),t,
+Qpuf_c6,expr,value(VT("/IARR/XARR_I0_0__I0_6__Q") 3.3e-08),t,
+Qpuf_c9,expr,value(VT("/IARR/XARR_I0_0__I0_9__Q") 3.3e-08),t,
+Qpuf_c10,expr,value(VT("/IARR/XARR_I0_0__I0_10__Q") 3.3e-08),t,
+Qpuf_c11,expr,value(VT("/IARR/XARR_I0_0__I0_11__Q") 3.3e-08),t,
+Qpuf_c12,expr,value(VT("/IARR/XARR_I0_0__I0_12__Q") 3.3e-08),t,
+Qpuf_c13,expr,value(VT("/IARR/XARR_I0_0__I0_13__Q") 3.3e-08),t,
+n_ones,expr,(Qpuf + Qpuf_c1 + Qpuf_c2 + Qpuf_c3 + Qpuf_c4 + Qpuf_c5 + Qpuf_c6 + Qpuf_c7 + Qpuf_c8 + Qpuf_c9 + Qpuf_c10 + Qpuf_c11 + Qpuf_c12 + Qpuf_c13 + Qpuf_c14 + Qpuf_c15) / VAR("vdd"),t,
+t_cutb_rise,expr,riseTime(VT("/IARR/cutb<0>") 2.3e-08 nil 2.7e-08 nil 10 90 nil "time"),t,
