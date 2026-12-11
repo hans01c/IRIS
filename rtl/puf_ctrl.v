@@ -29,7 +29,8 @@
 //
 // Interfaces
 //   puf_req_valid/ready, puf_req_row : "evaluate row r" to B08, which runs the
-//       write-reset / evaluate / read phases on the weight SRAM (paper Fig. 7b)
+//       PF_CUT / PF_EVAL / PF_HOLD / PF_JOIN phases and the read on the weight
+//       SRAM (no Write Reset: not needed, decided 11/19)
 //   puf_rsp_valid/ready, puf_rsp_data : the 16 cells of that row
 //   helper_valid/ready, helper_data   : M_0, W_0, M_1, W_1, ... (64 words, public)
 //   kdf_start, kdf_ct_valid, asc_ready, asc_done, asc_pt : to the ASCON core in
