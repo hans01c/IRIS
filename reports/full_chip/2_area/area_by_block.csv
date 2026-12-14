@@ -1,0 +1,21 @@
+block,name,instance,cells,area_um2,pct_of_core
+01,Serial interface,u_dc/u_serial*,297,1239.5,0.9
+02,CSR (config / status),u_dc/u_csr*,2100,7153.6,5.2
+03,Controller,u_dc/u_ctrl*,227,488.9,0.4
+04,AGU,u_dc/u_agu*,137,399.2,0.3
+05,Input buffer,u_dc/u_inbuf*,1208,6159.2,4.5
+06,Formatter,u_dc/u_fmt*,70,255.6,0.2
+07,CIM interface,u_ci,695,2354.8,1.7
+08,"Periphery control (logic part; drivers are inside 09, 10, 12)",u_pctrl,838,2573.3,1.9
+09,Weight SRAM + its 08 periphery,u_ws (macro),1,10799.4,7.8
+10,DAMEM + Group MUX + its 08 periphery,u_dagm (macro),1,34939.7,25.3
+11,CCU,u_ccu,629,3134.5,2.3
+12,DOMEM + its 08 periphery,u_dm (macro),1,10730.4,7.8
+13,Post-processing,u_dc/u_post*,199,712.8,0.5
+14,Output buffer,u_dc/u_outbuf*,509,1827.4,1.3
+ASCON,ASCON,u_sec/u_core_u_asc*,4254,13138.2,9.5
+P+A,PUF + ASCON shared logic,u_sec (rest),1575,4257.4,3.1
+PUF,PUF controller,u_sec/u_core_u_puf*,867,3485.9,2.5
+glue,"Glue: digital_ctrl routing, top-level syncs","u_dc/u_route*, u_dc (rest), top level",230,654.1,0.5
+-,Fillers (empty space in the rows),,0,28567.1,20.7
+-,"Macro halos, channel, rows cut out",,0,5405.2,3.9

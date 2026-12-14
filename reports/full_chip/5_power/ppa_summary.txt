@@ -1,0 +1,122 @@
+Digital-top power by phase and block (1208_104751)  design cim_chip_core
+netlist ~/ci_work/dtop_flow/apr/DBS/LEC/signoff.v.gz
+power: PrimePower (/CMC/tools/synopsys/prime_vW-2024.09-SP2/prime/W-2024.09-SP2/bin/pt_shell), library tcbn65gplustc (TT 1.0 V 25 C); SPEF: /tmp/$USER/ppa_v8/timing/rc_typical.spef.gz
+activity: tb_chip_core on the post-APR netlist (SDF TT delays /tmp/$USER/ppa_v8/timing/cim_chip_core_tt.sdf); clock in testbench 10.000 ns (100.0 MHz)
+digital part below: macros are behavioral models in this sim; their energy comes from Spectre (PPA section)
+gate run: the ASCON monitors read asc_start at the input of INVD2 FE_OFC173_FE_OFN96_asc_start, the inverter APR put in front of u_dc's port (the port itself carries the inverted signal); M1-M4 stay on
+
+Phase                                                time (us)   avg power      energy
+Boot + key (PUF read, KDF)                      0.00 - 97.19      2403.0 uW   233.56 nJ
+Weight load (Ascon decrypt + tag)              97.19 - 182.94     2398.7 uW   205.69 nJ
+Compute (4 job(s))                            182.94 - 458.18     2412.7 uW   664.05 nJ
+Rest of test (tag-fail test, reset, ...)      458.18 - 1026.57    2399.0 uW  1363.55 nJ
+Whole test                                      0.00 - 1026.57    2403.0 uW  2466.85 nJ
+
+Phase letters: A = Boot + key (PUF read, KDF), B = Weight load (Ascon decrypt + tag), C = Compute (4 job(s)), END = Rest of test (tag-fail test, reset, ...)
+Energy per block (nJ)                             A          B          C        END  share in C
+u_dc (digital_ctrl)                         101.547     89.922    289.250    595.051       43.6%
+u_sec (puf_ascon_top)                        72.673     64.221    204.411    423.461       30.8%
+(top level: clock tree, syncs, buffers)      31.527     27.811     89.230    184.375       13.4%
+u_pctrl (periph_ctrl)                        12.742     10.739     35.927     72.843        5.4%
+u_ci (cim_if)                                11.232      9.610     32.892     64.957        5.0%
+u_ccu (ccu)                                   3.838      3.389     12.337     22.863        1.9%
+
+Inside u_dc (nJ)                                  A          B          C        END
+  u_csr                                      34.855     30.870     99.668    204.506
+  u_inbuf                                    32.748     28.955     92.663    191.381
+  (other)                                    12.594     11.142     35.806     73.696
+  u_outbuf                                    9.826      8.690     27.777     57.482
+  u_serial                                    7.549      6.712     21.599     44.496
+  u_agu                                       1.506      1.343      4.313      8.851
+  u_fmt                                       1.210      1.073      3.458      7.089
+  u_ctrl                                      0.713      0.658      2.388      4.332
+  u_post                                      0.498      0.438      1.434      2.925
+  u_route                                     0.047      0.042      0.142      0.292
+
+Inside u_sec (nJ)                                 A          B          C        END
+  u_core_u_asc                               31.905     28.357     90.309    186.517
+  (other)                                    20.015     17.728     56.591    117.103
+  u_core_u_puf                               18.540     15.950     51.105    106.632
+  u_core_u_asc_u_round                        1.842      1.809      5.180     10.937
+  u_core                                      0.371      0.377      1.226      2.272
+
+Compute phase: 256 accepted planes = 32 dot products (8 planes each) = 512 MAC (8b x 8b) = 1024 ops, in 4 burst(s) of 64, 64, 64, 64 planes
+  digital logic: 20751.45 pJ per dot product, 166.012 nJ per job (incl. readout between jobs), 0.001542 TOPS/W
+  + DAMEM + Group MUX estimate (137-1914 fJ per plane, Test B TT): 0.035-0.490 nJ = 0.0-0.1% of the digital compute energy; TOPS/W 0.001541-0.001542
+  throughput in this testbench: 3.72 MOPS over the compute window (compute window 275.24 us, of which 256 cycles accept a plane)
+
+Cost of security (energy, time):
+  u_sec: A 72.673 nJ, B 64.221 nJ, C 204.411 nJ, END 423.461 nJ; in the compute phase it is 30.8% of the energy
+  boot + load (phases before compute): 439.251 nJ, 182.94 us; one job: 166.012 nJ, 68.81 us
+  share of energy and time spent before compute, if the same weights serve k jobs:
+    k = 1    energy  72.6%   time  72.7%
+    k = 4    energy  39.8%   time  39.9%
+    k = 10   energy  20.9%   time  21.0%
+    k = 100  energy   2.6%   time   2.6%
+
+Digital numbers above: gate simulation (TT SDF), power at the testbench clock; the TOPS/W in this block uses this test's timing (serial I/O bound). The PPA section below uses the peak plane rate and the Spectre macro energy.
+
+PPA at 200 MHz, TT 1.0 V (peak compute: one plane every 22 cycles, the median spacing inside a job in this test; min 22)
+  energy per plane (4 ops = 16 MAC x 2 / 8 bit-planes):
+    digital logic            508.652 pJ  (22 cycles x 22.115 pJ dynamic + leakage 201.2 uW x 110.0 ns)
+    Weight SRAM                5.256 pJ  (ws_macro, Spectre over job 1: 0.0556 nJ dynamic / 64 planes + leakage 39.879 uW)
+    DAMEM + Group MUX          1.276 pJ  (da_macro, Spectre over job 1: 0.0346 nJ dynamic / 64 planes + leakage 6.688 uW)
+    DOMEM                      0.926 pJ  (dm_macro, Spectre over job 1: 0.0177 nJ dynamic / 64 planes + leakage 5.906 uW)
+    total                    516.110 pJ
+  peak throughput 0.0364 GOPS | power at peak 4.692 mW | 0.0078 TOPS/W (SoC) | 0.241 GOPS/mm2 (core) | 0.0245 GOPS/mm2 (die)
+  CIM datapath (Weight SRAM read + DAMEM / Group MUX + CCU): 15.983 pJ per plane, 0.2503 TOPS/W, 0.744 GOPS/mm2 (0.0489 mm2)
+
+PPA table
+  Technology                          TSMC 65 nm GP CMOS, 1P9M (simulation, not silicon)
+  Chip area                           1.486 mm2 with bond pads (1327.8 x 1118.8 um); pad ring 0.766 mm2; core 0.1507 mm2
+  CIM macro size                      256 b (32 B), DAMEM 16 x 16
+  CIM macro area                      0.0349 mm2 (DAMEM + Group MUX + periphery); all three macros 0.0565 mm2
+  Total SRAM                          1024 b (128 B): Weight SRAM 512, DAMEM 256, DOMEM 256
+  Bit precision                       INT8 activation (unsigned) x INT8 weight (signed), INT32 accumulation
+  Max frequency                       SS 203 / TT 328 / FF 471 MHz (APR v8 signoff STA, digital top)
+  Supply                              1.0 V core (VDD_DIG, VDD_CIM), 2.5 V I/O
+  Power at peak compute               4.692 mW at 200 MHz TT
+  Peak throughput                     0.0364 GOPS (8b x 8b, 22 cycles per bit-plane)
+  SoC energy efficiency               0.0078 TOPS/W (516.11 pJ per plane)
+  CIM datapath efficiency             0.2503 TOPS/W
+  Area efficiency                     0.241 GOPS/mm2 (core), 0.744 GOPS/mm2 (CIM datapath)
+  Digital power in the test           2.413 mW in the compute phase at 100 MHz (leakage 201.2 uW); vectorless at 200 MHz SS/TT/FF 4.16/5.01/7.54 mW
+  Boot + key (reset to key ready)     233.56 nJ, 97.19 us at 100 MHz (digital)
+  Weight load (Ascon decrypt + tag)   205.69 nJ digital, 85.75 us at 100 MHz
+  Security logic area                 20881 um2 = 43.7% of the standard-cell area
+  Security logic power share          30.8% of the digital energy in compute
+
+Notes: peak numbers assume back-to-back jobs at the plane spacing measured inside a job (serial I/O not counted); digital energy per cycle from the compute phase of the test (power is flat, clock tree dominated); macro energy from Spectre (TT models, schematic netlist, no layout parasitics) driven by the gate-level pin activity from 1 us before key_valid through job 1, so the macros hold the real weights and activations; energy per plane counted over job 1 only; frequency and area from the layout and APR v8.
+
+Per block (power in the compute phase at 100 MHz; energy per plane at 200 MHz peak; boot + key and weight load: digital from the gate sim, macros from Spectre; TT register-to-register setup slack at the SDC clock 5 ns from PrimePower with SPEF, no SI, so fmax here is a little higher than the signoff number in the table above)
+  block     area um2  % std  P comp uW  E/plane pJ  boot+key nJ  w-load nJ  slack ns  fmax MHz  function
+  u_dc       18631.4   38.9     1050.9     221.562      101.547     89.922     2.166       353  digital control: SPI, CSR, input / output buffers, AGU, post-processing
+  u_sec      20881.4   43.7      742.7     156.576       72.673     64.221     2.382       382  PUF + Ascon (key, weight decryption, tag)
+  top          258.8    0.5      324.2      68.349       31.527     27.811     4.757         -  clock tree, reset / scan synchronizers
+  u_pctrl     2573.3    5.4      130.5      27.520       12.742     10.739     3.335       601  08 memory periphery control
+  u_ci        2354.8    4.9      119.5      25.195       11.232      9.610     2.234       362  07 CIM interface
+  u_ccu       3134.5    6.6       44.8       9.450        3.838      3.389     2.200       357  11 CCU (adder tree + accumulator)
+  u_ws       10799.4      -          -       5.256            -          -         -         -  Weight SRAM 32 x 16 + periphery
+  u_dagm     34939.7      -          -       1.276            -          -         -         -  DAMEM 16 x 16 + Group MUX + periphery
+  u_dm       10730.4      -          -       0.926            -          -         -         -  DOMEM 16 x 16 + periphery
+  worst register-to-register path into top: rst_sync_reg_0_/CP -> rst_sync_reg_1_/D (slack 4.757 ns)
+  worst register-to-register path into u_ccu: ts_sync_reg_1_/CP -> u_ccu/acc_q_reg_31_/D (slack 2.200 ns)
+  worst register-to-register path into u_ci: rst_sync_reg_1_/CP -> u_ci/DATA_REG_reg_0_/D (slack 2.234 ns)
+  worst register-to-register path into u_dc: u_dc/u_agu_SLOT_REG_reg_0_/CP -> u_dc/u_outbuf_O1_reg_5__0_/D (slack 2.166 ns)
+  worst register-to-register path into u_pctrl: u_pctrl/PH_STATE_reg_3_/CP -> u_pctrl/PH_COUNT_reg_3_/D (slack 3.335 ns)
+  worst register-to-register path into u_sec: rst_sync_reg_1_/CP -> u_sec/u_core_u_asc_S_reg_98_/D (slack 2.382 ns)
+  top level: only the reset / scan synchronizer flops end there, so no fmax is given for it
+  sub-blocks (area from APR; their energy per phase is in the 'Inside ...' lists above):
+    u_dc    u_csr                         7153.6 um2 (38.4% of u_dc)
+    u_dc    u_inbuf                       6159.2 um2 (33.1% of u_dc)
+    u_dc    u_outbuf                      1827.4 um2 (9.8% of u_dc)
+    u_dc    u_serial                      1239.5 um2 (6.7% of u_dc)
+    u_dc    u_post                         712.8 um2 (3.8% of u_dc)
+    u_dc    u_ctrl                         488.9 um2 (2.6% of u_dc)
+    u_dc    u_agu                          399.2 um2 (2.1% of u_dc)
+    u_dc    u_fmt                          255.6 um2 (1.4% of u_dc)
+    u_dc    u_route                        152.6 um2 (0.8% of u_dc)
+    u_sec   u_core_u_asc                  8797.0 um2 (42.1% of u_sec)
+    u_sec   u_core_u_asc_u_round          4341.2 um2 (20.8% of u_sec)
+    u_sec   u_core_u_puf                  3485.9 um2 (16.7% of u_sec)
+    u_sec   u_core                         871.9 um2 (4.2% of u_sec)

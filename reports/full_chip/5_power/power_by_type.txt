@@ -1,0 +1,33 @@
+****************************************
+Report : Averaged Power
+	-nosplit
+Design : cim_chip_core
+Version: W-2024.09-SP2
+Date   : Tue Dec  8 10:48:23 2026
+****************************************
+
+
+
+  Attributes
+  ----------
+      i  -  Including register clock pin internal power
+      u  -  User defined power group
+
+                        Internal  Switching  Leakage    Total
+Power Group             Power     Power      Power      Power   (     %)  Attrs
+--------------------------------------------------------------------------------
+clock_network           1.765e-03 4.115e-04 3.779e-06 2.180e-03 (90.53%)  i
+register                5.951e-06 1.852e-06 9.162e-05 9.943e-05 ( 4.13%)  
+combinational           8.672e-06 1.399e-05 1.058e-04 1.285e-04 ( 5.33%)  
+sequential                 0.0000    0.0000    0.0000    0.0000 ( 0.00%)  
+memory                     0.0000    0.0000    0.0000    0.0000 ( 0.00%)  
+io_pad                     0.0000    0.0000    0.0000    0.0000 ( 0.00%)  
+black_box                  0.0000 1.264e-07    0.0000 1.264e-07 ( 0.01%)  
+
+  Net Switching Power  = 4.275e-04   (17.75%)
+  Cell Internal Power  = 1.780e-03   (73.89%)
+  Cell Leakage Power   = 2.012e-04   ( 8.36%)
+                         ---------
+Total Power            = 2.408e-03  (100.00%)
+
+1

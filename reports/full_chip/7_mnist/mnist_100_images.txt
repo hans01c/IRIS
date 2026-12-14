@@ -1,0 +1,115 @@
+MNIST on the chip (I/O pads + post-APR core), mode check, run 1209_160250
+netlist ~/ci_work/dtop_flow/apr/DBS/LEC/signoff.v.gz | SDF /tmp/$USER/ppa_v8/timing/cim_chip_core_tt.sdf
+pads: CLK PDIDGZ, RST_N PDIDGZ, TEST_SCAN PDDDGZ, CS_N PDIDGZ, MOSI PDIDGZ, MISO PDO02CDG, DONE_IRQ PDO02CDG; models /CMC/kits/tsmc_65nm_libs/OA_libs/tpfn65gpgv2od3/tpfn65gpgv2od3_200c/TSMCHOME/digital/Front_End/verilog/tpfn65gpgv2od3_140c/tpfn65gpgv2od3.v
+
+Gate-level run (post-APR netlist with TT SDF, pads with their library models, macros = behavioural models)
+  MNIST run on chip_top (pads + core): 398 loads, 50 of 50 jobs per load, 100 images
+  CLOCK period 10.000 ns
+  BOOT cycles 9409
+  CYCLES boot 9409  loads 1891694 (4753 per load)  jobs 116932400 (5876 per job)
+  frames 835500, BUSY retries 31, WEIGHTS_READY polls 0
+  PASS: 398 loads, 19900 jobs, 159200 output bytes, 1014969 checks, 0 errors
+
+Every output byte matched the bit-exact model, so the chip's classes are the model's classes:
+  99 of 100 test images classified right
+  wrong: image 8 (label 5, chip 6)
+  image 0: label 7, chip 7
+  image 1: label 2, chip 2
+  image 2: label 1, chip 1
+  image 3: label 0, chip 0
+  image 4: label 4, chip 4
+  image 5: label 1, chip 1
+  image 6: label 4, chip 4
+  image 7: label 9, chip 9
+  image 8: label 5, chip 6
+  image 9: label 9, chip 9
+  image 10: label 0, chip 0
+  image 11: label 6, chip 6
+  image 12: label 9, chip 9
+  image 13: label 0, chip 0
+  image 14: label 1, chip 1
+  image 15: label 5, chip 5
+  image 16: label 9, chip 9
+  image 17: label 7, chip 7
+  image 18: label 3, chip 3
+  image 19: label 4, chip 4
+  image 20: label 9, chip 9
+  image 21: label 6, chip 6
+  image 22: label 6, chip 6
+  image 23: label 5, chip 5
+  image 24: label 4, chip 4
+  image 25: label 0, chip 0
+  image 26: label 7, chip 7
+  image 27: label 4, chip 4
+  image 28: label 0, chip 0
+  image 29: label 1, chip 1
+  image 30: label 3, chip 3
+  image 31: label 1, chip 1
+  image 32: label 3, chip 3
+  image 33: label 4, chip 4
+  image 34: label 7, chip 7
+  image 35: label 2, chip 2
+  image 36: label 7, chip 7
+  image 37: label 1, chip 1
+  image 38: label 2, chip 2
+  image 39: label 1, chip 1
+  image 40: label 1, chip 1
+  image 41: label 7, chip 7
+  image 42: label 4, chip 4
+  image 43: label 2, chip 2
+  image 44: label 3, chip 3
+  image 45: label 5, chip 5
+  image 46: label 1, chip 1
+  image 47: label 2, chip 2
+  image 48: label 4, chip 4
+  image 49: label 4, chip 4
+  image 50: label 6, chip 6
+  image 51: label 3, chip 3
+  image 52: label 5, chip 5
+  image 53: label 5, chip 5
+  image 54: label 6, chip 6
+  image 55: label 0, chip 0
+  image 56: label 4, chip 4
+  image 57: label 1, chip 1
+  image 58: label 9, chip 9
+  image 59: label 5, chip 5
+  image 60: label 7, chip 7
+  image 61: label 8, chip 8
+  image 62: label 9, chip 9
+  image 63: label 3, chip 3
+  image 64: label 7, chip 7
+  image 65: label 4, chip 4
+  image 66: label 6, chip 6
+  image 67: label 4, chip 4
+  image 68: label 3, chip 3
+  image 69: label 0, chip 0
+  image 70: label 7, chip 7
+  image 71: label 0, chip 0
+  image 72: label 2, chip 2
+  image 73: label 9, chip 9
+  image 74: label 1, chip 1
+  image 75: label 7, chip 7
+  image 76: label 3, chip 3
+  image 77: label 2, chip 2
+  image 78: label 9, chip 9
+  image 79: label 7, chip 7
+  image 80: label 7, chip 7
+  image 81: label 6, chip 6
+  image 82: label 2, chip 2
+  image 83: label 7, chip 7
+  image 84: label 8, chip 8
+  image 85: label 4, chip 4
+  image 86: label 7, chip 7
+  image 87: label 3, chip 3
+  image 88: label 6, chip 6
+  image 89: label 1, chip 1
+  image 90: label 3, chip 3
+  image 91: label 6, chip 6
+  image 92: label 9, chip 9
+  image 93: label 3, chip 3
+  image 94: label 1, chip 1
+  image 95: label 4, chip 4
+  image 96: label 1, chip 1
+  image 97: label 7, chip 7
+  image 98: label 6, chip 6
+  image 99: label 9, chip 9
