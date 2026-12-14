@@ -47,7 +47,7 @@ Sizing: a 1-bit sweep (nch 150 to 800 nm, pch = 2 × nch) showed that delay goes
 
 ## Verification: tb_group_mux
 
-A Verilog-A block (`custom/group_mux/grp_mux_tbgen.va`) drives all 256 inputs and checks all 128 outputs. Each input gets its own pattern (its index in binary, plus all-0 and all-1 phases), so a swapped wire or a wrong polarity shows up as an error. 37 phases × 128 bits = 4736 checks. Each output has 5 fF.
+A Verilog-A block (`tb/group_mux/grp_mux_tbgen.va`) drives all 256 inputs and checks all 128 outputs. Each input gets its own pattern (its index in binary, plus all-0 and all-1 phases), so a swapped wire or a wrong polarity shows up as an error. 37 phases × 128 bits = 4736 checks. Each output has 5 fF.
 
 The corners use the same PVT as the standard-cell libraries.
 
@@ -69,7 +69,7 @@ TT run in Virtuoso: `grp_sel` rises at 16 ns, falls at 32 ns and rises again at 
 
 ## Why 8T and not 6T (11/15)
 
-We also tried a 6T mux (two transmission gates and an inverter, lecture 11, slide 26). It has 25% less gate width and is faster with ideal inputs. Then we tested both with the real DAMEM row (`damem_row16`) driving 8 mux bits (one CCU byte), with separate supplies for the weight-line driver, the cells and the muxes, and 192 self-checks per run (`custom/group_mux/gm_byte_tbgen.va`).
+We also tried a 6T mux (two transmission gates and an inverter, lecture 11, slide 26). It has 25% less gate width and is faster with ideal inputs. Then we tested both with the real DAMEM row (`damem_row16`) driving 8 mux bits (one CCU byte), with separate supplies for the weight-line driver, the cells and the muxes, and 192 self-checks per run (`tb/group_mux/gm_byte_tbgen.va`).
 
 ![Test B testbench](testb_tb.png)
 
@@ -236,9 +236,9 @@ One more note for the chip: when all 128 outputs switch the same way, the bottom
 
 | File | What |
 |---|---|
-| `custom/group_mux/group_mux.v` | Behavioural model for RTL simulation |
-| `custom/group_mux/grp_mux_tbgen.va` | Stimulus and checker for `tb_group_mux` |
-| `custom/group_mux/gm_byte_tbgen.va` | Stimulus and checker for the 6T vs 8T test with the real DAMEM row |
+| `tb/group_mux/group_mux.v` | Behavioural model for RTL simulation |
+| `tb/group_mux/grp_mux_tbgen.va` | Stimulus and checker for `tb_group_mux` |
+| `tb/group_mux/gm_byte_tbgen.va` | Stimulus and checker for the 6T vs 8T test with the real DAMEM row |
 
 ## Next
 

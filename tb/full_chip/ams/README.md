@@ -3,7 +3,7 @@
 The whole chip in one Virtuoso AMS run: the digital top in Verilog, the memories at transistor level, and a host that talks to the chip only through its 7 signal pins.
 
 - Owner of the testbench and the digital top: Jiawei.
-- Full steps: [docs/jiawei/full_chip_sim.md](../../../docs/jiawei/full_chip_sim.md). This page is the short version and lists the files.
+- Full steps: [reports/digital_ctrl/full_chip_sim.md](../../../reports/digital_ctrl/full_chip_sim.md). This page is the short version and lists the files.
 
 Same layout as the memory testbench:
 
