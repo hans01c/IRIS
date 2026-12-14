@@ -15,7 +15,7 @@
 ;;   memDump()                          ; writes ./mem_dump.txt
 ;;   memDump("~/mem_dump.txt")          ; or another file
 ;;   memDump("chip_dump.txt" "tb_chip_ams" "<library of tb_chip_ams>")
-;;                                      ; the whole-chip testbench (tb/full_chip/ams): its arrays are
+;;                                      ; the whole-chip testbench (tb/full_chip_ams/ams): its arrays are
 ;;                                      ; found inside I_CORE (cim_core)
 ;; ADE settings (design variables wfbc / wpg, connect rules, analyses) are not stored in the
 ;; schematics, so they are not in this file; see the netlist (cds_globals.vams) or the ADE state.

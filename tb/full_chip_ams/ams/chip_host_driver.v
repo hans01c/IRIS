@@ -60,7 +60,7 @@ module chip_host_driver #(
     localparam integer ST_BUSY = 0, ST_DONE = 1, ST_ERROR = 2, ST_WREADY = 4, ST_OREADY = 5,
                        ST_KEY = 16, ST_AUTH = 17, ST_PUFERR = 18, ST_RAWV = 19, ST_ENROLL = 20;
 
-    // ---------------- test data: written by tb/full_chip/ams/gen_chip_data.py ----------------
+    // ---------------- test data: written by tb/full_chip_ams/ams/gen_chip_data.py ----------------
     // BEGIN GENERATED DATA (do not edit by hand; rerun gen_chip_data.py)
     localparam [127:0] SECRET = 128'h02722f0e74cd7f99e8db345009a85c61;   // bit j = key bit j (KDF input S)
     localparam [127:0] NONCE  = 128'h2271e71977e40b263494a1949301ca98;   // N0 = [127:120]

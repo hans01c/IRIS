@@ -73,7 +73,7 @@ English version: [README.md](README.md)
 13770000 AMS PASS: periph_ctrl with Weight SRAM, DAMEM, Group MUX, DOMEM
 ```
 
-那次理想模型的 PUF 位元是亂數。11/22 起 `mem_arrays.v` 改成電晶體版 nominal 的結果（第 0–6、8、10–12 列 `ffff`，其他 `0000`），所以數位版現在印出的 PUF 列和 Y 值都和下面的電晶體版一樣。整顆晶片的測試（`tb/full_chip/ams/`）會在同一次模擬裡先做 enrollment，所以兩種模型都能用。
+那次理想模型的 PUF 位元是亂數。11/22 起 `mem_arrays.v` 改成電晶體版 nominal 的結果（第 0–6、8、10–12 列 `ffff`，其他 `0000`），所以數位版現在印出的 PUF 列和 Y 值都和下面的電晶體版一樣。整顆晶片的測試（`tb/full_chip_ams/ams/`）會在同一次模擬裡先做 enrollment，所以兩種模型都能用。
 
 ![數位版，前 260 ns](waveform_digital.png)
 

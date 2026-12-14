@@ -1,0 +1,25 @@
+# corners.csv - PVT corners for the post-PEX simulations. Read by corner_ocean.py; the same values go
+# into ADE Explorer -> Setup -> Corners if the corners are run from the GUI (as the team does,
+# reports/weight_sram/setup/corner_mc_setup.md 4).
+#
+# set      std5      the team's 5 corners, "same PVT as the std-cell libs" (ccu, group_mux, cim_interface)
+#          array085  the Weight SRAM array timing set (corner_mc_setup.md): 0.85 V x {TT, SS} x {27, 85 C}
+#                    plus the 1.0 V / TT / 27 C reference; SS / 0.85 V / 27 C is the worst read
+#                    (temperature inversion)
+# section  section of the model file crn65gplus_2d5_lk_v1d0.scs. Uncheck stat_mis when no Monte
+#          Carlo runs: a corner section replaces the FIRST entry of that file (corner_mc_setup.md 3)
+# vdd      core supply (V); the testbench's design variable (default name vdd)
+# temp     degrees C
+# vddio    2.5 V I/O supply, only for a testbench with the pad ring (TUT05 2.2: 2.5 V I/O).
+#          ASSUMED: +-10 % follows the core corner
+set,name,section,vdd,temp,vddio,note
+std5,TT,tt,1.0,25,2.5,nominal
+std5,SS,ss,0.9,125,2.25,slow: worst setup / read delay
+std5,FF,ff,1.1,0,2.75,fast: worst hold / race
+std5,SF,sf,1.0,25,2.5,skewed: slow NMOS / fast PMOS
+std5,FS,fs,1.0,25,2.5,skewed: fast NMOS / slow PMOS
+array085,REF,tt,1.0,27,2.5,reference
+array085,TT085_27,tt,0.85,27,2.5,
+array085,TT085_85,tt,0.85,85,2.5,
+array085,SS085_27,ss,0.85,27,2.5,worst read (temperature inversion)
+array085,SS085_85,ss,0.85,85,2.5,

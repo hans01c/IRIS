@@ -251,11 +251,12 @@ def build(cells, fixes=None):
 
 
 # ---------------------------------------------------------------- daNear() result
-def near_check(g, path=NEAR):
+def near_check(g, path=NEAR, want=None, what="dagm_macro", rerun="daNear()"):
     """damem_macro_near.txt: for generated shape k, the dagm_macro metal within 0.2 um. A dagm shape
     that touches a generated shape takes its net; then every dagm shape closer than the spacing rule
     to a generated shape of another (or unknown) net is a RISK, and a dagm shape touched by two nets
-    is a SHORT. Nets that should connect into dagm_macro and touch nothing there are OPEN."""
+    is a SHORT. Nets in `want` (default: what must connect into dagm_macro) that touch nothing there
+    are OPEN. weight_sram_macro_gen.py uses it for weight_sram_array."""
     index = {(lay, tuple(round(v, 3) for v in b)): k for k, (lay, b, n, kind) in enumerate(g.shapes)}
     hits = {}                      # k -> list of (layer, box, where)
     k, stale = None, 0
@@ -277,6 +278,18 @@ def near_check(g, path=NEAR):
         for h in lst:
             if gap(b, h[1]) == 0:
                 nets.setdefault(h, set()).add(net)
+    # a listed shape that touches one of those on the same layer is the same net (weight_sram_array:
+    # fbc8t's BLB pin shape lies on the BLB line that our M2 meets, 0.005 um above our M2, 12/09)
+    allh = sorted({h for lst in hits.values() for h in lst})
+    grew = True
+    while grew:
+        grew = False
+        for a in allh:
+            for b2 in allh:
+                if a[0] == b2[0] and a is not b2 and nets.get(a) and gap(a[1], b2[1]) == 0 \
+                        and not nets[a] <= nets.get(b2, set()):
+                    nets.setdefault(b2, set()).update(nets[a])
+                    grew = True
     out = []
     for h, ns in nets.items():
         if len(ns) > 1:
@@ -289,12 +302,13 @@ def near_check(g, path=NEAR):
             if 0 < d < sp - 1e-9 and net not in nets.get(h, ()):
                 out.append(f"RISK {lay} gap {d:.3f}: {net} {b}  <->  {h[1]} ({h[2]}) net {sorted(nets.get(h, [])) or '?'}")
     touched = {n for ns in nets.values() for n in ns}
-    want = ([f"DA_WLB<{r}>" for r in range(DA_N)] + [f"DA_W<{r}>" for r in range(DA_N)]
-            + [f"DA_BL<{c}>" for c in range(DA_N)] + [f"DA_BLB<{c}>" for c in range(DA_N)]
-            + [f"ccu_in<{k}>" for k in range(128)] + ["grp_sel", "VDD", "VSS"])
-    out += [f"OPEN {n}: touches no dagm_macro metal" for n in want if n not in touched]
+    if want is None:
+        want = ([f"DA_WLB<{r}>" for r in range(DA_N)] + [f"DA_W<{r}>" for r in range(DA_N)]
+                + [f"DA_BL<{c}>" for c in range(DA_N)] + [f"DA_BLB<{c}>" for c in range(DA_N)]
+                + [f"ccu_in<{k}>" for k in range(128)] + ["grp_sel", "VDD", "VSS"])
+    out += [f"OPEN {n}: touches no {what} metal" for n in want if n not in touched]
     if stale:
-        out.append(f"STALE {stale} shape(s) in the file are no longer generated: run daNear() again")
+        out.append(f"STALE {stale} shape(s) in the file are no longer generated: run {rerun} again")
     return out, len(hits)
 
 

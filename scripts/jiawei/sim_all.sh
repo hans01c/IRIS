@@ -6,7 +6,7 @@
 # The system tests use the team files that are in main: rtl/cim_if.v (07 v2), rtl/ccu.v,
 # rtl/periph_ctrl.v, tb/cim_if/periph_stub.v and tb/cim_if/periph_real.v.
 # chip_real* use the real PUF + ASCON (rtl/puf_ascon_top.v, puf_ascon.v, puf_ctrl.v, ascon_dec.v,
-# ascon_round.v) instead of tb/system/sec_stub.v; their data are in tb/full_chip/data.
+# ascon_round.v) instead of tb/system/sec_stub.v; their data are in tb/full_chip_ams/data.
 # chip_top = rtl/digital_top.v with the host driver and the ideal arrays (the AMS testbench, all digital).
 SIM=${SIM:-modelsim}
 cd "$(dirname "$0")/../.." || exit 1
@@ -52,12 +52,12 @@ if [ -f rtl/cim_if.v ] && [ -f rtl/ccu.v ] && [ -f rtl/periph_ctrl.v ] && [ -f t
 fi
 SEC="rtl/puf_ascon_top.v rtl/puf_ascon.v rtl/puf_ctrl.v rtl/ascon_dec.v rtl/ascon_round.v"
 if [ -f rtl/puf_ascon_top.v ] && [ -f rtl/puf_ctrl.v ] && [ -f rtl/ascon_dec.v ] && [ -f rtl/periph_ctrl.v ]; then
-    run chip_real         tb_chip_real  ""                                $ALL rtl/ccu.v rtl/cim_if.v rtl/periph_ctrl.v tb/cim_if/periph_real.v $SEC tb/full_chip/tb_chip_real.v
-    run chip_real_slow    tb_chip_real  "+define+SLOW"                    $ALL rtl/ccu.v rtl/cim_if.v rtl/periph_ctrl.v tb/cim_if/periph_real.v $SEC tb/full_chip/tb_chip_real.v
+    run chip_real         tb_chip_real  ""                                $ALL rtl/ccu.v rtl/cim_if.v rtl/periph_ctrl.v tb/cim_if/periph_real.v $SEC tb/full_chip_ams/tb_chip_real.v
+    run chip_real_slow    tb_chip_real  "+define+SLOW"                    $ALL rtl/ccu.v rtl/cim_if.v rtl/periph_ctrl.v tb/cim_if/periph_real.v $SEC tb/full_chip_ams/tb_chip_real.v
 fi
 # whole chip as in Virtuoso: chip_host_driver + digital_top + Hans's ideal mem_arrays.v
 if [ -f rtl/digital_top.v ] && [ -f tb/periph_ctrl/ams/mem_arrays.v ] && [ -f rtl/puf_ctrl.v ]; then
-    run chip_top          tb_chip_top   ""                                rtl/digital_top.v $ALL rtl/ccu.v rtl/cim_if.v rtl/periph_ctrl.v $SEC tb/periph_ctrl/ams/mem_arrays.v tb/full_chip/ams/chip_host_driver.v tb/full_chip/ams/tb_chip_top.v
+    run chip_top          tb_chip_top   ""                                rtl/digital_top.v $ALL rtl/ccu.v rtl/cim_if.v rtl/periph_ctrl.v $SEC tb/periph_ctrl/ams/mem_arrays.v tb/full_chip_ams/ams/chip_host_driver.v tb/full_chip_ams/ams/tb_chip_top.v
 fi
 if [ ! -f rtl/cim_if.v ] || [ ! -f rtl/ccu.v ] || [ ! -f rtl/periph_ctrl.v ] || [ ! -f tb/cim_if/periph_real.v ]; then
     echo "system tests skipped: teammates' files missing (see docs/jiawei/README.md, section 6)"

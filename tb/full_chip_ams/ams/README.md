@@ -1,4 +1,4 @@
-# tb/full_chip/ams: whole-chip AMS testbench (tb_chip_ams)
+# tb/full_chip_ams/ams: whole-chip AMS testbench (tb_chip_ams)
 
 The whole chip in one Virtuoso AMS run: the digital top in Verilog, the memories at transistor level, and a host that talks to the chip only through its 7 signal pins.
 
@@ -9,10 +9,10 @@ Same layout as the memory testbench:
 
 | | Memory only | Whole chip |
 |---|---|---|
-| Testbench files | `tb/periph_ctrl/ams/` | `tb/full_chip/ams/` (this folder) |
+| Testbench files | `tb/periph_ctrl/ams/` | `tb/full_chip_ams/ams/` (this folder) |
 | Digital-only test of the same thing | `tb_mem_ams_digital.v` | `tb_chip_top.v` |
-| Pure RTL tests (no AMS) | `tb/periph_ctrl/tb_periph_ctrl.v` | `tb/full_chip/tb_chip_real.v` (+ `gen_chip_real.py`, `data/`) |
-| Package for UG | `scripts/periph_ctrl/pack_ams.sh` | `scripts/full_chip/pack_chip_ams.sh` |
+| Pure RTL tests (no AMS) | `tb/periph_ctrl/tb_periph_ctrl.v` | `tb/full_chip_ams/tb_chip_real.v` (+ `gen_chip_real.py`, `data/`) |
+| Package for UG | `scripts/periph_ctrl/pack_ams.sh` | `scripts/full_chip_ams/pack_chip_ams.sh` |
 | Results | `reports/tb_mem_ams/` | `reports/tb_chip_ams/` (once there are results) |
 
 ## What the run does
@@ -56,7 +56,7 @@ The `chip_top` line must say `PASS: whole chip, PUF key, ASCON weights, one job`
 
 1. Pack the files and copy them to UG:
    ```sh
-   sh scripts/full_chip/pack_chip_ams.sh
+   sh scripts/full_chip_ams/pack_chip_ams.sh
    scp ../chip_ams.tar.gz <utorid>@ug250.eecg.utoronto.ca:~/CRN65GP/
    ```
    On UG, unpack with `tar xzf`.

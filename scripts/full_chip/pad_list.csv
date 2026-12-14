@@ -1,0 +1,50 @@
+# pad_list.csv - pad ring order of chip_top (PROPOSAL, 2026-12-09). Read by chip_gen.py.
+# Lines starting with # are comments.
+#
+# side   T = top, R = right, B = bottom, L = left
+# order  T and B: left to right. L and R: top to bottom.
+# name   pad name for the pin list and the bonding diagram
+# net    net on the bond pad = top-level label text (what LVS calls the port). All grounds are one net,
+#        VSS: the PRCUTA cut keeps VSS connected across the domain boundary (TUT05 4.3), so separate
+#        VSS nets would short in LVS. The two VDDs stay separate, so CIM and digital currents can
+#        still be measured apart (padframe.js).
+# role   dig_in, dig_out        digital I/O pad (TUT05 2.2: level shifter, 2.5 V pad side, 1 V core side)
+#        core_vdd, core_vss     1 V digital core supply pad (digital domain)
+#        io_vdd, io_vss         2.5 V I/O supply pad. TUT05 2.2: both supplies and their grounds must be
+#                               in the DIGITAL domain (the 11/02 draft, docs/floorplan/padframe-draft.png, had VDDIO/VSSIO in the CIM part)
+#        cim_vdd, cim_vss       pad that brings VDD_CIM / VSS to mem_arrays (analog domain, cell TBD)
+#        esd_vdd, esd_vss       analog-domain ESD rails (TUT05 4.1); esd_vss is bonded to GND
+#        cut                    PRCUTA, one at each end of the analog domain (TUT05 4.3)
+#        spare                  empty slot of one pad width (filled with fillers)
+# domain DIG or CIM. A cut is the boundary and has none.
+# dir    input / output / inputOutput: direction of the top-level schematic pin
+# core   core-side net: the chip_top net that reaches the core block (signal pads); "-" if the pad has
+#        no core connection besides the ring
+# pos    optional: x (T, B) or y (L, R) of the item's centre in chip_top coordinates (um), or "split" =
+#        above / below the CIM | DIG boundary of the core (CORE["split"] in chip_gen.py). Empty = spread
+#        evenly between the neighbours.
+#
+# Signal pins: padframe.js (7 pins, no SCLK / PLL). digital_top has them on its RIGHT edge
+# (scripts/digital_top/pin_placement.tcl, top to bottom CLK RST_N TEST_SCAN CS_N MOSI MISO DONE_IRQ),
+# so they sit on the right side, in the same order; DONE_IRQ goes to the bottom right if the right
+# side is too short for 7 pads.
+side,order,name,net,role,domain,dir,core,pos,note
+T,1,VDD_CIM_T,VDD_CIM,cim_vdd,CIM,inputOutput,VDD_CIM,,CIM supply (mem_arrays)
+T,2,VSS_CIM_T,VSS,cim_vss,CIM,inputOutput,VSS,,
+T,3,CUT_T,-,cut,-,-,-,split,PRCUTA
+T,4,VDD_DIG_T,VDD_DIG,core_vdd,DIG,inputOutput,VDD_DIG,,1 V digital core supply (digital_top DVDD)
+T,5,VSS_DIG_T,VSS,core_vss,DIG,inputOutput,VSS,,
+R,1,CLK,CLK,dig_in,DIG,input,CLK,,the only clock
+R,2,RST_N,RST_N,dig_in,DIG,input,RST_N,,active low; 2-FF synchronizer in digital_top
+R,3,TEST_SCAN,TEST_SCAN,dig_in,DIG,input,TEST_SCAN,,enrollment strap: input pad with pull-down if the library has one (padframe.js)
+R,4,CS_N,CS_N,dig_in,DIG,input,CS_N,,
+R,5,MOSI,MOSI,dig_in,DIG,input,MOSI,,scan_in in scan mode
+R,6,MISO,MISO,dig_out,DIG,output,MISO,,scan_out in scan mode
+B,1,VDD_CIM_B,VDD_CIM,cim_vdd,CIM,inputOutput,VDD_CIM,,
+B,2,VSS_CIM_B,VSS,cim_vss,CIM,inputOutput,VSS,,
+B,3,CUT_B,-,cut,-,-,-,split,PRCUTA
+B,4,VDDIO,VDDIO,io_vdd,DIG,inputOutput,-,,2.5 V I/O supply
+B,5,VSSIO,VSSIO,io_vss,DIG,inputOutput,-,,2.5 V I/O ground
+B,6,DONE_IRQ,DONE_IRQ,dig_out,DIG,output,DONE_IRQ,,
+L,1,VDD_ESD,VDD_ESD,esd_vdd,CIM,inputOutput,-,,VDD for ESD of the analog domain; bond to the VDD_CIM supply (ASSUMED)
+L,2,VSS_ESD,VSS,esd_vss,CIM,inputOutput,-,,VSS for ESD; bonded to GND (TUT05 4.1)

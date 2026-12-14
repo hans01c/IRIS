@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-gen_chip_data.py -- test data for tb/full_chip/ams/chip_host_driver.v (whole-chip test).
+gen_chip_data.py -- test data for tb/full_chip_ams/ams/chip_host_driver.v (whole-chip test).
 
 Writes the block between "BEGIN GENERATED DATA" and "END GENERATED DATA" in
 chip_host_driver.v: a fixed PUF secret S, one weight image encrypted with the
@@ -13,7 +13,7 @@ depend on the PUF bits. The PUF bits only decide the helper data
 from the rows it reads in the same run. So the same data work with the ideal
 array model and with the transistor-level arrays.
 
-Run from the repo root:  python3 tb/full_chip/ams/gen_chip_data.py [--seed N]
+Run from the repo root:  python3 tb/full_chip_ams/ams/gen_chip_data.py [--seed N]
 """
 import argparse, os, random, re, sys
 

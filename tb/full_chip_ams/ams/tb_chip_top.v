@@ -3,7 +3,7 @@
 // Owner : Jiawei
 //
 // The same three parts as the Virtuoso AMS testbench `tb_chip_ams`, all digital:
-//   chip_host_driver  (tb/full_chip/ams/chip_host_driver.v)  -- the host on the 7 pins
+//   chip_host_driver  (tb/full_chip_ams/ams/chip_host_driver.v)  -- the host on the 7 pins
 //   digital_top       (rtl/digital_top.v, or its synthesized / APR netlist)
 //   mem_arrays        (tb/periph_ctrl/ams/mem_arrays.v, Hans's ideal model of the
 //                      transistor-level mem_arrays schematic, same pins)

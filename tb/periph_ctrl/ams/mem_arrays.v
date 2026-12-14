@@ -42,7 +42,7 @@ module mem_arrays (
   // PUF value of every row = what the nominal transistor-level run gave (reports/tb_mem_ams/
   // mem_ams.log, 11/19-11/22): no mismatch, so all 16 cells of a row agree. With the same values
   // the ideal run prints the same PUF rows and results as the transistor run, in tb_mem_ams and in
-  // the whole-chip test (tb/full_chip/ams, which enrolls the PUF itself and works with any values).
+  // the whole-chip test (tb/full_chip_ams/ams, which enrolls the PUF itself and works with any values).
   // If a transistor run gives another pattern, copy it here (row 0 = the lowest 16 bits).
   localparam [511:0] PUF_ROWS = 512'h0000000000000000000000000000000000000000000000000000000000000000000000000000ffffffffffff0000ffff0000ffffffffffffffffffffffffffff; // PUF_ROWS (row 0 = bits 15:0)
 

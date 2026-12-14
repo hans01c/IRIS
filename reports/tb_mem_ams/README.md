@@ -324,7 +324,7 @@ Log of the 11/17 15:18 run (times in ps):
 In that run, the PUF bits of the ideal model were random numbers. Since 11/22, `mem_arrays.v` gives
 the nominal transistor-level pattern instead (rows 0–6, 8, 10–12 `ffff`, the others `0000`). So the
 digital run now prints the same PUF rows and the same Y values as the transistor run below. The
-whole-chip test (`tb/full_chip/ams/`) enrolls the PUF in the same run, so it works with either model.
+whole-chip test (`tb/full_chip_ams/ams/`) enrolls the PUF in the same run, so it works with either model.
 
 ![Digital run, first 260 ns](waveform_digital.png)
 

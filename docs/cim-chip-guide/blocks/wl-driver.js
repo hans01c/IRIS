@@ -280,8 +280,8 @@ CIM.block({
             "en": "Whole chip (digital)"
           },
           {
-            "zh": "Jiawei 的 `tb/full_chip/ams/tb_chip_top.v`（`digital_top` ＋ 理想 `mem_arrays`）：PASS，148.85 µs",
-            "en": "Jiawei’s `tb/full_chip/ams/tb_chip_top.v` (`digital_top` + ideal `mem_arrays`): PASS, 148.85 µs"
+            "zh": "Jiawei 的 `tb/full_chip_ams/ams/tb_chip_top.v`（`digital_top` ＋ 理想 `mem_arrays`）：PASS，148.85 µs",
+            "en": "Jiawei’s `tb/full_chip_ams/ams/tb_chip_top.v` (`digital_top` + ideal `mem_arrays`): PASS, 148.85 µs"
           }
         ]
       ],

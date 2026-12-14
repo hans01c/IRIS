@@ -1,0 +1,37 @@
+# pad_cells.csv - which library cell plays each role in pad_list.csv, and its terminal names.
+# Read by chip_gen.py. Every TBD must be filled in before chip_gen.py writes chip_build.il.
+#
+# Fill it in from reports/full_chip/local/padframe_probe.txt (chProbePads() on the TA's example
+# padframe, ExamplePadframe on Quercus, TUT05): the MASTER / MPIN lines list every cell the example
+# uses with its terminals, and the SINST / SCONN lines show how the example's schematic wires them.
+# Check names against the TSMC application notes named in TUT05 1.3 (Standard_IO_App_Note.pdf,
+# Standard_IO_App_Note_Addendum.pdf, Analog_IO_App_Note.pdf under /CMC/kits/tsmc65nm/...).
+# Libraries (TUT05 1.2): tpfn65gpgv2od3 digital I/O, power, fillers, corners;
+# tpan65gpgv2od3 analog I/O, analog power, analog cut cell (PRCUTA); tpbn65v bond pads.
+#
+# role       a role of pad_list.csv, or: corner (every corner cell the example uses), filler (every
+#            filler cell; filler:CIM / filler:DIG for fillers used only in one domain)
+# bond       lib/cell of the bond pad placed on this pad (TUT05 2.3: one per I/O cell), or "-"
+# pad_term   terminal on the bond-pad side (gets the pad's net)
+# core_term  terminal on the core side (gets the pad's "core" net), "-" if none
+# tie_terms  core-side control terminals tied to a supply, routed to the core-side bus:
+#            TERM=@vdd (the domain's core VDD) or TERM=@vss, separated by ";". Take them from the
+#            databook / the example schematic (an input pad typically has its output driver
+#            disabled, an output pad its receiver; which terminals and levels: TO CONFIRM).
+# ring_terms ring supply terminals of the cell's symbol (schematic only; in layout they connect by
+#            abutment): TERM=@vdd / @vss / @io_vdd / @io_vss / @esd_vdd / @esd_vss (resolved per
+#            domain by DOMAINS in chip_gen.py) or a literal net name. Leave empty if the symbol has none.
+role,lib,cell,bond,pad_term,core_term,tie_terms,ring_terms,note
+dig_in,tpfn65gpgv2od3,TBD,TBD,TBD,TBD,TBD,TBD,input pad; TEST_SCAN: a cell with a pull-down if the library has one
+dig_out,tpfn65gpgv2od3,TBD,TBD,TBD,TBD,TBD,TBD,output pad
+core_vdd,tpfn65gpgv2od3,TBD,TBD,TBD,TBD,,TBD,1 V core supply pad
+core_vss,tpfn65gpgv2od3,TBD,TBD,TBD,TBD,,TBD,core ground pad
+io_vdd,tpfn65gpgv2od3,TBD,TBD,TBD,-,,TBD,2.5 V I/O supply pad (check whether the ring needs a power-on-control variant)
+io_vss,tpfn65gpgv2od3,TBD,TBD,TBD,-,,TBD,I/O ground pad
+cim_vdd,tpan65gpgv2od3,TBD,TBD,TBD,TBD,,TBD,analog power pad with a core pin or analog I/O pad used as a direct wire (TUT05 2.1); decide with the example
+cim_vss,tpan65gpgv2od3,TBD,TBD,TBD,TBD,,TBD,as cim_vdd
+esd_vdd,tpan65gpgv2od3,TBD,TBD,TBD,-,,TBD,VDD for ESD (TUT05 4.1)
+esd_vss,tpan65gpgv2od3,TBD,TBD,TBD,-,,TBD,VSS for ESD (TUT05 4.1)
+cut,tpan65gpgv2od3,PRCUTA,-,-,-,,,TUT05 4.3 (cell name from TUT05; check it in the probe)
+corner,tpfn65gpgv2od3,TBD,-,-,-,,,corner cell (TUT05 2.3); the four corners are copied from the example by position
+filler,tpfn65gpgv2od3,TBD,-,-,-,,,one row per filler cell the example uses (every width)

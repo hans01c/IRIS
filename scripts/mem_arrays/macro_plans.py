@@ -1,19 +1,12 @@
 #!/usr/bin/env python3
-"""macro_plans.py - layout plans for the Weight SRAM macro, the DAMEM macro and the whole mem_arrays.
+"""macro_plans.py - shared plan primitives for the mem_arrays macros, and the mem_arrays floorplan.
 
     py -3 scripts/mem_arrays/macro_plans.py          # from the repo root
 
-Uses the cell sizes and pins in reports/mem_array/mem_layout_probe.txt, the DAMEM fan-out found in
-reports/mem_array/dagm_band_probe.txt, and the primitives of domem_macro_gen.py (placement, via
-stacks, spacing check). Writes figures to reports/mem_array/fig/:
-  weight_sram_array_macro_plan.png (+ _zoom)  Weight SRAM array + B08 periphery
-  (the DAMEM macro figures come from damem_macro_gen.py --fig)
-  mem_array_plan.png                          the three macros next to digital_top
-
-The Weight SRAM part is a PLAN: placement and routing with a self-check of the spacing between the
-shapes drawn here and the known pins; no SKILL is written for it yet (domem_macro and damem_macro
-have their own generators and passed DRC / LVS).
-Unverified assumptions are marked "ASSUMED" below.
+PlanGen (domem_macro_gen.Gen plus M8 via stacks and known macro shapes), the spacing check, the
+figure helpers. weight_sram_macro_gen.py and damem_macro_gen.py build their macros with them (and
+draw their own figures with --fig); this script builds all three macros and draws
+reports/mem_array/fig/mem_array_plan.png, the three macros next to digital_top (a proposal).
 """
 import sys
 from pathlib import Path
@@ -73,273 +66,7 @@ def check(g):
     return errs
 
 
-def with_fixes(build, cells):
-    """Two passes, as domem_macro_gen.build: collect the landings, move the ones domem_macro_map.txt
-    says are too close to another net, build again."""
-    import domem_landing_fix as lf
-    g0 = build(cells, {})
-    fixes = lf.landing_offsets(g0.specs) if lf.MAP.exists() else {}
-    return build(cells, fixes)
-
-
-def straps(g, insts, pin, layer, y_to, net):
-    """Vertical strap through the `pin` of every instance in a column, down / up to y_to."""
-    pts = [i.pin(pin) for i in insts]
-    x = pts[0][0]
-    top = 1 if layer == "M2" else int(layer[1:])
-    for i in insts:
-        xx, yy = g.land(i, pin, top)
-        if layer == "M2":
-            g.cut(1, xx, yy, net)
-    ys = [p[1] for p in pts] + [y_to]
-    g.vline(layer, x, min(ys), max(ys), net, w=RW)
-    return x
-
-
-# ================================================================ Weight SRAM
-WS_ROWS, WS_COLS, WS_RP, WS_CP = 32, 16, 2.68, 3.325
-
-
-def ws_cells(cells):
-    """ASSUMED pins of weight_sram_array (the probe printed only its first 40 labels): BL / BLB on M2
-    from the fbc8t cell (x 0.60-0.70 / 2.575-2.675 per column), running the full height; WL / CUTB
-    are M3 lines across each row (labels at x 0.05), so they reach both array edges."""
-    a = cells["weight_sram_array"]
-    for c in range(WS_COLS):
-        x0 = WS_CP * c
-        a["pins"][f"BL<{c}>"] = [("M2", (x0 + 0.60, -0.25, x0 + 0.70, 0.25))]
-        a["pins"][f"BLB<{c}>"] = [("M2", (x0 + 2.575, -0.25, x0 + 2.675, 0.25))]
-    for r in range(WS_ROWS):
-        for n, y in (("WL", 2.10 + WS_RP * r), ("CUTB", 1.385 + WS_RP * r)):
-            a["pins"][f"{n}<{r}>"] = [("M3", (0.0, y - 0.05, 0.6, y + 0.05)),
-                                      ("M3", (52.6, y - 0.05, 53.2, y + 0.05))]
-    return cells
-
-
-def build_ws(cells, fixes):
-    g = PlanGen(cells)
-    g.fixes = fixes
-    net = {}
-    for c in range(WS_COLS):
-        net[f"BL<{c}>"], net[f"BLB<{c}>"] = f"WS_BL<{c}>", f"WS_BLB<{c}>"
-    for r in range(WS_ROWS):
-        net[f"WL<{r}>"], net[f"CUTB<{r}>"] = f"WS_WLB<{r}>", f"WS_CUTB<{r}>"
-    net.update(VDD="VDD", VSS="VSS")
-    arr = g.place("weight_sram_array", "XWS_ARR", 0, 0, "R0", net)
-    ab = arr.bbox()
-    wl, cb = cells["wl_buffer"], cells["cutb_driver"]
-    BL = [arr.pin(f"BL<{c}>")[0] for c in range(WS_COLS)]
-    BLB = [arr.pin(f"BLB<{c}>")[0] for c in range(WS_COLS)]
-    y_wl = [2.10 + WS_RP * r for r in range(WS_ROWS)]
-    y_cb = [1.385 + WS_RP * r for r in range(WS_ROWS)]
-
-    # ---- left: 32 wl_buffer R0 in 4 columns (row r in column r % 4, column 0 next to the array).
-    # Their WL leaves on M3 into the array's WL line; IN goes up to M5 and crosses the array to the
-    # right edge (the side facing digital_top). Power: VSS on M2, VDD on M4 (the cell's own M2 bar
-    # sits under x = 1.5, the VDD pin column).
-    NCOL, GAP = 4, 1.0
-    w = wl["bbox"][2] - wl["bbox"][0]
-    x_right_edge = ab[2] + 1.0       # set below, after the CUTB strip
-    cols = {k: [] for k in range(NCOL)}
-    ox = {k: ab[0] - GAP - (k + 1) * w - k * GAP - wl["bbox"][0] for k in range(NCOL)}
-    for r in range(WS_ROWS):
-        k = r % NCOL
-        i = g.place("wl_buffer", f"XWS_WLD_{r}", ox[k], y_wl[r] - 1.34, "R0",
-                    {"IN": f"ws_wl<{r}>", "WL": f"WS_WLB<{r}>", "VDD": "VDD", "VSS": "VSS"})
-        cols[k].append(i)
-        x, y = g.land(i, "WL", 3)
-        g.hline("M3", y, x, ab[0] + 0.3, i.conns["WL"], w=0.10)
-    x_left = q(min(ox.values()) + wl["bbox"][0] - 1.5)
-
-    # ---- right: 32 cutb_driver MY (CUTB pin facing the array) in 4 columns
-    wc = cb["bbox"][2] - cb["bbox"][0]
-    oxc = {k: ab[2] + GAP + k * (wc + GAP) + cb["bbox"][2] for k in range(NCOL)}   # MY: x -> -x
-    ccols = {k: [] for k in range(NCOL)}
-    for r in range(WS_ROWS):
-        k = r % NCOL
-        i = g.place("cutb_driver", f"XWS_CUTB_{r}", oxc[k], y_cb[r] - 3.46, "MY",
-                    {"FBCUT": f"ws_fbcut<{r}>", "CUTB": f"WS_CUTB<{r}>", "VDD": "VDD", "VSS": "VSS"})
-        ccols[k].append(i)
-        x, y = g.land(i, "CUTB", 3)
-        g.hline("M3", y, x, ab[2] - 0.3, i.conns["CUTB"], w=0.10)
-    x_right_edge = q(max(i.bbox()[2] for c in ccols.values() for i in c) + 1.5)
-    for r, i in enumerate(sorted((i for c in ccols.values() for i in c), key=lambda i: i.y)):
-        x, y = g.land(i, "FBCUT", 4)
-        g.hline("M4", y, x, x_right_edge, i.conns["FBCUT"], ext=0)
-        g.pin(i.conns["FBCUT"], "M4", (x_right_edge - 0.3, y - LW / 2, x_right_edge, y + LW / 2), "input")
-    for k, lst in cols.items():
-        for i in lst:
-            x, y = g.land(i, "IN", 5)
-            g.hline("M5", y, x, x_right_edge, i.conns["IN"], ext=0)
-            g.pin(i.conns["IN"], "M5", (x_right_edge - 0.3, y - LW / 2, x_right_edge, y + LW / 2), "input")
-
-    # ---- strip power, up to two M3 rails above the array
-    strip_top = max(i.bbox()[3] for c in list(cols.values()) + list(ccols.values()) for i in c)
-    y_top_vss, y_top_vdd = q(strip_top + 0.8), q(strip_top + 1.4)
-    tops = []
-    for k, lst in cols.items():
-        tops.append(("VSS", straps(g, lst, "VSS", "M2", y_top_vss, "VSS"), y_top_vss, 2))
-        tops.append(("VDD", straps(g, lst, "VDD", "M4", y_top_vdd, "VDD"), y_top_vdd, 4))
-    for k, lst in ccols.items():
-        tops.append(("VSS", straps(g, lst, "VSS", "M2", y_top_vss, "VSS"), y_top_vss, 2))
-        tops.append(("VDD", straps(g, lst, "VDD", "M2", y_top_vdd, "VDD"), y_top_vdd, 2))
-    x_vss_trunk = q(ab[0] - 0.5)
-    for n, x, y, lay in tops:
-        if lay == 2:
-            g.cut(2, x, y, n)
-        else:
-            g.cut(3, x, y, n)
-    top_rails = [(n, y, [t[1] for t in tops if t[0] == n] + [x_vss_trunk]) for n, y in
-                 (("VSS", y_top_vss), ("VDD", y_top_vdd))]
-
-    # ---- below the array: bitlines on M5, periphery in staggered tiers
-    y_stk = q(ab[1] - 0.45)                  # M2 -> M5 stack under each bitline pin
-    for c in range(WS_COLS):
-        for n, x in ((f"WS_BL<{c}>", BL[c]), (f"WS_BLB<{c}>", BLB[c])):
-            g.vline("M2", x, y_stk, ab[1] + 0.2, n, w=0.10, ext=0)
-            g.stack(x, y_stk, 2, 5, n)
-    # array supply pins (bottom centre, M3 stubs): VSS via M4, VDD via M3, down to two rails
-    y_vdd0, y_vss0 = q(y_stk - 0.9), q(y_stk - 1.5)
-    g.stack(26.2, 0.05, 3, 4, "VSS", o="h")
-    g.vline("M4", 26.2, y_vss0, 0.05, "VSS")
-    g.cut(3, 26.2, y_vss0, "VSS")
-    g.vline("M3", 26.8, y_vdd0, -0.25, "VDD")
-    g.rail("ARR_VDD", "M3", y_vdd0, "VDD", 26.8)
-    g.rail("ARR_VSS", "M3", y_vss0, "VSS", 26.2)
-
-    tiers = [("bl_precharge", 2), ("puf_pulldown", 2), ("sense_amp", 3), ("write_driver", 2)]
-    conns = {
-        "bl_precharge": lambda c: {"BL": f"WS_BL<{c}>", "BLB": f"WS_BLB<{c}>", "PRE_B": "WS_PREB", "VDD": "VDD"},
-        "puf_pulldown": lambda c: {"BL": f"WS_BL<{c}>", "BLB": f"WS_BLB<{c}>", "PEVAL": "WS_PEVAL", "VSS": "VSS"},
-        "sense_amp": lambda c: {"BL": f"WS_BL<{c}>", "BLB": f"WS_BLB<{c}>", "SAE": "WS_SAEB", "VDD": "VDD",
-                                "VSS": "VSS", "DOUT": f"ws_sensed<{c}>", "DOUTB": f"WS_DOUTB<{c}>"},
-        "write_driver": lambda c: {"BL": f"WS_BL<{c}>", "BLB": f"WS_BLB<{c}>", "DIN": f"m_wdata<{c}>",
-                                   "WE": "WS_WE", "VDD": "VDD", "VSS": "VSS"},
-    }
-    # pins tied to an M3 rail at the pin's own y (orientation of the M2 pad); the rest need care
-    rails_at_pin = {"bl_precharge": [("VDD", "v")], "puf_pulldown": [("PEVAL", "v")],
-                    "sense_amp": [("SAE", "v"), ("VSS", "v"), ("VDD", "v")],
-                    "write_driver": [("WE", "h"), ("VSS", "h"), ("VDD", "v")]}
-    m5_low = {}
-    y = y_vss0 - 1.0
-    outs = []
-    for cell, T in tiers:
-        cc = cells[cell]
-        h = cc["bbox"][3] - cc["bbox"][1]
-        for t in range(T):
-            oy = q(y - cc["bbox"][3])
-            for c in range(t, WS_COLS, T):
-                ori = "MY" if cell == "puf_pulldown" else "R0"     # puf: BLB is left of BL in the cell
-                pbl = tpt(center(cc["pins"]["BL"][0][1]), ori)
-                oyy = oy if ori == "R0" else oy
-                i = g.place(cell, f"XWS_{cell}_{c}", BL[c] - pbl[0], oyy, ori, conns[cell](c))
-                for n, trk in (("BL", BL[c]), ("BLB", BLB[c])):
-                    x, yy = g.land(i, n, 4)
-                    if abs(x - trk) > 1e-6:
-                        g.jog("M4", yy, x, trk, i.conns[n])
-                    g.cut(4, trk, yy, i.conns[n])
-                    m5_low.setdefault((i.conns[n], trk), []).append(yy)
-                for n, o in rails_at_pin[cell]:
-                    x, yy = g.land(i, n, 2, o=o)
-                    g.cut(2, x, yy, i.conns[n])
-                    g.rail(f"{cell}{t}_{n}", "M3", yy, i.conns[n], x)
-                if cell == "bl_precharge":        # PRE_B shares the BL row: M2 down to a rail below
-                    x, yy = g.land(i, "PRE_B", 1)
-                    g.cut(1, x, yy, "WS_PREB")
-                    yr = q(oy + cc["bbox"][1] - 0.45)
-                    g.vline("M2", x, yr, yy, "WS_PREB")
-                    g.cut(2, x, yr, "WS_PREB")
-                    g.rail(f"pre{t}_PREB", "M3", yr, "WS_PREB", x)
-                if cell == "puf_pulldown":        # VSS next to PEVAL: M2 up to a rail above the row
-                    x, yy = g.land(i, "VSS", 1)
-                    g.cut(1, x, yy, "VSS")
-                    yr = q(oy + cc["bbox"][3] + 0.45)
-                    g.vline("M2", x, yy, yr, "VSS")
-                    g.cut(2, x, yr, "VSS")
-                    g.rail(f"puf{t}_VSS", "M3", yr, "VSS", x)
-                if cell == "sense_amp":
-                    outs.append((g.land(i, "DOUT", 4), i.conns["DOUT"]))
-                if cell == "write_driver":
-                    x, yy = g.land(i, "DIN", 4)
-                    xt = q(BL[c] + 0.65)       # free x between this column's BL and BLB tracks
-                    g.jog("M4", yy, x, xt, i.conns["DIN"])
-                    g.cut(4, xt, yy, i.conns["DIN"])
-                    outs.append(((xt, yy), i.conns["DIN"]))
-            y = oy + cc["bbox"][1] - (1.2 if cell in ("bl_precharge", "puf_pulldown") else 1.0)
-    y_bot = q(y - 1.0)
-    for (n, x), ys in m5_low.items():
-        g.vline("M5", x, min(ys), y_stk, n)
-    for (x, yy), n in outs:
-        if n.startswith("ws_sensed"):
-            g.cut(4, x, yy, n)
-        g.vline("M5", x, y_bot, yy, n, ext=0)
-        g.pin(n, "M5", (x - LW / 2, y_bot, x + LW / 2, y_bot + 0.3), "output" if "sensed" in n else "input")
-
-    # ---- control drivers (right of the tiers): PRE_B, SAE, WE, PEVAL on M6 / M7 tracks
-    tier_right = max(i.bbox()[2] for i in g.insts if i.name.startswith("XWS_") and "_" in i.name[4:]
-                     and i.cell not in ("wl_buffer", "cutb_driver", "weight_sram_array"))
-    x_vdd_trunk = q(tier_right + 0.8)
-    t0 = x_vdd_trunk + 0.8
-    tracks = {"WS_PEVAL": q(t0), "WS_WE": q(t0 + 0.6), "WS_SAEB": q(t0 + 1.2), "WS_PREB": q(t0 + 1.8)}
-    x_drv = q(t0 + 3.0)
-    yd = y_vss0 - 1.5
-    for name, cell, ip, op, innet, outnet in (
-            ("XWS_PRED", "cutb_driver", "FBCUT", "CUTB", "ws_pre", "WS_PREB"),
-            ("XWS_SAEB", "wl_buffer", "IN", "WL", "ws_sae", "WS_SAEB"),
-            ("XWS_WEB", "wl_buffer", "IN", "WL", "ws_wdrv_en", "WS_WE"),
-            ("XWS_PEB", "wl_buffer", "IN", "WL", "puf_eval", "WS_PEVAL")):
-        cc = cells[cell]
-        i = g.place(cell, name, x_drv - cc["bbox"][0], yd - cc["bbox"][3], "R0",
-                    {ip: innet, op: outnet, "VDD": "VDD", "VSS": "VSS"})
-        yd = i.bbox()[1] - 1.4
-        x, yy = g.land(i, ip, 6)
-        g.hline("M6", yy, x, x_right_edge, innet, w=RW, ext=0)
-        g.pin(innet, "M6", (x_right_edge - 0.3, yy - RW / 2, x_right_edge, yy + RW / 2), "input")
-        for n, xt in (("VSS", x_vss_trunk), ("VDD", x_vdd_trunk)):
-            x, yy = g.land(i, n, 6)
-            g.hline("M6", yy, x, xt, n, w=RW)
-            g.cut(5, xt, yy, n)
-        x, yy = g.land(i, op, 6)
-        t = tracks[outnet]
-        g.hline("M6", yy, x, t, outnet, w=RW)
-        g.cut(6, t, yy, outnet)
-        rys = [r["y"] for r in g.rails.values() if r["net"] == outnet]
-        g.vline("M7", t, min(rys + [yy]), max(rys + [yy]), outnet, w=RW)
-        for ry in rys:
-            g.stack(t, ry, 3, 7, outnet)
-            for r in g.rails.values():
-                if r["net"] == outnet and abs(r["y"] - ry) < 1e-6:
-                    r["xs"].append(t)
-    y_bot = min(y_bot, yd)
-
-    # ---- M3 rails; supply rails reach the trunks (VSS left, VDD right), M5 trunks to the top
-    for key, r in g.rails.items():
-        x1, x2 = min(r["xs"]), max(r["xs"])
-        if r["net"] == "VSS":
-            x1 = min(x1, x_vss_trunk)
-        if r["net"] == "VDD":
-            x2 = max(x2, x_vdd_trunk)
-        g.hline("M3", r["y"], x1, x2, r["net"], w=RW)
-        if r["net"] in ("VSS", "VDD") and not key.startswith("ARR_"):
-            xt = x_vss_trunk if r["net"] == "VSS" else x_vdd_trunk
-            g.stack(xt, r["y"], 3, 5, r["net"])
-    for n, y, xs in top_rails:
-        g.hline("M3", y, min(xs), max(xs + [x_vdd_trunk]), n, w=RW)
-    # trunks: M5 under the array (the M5 input lines cross the array), M6 from there to the top
-    for n, x, y0 in (("VSS", x_vss_trunk, y_vss0), ("VDD", x_vdd_trunk, y_vdd0)):
-        g.stack(x, y0, 3, 6, n)
-        yt = y_top_vss if n == "VSS" else y_top_vdd
-        g.stack(x, yt, 3, 6, n)
-        g.rect("M5", x - 0.15, y_bot, x + 0.15, y0 + 0.2, n)
-        g.rect("M6", x - 0.15, y0 - 0.2, x + 0.15, y_top_vdd + 0.5, n)
-        g.pin(n, "M6", (x - 0.15, y_top_vdd + 0.2, x + 0.15, y_top_vdd + 0.5), "inputOutput")
-    dg.absorb_pads(g)
-    g.meta = dict(box=(x_left, y_bot - 0.5, x_right_edge, y_top_vdd + 0.8), arr=ab,
-                  label={"XWS_ARR": "weight_sram_array\n32 x 16 fbc8t"})
-    return g
-
-
-# The DAMEM macro (dagm_macro + periphery) is built by damem_macro_gen.py.
+# The Weight SRAM macro is built by weight_sram_macro_gen.py, the DAMEM macro by damem_macro_gen.py.
 
 
 # ================================================================ drawing
@@ -376,7 +103,7 @@ def draw(g, path, window=None, title="", extra=True):
         for i in g.insts:
             b = i.bbox()
             if b[2] > box[0] and b[0] < box[2] and b[3] > box[1] and b[1] < box[3] and i.name not in labels:
-                ax.text(b[0] + 0.1, b[3] - 0.1, f"{i.cell}\n{i.name}", fontsize=6, va="top")
+                ax.text(b[0] + 0.1, b[3] - 0.1, f"{i.cell}\n{i.name}", fontsize=6, va="top", clip_on=True)
     ax.set_xlim(box[0] - 1, box[2] + 1)
     ax.set_ylim(box[1] - 1, box[3] + 1)
     ax.set_aspect("equal")
@@ -413,7 +140,7 @@ def draw_top(macros, path):
     ax.text(*center(dt), "digital_top (APR)\nabout 191 x 367 um\nmemory pins on its LEFT edge",
             ha="center", va="center", fontsize=10, color="#444")
     ws, dm, da = macros["ws"][1], macros["dm"][1], macros["da"][1]
-    for b, lab in ((ws, "ws_* pins (M4 / M5 / M6),\nws_sensed, m_wdata"), (dm, "dm_* pins, dm_sensed")):
+    for b, lab in ((ws, "ws_* inputs (M5, right edge),\nws_sensed (M6), m_wdata (M5) at the bottom"), (dm, "dm_* pins, dm_sensed")):
         yy = (b[1] + b[3]) / 2
         ax.add_patch(FancyArrowPatch((b[2], yy), (dt[0], yy), arrowstyle="-|>", mutation_scale=14,
                                      color="#1aa6a6", lw=2))
@@ -448,17 +175,14 @@ def report(name, g):
 
 
 def main():
-    cells = ws_cells(dg.parse_probe(dg.PROBE))
+    cells = dg.parse_probe(dg.PROBE)
     FIG.mkdir(parents=True, exist_ok=True)
-    ws = with_fixes(build_ws, cells)
-    import damem_macro_gen as dag      # imports this module; loaded here to avoid a cycle
+    import weight_sram_macro_gen as wsg      # both import this module; loaded here to avoid a cycle
+    import damem_macro_gen as dag
+    ws = wsg.build(cells)
     da = dag.build(cells)
     dm = dg.build(cells)
     n = len(report("weight_sram_macro", ws)) + len(report("damem_macro", da))
-    draw(ws, FIG / "weight_sram_array_macro_plan.png",
-         title="Weight SRAM macro plan (generated, not yet DRC / LVS checked)")
-    draw(ws, FIG / "weight_sram_array_macro_plan_zoom.png", window=(-18, -44, 12, -10),
-         title="Zoom: periphery tiers under columns 0-2, left end")
     # top-level arrangement: left column = Weight SRAM (top) over DOMEM (bottom, mirrored so its
     # inputs face right); right column = DAMEM macro, next to digital_top
     def size(b):
