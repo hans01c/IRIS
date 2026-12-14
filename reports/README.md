@@ -1,6 +1,32 @@
 # reports/
 
-精選的驗證與 PPA 結果，不放全部原始輸出。
+Results and write-ups: selected numbers, figures and short summaries, not raw tool output.
+Start with `full_chip/`, which has the final results of the whole chip.
 
-- `puf/`：SRAM-PUF 单 cell 验证（stage A–G、P、T）。
-- `weight_sram/`：32×16 weight SRAM 阵列仿真、给 08 的时序表、数据残留 MC、单 cell 版图和 PEX。
+## Final chip
+
+| Folder | Contents |
+|---|---|
+| [full_chip/](full_chip/) | The final IRIS chip: layout, area, timing in three corners, DRC/LVS, power and energy, clock-gating estimate, MNIST on the chip, tamper test |
+
+## Blocks
+
+| Folder | Block | Contents |
+|---|---|---|
+| [digital_ctrl/](digital_ctrl/) | 01–06, 13, 14 | How each block works, verification, how to run it; `full_chip_sim.md`: whole-chip AMS simulation steps |
+| [cim_if/](cim_if/) | 07 CIM interface | Function, ports, verification, how to run |
+| [periph_ctrl/](periph_ctrl/) | 08 Memory periphery | Phase control (`periph_ctrl.v`), the custom periphery circuits and their layouts, synthesis |
+| [weight_sram/](weight_sram/) | 09 Weight SRAM | Array simulation, timing for block 08, data-remanence Monte Carlo, cell layout and PEX, macro PEX |
+| [puf/](puf/) | PUF cell | Single-cell Monte Carlo: uniformity, noise, voltage and temperature corners, enrollment, PEX |
+| [group_mux/](group_mux/) | Group MUX | Circuit choice (6T vs 8T), verification, layout and PEX |
+| [ccu/](ccu/) | 11 CCU | Ports, verification, how to run, 16T full-adder study |
+| [domem/](domem/) | 12 DOMEM | Function, cell choice and margins, cell, row and array layouts |
+| [puf_ascon_top/](puf_ascon_top/) | PUF + Ascon | Key reconstruction, Ascon decryption, enrollment mode, verification |
+
+## Integration
+
+| Folder | Contents |
+|---|---|
+| [digital_top/](digital_top/) | `digital_top` through the course flow: synthesis, place and route, DRC/LVS |
+| [mem_array/](mem_array/) | Layout plans of the memory macros and the DOMEM macro |
+| [tb_mem_ams/](tb_mem_ams/) | Block 08 with all memories at transistor level in one Virtuoso AMS run |

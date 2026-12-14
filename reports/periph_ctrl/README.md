@@ -500,14 +500,14 @@ routing above.
 
 - `periph_ctrl` is synthesized, but **not placed and routed on its own**. It goes into Jiawei's
   `rtl/digital_top.v`, which is synthesized and placed and routed as one block
-  (`docs/jiawei/full_chip_sim.md` section 2).
+  (`reports/digital_ctrl/full_chip_sim.md` section 2).
 - Check the `periph_ctrl` paths in the `digital_top` setup and hold reports. The real hold check is
   the post-CTS / post-route report there.
 - Check that the memory-side pins on the LEFT edge of `digital_top`
   (`scripts/digital_top/pin_placement.tcl`) come in the same order and pitch as the pins of the memory
   macro.
 - Core: Jiawei's `cim_core` = `digital_top` layout + memory macro, then the core LVS with the imported
-  `digital_top` schematic (`docs/jiawei/full_chip_sim.md` section 4).
+  `digital_top` schematic (`reports/digital_ctrl/full_chip_sim.md` section 4).
 
 ---
 

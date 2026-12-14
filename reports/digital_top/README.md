@@ -2,7 +2,7 @@
 
 Owner: Jiawei. Runs on UG, 2026-11-24 to 2026-11-25, course flow `ece1388_digital_flow_tsmcN65` (Design Compiler N-2017.09, Innovus 18.10).
 
-`digital_top` is the one synthesized block of the chip (`rtl/digital_top.v`): blocks 01–06, 13 and 14 (`digital_ctrl`), PUF + ASCON (`puf_ascon_top`), 07 (`cim_if`), 11 (`ccu`), 08's digital part (`periph_ctrl`), two 2-FF synchronizers (RST_N, TEST_SCAN) and one scan flop. How to run the flow: [docs/jiawei/full_chip_sim.md](../../docs/jiawei/full_chip_sim.md), section 2.
+`digital_top` is the one synthesized block of the chip (`rtl/digital_top.v`): blocks 01–06, 13 and 14 (`digital_ctrl`), PUF + ASCON (`puf_ascon_top`), 07 (`cim_if`), 11 (`ccu`), 08's digital part (`periph_ctrl`), two 2-FF synchronizers (RST_N, TEST_SCAN) and one scan flop. How to run the flow: [reports/digital_ctrl/full_chip_sim.md](../../reports/digital_ctrl/full_chip_sim.md), section 2.
 
 ## Result (run 6, 2026-11-25 03:31): timing closed, Calibre DRC and LVS clean
 
@@ -164,4 +164,4 @@ This is what the teammates need in order to place and connect the block:
 1. Hand the imported block (schematic, symbol, layout; DRC and LVS clean) to the integration, together with the table above.
 2. Ask the integrators whether they assemble the core in Layout XL; if so, add OA terminals on a copy (see the table).
 3. Agree the LEFT-edge pin order and spacing with the memory-macro owners, so the ~315 connections to `mem_arrays` are straight wires. Then rerun APR with the final `pin_placement.tcl`, and check this page's numbers again.
-4. Whole-chip AMS simulation: [docs/jiawei/full_chip_sim.md](../../docs/jiawei/full_chip_sim.md), section 3.
+4. Whole-chip AMS simulation: [reports/digital_ctrl/full_chip_sim.md](../../reports/digital_ctrl/full_chip_sim.md), section 3.

@@ -8,7 +8,7 @@
 #   digital_top_ams.v, chip_host_driver.v, tb_chip_top.v, README.md   from tb/full_chip/ams/
 #   mem_arrays.v, mem_dump.il                                         from tb/periph_ctrl/ams/
 # Run python3 scripts/digital_top/make_virtuoso_files.py first if an RTL file changed.
-# Steps after scp: docs/jiawei/full_chip_sim.md section 3 (summary in tb/full_chip/ams/README.md).
+# Steps after scp: reports/digital_ctrl/full_chip_sim.md section 3 (summary in tb/full_chip/ams/README.md).
 set -e
 repo=$(cd "$(dirname "$0")/../.." && pwd)
 out=${1:-$(dirname "$repo")}

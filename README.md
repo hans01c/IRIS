@@ -1,131 +1,175 @@
-# SRAM-CIM Accelerator
+# IRIS: In-memory Multiply–Accumulate with a Root-of-trust In SRAM
 
-ECE1388 final project: an SRAM compute-in-memory accelerator in 65 nm (TSMC CRN65GP). Team: Alex,
-Irene, Ana, Hans, Jiawei.
+ECE1388 final project: a secure SRAM compute-in-memory (CIM) accelerator in TSMC 65 nm GP CMOS.
+Team: Alex, Irene, Ana, Hans, Jiawei.
 
-## Project
+All results come from layout and simulation. The chip was not fabricated.
 
-The chip computes dot products of U8 activations and S8 weights inside the memories:
+![Full chip layout](reports/full_chip/1_layout/chip_layout.png)
 
-- The weights are stored as bit planes in the Weight SRAM.
-- The activations are stored in the DAMEM, where each cell computes activation AND weight.
-- The Group MUX inverts those results into NAND bytes, and the CCU sums them, accumulates MSB first
-  and applies the correction, giving a signed dot product.
-- The results are kept in the DOMEM and then go through post-processing (bias, ReLU,
-  requantization) before they are sent out.
+## What the chip does
 
-A host drives the chip through a single-clock serial interface.
+IRIS computes signed dot products of 16 unsigned 8-bit activations and 16 signed 8-bit weights
+inside its memories:
 
-**Security (approved 10/30)**:
+- The **Weight SRAM** (32 × 16, 8T feedback-cut cell) stores the weights as bit planes.
+- The **DAMEM** (16 × 16, 9T cell) stores the activations. Each cell computes activation AND weight.
+- The **Group MUX** selects one of two activation groups and inverts the result into 16 NAND bytes.
+- The **CCU** sums the bytes, accumulates MSB first and applies one correction: Y = A − 4080.
+- The **DOMEM** (16 × 16, dual-port 8T) stores the 32-bit results. Post-processing (bias, ReLU,
+  shift, clip) runs before they are read out.
 
-- At power-up the Weight SRAM itself serves as an SRAM PUF and produces a 128-bit key.
-- The host sends encrypted weights. They are decrypted with Ascon-AEAD128 and written into the Weight
-  SRAM. If the final tag check fails, all weights are cleared to 0 (zeroize) and computing cannot
-  start.
-- The key never leaves the chip.
+**Security.** The Weight SRAM also serves as an SRAM PUF. At power-up the chip reads it and derives a
+128-bit key with helper data (dark-bit mask, 7× majority vote, 3× repetition code). The host sends
+the weights encrypted with Ascon-AEAD128. The chip decrypts them and checks the tag. If the tag
+check fails, the chip clears the weights and refuses to compute. The key never leaves the chip.
 
-## Architecture
+A host drives the chip through a serial interface on 7 signal pins: CLK, RST_N, TEST_SCAN, CS_N,
+MOSI, MISO and DONE_IRQ.
 
-**Where the truth lives.** The architecture changes week to week; this README is only a summary.
+## Final results
 
-- [docs/cim-chip-guide/](docs/cim-chip-guide/): the team website, with every block's tasks, interface
-  signals, owners and current status. Open `index.html`; no server is needed.
-- [docs/architecture/](docs/architecture/): the block hardware drawings. Where a drawing conflicts with
-  `blocks/*.js`, the block file wins.
-- Arithmetic reference: `mac()` in `docs/cim-chip-guide/site/model.js`. Testbenches compare against it.
+Full details, run IDs and figures: [reports/full_chip/](reports/full_chip/).
 
-Datapath: raw256 (AND) → inverting Group MUX128 → sixteen NAND bytes → CCU; result = A − 4080.
+### Chip summary
 
-| # | Block | Owner |
-|---|---|---|
-| 01 | Serial host interface | Jiawei |
-| 02 | Configuration and status registers | Jiawei |
-| 03 | Controller | Jiawei |
-| 04 | Address generator (AGU) | Jiawei |
-| 05 | Input ping-pong buffer | Jiawei |
-| 06 | Formatter | Jiawei |
-| 07 | CIM interface | Ana |
-| 08 | WL drivers, phase sequencing and memory periphery (`periph_ctrl`) | Irene, Hans |
-| 09 | Weight SRAM 32 × 16 (8T FBC, PUF at power-up) | Alex |
-| 10 | DAMEM 16 × 16 | Irene |
-| — | Group MUX 128 × 2:1 | Irene, Ana |
-| 11 | CCU | Ana |
-| 12 | DOMEM 16 × 16 | Hans |
-| 13 | Post-processing | Jiawei |
-| 14 | Output ping-pong buffer | Jiawei |
-| 15 | Padframe, clock, reset, power and test | Hans |
-| — | PUF control and key, ASCON decryption | Alex |
-
-## Status (2026-11-18)
-
-The guide has each block's detailed status. The repo currently holds:
-
-| Block | RTL | Testbench / scripts | Report |
-|---|---|---|---|
-| 07 CIM interface | `rtl/cim_if.v` | `tb/cim_if/`, `scripts/cim_if/` | [reports/cim_if/](reports/cim_if/) |
-| 08 periph_ctrl | `rtl/periph_ctrl.v` | `tb/periph_ctrl/`, `scripts/periph_ctrl/` | [reports/periph_ctrl/](reports/periph_ctrl/) |
-| 11 CCU | `rtl/ccu.v` | `tb/ccu/`, `scripts/ccu/` | [reports/ccu/](reports/ccu/) |
-| Group MUX | (custom circuit) | — | [reports/group_mux/](reports/group_mux/) |
-| 09 Weight SRAM | (custom circuit) | `scripts/weight_sram/` | [reports/weight_sram/](reports/weight_sram/) |
-| 12 DOMEM | (custom circuit) | — | [reports/domem/](reports/domem/) |
-| SRAM-PUF cell (single-cell simulation) | (custom circuit) | `scripts/puf/` | [reports/puf/](reports/puf/) |
-| PUF + ASCON | `rtl/puf_ascon_top.v` | — | [reports/puf_ascon_top/](reports/puf_ascon_top/) |
-| Memory AMS integration | `periph_ctrl` + transistor-level 09 / 10 / Group MUX / 12 | `tb/periph_ctrl/ams/` | [reports/tb_mem_ams/](reports/tb_mem_ams/) |
-
-Cadence views of the custom circuits live in each member's Cadence library on EECG, not in git.
-
-Schedule (from the course outline; see
-[docs/requirements/final-project.md](docs/requirements/final-project.md); course announcements
-override it):
-
-| Date | Milestone |
+| Item | Value |
 |---|---|
-| 11/20 | First presentation, complete schematic |
-| 11/27 | Cell layout |
-| about 12/4 (tentative) | Complete layout and padframe, second presentation |
-| about 12/22 (tentative) | Final report, full-chip DRC + LVS |
+| Technology | TSMC 65 nm GP CMOS, 1P9M |
+| Die (with bond pads) | 1327.8 × 1118.8 µm = 1.486 mm² |
+| Core | 476 × 316.6 µm = 0.151 mm² |
+| Cell + macro area | 104,304 µm² (macros 56,469, standard cells 47,834; standard-cell density 62.6 %) |
+| Pads | 19: 7 signal, 12 supply |
+| Supplies | VDD_DIG and VDD_CIM 1.0 V, I/O 2.5 V |
+| On-chip SRAM | 1024 bits: Weight SRAM 512, DAMEM 256, DOMEM 256 |
+| Precision | 8-bit unsigned activation × 8-bit signed weight → 32-bit signed result |
+| Clock target | 200 MHz |
+| Maximum frequency | 203 MHz (SS 0.9 V 125 °C), 328 MHz (TT), 471 MHz (FF) |
+| Power at peak compute | 4.69 mW (TT, 1.0 V, 200 MHz) |
+| Peak throughput | 0.0364 GOPS |
+| Energy efficiency | 0.0078 TOPS/W (whole chip), 0.250 TOPS/W (CIM datapath only) |
+
+### Physical verification
+
+| Check | Core (`cim_chip_core`) | Full chip (`chip_top`) |
+|---|---|---|
+| Calibre LVS | CORRECT (43,417 nets) | CORRECT (44,755 nets) |
+| Calibre DRC | 0 | 72, of two kinds (below) |
+
+The 72 full-chip DRC results:
+
+- 8 are a metal-density gradient between the dense core and the empty die area. Dummy fill at
+  tape-out removes them.
+- 64 are one ESD check inside a TSMC I/O sub-cell, which each signal pad contains.
+
+None come from our own wiring.
+
+### Timing
+
+Innovus signoff after place and route: 5 ns clock, OCV derates. All three corners pass setup and
+hold.
+
+| Corner | Setup slack | Hold slack | Critical path | Max frequency |
+|---|---|---|---|---|
+| SS | +0.024 ns | +0.054 ns | 4.713 ns | 203 MHz |
+| TT | +0.493 ns | +0.019 ns | 2.896 ns | 328 MHz |
+| FF | +0.679 ns | +0.002 ns | 2.008 ns | 471 MHz |
+
+### Area and power by function
+
+Power at TT, 200 MHz, peak compute.
+
+| Function | Blocks | Area (µm²) | Power (mW) |
+|---|---|---|---|
+| Control | serial interface, registers, controller, buffers, AGU, post-processing, CIM interface, periphery control | 23,818 | 3.12 |
+| Compute | DAMEM + Group MUX macro, CCU | 38,074 | 0.10 |
+| Memory | Weight SRAM and DOMEM macros | 21,530 | 0.06 |
+| Security | PUF control + Ascon | 20,881 | 1.42 |
+
+The clock network takes 90.5 % of the digital power, because no register is clock gated. A
+synthesis estimate with clock gating in every block gives 0.94 mW (−80 %). Clock gating is not
+in the layout.
+
+### Application: MNIST on the chip
+
+The test network is an MLP 784-32-10 with 8-bit inputs and weights. Its weights are loaded
+encrypted, in 398 loads of 64 bytes.
+
+| Result | Value |
+|---|---|
+| Accuracy on 10,000 test images | 97.23 % float, 97.22 % bit-exact integer model, 97.13 % chip readout path |
+| Gate-level run (pads + post-APR core) | 100 images; every output byte matches the bit-exact model (0 errors in 1,014,969 checks) |
+| Energy and time per image | 27.37 µJ and 5.85 ms (weight loads shared over a large batch) |
+
+### Security results
+
+| Test | Result |
+|---|---|
+| Tamper test (gate level) | One flipped ciphertext bit: the tag check fails, the chip clears the weights and gives no output. PASS. |
+| Tamper sweep (model) | Without the tag check, the worst single-bit flip drops MNIST accuracy to 10.26 %. The tag check rejected every flipped load. |
+| PUF cell, post-layout Monte Carlo | Uniformity 51.6 %, raw bit-error rate under noise 1.08 %, error rate after enrollment 1.7 × 10⁻⁴ |
+| Weight SRAM macro, post-layout Monte Carlo (800 cells) | Uniformity 48.9 % |
+| Enrollment | 6.4 % of bits masked, about 479 stable bits left; the 128-bit key needs 384 |
+
+PUF details: [reports/puf/](reports/puf/), [reports/weight_sram/](reports/weight_sram/).
+
+### Limitations
+
+- Layout and simulation only; no silicon.
+- The macro timing files come from the macro schematics, not from extracted layouts. The paths
+  inside the macros and the pad delays are not in the static timing analysis.
+- The macro energy comes from schematic simulation, without layout parasitics.
+- I/O pad power is not in the power numbers. IR drop and electromigration were not analyzed.
+- Peak throughput assumes jobs run back to back; the serial I/O time is not counted.
+
+## Blocks and owners
+
+| # | Block | Owner | Results |
+|---|---|---|---|
+| 01–06, 13, 14 | Serial interface, registers, controller, AGU, input buffer, formatter, post-processing, output buffer (`digital_ctrl`) | Jiawei | [reports/digital_ctrl/](reports/digital_ctrl/) |
+| 07 | CIM interface | Ana | [reports/cim_if/](reports/cim_if/) |
+| 08 | Memory periphery and phase control (`periph_ctrl`) | Irene, Hans | [reports/periph_ctrl/](reports/periph_ctrl/) |
+| 09 | Weight SRAM 32 × 16 (PUF) | Alex | [reports/weight_sram/](reports/weight_sram/) |
+| 10 | DAMEM 16 × 16 | Irene | — |
+| — | Group MUX 128 × 2:1 | Irene, Ana | [reports/group_mux/](reports/group_mux/) |
+| 11 | CCU | Ana | [reports/ccu/](reports/ccu/) |
+| 12 | DOMEM 16 × 16 | Hans | [reports/domem/](reports/domem/) |
+| 15 | Padframe | Hans | [reports/full_chip/](reports/full_chip/) |
+| — | PUF and Ascon (`puf_ascon_top`) | Alex | [reports/puf/](reports/puf/), [reports/puf_ascon_top/](reports/puf_ascon_top/) |
+
+The final chip (memory macros, place and route, padframe, signoff, power, MNIST) was built with the
+flow in [scripts/full_chip_flow/](scripts/full_chip_flow/); `WORKFLOW.md` there explains each step.
+The team website [docs/cim-chip-guide/](docs/cim-chip-guide/) has the specification of every block
+(open `index.html`, no server needed).
+
+## Repository layout
+
+| Folder | Contents |
+|---|---|
+| [docs/](docs/) | Team website, block drawings, floorplans, requirements, reference papers |
+| [rtl/](rtl/) | Synthesizable Verilog of all digital blocks |
+| [tb/](tb/) | Testbenches, test data and reference models |
+| [scripts/](scripts/) | Simulation, synthesis, layout and analysis scripts, including the full-chip flow |
+| [constraints/](constraints/) | Timing constraints (SDC) for the block-level synthesis runs |
+| [reports/](reports/) | Results and write-ups per block and for the full chip |
+| [sw/](sw/) | Register and command definitions for the host |
+| `custom/`, `models/`, `physical/` | Placeholders; their contents live in `tb/`, `scripts/full_chip_flow/` and the Cadence libraries |
+
+Cadence views (schematics, layouts) are in the team members' Cadence libraries on the EECG
+servers, not in git.
 
 ## How to run
 
-- **Team website**: double-click `docs/cim-chip-guide/index.html`. After changing anything in
-  `docs/cim-chip-guide/`, run `node tools/check.js` in that folder; it must pass.
-- **Digital blocks**: each block's testbench is in `tb/<block>/` and its synthesis scripts are in
-  `scripts/<block>/`. The commands are in each block's report.
-- **Memory AMS simulation**: the steps are in `tb/periph_ctrl/ams/README.md`. Pack it on Windows with
-  `scripts/periph_ctrl/pack_ams.sh`, copy it to UG, and build the testbench in Virtuoso. Without
-  Virtuoso, the plain-Verilog version (`tb_mem_ams_digital`) runs in Questa or xrun.
-- **Architecture drawings**: edit `docs/architecture/<block>/render.cjs`, run `node render.cjs` (needs
-  `sharp`), then run `node tools/sync-arch.js` in `docs/cim-chip-guide/`.
+- **Block testbenches** (all digital blocks and the system tests): `sh scripts/jiawei/sim_all.sh`
+  (ModelSim) or `SIM=iverilog sh scripts/jiawei/sim_all.sh`.
+- **Full chip**: follow [scripts/full_chip_flow/README.md](scripts/full_chip_flow/README.md), steps 1–8.
+- **Memory AMS simulation**: [tb/periph_ctrl/ams/README.md](tb/periph_ctrl/ams/README.md); whole-chip
+  AMS: [tb/full_chip/ams/README.md](tb/full_chip/ams/README.md).
+- **Team website**: after changing `docs/cim-chip-guide/`, run `node tools/check.js` in that folder.
 
-## Working together
+## Contributing
 
-- Each block's owner is the `owner` field in `docs/cim-chip-guide/blocks/<block>.js`. Ask the owner
-  before changing another owner's block file, drawing or RTL.
-- Push straight to `main`: fetch first, and rebase if `main` has moved. Stage specific files, not
-  `git add -A`.
-- **Never commit sensitive data**:
-  - TSMC / PDK material: model files, the insides of standard cells or PDK cells, Calibre reports,
-    layout screenshots of TSMC cells;
-  - personal data: account names, home-directory paths, email addresses;
-  - raw simulator output with paths: netlists, `psf/`, full logs.
-
-  Crop the path out of the status bar in screenshots.
-
-## Directory layout
-
-| Path | Contents |
-|---|---|
-| `README.md` | Project, architecture, status, how to run (this file) |
-| `docs/cim-chip-guide/` | Team website: one `blocks/<block>.js` per block |
-| `docs/architecture/` | Block hardware drawings (PNG, SVG and the `render.cjs` that draws them) |
-| `docs/requirements/` | Final-project requirement map and schedule |
-| `docs/discussion/`, `docs/paper/`, `docs/floorplan/` | Topic-selection discussion, reference papers, floorplan drafts |
-| `rtl/` | Synthesizable RTL: `cim_if.v`, `periph_ctrl.v`, `ccu.v`, `puf_ascon_top.v` |
-| `tb/` | Testbenches, test data, reference models (one folder per block; `tb/periph_ctrl/ams/` is the AMS integration) |
-| `scripts/` | Simulation, synthesis and packing scripts (one folder per block) |
-| `constraints/` | SDC and other design constraints |
-| `models/` | Behavioural memory models (planned) |
-| `custom/` | Material for the custom circuits |
-| `physical/` | Physical integration settings and the macro views that may be stored |
-| `sw/` | Register definitions, examples or drivers |
-| `reports/` | Selected verification results and write-ups per block, not every raw output |
+Rules for people and coding agents are in [AGENTS.md](AGENTS.md); the sensitive-data checklist
+is in [CLAUDE.md](CLAUDE.md). In short: ask a block's owner before changing their files, and never
+commit TSMC/PDK material (model files, standard-cell internals, Calibre reports), personal data or
+raw simulator output.

@@ -16,7 +16,7 @@ The padframe has no room, so Hans and Alex decided: no `ENROLL` pad. Alex reject
 | 2 | `rtl/digital_ctrl.v`, `rtl/digital_ctrl_plain.v` | port `ENROLL` removed; the other six enrollment ports stay |
 | 3 | `rtl/serial_route.v` | enrollment mode now allows RD_CSR, **WR_CSR** and RD_PUF (Alex's revised point 3) |
 | 4 | `rtl/csr.v` | a WR_CSR that sets START is **ERROR** in enrollment mode (not BUSY: no job can ever run there); CLEAR_STATUS and other writes are fine |
-| 5 | `sw/cim_regs.vh`, `docs/jiawei/for_ana/dtop_sim_jw.v` | strap rule; the `ENROLL` tie-off removed from Ana's test top |
+| 5 | `sw/cim_regs.vh`, `reports/digital_ctrl/for_ana/dtop_sim_jw.v` | strap rule; the `ENROLL` tie-off removed from Ana's test top |
 | 6 | tests | `tb_serial_route` (WR_CSR in enrollment), `tb_csr` (START → ERROR in enrollment, other writes OK), `tb_controller` F and `tb_system` 10: strap through TEST_SCAN during reset; state held in PUF_EVAL while TEST_SCAN is still high; TEST_SCAN raised **after** reset does not open enrollment; raising it again later doesn't change the mode; WR_CSR works and START is refused |
 | 7 | `tb/system/tb_system.v` monitor | raw sums are counted only inside a job. The new strap test exposed that Ana's `cim_if` hides `raw_valid` during TEST_SCAN and shows it again afterwards, which the old monitor counted as a 9th sum. That's correct `cim_if` behaviour, not a bug. |
 
@@ -48,7 +48,7 @@ Made after Ana's ASCON answer, Alex's enrollment proposal, Irene's confirmation 
 | 6 | `rtl/postproc.v`, `rtl/output_buffer.v` | comments only: formula confirmed by Irene, consume rule confirmed by the team | no logic change; `REQUIRE_CONSUME = 1` stays the default |
 | 7 | `sw/cim_regs.vh`, `tb/common/host_bfm.vh` | `OP_RD_PUF`, `REG_PUF_RAW`, the new STATUS bits, Ana's fixed AD block "ECE1388 CIM W v1", and her byte-order confirmation | host side |
 | 8 | tests | `tb_serial_if`, `tb_serial_route` (both modes, 262,144 cases), `tb_csr`, `tb_controller` (new section F), `tb/system/sec_stub.v` (PUF stand-in answers raw reads, two noisy bits per row), `tb_system` test 10 (Alex's whole enrollment procedure through the pins) | cover all of the above |
-| 9 | `docs/jiawei/for_ana/dtop_sim_jw.v` | Ana's test top with the 7 new `digital_ctrl` pins tied off (`ENROLL = 0`) | with her old copy `ENROLL` would float, read as X in simulation, and break the boot |
+| 9 | `reports/digital_ctrl/for_ana/dtop_sim_jw.v` | Ana's test top with the 7 new `digital_ctrl` pins tied off (`ENROLL = 0`) | with her old copy `ENROLL` would float, read as X in simulation, and break the boot |
 
 **Why RD_PUF is a two-step read.** One PUF evaluation through 07 and 08 takes at least 15 clocks with today's 1-clock phases, and more with real phase lengths. A serial frame has to know its reply at edge 49, the same clock the command is accepted. So:
 1. RD_PUF row r answers OK and starts one evaluation. If one is still running it answers BUSY; retry.
@@ -271,7 +271,7 @@ Synthesis (Yosys, generic cells; for scale only, not TSMC): 1,349 flip-flops (v3
    - Update the padframe page: TEST_SCAN = scan select, and the enrollment strap during reset.
    - `periph_ctrl` keeps running its phase counter during TEST_SCAN (only the outputs are masked). That's harmless here: right after reset it only goes BOOT → IDLE.
 3. **Ana:**
-   - use `docs/jiawei/for_ana/dtop_sim_jw.v` with v4 (the `ENROLL` port is gone again; her 11-17 copy still compiles but leaves the raw-read inputs floating);
+   - use `reports/digital_ctrl/for_ana/dtop_sim_jw.v` with v4 (the `ENROLL` port is gone again; her 11-17 copy still compiles but leaves the raw-read inputs floating);
    - wire `enroll_mode` / `puf_raw_*` into `puf_ascon_top` once Alex's port exists;
    - confirm that in all her blocks **reset wins over TEST_SCAN** (`if (!RST_N) … else if (!TEST_SCAN)`), because the strap holds TEST_SCAN high during reset. `cim_if` and `ccu` already do; `puf_ascon_top` needs checking.
 4. **Integration top:** route `enroll_mode` / `puf_raw_*` between `digital_ctrl` and `puf_ctrl` (through `puf_ascon_top`). TEST_SCAN already reaches `digital_ctrl`; nothing else to wire.

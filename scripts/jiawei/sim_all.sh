@@ -60,5 +60,5 @@ if [ -f rtl/digital_top.v ] && [ -f tb/periph_ctrl/ams/mem_arrays.v ] && [ -f rt
     run chip_top          tb_chip_top   ""                                rtl/digital_top.v $ALL rtl/ccu.v rtl/cim_if.v rtl/periph_ctrl.v $SEC tb/periph_ctrl/ams/mem_arrays.v tb/full_chip/ams/chip_host_driver.v tb/full_chip/ams/tb_chip_top.v
 fi
 if [ ! -f rtl/cim_if.v ] || [ ! -f rtl/ccu.v ] || [ ! -f rtl/periph_ctrl.v ] || [ ! -f tb/cim_if/periph_real.v ]; then
-    echo "system tests skipped: teammates' files missing (see docs/jiawei/README.md, section 6)"
+    echo "system tests skipped: teammates' files missing (see reports/digital_ctrl/README.md, section 6)"
 fi

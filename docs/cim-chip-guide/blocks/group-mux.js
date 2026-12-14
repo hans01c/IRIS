@@ -35,8 +35,8 @@ CIM.block({
       "en": "11/07–11/08 (Ana): transistor-level schematic: `grp_mux_bit` (8T inverting tristate mux, pch 400n / nch 200n, sized down from 800n / 400n after a sweep) × 128, plus `grp_sel_drv` (standard-cell buffers that make S and SB). The self-checking testbench has 0 errors in five corners; slowest data delay 82 ps (SS, 0.9 V, 125 °C); S/SB skew ≤ 1.5 ps; hold glitch < 3% of VDD."
     },
     {
-      "zh": "11/08（Ana）：和 Irene 的介面（暫定）：Group MUX 在 DAMEM 正下方，寬 53 µm、高 ≤ 22 µm；column 寬度 3.3 µm；column 交錯排（A0b0、A1b0、A0b1、A1b1…）；DOUT 全部從陣列下緣出、M4 垂直往下。testbench 產生器放進 repo（`custom/group_mux/grp_mux_tbgen.va`），可給 DAMEM 測試參考。",
-      "en": "11/08 (Ana): interface with Irene (provisional): Group MUX directly below DAMEM, 53 µm wide, ≤ 22 µm tall; column pitch 3.3 µm; interleaved columns (A0b0, A1b0, A0b1, A1b1, …); all DOUT leave the array bottom edge on vertical M4. The testbench generator is now in the repo (`custom/group_mux/grp_mux_tbgen.va`) as a starting point for DAMEM tests."
+      "zh": "11/08（Ana）：和 Irene 的介面（暫定）：Group MUX 在 DAMEM 正下方，寬 53 µm、高 ≤ 22 µm；column 寬度 3.3 µm；column 交錯排（A0b0、A1b0、A0b1、A1b1…）；DOUT 全部從陣列下緣出、M4 垂直往下。testbench 產生器放進 repo（`tb/group_mux/grp_mux_tbgen.va`），可給 DAMEM 測試參考。",
+      "en": "11/08 (Ana): interface with Irene (provisional): Group MUX directly below DAMEM, 53 µm wide, ≤ 22 µm tall; column pitch 3.3 µm; interleaved columns (A0b0, A1b0, A0b1, A1b1, …); all DOUT leave the array bottom edge on vertical M4. The testbench generator is now in the repo (`tb/group_mux/grp_mux_tbgen.va`) as a starting point for DAMEM tests."
     },
     {
       "zh": "11/10（Ana）：單一 bit 的 layout（SKILL 腳本產生）：`grp_mux_bit` 2.54 × 2.62 µm、tap cell `gm_tap` 0.74 × 2.62 µm；Calibre DRC 0、LVS CORRECT。PEX 後上升比 schematic 慢 24.8%、下降 11.2%：上升多出來的是 PMOS 的 well proximity effect（離 N-well 邊太近）。在陣列的 N-well 條件下，把 N-well 下緣移到兩排電晶體中間（不加面積），上升的損失降到 13.3%。",
@@ -70,12 +70,12 @@ CIM.block({
       "en": "`AL_1388_final_project`: schematics `grp_mux_bit`, `grp_sel_drv`, `group_mux`; layouts `grp_mux_bit` (with a calibre view), `gm_tap`, check cell `grp_mux_bit_chk`; testbenches `tb_grp_mux_bit`, `tb_group_mux` (self-checking Verilog-A `grp_mux_tbgen`), `tb_gm_byte_damem` (with the real DAMEM row). Next: full block layout, DRC/LVS."
     },
     {
-      "zh": "testbench 產生器 `custom/group_mux/grp_mux_tbgen.va`（Verilog-A，自我檢查）。寫法可以拿去測 DAMEM：每個 phase 給一組輸入、照公式算期望值、在 phase 的 90% 取樣比對、累計錯誤數，最後看 `err`。DAMEM 要改的是輸出（先用 WWL、BL／BLB 寫每一列，再給 weight lines）和期望值（`dout[16k+8g+p] = A[g][k][p] & W[k]`）。",
-      "en": "Testbench generator `custom/group_mux/grp_mux_tbgen.va` (Verilog-A, self-checking). The same pattern works for DAMEM: one input set per phase, the expected value from the formula, a compare at 90% of each phase, a running error count read at the end on `err`. For DAMEM change the outputs (write each row with WWL and BL/BLB, then drive the weight lines) and the expected value (`dout[16k+8g+p] = A[g][k][p] & W[k]`)."
+      "zh": "testbench 產生器 `tb/group_mux/grp_mux_tbgen.va`（Verilog-A，自我檢查）。寫法可以拿去測 DAMEM：每個 phase 給一組輸入、照公式算期望值、在 phase 的 90% 取樣比對、累計錯誤數，最後看 `err`。DAMEM 要改的是輸出（先用 WWL、BL／BLB 寫每一列，再給 weight lines）和期望值（`dout[16k+8g+p] = A[g][k][p] & W[k]`）。",
+      "en": "Testbench generator `tb/group_mux/grp_mux_tbgen.va` (Verilog-A, self-checking). The same pattern works for DAMEM: one input set per phase, the expected value from the formula, a compare at 90% of each phase, a running error count read at the end on `err`. For DAMEM change the outputs (write each row with WWL and BL/BLB, then drive the weight lines) and the expected value (`dout[16k+8g+p] = A[g][k][p] & W[k]`)."
     },
     {
-      "zh": "系統模擬用的行為模型 `custom/group_mux/group_mux.v`（和 schematic 同功能：128 個反相 2:1 mux 加 `grp_sel` buffer）。",
-      "en": "Behavioural model for system simulation, `custom/group_mux/group_mux.v` (same function as the schematic: 128 inverting 2:1 muxes plus the `grp_sel` buffer)."
+      "zh": "系統模擬用的行為模型 `tb/group_mux/group_mux.v`（和 schematic 同功能：128 個反相 2:1 mux 加 `grp_sel` buffer）。",
+      "en": "Behavioural model for system simulation, `tb/group_mux/group_mux.v` (same function as the schematic: 128 inverting 2:1 muxes plus the `grp_sel` buffer)."
     }
   ],
   "questions": [
