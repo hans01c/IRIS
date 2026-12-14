@@ -72,6 +72,8 @@ for n, d in subs.items():
             cell = p[-1].lstrip('/')
             cell = 'pex_' + cell if cell.lower() in low_names else cell
             blk.append(' '.join([safe(p[0])] + [safe(x) for x in p[1:-1]] + [cell] + prm))
+            if n == top:
+                ndev += 1
         elif c0 in NN:
             k = NN[c0]
             blk.append(' '.join(safe(x) if i < k else x for i, x in enumerate(toks)))
@@ -81,7 +83,7 @@ for n, d in subs.items():
                 if v:
                     sc = {'f': 1e-15, 'a': 1e-18, 'p': 1e-12, 'n': 1e-9, 'u': 1e-6}.get(v.group(2)[:1].lower(), 1.0)
                     ctot += float(v.group(1)) * sc
-            if c0 in 'mx':
+            if c0 == 'm' and n == top:
                 ndev += 1
         elif c0 == 'r' or t.startswith('.'):
             blk.append(t)
