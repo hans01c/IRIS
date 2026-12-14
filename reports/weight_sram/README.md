@@ -26,6 +26,7 @@
 | PEX 后能量和漏电（12-09/10） | 同上 + FF/85 °C/1.0 V | 每行（16 bit）读 204–336 fJ、写 291–425 fJ、PUF 529–886 fJ（REF 最大）；空闲漏电 0.47–14.3 µW（0.85 V 角）、FF/85 °C 173 µW；FF/85 °C 下 BL 拉 0 时阵列漏电 396 µW，若待机预充常开，最坏待机约 0.4 mW（估算） | `results_array_pex_timing_power.md`、`results_corner_timing.md` §9.3–9.4 |
 | ws_macro（阵列 + 外围）PEX（12-10） | Ana 流程生成 macro（`AL_periph`），DRC/LVS clean；PEX + calibre view；TT/27 °C/1.0 V 标称 + MC 50 点 × 16 cell | U = 48.9 %（CI 45.4–52.3 %，单 cell PEX 51.6 %），无行内相关、无边缘效应 → **macro 不影响 PUF 均匀性**；`t_pf_eval` 707 ps，最小余量约 7 倍 | `results_ws_macro_pex.md` |
 | ws_macro SA 读出 + 残留（12-13/14） | 真实 SA 接入；6 个角（SAE 7.4 ns）；SS/0.85 V SAE 7.2 ns 的 MC 20 点；FF/85 °C 的 A/B 数据 MC 对比 | 6 个角读 0/1 和 PUF 读出全对，最小点火差分 181 mV；SAE 7.2 ns 的 MC：BL 只有 28.5 mV，320 次读和 320 位 PUF 读出 0 错；**FF/85 °C 数据残留：旧数据反相时 13/320（4.1 %）PUF 弱位翻转** → 约束：PUF 只在上电后、写权重前评估；Write Reset 列为未来工作。REF 读能量含 SA 为 859 fJ/行 | `results_ws_macro_sa.md` |
+| ws_macro 交付（12-14） | LEF（M7 OBS）+ GDS + C+CC PEX netlist 交给 Ana；确认 tb、PEX、GDS 是同一个 layout | SIZE 87.8 × 123 µm 不变，102 pin；PEX 6512 器件、26,516 电容、约 2.66 pF；最终芯片用 Ana 的版本 | `ws_macro_handoff.md` |
 | 单 cell PEX | Calibre xRC，R + C + CC | 每 cell BL 导线 0.31 fF → 整列约 9.8 fF（tb 假设 8 fF），$C_{BL,tot}$ 约 22 fF；Q/QB 差 0.008 fF、QX/QBX 差 0.010 fF，在 PUF 容差 0.05 fF 以内 | `results_layout_pex.md` |
 
 **结论**：原理图级和整阵列 PEX 后，读、写、预充、PUF 每个阶段 1 个时钟（5 ns）都够；PEX 后最小余量约 14 倍（PUF 预放电，SS/0.85 V/85 °C）。
@@ -49,7 +50,9 @@
 - ~~整个阵列 PEX 和时序表重跑~~：已完成（`results_array_pex.md`、`results_corner_timing.md` §9）。
 - ~~阵列 + 外围拼成 macro 后的 PEX 验证~~：已完成（`results_ws_macro_pex.md`）。
 - ~~SA 读出验证（corner + MC）~~：已完成（`results_ws_macro_sa.md`）。
-- Write Reset（每次 PUF 前写固定值）：未来工作；当前靠使用约束（PUF 只在上电后、写权重前评估）。下一步：LEF 加 M7 OBS，和 Ana 的其余部分合并做全芯片 DRC/LVS。
+- Write Reset（每次 PUF 前写固定值）：未来工作；当前靠使用约束（PUF 只在上电后、写权重前评估）。
+- ~~LEF 加 M7 OBS、C+CC PEX、GDS~~：已完成并在 12-14 交给 Ana（`ws_macro_handoff.md`）。
+- 等 Ana 用新 LEF/GDS 重跑 APR、全芯片 DRC/LVS 和 ppa_v8（用 PEX 版 ws_macro）。
 - 和 Hans 对齐金属层：fbc8t 的 VSS 用了竖向 M4 strap，和"cell 只用 M1–M3"的提议冲突，待定。
 - 告诉 Hans 阵列的 pitch、pin 位置和编号方向；最终 layout 里阵列边缘的 dummy cell 和走线禁区还没定。
 - 在 Hans 的 AMS 全芯片仿真里，用真实外围电路做失配 MC。
