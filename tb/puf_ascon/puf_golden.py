@@ -29,6 +29,14 @@ cells with small |m_i| (weak bits). The probability is stored as a 16-bit
 threshold t_i (read 1 when a 16-bit random number < t_i), the same in the
 Verilog model.
 
+NOTE (2026-12-14): the enrollment here (15 TMV-7 rounds nominal + 15 hot) is a
+testbench stand-in. In this model a corner only changes sigma; m_i never moves
+with VDD or temperature, so it cannot reproduce the systematic V/T flips that
+stage G found and cannot judge an enrollment rule. The real rule is stage G
+(3 reads at 1.0 V + 0.85 V + 1.15 V, mask any disagreement), verified with
+Spectre in reports/puf/results_stage_PEX.md. The hardware path tested here
+does not depend on which rule made the mask.
+
 Run in this folder:  python3 puf_golden.py     (writes the files below)
               python3 puf_golden.py --mc 2000  (also Monte Carlo failure rates)
 """
