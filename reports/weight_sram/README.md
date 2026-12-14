@@ -1,58 +1,396 @@
-# reports/weight_sram/
+# B09 Weight SRAM 32 × 16 (weight memory and SRAM PUF)
 
-32×16 weight SRAM 阵列（`fbc8t` cell）的原理图级仿真结果，以及单 cell 版图和 PEX（Alex）。外围电路 (periphery) 由 Hans（block 08）负责；这里的数字是交给 08 定相位长度和驱动尺寸用的。单 cell 的 PUF 验证见 `../puf/`。
+Owner: Alex (cell, array, macro verification). Periphery circuits: Hans (B08); periphery layout and
+macro builder: Ana. Last updated: 2026-12-14.
 
-## 阵列和 testbench
+The Weight SRAM stores the 512 weight bits of one job and, at power-up, doubles as the chip's SRAM
+PUF: the same 512 cells give the 128-bit key. This page explains what the block does, how it is
+built, how it operates, how it was designed and verified, and where every result is.
 
-- 层次：`fbc8t`（FBC 400n、PG 120n，写死）→ `weight_sram_row16`（`I0<15:0>`）→ `weight_sram_array`（`I0<31:0>`，`WL<31:0>`、`CUTB<31:0>` 按行，`BL/BLB<15:0>`）→ tb 里的 `IARR`。
-- 每列一个外围替身 (stand-in) `ws_colio`：3 颗 1 µm PMOS 预充（`PREB`），2 颗写下拉 NMOS（`WDL`/`WDLB`，宽度 `wwd`），2 颗 PUF 下拉 NMOS（`PFEV`，`wpf` = 480n）。
-- 目标 cell `/IARR/I0<0>/I0<0>`，其余 31 行存相反数据（最坏情况）。每根 BL 外加 `cbl`（默认 8 fF），代替还没有的导线电容。
-- PUF 四个相位各 5 ns（`T_WS_PF = 16'h1111`，200 MHz）。
+> **Status (12/14).** The `fbc8t` cell, the 32 × 16 array and the full macro `ws_macro` (array +
+> periphery, 87.8 × 123 µm, 102 pins) are laid out, **DRC clean and LVS correct**. The extracted
+> macro (R + C + CC) passes read, write, PUF evaluation and sense-amp readout at 6 corners and in
+> Monte Carlo; PUF uniformity is 48.9 % after extraction. Every phase fits in 1 clock (5 ns) with a
+> margin of at least 7×. The LEF (with M7 OBS), GDS and C + CC netlist were handed to Ana for APR on
+> 12/14.
+>
+> **Constraint found 12/14:** at FF / 1.0 V / 85 °C, 4.1 % of PUF bits lean toward the old data
+> (data remanence). The PUF is therefore evaluated **only after power-up, before any weight write**.
+> Write Reset is future work.
+>
+> **Not done yet:** full-chip APR, DRC / LVS and PPA with the new macro (Ana); full-macro pattern
+> tests (all 32 rows, checkerboard, walking bit).
+>
+> Most `results_*.md` and `setup/*.md` pages are in Chinese with English technical terms; this page
+> is the English summary.
 
-## 结果一览
+Spec sources: `docs/cim-chip-guide/blocks/weight-sram.js` (B09), `puf.js`, `wl-driver.js` (B08,
+which runs the Weight SRAM), `cim-interface.js` (07), and the papers: GPCIM (Ju et al., JSSC 2025)
+for the CIM datapath and Ashok et al. (JSSC 2025, Fig. 7) for the feedback-cut 8T PUF cell.
 
-| 测什么 | 条件 | 结果 | 文件 |
+**Contents**
+
+1. [What the Weight SRAM does](#1-what-the-weight-sram-does)
+2. [Structure](#2-structure): cell, array, macro, interface
+3. [Operation](#3-operation): write, read, PUF evaluation
+4. [How the Weight SRAM was designed](#4-how-the-weight-sram-was-designed): design steps and checks
+5. [Results](#5-results)
+6. [Rules and agreements with other blocks](#6-rules-and-agreements-with-other-blocks)
+7. [Open items and history](#7-open-items-and-history)
+8. [Files](#8-files)
+
+---
+
+## 1. What the Weight SRAM does
+
+- **Weight memory.** Stores four output channels × 16 signed 8-bit weights = 512 bits, as bit
+  planes: row `8j + q` (j = channel 0–3, q = bit 0–7) holds bit q of the 16 weights of channel j,
+  so word bit k = `(W[j,k] >> q) & 1`. One row read gives exactly the 16 weight lines the compute
+  path needs. The 32 rows hold the whole working set.
+- **SRAM PUF.** At power-up, each row is evaluated once in PUF mode. Device mismatch decides whether
+  each cell falls to 0 or 1, and `puf_ctrl` turns the 512 raw bits (after enrollment masking and a
+  3× repetition code) into the 128-bit Ascon key. The key never leaves the chip.
+- **Write path.** Weights arrive encrypted. Ascon (Ana) decrypts and checks the tag, then 07 writes
+  the plaintext row by row: `m_wdata[15:0]` → write drivers. If the tag fails, the weights are
+  zeroized.
+- **Read path.** Sense amps → `ws_sensed[15:0]` → 08 `W_HOLD` (weights) or `RET_HOLD[15:0]` (PUF
+  bits, which never reach `W_HOLD`).
+- **Control.** Every access is one command from 07, run as a phase sequence by 08 (`periph_ctrl`).
+  The macro has no FSM, no address register and no clock; the 5 → 32 row decode is in 08.
+
+---
+
+## 2. Structure
+
+Three levels: the `fbc8t` cell, the 32 × 16 array, and `ws_macro` (array + periphery).
+
+### 2.1 The cell: `fbc8t` (feedback-cut 8T, Ashok Fig. 7)
+
+A 6T latch whose two inverters are joined through two extra NMOS (the feedback-cut, FBC,
+transistors). In normal SRAM mode CUTB = 1 and the cell behaves like a 6T cell. In PUF mode
+CUTB = 0 splits the latch into two independent inverters, so both internal nodes can be discharged
+and then released together.
+
+| Transistors | Type, W / L | Connection |
+|---|---|---|
+| M0, M3 | nch 300n / 60n | pull-down (PD) |
+| M1, M2 | pch 120n / 60n | pull-up (PU) |
+| M4, M5 | nch 400n / 60n | FBC: Q ↔ QX, QB ↔ QBX, gate CUTB |
+| M7, M6 | nch 120n / 60n | access: BL ↔ QX, BLB ↔ QBX, gate WL |
+
+| Item | Value |
+|---|---|
+| Lines per row | 2: WL, CUTB (one CUTB per row since 11/18) |
+| Lines per column | 1 pair: BL / BLB |
+| Layout | 3.325 × 2.68 µm = 8.91 µm²; right half = left half rotated 180° (keeps QX / QBX symmetric) |
+
+**Why this cell.** A plain 6T power-up PUF needs a supply cycle per evaluation and its data cannot
+be wiped on demand. The FBC cell evaluates one row at a time under normal VDD, uses the same array
+for weights and key, and the paper gives a measured reference. Cost: 2 extra transistors and one
+extra line per row.
+
+**Why 400n / 120n.** The first sizing (FBC 200n, access 150n) had only 119 mV read SNM. Widening the
+FBC and narrowing the access device (11/01 sweep) gives read SNM 161.9 mV (6T baseline 161.8 mV),
+write margin 446 mV, hold SNM 333 mV, with PUF uniformity unchanged (`../puf/results_stage_F.md`,
+`../puf/results_stage_B_resize.md`).
+
+**QBX balancing stub (12/05).** After PEX, WL coupled 60.9 aF into QX but only 44.5 aF into QBX, and
+PUF uniformity fell to 45.8 %. A 0.15 µm stub on QBX near the WL balances the coupling (difference
+0.7 aF) and brings uniformity back to 51.6 % (`../puf/results_stage_PEX.md`).
+
+| fbc8t layout (11/24 intermediate) | 2 × 2 abutment check |
+|---|---|
+| ![fbc8t layout](fig/fbc8t_layout_1124.png) | ![fbc8t 2x2](fig/fbc8t_2x2_1124.png) |
+
+### 2.2 The array: `weight_sram_row16` → `weight_sram_array`
+
+| Level | Contents |
+|---|---|
+| `fbc8t` | The cell; sizes fixed in the cell (a `fbc8t_param` copy exists for sweeps) |
+| `weight_sram_row16` | `I0<15:0>`: 16 cells sharing WL and CUTB |
+| `weight_sram_array` | `I0<31:0>`: 32 rows; buses `WL<31:0>`, `CUTB<31:0>`, `BL<15:0>`, `BLB<15:0>` |
+| Total | 512 cells × 8 = 4,096 transistors; 64 row lines, 32 bitlines |
+| Layout | 53.2 × 86.36 µm including the top / bottom VDD strips (about 0.0046 mm²); DRC / LVS clean 12/05 |
+
+Metal: BL, BLB and VDD on vertical M2; WL, CUTB and the VSS rails on horizontal M3; a vertical M4 VSS
+strap per cell makes a VSS mesh. BL and BLB of one column are shielded by the VDD M2 between them.
+
+### 2.3 The macro: `ws_macro`
+
+Generated with Ana's macro builder (`scripts/weight_sram/ws_macro/`, step 2 of her full-chip flow)
+from the `AL_periph` periphery cells, which follow Hans's B08 schematics and sizes.
+
+| Element | Count | Role |
+|---|---|---|
+| `weight_sram_array` | 1 | 32 × 16 `fbc8t` |
+| `wl_buffer` (rows) | 32 | `ws_wl<r>` → `wl<r>`; non-inverting, 2 stages |
+| `cutb_driver` (rows) | 32 | `ws_fbcut<r>` → `cutb<r>`; **inverting**, so CUTB = 1 whenever `ws_fbcut` = 0 |
+| `bl_precharge` | 16 | 3 PMOS 1 µm: precharge and equalize BL / BLB while `preb` = 0 |
+| `write_driver` | 16 | Tri-state: `m_wdata<c>` = 0 → BL = 0 (writes Q = 0); = 1 → BLB = 0; floats while WE = 0 |
+| `sense_amp` | 16 | StrongARM latch; output resets to 0 while SAE = 0; `ws_sensed<c>` = Q |
+| `puf_pulldown` | 16 | Two identical NMOS 480n / 60n: BL = BLB = 0 while `peval` = 1 |
+| PRE, PEVAL, WE, SAE drivers | 4 | `ws_pre` → `preb` (inverting), `puf_eval` → `peval`, `ws_wdrv_en` → `we`, `ws_sae` → `sae` |
+
+| Item | Value |
+|---|---|
+| Size | 87.8 × 123.0 µm (LEF prBoundary) |
+| Pins | 102 |
+| Instances | 133; PEX netlist has 6,512 devices |
+| Placement in the core | R180, lower left (Ana's floorplan) |
+| Checks | Calibre DRC clean, LVS correct (12/10) |
+
+### 2.4 Interface
+
+Names follow `rtl/periph_ctrl.v` and the macro symbol.
+
+| Signal | Width | From → to | Meaning |
 |---|---|---|---|
-| 标称读、写、PUF | TT/27 °C/1.0 V | $t_{100\text{mV}}$ 28.6 ps，写后预充 93 ps，PUF 预放电 273 ps，PUF 落点干净 | `results_array_nominal.md` |
-| BL 负载扫描 | `cbl` 5/8/15 fF | 时间随 `cbl` 线性；由斜率得 $I_{read}\approx60\,\mu$A；BL 自身器件电容约 12 fF（拟合） | `results_array_nominal.md` |
-| 时序表（给 08） | 0.85 V × {TT, SS} × {27, 85 °C} + 1.0 V | 最差点 SS/0.85 V/27 °C（温度反转）：$t_{100\text{mV}}$ 80 ps，$t_{200\text{mV}}$ 161 ps，预充 133 ps，PUF 预放电 313 ps，读电流峰值 27.4 µA | `results_corner_timing.md` |
-| 写驱动宽度 | `wwd` 0.3/0.6/1 µm，WDL 与 WL 同时开 | 全部写成功；最差 `t_write` 147 / 91 / 68 ps；建议 600n 左右（给 PEX 留余量） | `results_corner_timing.md` §6 |
-| 负载电容 | 同上 5 个角 | WL0 3.2 fF，CUTB0 8.1 fF（只算器件，不含导线） | `results_corner_timing.md` §7 |
-| 失配 MC + 数据残留 | SS/0.85 V/27 °C，50 点，写 0 与写 1 各一次 | 最坏 $t_{100\text{mV}}$ 123 ps；PUF 位 0/50 不同 → **不需要 Write Reset** | `results_mc_remanence.md`（FF/85 °C 下不成立，见 `results_ws_macro_sa.md` §5） |
-| 单 cell 版图 | DRC、LVS、2×2 拼接 DRC | 全部 clean；cell $3.325\times2.68\,\mu$m（8.91 µm²），列间距 3.325 µm；32×16 阵列约 0.0046 mm² | `results_layout_pex.md` |
-| 最终版 cell 和阵列版图（12-05） | QBX 配平 stub；WL/CUTB M3 拉到边界 | 32×16 阵列 DRC、LVS clean；PEX 后 PUF stage B/D/E/G 全部通过（`../puf/results_stage_PEX.md`）；每 cell WL 0.640 fF、CUTB 0.627 fF | `results_layout_pex.md` §6 |
-| 整阵列 PEX（12-08/09） | Calibre xRC，R + C + CC，32×16 | 导线 $C_{BL}$ 约 10.2 fF（$C_{BL,tot}$ 约 22 fF），WL 10.4–11.0 fF/行，CUTB 9.4–10.3 fF/行；同列 BL–BLB 约 0，相邻列 68 aF；同行 WL–CUTB 2.7 fF（PUF 时 WL 驱动必须保持 0） | `results_array_pex.md` |
-| PEX 后时序表（给 08，12-09） | calibre view，`cbl` = 0，REF + 0.85 V × {TT, SS} × {27, 85 °C} | 最差 `t_pf_eval` 359 ps、$t_{200\text{mV}}$ 192 ps、`t_pre_w` 158 ps、`t_write` 92 ps，每个阶段 1 clk 都够（余量约 14 倍以上）；$C_{WL0}$ 约 18 fF、$C_{CUTB0}$ 约 20 fF（含导线） | `results_corner_timing.md` §9 |
-| PEX 后能量和漏电（12-09/10） | 同上 + FF/85 °C/1.0 V | 每行（16 bit）读 204–336 fJ、写 291–425 fJ、PUF 529–886 fJ（REF 最大）；空闲漏电 0.47–14.3 µW（0.85 V 角）、FF/85 °C 173 µW；FF/85 °C 下 BL 拉 0 时阵列漏电 396 µW，若待机预充常开，最坏待机约 0.4 mW（估算） | `results_array_pex_timing_power.md`、`results_corner_timing.md` §9.3–9.4 |
-| ws_macro（阵列 + 外围）PEX（12-10） | Ana 流程生成 macro（`AL_periph`），DRC/LVS clean；PEX + calibre view；TT/27 °C/1.0 V 标称 + MC 50 点 × 16 cell | U = 48.9 %（CI 45.4–52.3 %，单 cell PEX 51.6 %），无行内相关、无边缘效应 → **macro 不影响 PUF 均匀性**；`t_pf_eval` 707 ps，最小余量约 7 倍 | `results_ws_macro_pex.md` |
-| ws_macro SA 读出 + 残留（12-13/14） | 真实 SA 接入；6 个角（SAE 7.4 ns）；SS/0.85 V SAE 7.2 ns 的 MC 20 点；FF/85 °C 的 A/B 数据 MC 对比 | 6 个角读 0/1 和 PUF 读出全对，最小点火差分 181 mV；SAE 7.2 ns 的 MC：BL 只有 28.5 mV，320 次读和 320 位 PUF 读出 0 错；**FF/85 °C 数据残留：旧数据反相时 13/320（4.1 %）PUF 弱位翻转** → 约束：PUF 只在上电后、写权重前评估；Write Reset 列为未来工作。REF 读能量含 SA 为 859 fJ/行 | `results_ws_macro_sa.md` |
-| ws_macro 交付（12-14） | LEF（M7 OBS）+ GDS + C+CC PEX netlist 交给 Ana；确认 tb、PEX、GDS 是同一个 layout | SIZE 87.8 × 123 µm 不变，102 pin；PEX 6512 器件、26,516 电容、约 2.66 pF；最终芯片用 Ana 的版本 | `ws_macro_handoff.md` |
-| 单 cell PEX | Calibre xRC，R + C + CC | 每 cell BL 导线 0.31 fF → 整列约 9.8 fF（tb 假设 8 fF），$C_{BL,tot}$ 约 22 fF；Q/QB 差 0.008 fF、QX/QBX 差 0.010 fF，在 PUF 容差 0.05 fF 以内 | `results_layout_pex.md` |
+| `ws_wl` | 32 | 08 → WS | Row wordline, one-hot0 (read, write or PUF eval) |
+| `ws_fbcut` | 32 | 08 → WS | 1 = cut row i's feedback (CUTB<i> = 0); PUF_EVAL only, one-hot0 |
+| `ws_pre` | 1 | 08 → WS | 1 = precharge and equalize BL / BLB |
+| `ws_wdrv_en` | 1 | 08 → WS | Write drivers on |
+| `puf_eval` | 1 | 08 → WS | 1 = PUF pull-downs pull BL and BLB to 0; only with that row cut |
+| `ws_sae` | 1 | 08 → WS | Sense enable |
+| `m_wdata` | 16 | 07 → WS | Write data, wired straight to the write drivers at the top level |
+| `ws_sensed` | 16 | WS → 08 | Sense output, valid while `ws_sae` = 1 |
+| VDD, VSS | — | — | One supply pair for the array and the periphery |
 
-**结论**：原理图级和整阵列 PEX 后，读、写、预充、PUF 每个阶段 1 个时钟（5 ns）都够；PEX 后最小余量约 14 倍（PUF 预放电，SS/0.85 V/85 °C）。
+---
 
-## 设置文件
+## 3. Operation
 
-- `setup/array_tb_and_layout_guide.md`：阵列原理图、`ws_colio`、tb 激励时序 (vpwl 表)、输出表达式、和 08 的接口约定、单 cell 版图计划。
-- `setup/corner_mc_setup.md`：corner、写驱动扫描、负载电容和 MC 的 ADE 设置步骤。
-- `setup/array_pex_timing_power_setup.md`：整阵列 PEX、calibre view 时序重跑和能量/漏电测量的步骤。
-- `setup/ic_array_resolved.scs`：512 个 cell 的初始条件（ADE Definition File），避免 calibre view tb 从亚稳态 DC 起点开始。
-- `setup/ws_macro_flow_and_tb.md`：用 Ana 的 macro builder 只生成 WS macro 的步骤、PEX 判据、和 Ana 其余部分合并的步骤；§7 是 macro tb 和旧 array tb 的区别（极性表）。
-- `setup/pex_case.rules`：Calibre PEX 区分大小写的规则包装（否则 calibre view 的控制 pin 悬空）。
-- `setup/ic_macro_resolved.scs`、`setup/save_macro.scs`：macro tb 的初始条件和 Spectre 原生 save（ADE 在 calibre view 里勾不上 Save）。
-- `setup/ws_macro_ade_outputs.csv`、`setup/ws_macro_mc_add.csv`：macro tb 的 ADE Outputs（Import Outputs 直接导入）。
-- `setup/ws_macro_outputs_all.csv`：macro tb 的完整 Outputs（142 行，含 SA 读出），用法是全删后 Import 即可跑；取代上面两份。
+The macro sees three commands, all from 07 through 08. They never overlap.
 
-## 还没做
+| Command | Phases in 08 | Phases |
+|---|---|---|
+| WS WRITE (target `00`, op `01`) | PREP → GAP → ACCESS → RELEASE → RECOVER | 5 |
+| WS READ (target `00`, op `00`) | PREP → GAP → ACCESS → SENSE → CAPTURE → RELEASE → RECOVER | 7 |
+| PUF_EVAL (target `00`, op `11`) | PF_CUT → PF_EVAL → PF_HOLD → PF_JOIN, then the 7 READ phases | 11 |
 
-- ~~用 calibre view 重跑单 cell PUF~~：已完成（B、D、E、G 都通过）。
-- ~~拼 32×16 阵列版图~~：已完成，DRC/LVS clean（12-05）。
-- ~~整个阵列 PEX 和时序表重跑~~：已完成（`results_array_pex.md`、`results_corner_timing.md` §9）。
-- ~~阵列 + 外围拼成 macro 后的 PEX 验证~~：已完成（`results_ws_macro_pex.md`）。
-- ~~SA 读出验证（corner + MC）~~：已完成（`results_ws_macro_sa.md`）。
-- Write Reset（每次 PUF 前写固定值）：未来工作；当前靠使用约束（PUF 只在上电后、写权重前评估）。
-- ~~LEF 加 M7 OBS、C+CC PEX、GDS~~：已完成并在 12-14 交给 Ana（`ws_macro_handoff.md`）。
-- 等 Ana 用新 LEF/GDS 重跑 APR、全芯片 DRC/LVS 和 ppa_v8（用 PEX 版 ws_macro）。
-- 和 Hans 对齐金属层：fbc8t 的 VSS 用了竖向 M4 strap，和"cell 只用 M1–M3"的提议冲突，待定。
-- 告诉 Hans 阵列的 pitch、pin 位置和编号方向；最终 layout 里阵列边缘的 dummy cell 和走线禁区还没定。
-- 在 Hans 的 AMS 全芯片仿真里，用真实外围电路做失配 MC。
+Every phase is 1 clock (5 ns at 200 MHz) by default: `T_WS_WR`, `T_WS_RD` = `24'h111111`,
+`T_WS_PF` = `16'h1111`.
+
+### Which controls are on in each phase
+
+| Phase | WRITE | READ | Why |
+|---|---|---|---|
+| PREP | `ws_wdrv_en` | `ws_pre` | Data onto BL / BLB; or BL / BLB to VDD |
+| GAP | `ws_wdrv_en` | all off | Precharge off before the WL rises |
+| ACCESS | `ws_wdrv_en`, `ws_wl[row]` | `ws_wl[row]` | The cell flips; or one bitline starts to discharge |
+| SENSE | — | `ws_wl[row]`, `ws_sae` | Sense amp resolves |
+| CAPTURE | — | `ws_wl[row]`, `ws_sae` | 08 loads `ws_sensed` on the edge that ends this phase |
+| RELEASE | `ws_wdrv_en` | all off | Data stays on after the WL falls |
+| RECOVER | all off | all off | Nodes settle |
+
+| PUF phase | Controls on | What happens in the cell |
+|---|---|---|
+| PF_CUT | `ws_fbcut[row]` | CUTB<row> = 0: the two inverters are separated |
+| PF_EVAL | `ws_fbcut[row]`, `puf_eval` (WL on) | BL = BLB = 0 discharge QX and QBX to about 0 V; Q and QB both go high; the old data is wiped |
+| PF_HOLD | `ws_fbcut[row]` | WL off first, while the feedback is still cut |
+| PF_JOIN | all off | CUTB returns to 1; the latch closes and mismatch decides 0 or 1 (about 80 ps) |
+| READ phases | as above | The 16 PUF bits go to `RET_HOLD[15:0]` |
+
+Between commands every control is 0: the precharge is off and the bitlines float.
+
+### Why 1 clock per phase is enough (post-PEX)
+
+| Window | Array PEX, worst of 5 corners (12/09) | `ws_macro` PEX (12/10–12/14) |
+|---|---|---|
+| Write (`t_write`) | 92 ps | 136 ps (TT, includes the WE buffer) |
+| Precharge (`t_pre_w`) | 158 ps | 403 ps (TT, includes the 3-stage PRE driver) |
+| BL difference 200 mV (`t_200mV`) | 192 ps | 90.6 ps to 200 mV (TT); SA fires correctly at SS / 0.85 V |
+| PUF pre-discharge (`t_pf_eval`) | 359 ps (SS / 0.85 V / 85 °C) | 701–711 ps (TT) |
+| Sense amp (`t_sa`) | — | 243 ps (SS / 0.85 V / 27 °C) |
+
+The smallest margin is about 7× (PUF pre-discharge in the macro).
+
+---
+
+## 4. How the Weight SRAM was designed
+
+| Step | What | Status | Main file |
+|---|---|---|---|
+| 1 | Pin down the job: 512 weight bits, 32 × 16, PUF on the same cells | Done (10/30) | guide `weight-sram.js` |
+| 2 | Choose the cell: FBC 8T (Ashok Fig. 7) | Done (10/31) | `../puf/README.md` |
+| 3 | Size the cell and prove margins (SNM, write margin, process corners) | Done (11/01, 11/17) | `../puf/results_stage_F.md`, `results_stage_P.md` |
+| 4 | Prove the PUF on one cell: uniformity, noise, V / T corners, enrollment, PF_HOLD | Done (11/02–11/17) | `../puf/` stages B–G, T |
+| 5 | Array simulation with stand-in periphery; timing table for 08; remanence MC | Done (11/19) | `results_array_nominal.md`, `results_corner_timing.md`, `results_mc_remanence.md` |
+| 6 | Cell layout, 2 × 2 abutment, PEX; PUF reruns on the extracted cell | Done (11/24–12/06) | `results_layout_pex.md`, `../puf/results_stage_PEX.md` |
+| 7 | Array layout and PEX; post-PEX timing, energy, leakage | Done (12/05–12/10) | `results_array_pex.md`, `results_array_pex_timing_power.md` |
+| 8 | Macro (array + periphery): DRC / LVS, PEX, PUF uniformity MC | Done (12/10) | `results_ws_macro_pex.md` |
+| 9 | Sense-amp readout at corners and MC; remanence at FF / 85 °C | Done (12/13–12/14) | `results_ws_macro_sa.md` |
+| 10 | LEF, GDS and C + CC netlist for APR | Handed to Ana (12/14) | `ws_macro_handoff.md` |
+
+### Step 2–3: cell and sizing
+
+The FBC cell is a 6T cell in normal mode, so the usual 6T checks apply, plus the effect of the FBC
+devices in series with the feedback:
+
+- **Read stability.** During a read, the 0-side QX node rises through the divider formed by the
+  access NMOS (to a bitline at VDD) and the FBC + pull-down path. A wider FBC (400n) lowers that
+  path's resistance, so the bump is smaller.
+- **Writability.** The access device has to pull the 1 node down through the FBC against the
+  pull-up. A narrower access device (120n) helps read SNM but hurts this, so the 11/01 sweep traded
+  the two: write margin 446 mV is still well above the 6T baseline (361 mV).
+- **Corners.** Worst read SNM 100.2 mV (FS / 0.9 V / 85 °C, 6T 100.6), worst hold SNM 289.5 mV (FF),
+  worst write margin 390.8 mV (SS).
+
+### Step 4: single-cell PUF
+
+All Monte Carlo runs use mismatch only, 1,000 points, LDS sampling, seed 12345, so cells can be
+compared run by run. Uniformity 48.8 %, raw BER 1.4 % under transient noise, all V / T corners pass;
+enrollment (3 reads at 1.0 V + 1 each at 0.85 / 1.15 V, mask any disagreement) gives a per-bit error
+of $1.8\times10^{-4}$ and, with a 3× repetition code,
+
+$$P_{fail}=1-(1-p_{bit})^{128},\qquad p_{bit}=3p^2(1-p)+p^3,$$
+
+about $10^{-5}$ (post-PEX $1.1\times10^{-5}$). Details in `../puf/README.md`.
+
+### Step 5: array and timing for 08
+
+Before the real periphery existed, each column had a stand-in `ws_colio` (3 × 1 µm PMOS precharge,
+write pull-downs, 480n PUF pull-downs) and an extra 8 fF per bitline for the wire. The target cell
+sat in row 0, with the other 31 rows holding the opposite data (worst case). The worst corner is
+SS / 0.85 V / 27 °C (temperature inversion). The timing table went to 08 as
+`results_corner_timing.md`; §9 is the post-PEX version that 08 uses.
+
+### Step 6–9: layout, extraction and the macro
+
+1. Cell layout, DRC / LVS, 2 × 2 abutment, PEX; check the QX / QBX symmetry (PUF tolerance about
+   0.05 fF, stage C).
+2. PUF stages B, D, E, G rerun on the calibre view. This found the WL coupling asymmetry; fixed with
+   the QBX stub.
+3. Array layout and PEX: bitline total about 22 fF, WL about 18 fF and CUTB about 20 fF per row
+   with wire. WL–CUTB coupling 2.7 fF per row, so the WL driver must hold 0 during the PUF.
+4. Macro from Ana's builder; PEX with case-sensitive rules (`setup/pex_case.rules`), otherwise the
+   lower-case control pins float in the calibre view.
+5. Macro tests: PUF uniformity MC (800 cells), then the real sense amps at 6 corners and in MC, then
+   the FF / 85 °C remanence check.
+
+Calibre reports stay on EECG because they contain TSMC rule content. Only their results are recorded
+here.
+
+---
+
+## 5. Results
+
+| What | Conditions | Result | File |
+|---|---|---|---|
+| Nominal read, write, PUF | TT / 27 °C / 1.0 V, array + stand-in | $t_{100\text{mV}}$ 28.6 ps, precharge after write 93 ps, PUF pre-discharge 273 ps, clean PUF result | `results_array_nominal.md` |
+| Bitline load sweep | `cbl` 5 / 8 / 15 fF | Times linear in `cbl`; slope gives $I_{read}\approx60\,\mu$A; device part of $C_{BL}$ about 12 fF | `results_array_nominal.md` |
+| Timing table for 08 (schematic) | 0.85 V × {TT, SS} × {27, 85 °C} + 1.0 V | Worst SS / 0.85 V / 27 °C: $t_{100\text{mV}}$ 80 ps, $t_{200\text{mV}}$ 161 ps, precharge 133 ps, PUF pre-discharge 313 ps, peak read current 27.4 µA | `results_corner_timing.md` |
+| Write driver width | `wwd` 0.3 / 0.6 / 1 µm | All writes succeed; worst `t_write` 147 / 91 / 68 ps; about 600n recommended | `results_corner_timing.md` §6 |
+| Mismatch MC + remanence | SS / 0.85 V / 27 °C, 50 points, write 0 vs write 1 | Worst $t_{100\text{mV}}$ 123 ps; 0/50 PUF bits differ (does not hold at FF / 85 °C, see below) | `results_mc_remanence.md` |
+| Cell layout | DRC, LVS, 2 × 2 DRC, PEX | All clean; Q / QB differ by 0.008 fF, QX / QBX by 0.010 fF | `results_layout_pex.md` |
+| Final cell and array layout (12/05) | QBX stub; WL / CUTB M3 to the cell edge | 32 × 16 array DRC / LVS clean; post-PEX PUF stages B / D / E / G pass | `results_layout_pex.md` §6 |
+| Array PEX (12/08–12/09) | Calibre xRC, R + C + CC | Wire $C_{BL}$ about 10.2 fF (total about 22 fF); WL 10.4–11.0, CUTB 9.4–10.3 fF per row; adjacent columns 68 aF; WL–CUTB 2.7 fF | `results_array_pex.md` |
+| Post-PEX timing for 08 (12/09) | REF + 0.85 V × {TT, SS} × {27, 85 °C} | Worst `t_pf_eval` 359 ps, $t_{200\text{mV}}$ 192 ps, `t_pre_w` 158 ps, `t_write` 92 ps; every phase fits 1 clock with ≥ 14× margin | `results_corner_timing.md` §9 |
+| Post-PEX energy and leakage (12/09–12/10) | Same + FF / 85 °C / 1.0 V | Per row: read 204–336 fJ, write 291–425 fJ, PUF 529–886 fJ; idle leakage 0.47–14.3 µW (0.85 V corners), 173 µW at FF / 85 °C | `results_array_pex_timing_power.md` |
+| `ws_macro` PEX (12/10) | TT / 27 °C / 1.0 V + MC 50 points × 16 cells | U = 48.9 % (CI 45.4–52.3 %), no row, column or edge bias; `t_pf_eval` 707 ps, minimum margin about 7× | `results_ws_macro_pex.md` |
+| `ws_macro` sense-amp readout (12/13–12/14) | 6 corners (SAE 7.4 ns); MC 20 points at SS / 0.85 V, SAE 7.2 ns | All reads and PUF readouts correct; smallest BL difference at firing 181 mV (corners), 28.5 mV (MC, early SAE); 0/320 read errors, 0/320 PUF readout errors; read energy with SA 859 fJ per row (REF) | `results_ws_macro_sa.md` |
+| FF / 1.0 V / 85 °C remanence (12/14) | MC 20 points, original vs inverted data | 13/320 PUF bits (4.1 %) differ, all toward the old data → evaluate the PUF only before any weight write | `results_ws_macro_sa.md` §5 |
+| Handoff (12/14) | LEF (M7 OBS), GDS, C + CC netlist | 87.8 × 123 µm, 102 pins; 26,516 capacitors, about 2.66 pF | `ws_macro_handoff.md` |
+
+**Conclusion.** From the schematic through the extracted macro, read, write, precharge and PUF each
+fit in one 5 ns clock, PUF uniformity stays near 50 %, and the real sense amps read both weights and
+PUF bits correctly at every corner tested.
+
+<!-- Figures still to add from Virtuoso: schematics (fbc8t, array, ws_macro), testbench and
+waveforms, array and macro layout, DRC / LVS summaries. -->
+
+---
+
+## 6. Rules and agreements with other blocks
+
+### Rules
+
+1. **PUF first.** PUF evaluation wipes the row, and at FF / 85 °C old data biases weak bits, so the
+   PUF runs only after power-up and before any weight write. 08's `PF_LOCK` (and 07) reject
+   PUF_EVAL once any other command has been accepted, until reset.
+2. **One row at a time.** `ws_fbcut` is one-hot0 and only on the addressed row; the other 31 rows
+   keep CUTB = 1 and their feedback.
+3. **WL off before the feedback rejoins** (PF_HOLD), and the WL drivers hold 0 through PF_JOIN:
+   WL–CUTB coupling is 2.7 fF per row.
+4. **Same PF_HOLD length at enrollment and in use.** 1 or 2 clocks both work, but weak bits change
+   by 1–2 % between lengths (`../puf/results_stage_T.md`).
+5. **Enrollment needs VDD at 0.85 and 1.15 V** for the masking reads. How the supply is adjusted
+   (off-chip pad or LDO) is open.
+6. **No write-verify, read-back check or ECC** on weights; Ascon's tag protects the ciphertext, not
+   the stored bits.
+
+### Agreements
+
+| With | Agreement |
+|---|---|
+| 08 `periph_ctrl` (Hans) | 08 decodes the row and drives `ws_wl`, `ws_fbcut`, `ws_pre`, `ws_wdrv_en`, `puf_eval`, `ws_sae`; CUTB per row (11/18); phase counts from `results_corner_timing.md` §9 |
+| Periphery layout and macro builder (Ana) | `AL_periph` cells and her builder make `ws_macro`; the final chip uses this macro (decided 12/14), not Hans's comparison `weight_sram_macro` |
+| 07 CIM interface (Ana) | Holds the command and `m_wdata` stable through the transaction; blocks PUF_EVAL after the lock |
+| Ascon (Ana) | Gets the key from `puf_ctrl`; writes decrypted weights row by row; zeroizes on tag failure |
+| `puf_ctrl` (Ana's RTL, Alex) | Masking from enrollment helper data, 3× repetition code, 128-bit key |
+| Controller (Jiawei) | Power-up sequence: PUF evaluation (`puf_start`) and key reconstruction before any weight write; enrollment mode (`ENROLL_Q`) |
+| APR (Ana) | Uses `ws_macro_m7.lef`, the 12/14 GDS and the C + CC netlist |
+
+---
+
+## 7. Open items and history
+
+### Open items
+
+1. Ana: APR, full-chip DRC / LVS and `ppa_v8` with the 12/14 LEF / GDS / PEX netlist.
+2. Full-macro pattern tests: all 32 rows, all-0 / all-1, checkerboard, walking bit, overwrite and
+   neighbour checks.
+3. Write Reset before PUF evaluation (would remove the power-up-only constraint; about 160 ns and
+   about 17 pJ, estimate).
+4. Enrollment supply: off-chip `VDD_CIM` pad or on-chip LDO. The testbench `puf_golden.py` uses a
+   stand-in enrollment (TMV-7), not the stage G rule.
+5. Mismatch Monte Carlo of the whole memory with the real periphery in Hans's AMS run (optional).
+
+### History
+
+| Date | Item |
+|---|---|
+| 10/30 | Weight SRAM confirmed as the PUF source (security feature) |
+| 10/31 | FBC 8T test report; group approves the SRAM PUF |
+| 11/01 | Sizing sweep; FBC 400n / access 120n chosen |
+| 11/02–11/17 | Single-cell PUF stages B–G, P, T pass |
+| 11/18 | CUTB per row (`ws_fbcut[31:0]`), agreed with Hans |
+| 11/19 | Array simulation, corner timing table for 08, remanence MC |
+| 11/24 | Cell layout DRC / LVS clean, 2 × 2 abutment, PEX |
+| 12/05 | QBX stub fixes the PEX WL asymmetry; 32 × 16 array DRC / LVS clean |
+| 12/06 | Post-PEX PUF stages B / D / E / G pass |
+| 12/08–12/10 | Array PEX, post-PEX timing, energy and leakage over corners |
+| 12/10 | `ws_macro` DRC / LVS clean; macro PEX; PUF uniformity MC 48.9 % |
+| 12/13–12/14 | Sense-amp readout at corners and MC; FF / 85 °C remanence → PUF-first rule |
+| 12/14 | LEF, GDS, C + CC netlist handed to Ana for APR |
+
+---
+
+## 8. Files
+
+| Repo file | Contents |
+|---|---|
+| `reports/weight_sram/README.md` | This page |
+| `results_array_nominal.md` | Nominal array runs and the bitline load sweep (11/19) |
+| `results_corner_timing.md` | Timing table for 08: corners, write driver width, load capacitances; §9 post-PEX |
+| `results_mc_remanence.md` | Array mismatch MC and the write 0 / write 1 remanence check (SS / 0.85 V) |
+| `results_layout_pex.md` | Cell layout, abutment, PEX; final cell and array layout (12/05) |
+| `results_array_pex.md` | Array PEX capacitances and crosstalk |
+| `results_array_pex_timing_power.md` | Post-PEX timing, energy and leakage of the array |
+| `results_ws_macro_pex.md` | `ws_macro` PEX, nominal tb, PUF uniformity MC |
+| `results_ws_macro_sa.md` | Sense-amp readout and FF / 85 °C remanence |
+| `ws_macro_handoff.md` | What was handed to Ana for APR |
+| `fig/` | Cell layout screenshots |
+| `setup/array_tb_and_layout_guide.md` | Array schematic, `ws_colio`, stimulus timing, outputs, cell layout plan |
+| `setup/corner_mc_setup.md` | Corner, write driver sweep, load capacitance and MC settings |
+| `setup/array_pex_timing_power_setup.md` | Array PEX, calibre view reruns, energy and leakage measurement |
+| `setup/ws_macro_flow_and_tb.md` | Building `ws_macro` with Ana's builder; PEX criteria; macro tb (§7: polarity table) |
+| `setup/pex_case.rules` | Case-sensitive Calibre PEX wrapper |
+| `setup/ic_array_resolved.scs`, `ic_macro_resolved.scs`, `save_macro.scs` | Initial conditions and Spectre saves for the calibre-view testbenches |
+| `setup/ws_macro_outputs_all.csv` | Complete ADE outputs of the macro tb (delete all, then import); replaces `ws_macro_ade_outputs.csv` and `ws_macro_mc_add.csv` |
+| `reports/puf/` | Single-cell PUF verification (stages A–G, P, T, PEX) |
+| `scripts/weight_sram/` | Analysis scripts; `ws_macro/`: macro builder, LEF generator, PEX splice |
+| `docs/cim-chip-guide/blocks/weight-sram.js`, `puf.js` | Guide pages (the spec) |
+| `rtl/periph_ctrl.v` | B08 control that drives every Weight SRAM line |
+
+The Cadence views live on EECG, not in git: cell and array in `SJ_1388_final_project`; the macro in
+`AL_periph/ws_macro` (Alex's copy of Ana's library). Raw simulation CSVs are not committed.
