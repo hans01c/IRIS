@@ -1,0 +1,12 @@
+instance,block,kind,cells,cell_area_um2,region_um2,region_pct_of_core
+u_ws,Weight SRAM + periphery (ws_macro),macro,1,10799.4,10799.4,7.8
+u_dagm,DAMEM + Group MUX (da_macro),macro,1,34939.7,34939.7,25.3
+u_dm,DOMEM + periphery (dm_macro),macro,1,10730.4,10730.4,7.8
+u_sec,PUF + ASCON (puf_ascon_top),std cells,6696,20881.4,26565.5,19.2
+u_dc,Digital control (digital_ctrl),std cells,4932,18631.4,24461.6,17.7
+u_ccu,CCU,std cells,629,3134.5,4044.6,2.9
+u_pctrl,Periphery control (periph_ctrl),std cells,838,2573.3,6429.6,4.6
+u_ci,CIM interface (cim_if),std cells,695,2354.8,3154.7,2.3
+top,"Top level (syncs, buffers)",std cells,45,258.8,353.9,0.3
+-,Empty row space (fillers > 5 um from any logic cell),filler,0,0.0,11391.5,8.2
+-,"Halos, channel, rows cut out",empty,0,0.0,5405.2,3.9

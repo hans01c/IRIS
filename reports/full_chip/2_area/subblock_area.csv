@@ -1,0 +1,10 @@
+block,sub2,cells,cell_area_um2,pct_of_block_cells,region_um2
+u_dc,CSR,2100,7153.6,38.4,9335.5
+u_dc,Input buffer,1208,6159.2,33.1,8090.3
+u_dc,Output buffer,509,1827.4,9.8,2324.2
+u_dc,Other digital_ctrl,619,1539.0,8.3,2110.0
+u_dc,Serial interface,297,1239.5,6.7,1700.3
+u_dc,Post-processing,199,712.8,3.8,901.4
+u_sec,ASCON,4254,13138.2,62.9,16152.1
+u_sec,Other puf_ascon_top,1575,4257.4,20.4,5926.3
+u_sec,PUF controller,867,3485.9,16.7,4487.0

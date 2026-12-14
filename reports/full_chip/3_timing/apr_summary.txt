@@ -1,0 +1,355 @@
+Stage 3 -- APR of the digital top cim_chip_core (3 hard macros), course flow (v5: QRC-level RC corners; v7: hold in all three corners; v8: real macro layouts, floorplan C)
+
+== steps (LOG/<step>.log: finished = DBS saved)
+  init          finished, 0 ERROR line(s)
+  place         finished, 0 ERROR line(s)
+  cts           finished, 0 ERROR line(s)
+  postcts_hold  finished, 0 ERROR line(s)
+  route         finished, 0 ERROR line(s)
+  postroute     finished, 0 ERROR line(s)
+  signoff       finished, 0 ERROR line(s)
+
+== OCV derates (FF/timingderate.sdc) and CPPR
+  24 set_timing_derate lines (e.g. set_timing_derate -data -cell_delay -early -delay_corner ff 0.95)
+  setAnalysisMode lines: setAnalysisMode -analysisType onChipVariation | setAnalysisMode -analysisType onChipVariation -cppr both | setAnalysisMode -cppr both
+  ERROR / WARN lines about set_max_delay or macro_paths.sdc: 0
+
+== RC corners and extraction engines (FF/view_definition.tcl, LOG/<step>.log)
+  rc_best     qrcTechFile: yes; preRoute_res 0.943, preRoute_cap 1.111, postRoute_res 0.676, postRoute_cap 1.005, postRoute_xcap 1.178
+  rc_typical  qrcTechFile: yes; preRoute_res 0.943, preRoute_cap 1.111, postRoute_res 1.0, postRoute_cap 1.0, postRoute_xcap 1.0
+  rc_worst    qrcTechFile: yes; preRoute_res 0.943, preRoute_cap 1.111, postRoute_res 1.482, postRoute_cap 1.000, postRoute_xcap 0.836
+  route         effortLevel medium; TQuantus runs 1; IQuantus lines 0
+  postroute     effortLevel medium; TQuantus runs 3; IQuantus lines 0
+  signoff       effortLevel high; TQuantus runs 0; IQuantus lines 8
+
+== floorplan, pins, power plan, placement checks (RPT/apr_checks.txt)
+  die  0.0 0.0 476.0 316.6
+  core 8.0 8.0 468.0 308.6
+  u_ws ws_macro 87.8 x 123.0
+  u_dm dm_macro 117.4 x 91.4
+  u_dagm da_macro 119.8 x 291.65
+  u_dm dm_macro box 10.0 215.0 127.4 306.4 status fixed orient R180
+  u_ws ws_macro box 10.0 11.6 97.8 134.6 status fixed orient R180
+  u_dagm da_macro box 143.6 13.4 263.4 305.05 status fixed orient R0
+  channel blockage 129.400 213.000 141.600 308.6
+  rows after cutRow: 279, row area 76401 um2 (v7 std cells 47444 um2 -> 62.1 %)
+  pin CLK fixed at {366.1 316.6}
+  pin RST_N fixed at {342.1 316.6}
+  pin TEST_SCAN fixed at {350.1 316.6}
+  pin CS_N fixed at {358.1 316.6}
+  pin MOSI fixed at {374.1 316.6}
+  pin MISO fixed at {382.1 316.6}
+  pin DONE_IRQ fixed at {390.1 316.6}
+  unplaced signal pins: 0
+  u_ws VDD -> VDD_CIM, VSS -> VSS
+  u_dagm VDD -> VDD_CIM, VSS -> VSS
+  u_dm VDD -> VDD_CIM, VSS -> VSS
+  OK   ring
+  strap u_dagm VDD 143.900 302.100 259.780 303.100 -> VDD_CIM stripe area 0.0 301.600 476.0 303.600
+  OK   m7_u_dagm_VDD
+  strap u_dagm VSS 143.900 303.650 263.100 304.650 -> VSS stripe area 0.0 303.150 476.0 305.150
+  OK   m7_u_dagm_VSS
+  strap u_dm VDD 10.300 216.800 127.100 217.800 -> VDD_CIM stripe area 0.0 216.300 127.1 218.300
+  OK   m7_u_dm_VDD
+  strap u_dm VSS 10.300 215.400 127.100 216.400 -> VSS stripe area 0.0 214.900 127.1 216.900
+  OK   m7_u_dm_VSS
+  strap u_ws VDD 10.300 131.800 97.500 132.800 -> VDD_CIM stripe area 0.0 131.300 97.5 133.300
+  OK   m7_u_ws_VDD
+  strap u_ws VSS 10.300 133.200 97.500 134.200 -> VSS stripe area 0.0 132.700 97.5 134.700
+  OK   m7_u_ws_VSS
+  pvia u_dagm VDD try 1: 1 vias
+  pvia u_dagm VSS try 1: 1 vias
+  pvia u_dm VDD try 1: 1 vias
+  pvia u_dm VSS try 1: 1 vias
+  pvia u_ws VDD try 1: 1 vias
+  pvia u_ws VSS try 1: 1 vias
+  VDD_DIG regions R1 265.400 0.0 468.0 316.6 R2 8.0 136.600 141.600 213.000 R3 99.800 0.0 141.600 136.600 (R3 offset 14.200)
+  OK   m6_dig_r1
+  OK   m6_dig_r2
+  OK   m6_dig_r3
+  VDD_DIG M7 stripes across the gap: area 0.0 162.800 141.600 186.800
+  OK   m7_dig_gap
+  OK   sroute_rails (corePinTarget none)
+  power wires over macros that should not be there: 0
+  u_dagm VDD strap: 1 vias
+  u_dagm VSS strap: 1 vias
+  u_dm VDD strap: 1 vias
+  u_dm VSS strap: 1 vias
+  u_ws VDD strap: 1 vias
+  u_ws VSS strap: 1 vias
+  OK   pg_connectivity
+  OK   pg_vias
+    pg_connectivity.rpt: Found no problems or warnings.
+    pg_vias.rpt: Found no problems or warnings.
+  VDD_DIG special wires: 165, vias: 5337
+  VDD_CIM special wires: 7, vias: 11
+  VSS special wires: 167, vias: 5346
+    VDD_CIM wire M6 1.8 1.8 3.4 314.8 ring
+    VDD_CIM wire M6 472.6 1.8 474.2 314.8 ring
+    VDD_CIM wire M7 1.8 1.8 474.2 3.4 ring
+    VDD_CIM wire M7 1.8 313.2 474.2 314.8 ring
+    VDD_CIM wire M7 0.0 302.1 476.0 303.1 stripe
+    VDD_CIM wire M7 0.0 216.8 127.1 217.8 stripe
+    VDD_CIM wire M7 0.0 131.8 97.5 132.8 stripe
+  PG pins (pgTerms): VDD_CIM VSS VDD_DIG
+  pre-place OK
+  after place: u_ws box 10.0 11.6 97.8 134.6 status fixed
+  after place: u_dagm box 143.6 13.4 263.4 305.05 status fixed
+  after place: u_dm box 10.0 215.0 127.4 306.4 status fixed
+  after place: unplaced instances 0, std cells 13902
+    checkPlace: ## No violations found ##
+    checkPlace: ## Number of Placed Instances = 13905
+    checkPlace: ## Number of Unplaced Instances = 0
+    checkPlace: ## Placement Density:62.23%(47542/76401)
+    checkPlace: ## Placement Density (including fixed std cells):62.23%(47542/76401)
+
+== timing per step (with the derates above) (RPT/<step>.summary.gz; setup unless the name says hold)
+  preplace:
+    | Setup mode | all | reg2reg | default |
+    | WNS (ns):| 0.158 | 0.158 | 0.362 |
+    | TNS (ns):| 0.000 | 0.000 | 0.000 |
+    | Violating Paths:| 0 | 0 | 0 |
+    | All Paths:| 4748 | 4580 | 2356 |
+    Density: 0.000%
+  place:
+    | Setup mode | all | reg2reg | default |
+    | WNS (ns):| 0.085 | 0.085 | 0.089 |
+    | TNS (ns):| 0.000 | 0.000 | 0.000 |
+    | Violating Paths:| 0 | 0 | 0 |
+    | All Paths:| 4746 | 4578 | 2356 |
+    | max_cap | 0 (0) | 0.000 | 0 (0) |
+    | max_tran | 0 (0) | 0.000 | 0 (0) |
+    | max_fanout | 0 (0) | 0 | 0 (0) |
+    | max_length | 0 (0) | 0 | 0 (0) |
+    Density: 62.227%
+    Routing Overflow: 0.09% H and 0.12% V
+  cts:
+    | Setup mode | all | reg2reg | default |
+    | WNS (ns):| 0.103 | 0.103 | 0.104 |
+    | TNS (ns):| 0.000 | 0.000 | 0.000 |
+    | Violating Paths:| 0 | 0 | 0 |
+    | All Paths:| 4746 | 4578 | 2356 |
+    | max_cap | 0 (0) | 0.000 | 0 (0) |
+    | max_tran | 0 (0) | 0.000 | 0 (0) |
+    | max_fanout | 0 (0) | 0 | 0 (0) |
+    | max_length | 0 (0) | 0 | 0 (0) |
+    Density: 62.484%
+    Routing Overflow: 0.09% H and 0.12% V
+  postcts_hold:
+    | Setup mode | all | reg2reg | default |
+    | WNS (ns):| 0.103 | 0.103 | 0.104 |
+    | TNS (ns):| 0.000 | 0.000 | 0.000 |
+    | Violating Paths:| 0 | 0 | 0 |
+    | All Paths:| 4746 | 4578 | 2356 |
+    | max_cap | 0 (0) | 0.000 | 0 (0) |
+    | max_tran | 0 (0) | 0.000 | 0 (0) |
+    | max_fanout | 0 (0) | 0 | 0 (0) |
+    | max_length | 0 (0) | 0 | 0 (0) |
+    Density: 62.597%
+    Routing Overflow: 0.09% H and 0.12% V
+  postcts_hold_hold:
+    | Hold mode | all | reg2reg | default |
+    | WNS (ns):| 0.010 | 0.010 | 0.016 |
+    | TNS (ns):| 0.000 | 0.000 | 0.000 |
+    | Violating Paths:| 0 | 0 | 0 |
+    | All Paths:| 4580 | 4578 | 2190 |
+    | max_cap | 0 (0) | 0.000 | 0 (0) |
+    | max_tran | 0 (0) | 0.000 | 0 (0) |
+    | max_fanout | 0 (0) | 0 | 0 (0) |
+    | max_length | 0 (0) | 0 | 0 (0) |
+    Density: 62.597%
+    Routing Overflow: 0.09% H and 0.12% V
+  postroute:
+    | Setup mode | all | reg2reg | default |
+    | WNS (ns):| 0.053 | 0.053 | 0.068 |
+    | TNS (ns):| 0.000 | 0.000 | 0.000 |
+    | Violating Paths:| 0 | 0 | 0 |
+    | All Paths:| 4746 | 4578 | 2356 |
+    | max_cap | 0 (0) | 0.000 | 0 (0) |
+    | max_tran | 0 (0) | 0.000 | 0 (0) |
+    | max_fanout | 0 (0) | 0 | 0 (0) |
+    | max_length | 0 (0) | 0 | 0 (0) |
+    Density: 62.607%
+  postroute_hold:
+    | Hold mode | all | reg2reg | default |
+    | WNS (ns):| 0.009 | 0.010 | 0.009 |
+    | TNS (ns):| 0.000 | 0.000 | 0.000 |
+    | Violating Paths:| 0 | 0 | 0 |
+    | All Paths:| 4580 | 4578 | 2190 |
+    | max_cap | 0 (0) | 0.000 | 0 (0) |
+    | max_tran | 0 (0) | 0.000 | 0 (0) |
+    | max_fanout | 0 (0) | 0 | 0 (0) |
+    | max_length | 0 (0) | 0 | 0 (0) |
+    Density: 62.607%
+  postroute_hold2:
+    | Setup mode | all | reg2reg | default |
+    | WNS (ns):| 0.053 | 0.053 | 0.068 |
+    | TNS (ns):| 0.000 | 0.000 | 0.000 |
+    | Violating Paths:| 0 | 0 | 0 |
+    | All Paths:| 4746 | 4578 | 2356 |
+    | max_cap | 0 (0) | 0.000 | 0 (0) |
+    | max_tran | 0 (0) | 0.000 | 0 (0) |
+    | max_fanout | 0 (0) | 0 | 0 (0) |
+    | max_length | 0 (0) | 0 | 0 (0) |
+    Density: 62.609%
+  postroute_hold2_hold:
+    | Hold mode | all | reg2reg | default |
+    | WNS (ns):| 0.010 | 0.010 | 0.012 |
+    | TNS (ns):| 0.000 | 0.000 | 0.000 |
+    | Violating Paths:| 0 | 0 | 0 |
+    | All Paths:| 4580 | 4578 | 2190 |
+    | max_cap | 0 (0) | 0.000 | 0 (0) |
+    | max_tran | 0 (0) | 0.000 | 0 (0) |
+    | max_fanout | 0 (0) | 0 | 0 (0) |
+    | max_length | 0 (0) | 0 | 0 (0) |
+    Density: 62.609%
+  signoff:
+    | Setup mode | all | reg2reg | default |
+    | WNS (ns):| 0.024 | 0.083 | 0.024 |
+    | TNS (ns):| 0.000 | 0.000 | 0.000 |
+    | Violating Paths:| 0 | 0 | 0 |
+    | All Paths:| 4746 | 4578 | 2356 |
+    | max_cap | 0 (0) | 0.000 | 0 (0) |
+    | max_tran | 0 (0) | 0.000 | 0 (0) |
+    | max_fanout | 0 (0) | 0 | 0 (0) |
+    | max_length | 0 (0) | 0 | 0 (0) |
+    Density: 62.609%
+  signoff_hold:
+    | Hold mode | all | reg2reg | default |
+    | WNS (ns):| 0.002 | 0.008 | 0.002 |
+    | TNS (ns):| 0.000 | 0.000 | 0.000 |
+    | Violating Paths:| 0 | 0 | 0 |
+    | All Paths:| 4580 | 4578 | 2190 |
+    Density: 62.609%
+
+== hold fixing (v7: all three hold views, delay cells / small buffers, second post-route pass)
+  postcts_hold: active hold views func_ff; hold views in the reports func_ff func_tt func_ss; target slack 0.01
+    no [dtop] holdFixingCells line
+    hold fix 1: 59 cells added (CKBD1 x56, CKBD0 x1, DEL005 x2)
+  postroute: active hold views func_ff; hold views in the reports func_ff func_tt func_ss; target slack 0.01
+    no [dtop] holdFixingCells line
+    hold fix 1: 4 cells added (CKBD0 x4)
+    hold fix 2: 1 cells added (CKBD0 x1)
+  hold-fix cells in the signoff design: 2 (DEL005 x2)
+    on input-port nets: none
+  hold in2reg func_ss: slack 0.054  MET Hold Check with Pin u_dc/u_serial_BIT_COUNT_reg_0_/CP
+        end u_dc/u_serial_BIT_COUNT_reg_0_/D (v) checked with  leading edge of
+        begin CS_N                             (^) triggered by  leading edge of
+  hold in2reg func_tt: slack 0.019  MET Hold Check with Pin u_dc/u_serial_STATE_REG_reg_0_/CP
+        end u_dc/u_serial_STATE_REG_reg_0_/D (v) checked with  leading edge of
+        begin CS_N                             (^) triggered by  leading edge of
+  hold in2reg func_ff: slack 0.002  MET Hold Check with Pin u_dc/u_serial_STATE_REG_reg_0_/CP
+        end u_dc/u_serial_STATE_REG_reg_0_/D (v) checked with  leading edge of
+        begin CS_N                             (^) triggered by  leading edge of
+
+== signoff timing in the three corners (RPT/corners)
+  corners:
+    | Setup mode | all | reg2reg | default |
+    | WNS (ns):| 0.024 | 0.083 | 0.024 |
+    | TNS (ns):| 0.000 | 0.000 | 0.000 |
+    | Violating Paths:| 0 | 0 | 0 |
+    | All Paths:| 4746 | 4578 | 2356 |
+    | max_cap | 0 (0) | 0.000 | 0 (0) |
+    | max_tran | 0 (0) | 0.000 | 0 (0) |
+    | max_fanout | 0 (0) | 0 | 0 (0) |
+    | max_length | 0 (0) | 0 | 0 (0) |
+    Density: 62.609%
+  corners_hold:
+    | Hold mode | all | reg2reg | default |
+    | WNS (ns):| 0.002 | 0.008 | 0.002 |
+    | TNS (ns):| 0.000 | 0.000 | 0.000 |
+    | Violating Paths:| 0 | 0 | 0 |
+    | All Paths:| 4580 | 4578 | 2190 |
+    Density: 62.609%
+  setup func_ss: slack 0.024  MET Path Delay Check
+        end u_dm/dm_wwl[9]        (^)
+        begin u_ci/CMD_REG_reg_0_/Q (^) triggered by  leading edge of 'clk'
+  hold func_ss: slack 0.054  MET Hold Check with Pin u_dc/u_serial_BIT_COUNT_reg_0_/CP
+        end u_dc/u_serial_BIT_COUNT_reg_0_/D (v) checked with  leading edge of
+        begin CS_N                             (^) triggered by  leading edge of
+  setup func_tt: slack 0.493  MET Path Delay Check
+        end u_dm/dm_rwl[9]        (^)
+        begin u_ci/CMD_REG_reg_0_/Q (^) triggered by  leading edge of 'clk'
+  hold func_tt: slack 0.019  MET Hold Check with Pin u_dc/u_serial_STATE_REG_reg_0_/CP
+        end u_dc/u_serial_STATE_REG_reg_0_/D (v) checked with  leading edge of
+        begin CS_N                             (^) triggered by  leading edge of
+  setup func_ff: slack 0.679  MET Path Delay Check
+        end u_dm/dm_rwl[9]        (^)
+        begin u_ci/CMD_REG_reg_0_/Q (^) triggered by  leading edge of 'clk'
+  hold func_ff: slack 0.002  MET Hold Check with Pin u_dc/u_serial_STATE_REG_reg_0_/CP
+        end u_dc/u_serial_STATE_REG_reg_0_/D (v) checked with  leading edge of
+        begin CS_N                             (^) triggered by  leading edge of
+  setup reg2reg func_ss: slack 0.083  MET Setup Check with Pin u_ccu/acc_q_reg_31_/CP
+        end u_ccu/acc_q_reg_31_/D (^) checked with  leading edge of 'clk'
+        begin rst_sync_reg_1_/Q     (^) triggered by  leading edge of 'clk'
+  hold reg2reg func_ss: slack 0.091  MET Hold Check with Pin u_dc/u_csr_STALL_COUNT_reg_22_/CP
+        end u_dc/u_csr_STALL_COUNT_reg_22_/D (v) checked with  leading edge of
+        begin u_dc/u_csr_STALL_COUNT_reg_22_/Q (^) triggered by  leading edge of
+  setup reg2reg func_tt: slack 1.948  MET Setup Check with Pin u_ccu/acc_q_reg_31_/CP
+        end u_ccu/acc_q_reg_31_/D (^) checked with  leading edge of 'clk'
+        begin ts_sync_reg_1_/Q      (v) triggered by  leading edge of 'clk'
+  hold reg2reg func_tt: slack 0.037  MET Hold Check with Pin u_dc/u_csr_STALL_COUNT_reg_22_/CP
+        end u_dc/u_csr_STALL_COUNT_reg_22_/D (v) checked with  leading edge of
+        begin u_dc/u_csr_STALL_COUNT_reg_22_/Q (^) triggered by  leading edge of
+  setup reg2reg func_ff: slack 2.875  MET Setup Check with Pin u_dc/u_outbuf_O0_reg_7__5_/CP
+        end u_dc/u_outbuf_O0_reg_7__5_/D (^) checked with  leading edge of 'clk'
+        begin u_dc/u_agu_SLOT_REG_reg_1_/Q (^) triggered by  leading edge of 'clk'
+  hold reg2reg func_ff: slack 0.008  MET Hold Check with Pin u_dc/u_csr_STALL_COUNT_reg_22_/CP
+        end u_dc/u_csr_STALL_COUNT_reg_22_/D (v) checked with  leading edge of
+        begin u_dc/u_csr_STALL_COUNT_reg_22_/Q (^) triggered by  leading edge of
+  thru_ws_ss: slack 3.733  MET Setup Check with Pin u_pctrl/RET_HOLD_reg_15_/CP
+        end u_pctrl/RET_HOLD_reg_15_/D (^) checked with  leading edge of 'clk'
+        begin u_ci/CMD_REG_reg_8_/Q      (v) triggered by  leading edge of 'clk'
+  thru_dm_ss: slack 3.697  MET Setup Check with Pin u_pctrl/RET_HOLD_reg_8_/CP
+        end u_pctrl/RET_HOLD_reg_8_/D (^) checked with  leading edge of 'clk'
+        begin u_ci/CMD_REG_reg_8_/Q     (^) triggered by  leading edge of 'clk'
+  thru_dagm_ss: slack 2.910  MET Setup Check with Pin u_pctrl/RET_HOLD_reg_3_/CP
+        end u_pctrl/RET_HOLD_reg_3_/D (^) checked with  leading edge of 'clk'
+        begin rst_sync_reg_1_/Q         (v) triggered by  leading edge of 'clk'
+  to_macro_ctrl_ss: slack 0.024  MET Path Delay Check
+        end u_dm/dm_wwl[9]        (^)
+        begin u_ci/CMD_REG_reg_0_/Q (^) triggered by  leading edge of 'clk'
+  to_macro_ctrl_tt: slack 0.493  MET Path Delay Check
+        end u_dm/dm_rwl[9]        (^)
+        begin u_ci/CMD_REG_reg_0_/Q (^) triggered by  leading edge of 'clk'
+  to_macro_ctrl_ff: slack 0.679  MET Path Delay Check
+        end u_dm/dm_rwl[9]        (^)
+        begin u_ci/CMD_REG_reg_0_/Q (^) triggered by  leading edge of 'clk'
+
+== physical verification (RPT/signoff.geometry.rpt, signoff.connectivity.rpt)
+  post-route geometry fix: geometry violations after the post-route hold pass: 0
+  signoff.geometry.rpt:
+    No DRC violations were found
+  signoff.connectivity.rpt:
+    Found no problems or warnings.
+
+== area, density, power
+  Total area of Standard cells: 76401.360 um^2
+  Total area of Standard cells(Subtracting Physical Cells): 47834.280 um^2
+  Total area of Macros: 56469.430 um^2
+  Total area of Core: 138276.000 um^2
+  % Pure Gate Density #1 (Subtracting BLOCKAGES): 55.731%
+  % Pure Gate Density #2 (Subtracting BLOCKAGES and Physical Cells): 34.893%
+  % Pure Gate Density #3 (Subtracting MACROS): 93.393%
+  % Pure Gate Density #4 (Subtracting MACROS and Physical Cells): 58.472%
+  % Pure Gate Density #5 (Subtracting MACROS and BLOCKAGES): 94.766%
+  % Pure Gate Density #6 (Subtracting MACROS and BLOCKAGES for insts are not placed): 59.332%
+  % Core Density (Counting Std Cells and MACROs): 96.091%
+  % Core Density #2(Subtracting Physical Cells): 75.432%
+  % Chip Density (Counting Std Cells and MACROs and IOs): 88.168%
+  % Chip Density #2(Subtracting Physical Cells): 69.212%
+  Total wire length: 316933.2350 um
+  power func_ss (vectorless): 4.16409539 mW
+  power func_tt (vectorless): 5.00547771 mW
+  power func_ff (vectorless): 7.54218351 mW
+
+== outputs/
+  cim_chip_core.def                          14,726,001 bytes
+  cim_chip_core.gds                          19,398,762 bytes
+  cim_chip_core_apr.v                         2,494,101 bytes
+  cim_chip_core_apr_for_virtuoso.v            2,909,353 bytes
+  cim_chip_core_ff.sdf                       14,837,214 bytes
+  cim_chip_core_ss.sdf                       14,838,698 bytes
+
+== warnings over all steps, by code (top 15)
+  IMPLF-200 x140, IMPLF-201 x140, TECHLIB-302 x140, TECHLIB-436 x140, IMPEXT-3570 x72, IMPEXT-6140 x20, GLOBAL-100 x20, EMS-27 x15, IMPFP-3961 x14, IMPPP-358 x12, IMPPP-532 x12, IMPEXT-3442 x11, IMPPP-4055 x10, IMPEXT-6202 x8, IMPTR-9998 x7
