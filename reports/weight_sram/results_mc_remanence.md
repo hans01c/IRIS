@@ -41,7 +41,7 @@
 
 ## 结论
 
-- **不需要 Write Reset。** 在失配下，PUF 之前写 0 还是写 1，对 PUF 位没有影响（0/50 不同）。残留造成的偏移最大约 0.2 mV，而 PUF 的 $dV$ 分布 σ 约 29 mV（重连后 50 ps），两者相差两个数量级以上。预放电 (pre-discharge) 已经把 QX/QBX 拉到 10 µV 以下，旧数据基本被擦干净。
+- **不需要 Write Reset（SS/0.85 V schematic）。** ⚠️ 12-14 补充：FF/1.0 V/85 °C PEX 下不成立，13/320（4.1%）PUF 位偏向旧数据，见 `results_ws_macro_sa.md` §5；决定：PUF 只在上电后、写权重前评估，Write Reset 留作 future work。 原结论：在失配下，PUF 之前写 0 还是写 1，对 PUF 位没有影响（0/50 不同）。残留造成的偏移最大约 0.2 mV，而 PUF 的 $dV$ 分布 σ 约 29 mV（重连后 50 ps），两者相差两个数量级以上。预放电 (pre-discharge) 已经把 QX/QBX 拉到 10 µV 以下，旧数据基本被擦干净。
 - 在 512 个 cell 里，可能会有极少数 $|dV|$ < 0.2 mV 的位受残留影响。但这样的位比噪声 (noise) 和 V/T 引起的翻转弱得多，本来就会在注册 (enrollment) 时被 mask 掉（stage G），所以不需要额外处理。
 - **失配下的最坏读时间**（SS/0.85 V/27 °C）：$t_{100\text{mV}}$ = 123 ps，$t_{200\text{mV}}$ = 257 ps。交给 Hans 的读时间用这两个值，仍远小于 1 clk。
 - 局限：50 点只能说明残留效应很小，不能给出精确的翻转概率；这是 schematic 级结果，PEX 后如果 Q/QB 两侧电容不对称，需要按 stage C 重新检查。

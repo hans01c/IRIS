@@ -222,7 +222,7 @@ Every phase is 1 clock (5 ns at 200 MHz) by default: `T_WS_WR`, `T_WS_RD` = `24'
 | PF_CUT | `ws_fbcut[row]` | CUTB<row> = 0: the two inverters are separated |
 | PF_EVAL | `ws_fbcut[row]`, `puf_eval` (WL on) | BL = BLB = 0 discharge QX and QBX to about 0 V; Q and QB both go high; the old data is wiped |
 | PF_HOLD | `ws_fbcut[row]` | WL off first, while the feedback is still cut |
-| PF_JOIN | all off | CUTB returns to 1; the latch closes and mismatch decides 0 or 1 (about 80 ps) |
+| PF_JOIN | all off | CUTB returns to 1; the latch closes and mismatch decides 0 or 1 (about 80 ps after the rejoin: single-cell schematic, mean $t_{res}$ 2.478 ns minus the 2.4 ns rejoin) |
 | READ phases | as above | The 16 PUF bits go to `RET_HOLD[15:0]` |
 
 Between commands every control is 0: the precharge is off and the bitlines float.
@@ -235,7 +235,7 @@ Between commands every control is 0: the precharge is off and the bitlines float
 | Precharge (`t_pre_w`) | 158 ps | 403 ps (TT, includes the 3-stage PRE driver) |
 | BL difference 200 mV (`t_200mV`) | 192 ps | 90.6 ps to 200 mV (TT); SA fires correctly at SS / 0.85 V |
 | PUF pre-discharge (`t_pf_eval`) | 359 ps (SS / 0.85 V / 85 °C) | 701–711 ps (TT) |
-| Sense amp (`t_sa`) | — | 243 ps (SS / 0.85 V / 27 °C) |
+| Sense amp (`t_sa`) | — | 243 ps at SAE 7.4 ns; worst 254 ps (SAE 7.2 ns, MC), both SS / 0.85 V / 27 °C |
 
 The smallest margin is about 7× (PUF pre-discharge in the macro).
 
@@ -264,16 +264,16 @@ devices in series with the feedback:
 - **Read stability.** During a read, the 0-side QX node rises through the divider formed by the
   access NMOS (to a bitline at VDD) and the FBC + pull-down path. A wider FBC (400n) lowers that
   path's resistance, so the bump is smaller.
-- **Writability.** The access device has to pull the 1 node down through the FBC against the
-  pull-up. A narrower access device (120n) helps read SNM but hurts this, so the 11/01 sweep traded
-  the two: write margin 446 mV is still well above the 6T baseline (361 mV).
+- **Writability.** The access device pulls the inverter input (QX / QBX) directly, without the FBC
+  in the path, so the cell is easy to write. A narrower access device (120n) helps read SNM and
+  costs some write margin (484 → 446 mV), still above the 6T baseline (361 mV).
 - **Corners.** Worst read SNM 100.2 mV (FS / 0.9 V / 85 °C, 6T 100.6), worst hold SNM 289.5 mV (FF),
   worst write margin 390.8 mV (SS).
 
 ### Step 4: single-cell PUF
 
 All Monte Carlo runs use mismatch only, 1,000 points, LDS sampling, seed 12345, so cells can be
-compared run by run. Uniformity 48.8 %, raw BER 1.4 % under transient noise, all V / T corners pass;
+compared run by run. Uniformity 48.8 %, raw BER 1.4 % under transient noise (1.08 % post-PEX), all V / T corners pass;
 enrollment (3 reads at 1.0 V + 1 each at 0.85 / 1.15 V, mask any disagreement) gives a per-bit error
 of $1.8\times10^{-4}$ and, with a 3× repetition code,
 
@@ -384,7 +384,8 @@ PUF bits correctly at every corner tested.
 4. **Same PF_HOLD length at enrollment and in use.** 1 or 2 clocks both work, but weak bits change
    by 1–2 % between lengths (`../puf/results_stage_T.md`).
 5. **Enrollment needs VDD at 0.85 and 1.15 V** for the masking reads. How the supply is adjusted
-   (off-chip pad or LDO) is open.
+   off-chip (`VDD_CIM` pad; the padframe has no on-chip regulator) is still open, as is whether
+   level shifters are needed (08 open item 10).
 6. **No write-verify, read-back check or ECC** on weights; Ascon's tag protects the ciphertext, not
    the stored bits.
 
@@ -411,7 +412,8 @@ PUF bits correctly at every corner tested.
    neighbour checks.
 3. Write Reset before PUF evaluation (would remove the power-up-only constraint; about 160 ns and
    about 17 pJ, estimate).
-4. Enrollment supply: off-chip `VDD_CIM` pad or on-chip LDO. The testbench `puf_golden.py` uses a
+4. Enrollment supply: off-chip `VDD_CIM` (on-chip LDO ruled out by the padframe); how it is adjusted
+   and whether level shifters are needed (08 open item 10) are open. The testbench `puf_golden.py` uses a
    stand-in enrollment (TMV-7), not the stage G rule.
 5. Mismatch Monte Carlo of the whole memory with the real periphery in Hans's AMS run (optional).
 
@@ -466,4 +468,6 @@ PUF bits correctly at every corner tested.
 | `rtl/periph_ctrl.v` | B08 control that drives every Weight SRAM line |
 
 The Cadence views live on EECG, not in git: cell and array in `SJ_1388_final_project`; the macro in
-`AL_periph/ws_macro` (Alex's copy of Ana's library). Raw simulation CSVs are not committed.
+`AL_periph/ws_macro` (Alex's copy of Ana's library). The macro testbench instantiates the copy
+`SJ_1388_final_project/ws_macro`, checked identical to `AL_periph/ws_macro` on 12/14 (same bBox,
+shapes and instances). Raw simulation CSVs are not committed.

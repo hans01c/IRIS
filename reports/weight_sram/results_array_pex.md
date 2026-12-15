@@ -41,7 +41,7 @@ Calibre xRC，R + C + CC，`weight_sram_array` 整个阵列（512 个 `fbc8t`，
 - BL 之间的串扰只占 $C_{BL}$ 的 $60/22000\approx0.3\%$。邻列 BL 全摆 1 V 时，对本列的耦合噪声约 $1\,\text{V}\times0.06/22\approx2.7$ mV，远小于 sense 用的 100 mV。**不需要告诉 Hans 加屏蔽。**
 - 同一行的 WL 和 CUTB 之间有 2.7 fF 的耦合（两条 M3 平行走过 16 个 cell）。PUF 时 CUTB 翻转，会通过它在 WL 上耦合出 $\Delta V\approx1\,\text{V}\times2.7/14\approx0.2$ V 的毛刺，如果 WL 驱动器很弱就可能短暂打开访问管。Hans 的 WL 驱动器在 PUF 期间要稳稳地把 WL 拉在 0（正常的反相器驱动就够，这是提醒，不是问题）。
 
-## 4. 下一步
+## 4. 下一步（12-09 已完成，结果见 `results_array_pex_timing_power.md`）
 
 阵列时序 tb：config view 把 `weight_sram_array` 绑到 calibre，`cbl` 设 0，跑 REF 和 0.85 V × {TT, SS} × {27, 85 °C}，同时量能量和漏电（`array_pex_timing_power_setup.md`）。预期时间约为 schematic 结果的 1.1 倍。
 

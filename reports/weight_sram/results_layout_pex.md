@@ -121,8 +121,8 @@ Stage C（`../puf/results_stage_C.md`）给出的容差是：内部节点两侧�
 - pin：`WL<31:0>`、`CUTB<31:0>` 在左边，M3；`BL<15:0>`、`BLB<15:0>` 在下边，M2；`VSS` 在任一条 M3 VSS rail 上（各行 M3 rail 和 M4 strap 已经连成网格）；`VDD` 在阵列外加的一条 M3 横线上，用 VIA2 连到 16 条 M2 VDD 竖线。这条线在阵列外面，不进入 cell，所以不影响 PUF 对称。
 - **整个阵列 DRC clean，LVS clean**（对 `weight_sram_array` 原理图）。
 
-### 6.4 还没做
+### 6.4 后续（当时还没做，现已处理）
 
-1. 对整个阵列跑 PEX，拿到真实的 $C_{BL}$ 和相邻列 BL 之间的耦合（超过约 1 fF 要告诉 Hans）。
-2. 用阵列的 calibre view 重跑阵列时序表（REF 和 SS/0.85 V/27 °C）。
-3. 最终 layout 里所有 memory 放在一起：建议阵列上方 M1–M4（最好到 M5）禁止走线，四周加一圈 dummy `fbc8t`（34×18，约 0.0055 mm²），和邻近模块留 2–3 µm。还没定。
+1. ~~对整个阵列跑 PEX~~ → 已做（12-08，`results_array_pex.md`）。
+2. ~~用阵列的 calibre view 重跑阵列时序表~~ → 已做（12-09，`results_array_pex_timing_power.md`、`results_corner_timing.md` §9）。
+3. 禁止走线：`ws_macro` LEF 里 M1–M6 OBS，12-14 加上阵列上方的 M7 OBS。dummy `fbc8t` 环没有采用：12-10 macro PEX MC 显示没有边缘偏差（`results_ws_macro_pex.md`）。

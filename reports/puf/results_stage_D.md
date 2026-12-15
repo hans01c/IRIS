@@ -1,5 +1,7 @@
 # D 项结果：瞬态噪声重复性（2026-10-30）
 
+> 旧尺寸（200n / 150n）、2026-10-30 的结果，保留作方法参考。新尺寸的结果见 `results_stage_B_resize.md`，最终注册规则（5 次读、屏蔽约 6.4%、3 倍重复码）见 `results_stage_G.md`。
+
 设置：同 B 项（TT + `stat_mis`，27 °C，$V_{DD}$ = 1.0 V，Mismatch，1000 点，LDS，MC seed 12345），加 transient noise（Fmax 200G，scale 1），noise seed = 1…5，各跑一遍。参考值 = B 项无噪声结果。
 数据：`stage_D_1000runs_noise_seed{1..5}.csv`；脚本：`analyze_stage_D.py`、`fit_stage_D.py`。
 
