@@ -68,6 +68,6 @@ P 项完成：PUF（SS、FF）、hold/read SNM（5 角 + FS 最坏 PVT）、写�
 
 ## 局限
 
-- 只跑了 ss/ff，没跑 sf/fs（可选）。
+- PUF 部分只跑了 ss/ff；SNM 和写入裕度跑了 5 个角。
 - `ff` + `stat_mis` 的假象说明 PDK 的失配模型和极端角一起用时不完全可靠；FF 的数只能作参考。
 - 原理图级，没有寄生。
