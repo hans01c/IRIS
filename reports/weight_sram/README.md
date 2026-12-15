@@ -413,8 +413,8 @@ PUF bits correctly at every corner tested.
 3. Write Reset before PUF evaluation (would remove the power-up-only constraint; about 160 ns and
    about 17 pJ, estimate).
 4. Enrollment supply: off-chip `VDD_CIM` (on-chip LDO ruled out by the padframe); how it is adjusted
-   and whether level shifters are needed (08 open item 10) are open. The testbench `puf_golden.py` uses a
-   stand-in enrollment (TMV-7), not the stage G rule.
+   and whether level shifters are needed (08 open item 10) are open. Since 12/15 the testbench model
+   `puf_golden.py` enrolls with the stage G rule and a V/T bias shift fitted to post-PEX Spectre.
 5. Mismatch Monte Carlo of the whole memory with the real periphery in Hans's AMS run (optional).
 
 ### History
