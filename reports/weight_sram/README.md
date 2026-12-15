@@ -324,7 +324,10 @@ Settings and outputs: `setup/ws_macro_flow_and_tb.md` §7 and `setup/ws_macro_ou
 
 ![ws_macro_tb schematic](ws_macro/ws_macro_tb.png)
 
-Nominal run (extracted macro, TT / 27 °C / 1.0 V). Phase bands and labels were added after export; blue
+Nominal run of the sense-amp verification version of the tb (12/13–12/14; extracted macro, TT / 27 °C /
+1.0 V). Row 0 holds alternating data, so rows 1–31 (all Q = 1) hold the opposite data only in the even
+columns; the 12/10 version wrote row 0 all 0, opposite in every column. Timing is measured on the
+internal `wl<0>`, which lags the `ws_wl<0>` pin by the `wl_buffer` delay. Phase bands and labels were added after export; blue
 is the true side and orange the complement of each pair.
 
 ![ws_macro_tb waveform](ws_macro/ws_macro_tb_waveform.png)
@@ -333,7 +336,7 @@ What the waveform shows, for column 0 of row 0:
 
 | Time (ns) | Phase | What happens |
 |---|---|---|
-| 1–3 | Write rows 1–31 | `we` on, `WLR` on (1.1–2.8 ns, not plotted), WL0 off: rows 1–31 store Q = 1, the opposite of row 0 (worst case for the read) |
+| 1–3 | Write rows 1–31 | `we` on, `WLR` on (1.1–2.8 ns, not plotted), WL0 off; `WDLB` is high, so every `m_wdata` bit is 1 and rows 1–31 store Q = 1 |
 | 4.2–6 | Write row 0 | `we` and WL0 on, BL0 pulled low: Q falls from 1 to 0 (QX follows) |
 | 7.1–8 | Read | Precharge off, WL0 on: BL0 discharges, BLB0 stays high; at SAE `SENSED<0>` = 0 and `SENSED<1>` = 1 (column 1 holds 1) |
 | 9–14 | PF_CUT | `cutb<0>` low: the feedback is cut, Q and QB keep their values |
