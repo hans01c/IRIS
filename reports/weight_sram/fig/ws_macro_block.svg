@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1220" height="860" viewBox="0 0 1220 860">
+<defs>
+<marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#333"/></marker>
+<marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#d00000"/></marker>
+<marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#008000"/></marker>
+</defs>
+<style>text{font-family:Arial,Helvetica,sans-serif;fill:#111}.b{font-weight:700}.s{font-size:13px}.m{font-size:15px}.t{font-size:18px}</style>
+<rect width="1220" height="860" fill="white"/>
+<text x="600" y="34" text-anchor="middle" class="t b">ws_macro: 32 × 16 Weight SRAM array + periphery (block diagram, not to scale)</text>
+<text x="600" y="58" text-anchor="middle" class="s">87.8 × 123 µm, 102 pins, 133 instances. Physically: row drivers left of the array, column periphery below it.</text>
+<!-- macro outline -->
+<rect x="190" y="78" width="860" height="690" fill="none" stroke="#555" stroke-width="2" stroke-dasharray="8 5"/>
+<text x="1042" y="98" text-anchor="end" class="m b" fill="#555">ws_macro</text>
+<!-- array -->
+<rect x="520" y="110" width="480" height="290" fill="#e3eefb" stroke="#1f5fa8" stroke-width="2.5"/>
+<text x="760" y="215" text-anchor="middle" class="t b">weight_sram_array</text>
+<text x="760" y="242" text-anchor="middle" class="m">32 rows × 16 columns of fbc8t</text>
+<text x="760" y="264" text-anchor="middle" class="m">53.2 × 86.46 µm</text>
+<!-- row lines inside array -->
+<g stroke="#1f5fa8" stroke-width="1.5">
+<line x1="520" y1="140" x2="1000" y2="140"/><line x1="520" y1="165" x2="1000" y2="165" stroke-dasharray="6 4"/>
+<line x1="520" y1="345" x2="1000" y2="345"/><line x1="520" y1="370" x2="1000" y2="370" stroke-dasharray="6 4"/>
+</g>
+<text x="990" y="135" text-anchor="end" class="s">row 31: wl&lt;31&gt;, cutb&lt;31&gt;</text>
+<text x="990" y="390" text-anchor="end" class="s">row 0: wl&lt;0&gt;, cutb&lt;0&gt;</text>
+<!-- row drivers -->
+<rect x="250" y="115" width="200" height="120" fill="#ffc06e" stroke="#a25200" stroke-width="2"/>
+<text x="260" y="140" class="m b">32 × wl_buffer</text>
+<text x="260" y="162" class="s">2 stages, non-inverting</text>
+<text x="260" y="182" class="s">ws_wl&lt;r&gt; → wl&lt;r&gt;</text>
+<text x="260" y="202" class="s">1 = WL on</text>
+<rect x="250" y="265" width="200" height="120" fill="#ffc06e" stroke="#a25200" stroke-width="2"/>
+<text x="260" y="290" class="m b">32 × cutb_driver</text>
+<text x="260" y="312" class="s">3 stages, inverting</text>
+<text x="260" y="332" class="s">ws_fbcut&lt;r&gt; → cutb&lt;r&gt;</text>
+<text x="260" y="352" class="s">1 = feedback cut (CUTB = 0)</text>
+<line x1="450" y1="175" x2="518" y2="175" stroke="#333" stroke-width="2.5" marker-end="url(#a)"/>
+<text x="484" y="168" text-anchor="middle" class="s">wl</text>
+<line x1="450" y1="325" x2="518" y2="325" stroke="#333" stroke-width="2.5" marker-end="url(#a)"/>
+<text x="484" y="318" text-anchor="middle" class="s">cutb</text>
+<!-- pins left -->
+<line x1="150" y1="175" x2="248" y2="175" stroke="#004dff" stroke-width="2.5" marker-end="url(#a)"/>
+<text x="20" y="180" class="m b" fill="#004dff">ws_wl&lt;31:0&gt;</text>
+<line x1="150" y1="325" x2="248" y2="325" stroke="#004dff" stroke-width="2.5" marker-end="url(#a)"/>
+<text x="20" y="330" class="m b" fill="#004dff">ws_fbcut&lt;31:0&gt;</text>
+<!-- bitlines -->
+<g stroke="#1f5fa8" stroke-width="2">
+<line x1="580" y1="400" x2="580" y2="470"/><line x1="610" y1="400" x2="610" y2="470"/>
+<line x1="910" y1="400" x2="910" y2="470"/><line x1="940" y1="400" x2="940" y2="470"/>
+</g>
+<text x="572" y="440" text-anchor="end" class="s">bl/blb&lt;0&gt;</text>
+<text x="948" y="440" text-anchor="start" class="s">bl/blb&lt;15&gt;</text>
+<text x="760" y="440" text-anchor="middle" class="m">… 16 columns …</text>
+<!-- column strip -->
+<rect x="520" y="470" width="480" height="230" fill="#fdebd9" stroke="#b8560b" stroke-width="2.5"/>
+<text x="530" y="493" class="m b">Column periphery, one set per column (× 16)</text>
+<rect x="540" y="505" width="440" height="38" fill="white" stroke="#a25200"/><text x="550" y="529" class="s"><tspan class="b">bl_precharge</tspan>: 3 × 1 µm PMOS, precharge + equalize while preb = 0</text>
+<rect x="540" y="550" width="440" height="38" fill="white" stroke="#a25200"/><text x="550" y="574" class="s"><tspan class="b">puf_pulldown</tspan>: 2 × NMOS 480n, BL = BLB = 0 while peval = 1</text>
+<rect x="540" y="595" width="440" height="38" fill="white" stroke="#a25200"/><text x="550" y="619" class="s"><tspan class="b">write_driver</tspan>: tri-state; m_wdata = 0 → BL = 0 (Q = 0)</text>
+<rect x="540" y="640" width="440" height="38" fill="white" stroke="#a25200"/><text x="550" y="664" class="s"><tspan class="b">sense_amp</tspan>: StrongARM latch, output = Q while sae = 1</text>
+<!-- control drivers -->
+<rect x="250" y="470" width="200" height="230" fill="#ffc06e" stroke="#a25200" stroke-width="2"/>
+<text x="260" y="493" class="m b">4 control drivers</text>
+<text x="260" y="522" class="s">ws_pre → preb (inverting)</text>
+<text x="260" y="567" class="s">puf_eval → peval</text>
+<text x="260" y="612" class="s">ws_wdrv_en → we</text>
+<text x="260" y="657" class="s">ws_sae → sae</text>
+<g stroke="#d00000" stroke-width="2">
+<line x1="450" y1="524" x2="538" y2="524" marker-end="url(#r)"/><line x1="450" y1="569" x2="538" y2="569" marker-end="url(#r)"/>
+<line x1="450" y1="614" x2="538" y2="614" marker-end="url(#r)"/><line x1="450" y1="659" x2="538" y2="659" marker-end="url(#r)"/>
+</g>
+<g stroke="#d00000" stroke-width="2.5">
+<line x1="120" y1="524" x2="248" y2="524" marker-end="url(#r)"/><line x1="120" y1="569" x2="248" y2="569" marker-end="url(#r)"/>
+<line x1="120" y1="614" x2="248" y2="614" marker-end="url(#r)"/><line x1="120" y1="659" x2="248" y2="659" marker-end="url(#r)"/>
+</g>
+<text x="20" y="529" class="m b" fill="#d00000">ws_pre</text>
+<text x="20" y="574" class="m b" fill="#d00000">puf_eval</text>
+<text x="20" y="619" class="m b" fill="#d00000">ws_wdrv_en</text>
+<text x="20" y="664" class="m b" fill="#d00000">ws_sae</text>
+<!-- data pins -->
+<line x1="1185" y1="614" x2="982" y2="614" stroke="#008000" stroke-width="2.5" marker-end="url(#g)"/>
+<text x="1190" y="604" text-anchor="end" class="m b" fill="#008000">m_wdata&lt;15:0&gt;</text>
+<line x1="980" y1="659" x2="1185" y2="659" stroke="#008000" stroke-width="2.5" marker-end="url(#g)"/>
+<text x="1190" y="684" text-anchor="end" class="m b" fill="#008000">ws_sensed&lt;15:0&gt;</text>
+<!-- legend -->
+<text x="20" y="800" class="s">Pins: ws_wl 32 + ws_fbcut 32 + m_wdata 16 + ws_sensed 16 + 4 controls + VDD, VSS = 102. Blue = row address (one-hot0 from B08), red = control, green = data.</text>
+<text x="20" y="822" class="s">Periphery cells: Ana's AL_periph, drawn from Hans's B08 schematics. Polarity from setup/ws_macro_flow_and_tb.md §7.</text>
+</svg>
