@@ -6,7 +6,7 @@
 
 - 用 Ana 的流程（`scripts/full_chip_flow/` on `ana`，第 2 步 macro builder）只生成 WS macro，外围用 Ana 的 `AL_periph` 单元（Alex 自己环境里的一份拷贝）。WS-only 脚本在 `scripts/weight_sram/ws_macro/`，完整步骤见 `setup/ws_macro_flow_and_tb.md`。
 - 阵列是 12-09 的最终版（带 prBoundary 和底部 VDD strip），所以放置时要下移：`ARR_DY = -0.35 µm`（阵列坐标里底部 VDD M3 在 y 0.05–0.15，row 0 的 VSS 在 0.35–0.45）。`gen_ws.py` 会自动量出这个偏移。
-- 结果：`ws_macro` 88.191 × 123.000 µm（bbox；LEF prBoundary 宽 87.8 µm），133 个 instance，102 个 pin；**DRC、LVS clean**。
+- 结果：`ws_macro` 88.191 × 123.000 µm（bbox；LEF prBoundary 宽 87.8 µm。12-14 查明多出的 0.39 µm 只是 pin 的 text label，所有金属都在 87.8 × 123 prBoundary 之内），133 个 instance，102 个 pin；**DRC、LVS clean**。
 
 ## 2. PEX（Calibre xRC，R + C + CC）和 calibre view 的两个坑
 
@@ -66,8 +66,8 @@ tb 和旧 array tb 的区别、极性表、节点名见 `setup/ws_macro_flow_and
 - 按 $\Delta U\approx0.4\,\delta/\sigma$（σ = 45.7 mV）反推系统偏移 $|\delta|\approx1.3$ mV（估算），可以忽略。
 - 50 点的功能指标稳定：t_pf_eval 702–711 ps，BLpre ≤ 0.81 mV，Qrest_puf ≥ 0.9993 V，dXhold 均值 0.05 mV（σ 10 mV，来自失配）。
 
-## 5. 下一步
+## 5. 下一步（12-14 已全部处理，见 `ws_macro_handoff.md`）
 
-- LEF 里 ws_macro 只有 M1–M6 OBS，阵列上方加 M7 OBS（和 Ana 对齐），防止顶层走线压在阵列上。
-- 和 Ana 的其余部分合并，跑全芯片 DRC、LVS（和 PEX）。
-- 团队二选一：Ana 的 `AL_periph` 流程 vs Hans 的 `final_project_lib` / `scripts/mem_arrays`。本次验证用的是 Ana 的外围。
+- ~~LEF 里 ws_macro 只有 M1–M6 OBS，阵列上方加 M7 OBS~~ → 已做（12-14，`ws_macro_m7.lef`，M7 OBS 从 LEF y = 4.0 µm 起）。
+- ~~和 Ana 的其余部分合并~~ → 12-14 已交给 Ana 做 APR、全芯片 DRC/LVS（结果待 Ana）。
+- ~~团队二选一~~ → 12-14 定为 Ana 的 `AL_periph` 流程（Hans 的 `weight_sram_macro` 作为他自己的对比流程）。

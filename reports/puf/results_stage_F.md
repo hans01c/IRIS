@@ -37,7 +37,7 @@
 
 ## 4. 待做
 
-1. 用选定尺寸重跑 B（`fbc8t_tb`，1000 点，seed 12345，只开失配 (mismatch)），确认均匀性 $U$ 和稳定时间 $t_{res}$。访问管变窄后，评估 (evaluation) 时经 BL 的预放电 (pre-discharge) 会变慢，要确认 WL 关闭（2.2 ns）前 QX/QBX 已经放到接近 0。
-2. 可选：选定尺寸后做 read SNM 的失配 MC，看 $\mu-3\sigma$；做 ss/ff 工艺角 (process corner)。
+1. ~~用选定尺寸重跑 B~~（已做，11-02，见 `results_stage_B_resize.md`）（`fbc8t_tb`，1000 点，seed 12345，只开失配 (mismatch)），确认均匀性 $U$ 和稳定时间 $t_{res}$。访问管变窄后，评估 (evaluation) 时经 BL 的预放电 (pre-discharge) 会变慢，要确认 WL 关闭（2.2 ns）前 QX/QBX 已经放到接近 0。
+2. 可选：选定尺寸后做 read SNM 的失配 MC，看 $\mu-3\sigma$（没做）；~~做 ss/ff 工艺角~~（已做，11-17，见 `results_stage_P.md`）。
 
 数据：`stageF_wfbc_wpg_snm_all.csv`（SNM，全部组合），`stageF_wfbc_wpg_wm.csv`（WM）。

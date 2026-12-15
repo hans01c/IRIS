@@ -87,7 +87,7 @@ REF 的这个时间差是 36.9 ps，SS/0.85 V/27 °C 是 121 ps，换算出约 1
 
 ## 8. MC 结果（2026-11-19，详见 `results_mc_remanence.md`）
 
-SS/0.85 V/27 °C，失配 50 点：$t_{100\text{mV}}$ 最大 123 ps，$t_{200\text{mV}}$ 最大 257 ps，`t_pf_eval` 最大 308 ps，`t_pre_w` 最大 138 ps。写 0 和写 1 后的 PUF 位 50/50 相同，**不需要 Write Reset**。
+SS/0.85 V/27 °C，失配 50 点：$t_{100\text{mV}}$ 最大 123 ps，$t_{200\text{mV}}$ 最大 257 ps，`t_pf_eval` 最大 308 ps，`t_pre_w` 最大 138 ps。写 0 和写 1 后的 PUF 位 50/50 相同，**不需要 Write Reset**（此角下）。⚠️ 12-14 补充：FF/1.0 V/85 °C PEX 下不成立，13/320（4.1%）PUF 位偏向旧数据，见 `results_ws_macro_sa.md` §5；决定：PUF 只在上电后、写权重前评估，Write Reset 留作 future work。
 
 ## 9. PEX 后结果（2026-12-09，Hans 08 以此为准）
 
