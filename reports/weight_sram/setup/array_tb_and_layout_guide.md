@@ -351,7 +351,7 @@ BL ● ─[M7, gate=WL]─ QX ● ─[M4, gate=CUTB]─ Q ● ─[M0, gate=QBX]�
 
 1. 0.85 V 带位线负载的读写时间表（§7.1），用来定 `T_WS_RD`/`T_WS_WR`。
 2. 列间距 $W_{cell}$（画完 cell 以后）。
-3. ✅ 数据残留测试的结论（11-19，MC 50 点，`reports/weight_sram/results_mc_remanence.md`）：写 0/写 1 后 PUF 位 0/50 不同，**不需要 Write Reset**。
+3. ✅ 数据残留测试的结论（11-19，MC 50 点，`reports/weight_sram/results_mc_remanence.md`）：写 0/写 1 后 PUF 位 0/50 不同，**不需要 Write Reset**（SS/0.85 V；12-14 FF/85 °C 下不成立，见 `results_ws_macro_sa.md` §5，改为 PUF 只在上电后、写权重前评估）。
 
 **11-19 从 `origin/hans`（0bd990e）核对到的：**
 
@@ -447,7 +447,7 @@ CUTB0 比 WL0 大约 3–4 倍，因为 FBC 管 (400n) 比访问管 (120n) 宽�
 4. 搭 `ws_array_tb`，标称跑通 11 个阶段（§3.2）。
 5. 读、写、预放电、负载电容：R1–R3、W1–W2、P1/P2、L1（§4、§7）。
 6. 0.85 V 各角的时间表 → 交给 Hans。
-7. ✅ 数据残留测试 → 不需要 Write Reset（11-19）。
+7. ✅ 数据残留测试 → 不需要 Write Reset（11-19，SS/0.85 V；12-14 FF/85 °C 下不成立 → PUF 只在上电后、写权重前评估）。
 8. 单 cell 版图 → DRC/LVS/PEX → 面积和列间距（§5）。
 9. PEX 以后，用 `calibre` 视图重测各项，并重跑 stage B 200 点（可以顺延到下周）。
 

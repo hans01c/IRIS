@@ -216,11 +216,11 @@ $$\Delta U \approx \phi(0)\,\frac{\delta}{\sigma}=0.399\,\frac{\delta}{\sigma},\
 
 ## 6. 待确认事项
 
-- [ ] 组里定下用 Hans 的还是 Ana 的 periphery
-- [ ] Ana 的 `cds.lib` 里 `SJ_1388_final_project` 指向的是 Alex 的原库还是一份副本（她说是复制的，那就是 12/09 晚上的旧版）
-- [ ] 昨晚的修改有没有改到 fbc8t 的 BL/BLB/WL/CUTB 线的位置（`wsBuild()` 会检查）
-- [ ] `ws_macro` LEF 加 M7 OBS（需要和 Ana 商量）
-- [ ] `ws_macro` PEX 的 $\delta$ 表和三项波形检查
+- [x] 组里定下用 Hans 的还是 Ana 的 periphery → Ana 的（12-14）
+- [x] Ana 的 `cds.lib` 里 `SJ_1388_final_project` 指向的是 Alex 的原库还是一份副本 → 不再相关：Alex 用自己的 `AL_periph` 拷贝和当前阵列重建了 `ws_macro`（12-10），交给 Ana 的是这一版（12-14）
+- [x] 昨晚的修改有没有改到 fbc8t 的 BL/BLB/WL/CUTB 线的位置 → `wsBuild()` 检查通过，DRC/LVS clean（12-10）
+- [x] `ws_macro` LEF 加 M7 OBS → 已做（12-14）
+- [x] `ws_macro` PEX 的 $\delta$ 表和三项波形检查 → 已做（12-10，`results_ws_macro_pex.md`）
 
 ---
 

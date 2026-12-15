@@ -16,7 +16,7 @@ Start with `full_chip/`, which has the final results of the whole chip.
 | [digital_ctrl/](digital_ctrl/) | 01–06, 13, 14 | How each block works, verification, how to run it; `full_chip_sim.md`: whole-chip AMS simulation steps |
 | [cim_if/](cim_if/) | 07 CIM interface | Function, ports, verification, how to run |
 | [periph_ctrl/](periph_ctrl/) | 08 Memory periphery | Phase control (`periph_ctrl.v`), the custom periphery circuits and their layouts, synthesis |
-| [weight_sram/](weight_sram/) | 09 Weight SRAM | Array simulation, timing for block 08, data-remanence Monte Carlo, cell layout and PEX, macro PEX |
+| [weight_sram/](weight_sram/) | 09 Weight SRAM | Function, cell choice, operation (read, write, PUF), array and macro simulation, timing for block 08, layouts, PEX, sense-amp readout, handoff for APR |
 | [puf/](puf/) | PUF cell | Single-cell Monte Carlo: uniformity, noise, voltage and temperature corners, enrollment, PEX |
 | [group_mux/](group_mux/) | Group MUX | Circuit choice (6T vs 8T), verification, layout and PEX |
 | [ccu/](ccu/) | 11 CCU | Ports, verification, how to run, 16T full-adder study |
