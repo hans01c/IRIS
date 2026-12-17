@@ -414,7 +414,8 @@ PUF bits correctly at every corner tested.
    about 17 pJ, estimate).
 4. Enrollment supply: off-chip `VDD_CIM` (on-chip LDO ruled out by the padframe); how it is adjusted
    and whether level shifters are needed (08 open item 10) are open. Since 12/15 the testbench model
-   `puf_golden.py` enrolls with the stage G rule and a V/T bias shift fitted to post-PEX Spectre.
+   `puf_golden.py` enrolls with the stage G rule and a V/T bias shift fitted to post-PEX Spectre, and
+   the host side is `scripts/puf/enroll_host.py` (closed loop with `tb_chip_real` passes).
 5. Mismatch Monte Carlo of the whole memory with the real periphery in Hans's AMS run (optional).
 
 ### History

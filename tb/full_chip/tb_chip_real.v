@@ -16,6 +16,8 @@
 // N2  3 real ASCON weight images; 2 jobs each, outputs == golden
 // N3  wrong tag -> 32 rows zeroized, FAULT with AUTH_ERROR; reset + boot recovers
 // N4  boot with bad helper data (one key bit wrong) -> key made, but every batch fails the tag
+// Optional plusargs (12/15): +ENROLL_DUMP=<file> writes E1's 32 raw rows for
+// scripts/puf/enroll_host.py; +HELPER=<file> uses that script's helper words instead of data/helper.hex.
 // ============================================================================
 `timescale 1ns/1ps
 module tb_chip_real;
@@ -137,8 +139,12 @@ module tb_chip_real;
     reg [7:0]   wgt_all [0:191];
     reg [15:0]  ct_all [0:95];
     reg [127:0] nt_all [0:5];
+    reg [8*256-1:0] helper_file, raw_file; integer raw_fd;   // optional plusargs, see E1 / initial below
     initial begin
-        $readmemh("tb/full_chip/data/puf_rows.hex", puf_rows); $readmemh("tb/full_chip/data/helper.hex", helper);
+        // +HELPER=<file>: helper words from scripts/puf/enroll_host.py instead of gen_chip_real.py
+        if ($value$plusargs("HELPER=%s", helper_file)) $display("helper data from %0s", helper_file);
+        else helper_file = "tb/full_chip/data/helper.hex";
+        $readmemh("tb/full_chip/data/puf_rows.hex", puf_rows); $readmemh(helper_file, helper);
         $readmemh("tb/full_chip/data/helper_bad.hex", helper_bad); $readmemh("tb/full_chip/data/wgt.hex", wgt_all);
         $readmemh("tb/full_chip/data/ct.hex", ct_all); $readmemh("tb/full_chip/data/nt.hex", nt_all);
     end
@@ -224,13 +230,18 @@ module tb_chip_real;
         cmd(OP_LOAD_H, 0, 32'h1234, HOST_ERR, "E1: LOAD_H refused in enrollment");
         cmd(OP_LOAD_W, 0, 32'h1234, HOST_ERR, "E1: LOAD_W refused in enrollment");
         cmd(OP_WR_CSR, REG_CONTROL, CTRL_START, HOST_ERR, "E1: START -> ERROR");
+        // +ENROLL_DUMP=<file>: write the 32 raw rows (16-bit hex, row 0 first) for scripts/puf/enroll_host.py
+        raw_fd = 0;
+        if ($value$plusargs("ENROLL_DUMP=%s", raw_file)) raw_fd = $fopen(raw_file, "w");
         for (r = 0; r < 32; r = r + 1) begin
             cmd(OP_RD_PUF, r[7:0], 0, HOST_OK, "E1: RD_PUF");
             wait_status(32'h0008_0000, 32'h0008_0000, 50, "E1: PUF_RAW_VALID");
             rd_csr(REG_PUF_RAW, rd);
+            if (raw_fd != 0) $fdisplay(raw_fd, "%h", rd[15:0]);
             chk(rd === {11'd0, r[4:0], puf_rows[r]}, "E1: raw PUF row != periph_real row");
             if (rd !== {11'd0, r[4:0], puf_rows[r]}) $display("      row %0d got %h exp %h", r, rd, puf_rows[r]);
         end
+        if (raw_fd != 0) begin $fclose(raw_fd); $display("E1 raw rows written to %0s", raw_file); end
         rd_csr(REG_STATUS, status); chk(status[ST_KEY_VALID] === 0, "E1: no key in enrollment");
         $display("E1 enrollment done at %0t ns, %0d errors", $time, errors);
 
