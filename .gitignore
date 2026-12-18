@@ -62,7 +62,5 @@ reports/periph_ctrl/sense_amp/sense_amp_layout.png
 reports/periph_ctrl/weight_line_buffer/weight_line_buffer_layout.png
 reports/periph_ctrl/wl_buffer/wl_buffer_layout.png
 reports/periph_ctrl/write_driver/write_driver_layout.png
-# Presentation with team photos and names: not public until everyone agrees
-docs/presentation/
 # mem_arrays raw probe / map / check output and shortened Calibre results (totals are in the README)
 reports/mem_array/*.txt
