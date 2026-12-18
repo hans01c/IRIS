@@ -28,5 +28,6 @@ Start with `full_chip/`, which has the final results of the whole chip.
 | Folder | Contents |
 |---|---|
 | [digital_top/](digital_top/) | `digital_top` through the course flow: synthesis, place and route, DRC/LVS |
+| [dm_macro/](dm_macro/) | In progress: `dm_macro` (DOMEM) after layout extraction: testbench at corners, its `.lib` and the chip timing with it |
 | [mem_array/](mem_array/) | Layout plans of the memory macros and the DOMEM macro |
 | [tb_mem_ams/](tb_mem_ams/) | Block 08 with all memories at transistor level in one Virtuoso AMS run |

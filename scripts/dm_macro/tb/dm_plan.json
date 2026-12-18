@@ -1,0 +1,338 @@
+{
+ "tclk": 5e-09,
+ "tco": 5e-10,
+ "tr": 5e-11,
+ "tstop": 1.85e-07,
+ "init": "write",
+ "init_data": 43690,
+ "cols": [
+  0,
+  15
+ ],
+ "ops": [
+  {
+   "id": "W1",
+   "kind": "W",
+   "row": 0,
+   "data": 21845,
+   "old": 43690,
+   "start": 4,
+   "len": 5
+  },
+  {
+   "id": "R2",
+   "kind": "R",
+   "row": 0,
+   "expect": 21845,
+   "start": 9,
+   "len": 7
+  },
+  {
+   "id": "R3",
+   "kind": "R",
+   "row": 1,
+   "expect": 43690,
+   "start": 16,
+   "len": 7
+  },
+  {
+   "id": "W4",
+   "kind": "W",
+   "row": 0,
+   "data": 43690,
+   "old": 21845,
+   "start": 23,
+   "len": 5
+  },
+  {
+   "id": "R5",
+   "kind": "R",
+   "row": 0,
+   "expect": 43690,
+   "start": 28,
+   "len": 7
+  }
+ ],
+ "checks": [
+  {
+   "out": "W1_t_wl",
+   "max": 5e-09,
+   "what": "dm_wwl pin to internal wwl, within a clock"
+  },
+  {
+   "out": "W1_t_bl_c0",
+   "max": 1e-08,
+   "what": "write driver pulls blba<0> to 10 % VDD before the WL rises (PREP + GAP)"
+  },
+  {
+   "out": "W1_Vbl_c0",
+   "max": 0.1,
+   "what": "blba<0> at the WL rise"
+  },
+  {
+   "out": "W1_t_bl_c15",
+   "max": 1e-08,
+   "what": "write driver pulls bla<15> to 10 % VDD before the WL rises (PREP + GAP)"
+  },
+  {
+   "out": "W1_Vbl_c15",
+   "max": 0.1,
+   "what": "bla<15> at the WL rise"
+  },
+  {
+   "out": "R2_t_rwl",
+   "max": 5e-09,
+   "what": "dm_rwl pin to internal rwl, within a clock"
+  },
+  {
+   "out": "R2_Vpre_c0",
+   "max": 0.01,
+   "what": "BL_B pair within 10 mV of VDD when precharge ends"
+  },
+  {
+   "out": "R2_dV_c0",
+   "min": 0.05,
+   "what": "bitline difference at SAE, right sign (assumed sense-amp need)"
+  },
+  {
+   "out": "R2_t50mV_c0",
+   "max": 5e-09,
+   "what": "50 mV within ACCESS"
+  },
+  {
+   "out": "R2_Vpre_c15",
+   "max": 0.01,
+   "what": "BL_B pair within 10 mV of VDD when precharge ends"
+  },
+  {
+   "out": "R2_dV_c15",
+   "min": 0.05,
+   "what": "bitline difference at SAE, right sign (assumed sense-amp need)"
+  },
+  {
+   "out": "R2_t50mV_c15",
+   "max": 5e-09,
+   "what": "50 mV within ACCESS"
+  },
+  {
+   "out": "R2_word",
+   "eq": 21845,
+   "what": "read word at the capture edge"
+  },
+  {
+   "out": "R2_nerr",
+   "max": 0.5,
+   "what": "sum of bit errors at the capture edge"
+  },
+  {
+   "out": "R2_setup_c0",
+   "min": 0.0,
+   "what": "dm_sensed valid before the capture edge"
+  },
+  {
+   "out": "R2_hold_c0",
+   "min": 0.0,
+   "what": "dm_sensed still valid after the capture edge"
+  },
+  {
+   "out": "R3_t_rwl",
+   "max": 5e-09,
+   "what": "dm_rwl pin to internal rwl, within a clock"
+  },
+  {
+   "out": "R3_Vpre_c0",
+   "max": 0.01,
+   "what": "BL_B pair within 10 mV of VDD when precharge ends"
+  },
+  {
+   "out": "R3_dV_c0",
+   "min": 0.05,
+   "what": "bitline difference at SAE, right sign (assumed sense-amp need)"
+  },
+  {
+   "out": "R3_t50mV_c0",
+   "max": 5e-09,
+   "what": "50 mV within ACCESS"
+  },
+  {
+   "out": "R3_Vpre_c15",
+   "max": 0.01,
+   "what": "BL_B pair within 10 mV of VDD when precharge ends"
+  },
+  {
+   "out": "R3_dV_c15",
+   "min": 0.05,
+   "what": "bitline difference at SAE, right sign (assumed sense-amp need)"
+  },
+  {
+   "out": "R3_t50mV_c15",
+   "max": 5e-09,
+   "what": "50 mV within ACCESS"
+  },
+  {
+   "out": "R3_word",
+   "eq": 43690,
+   "what": "read word at the capture edge"
+  },
+  {
+   "out": "R3_nerr",
+   "max": 0.5,
+   "what": "sum of bit errors at the capture edge"
+  },
+  {
+   "out": "R3_setup_c15",
+   "min": 0.0,
+   "what": "dm_sensed valid before the capture edge"
+  },
+  {
+   "out": "R3_hold_c15",
+   "min": 0.0,
+   "what": "dm_sensed still valid after the capture edge"
+  },
+  {
+   "out": "W4_t_wl",
+   "max": 5e-09,
+   "what": "dm_wwl pin to internal wwl, within a clock"
+  },
+  {
+   "out": "W4_t_bl_c0",
+   "max": 1e-08,
+   "what": "write driver pulls bla<0> to 10 % VDD before the WL rises (PREP + GAP)"
+  },
+  {
+   "out": "W4_Vbl_c0",
+   "max": 0.1,
+   "what": "bla<0> at the WL rise"
+  },
+  {
+   "out": "W4_t_bl_c15",
+   "max": 1e-08,
+   "what": "write driver pulls blba<15> to 10 % VDD before the WL rises (PREP + GAP)"
+  },
+  {
+   "out": "W4_Vbl_c15",
+   "max": 0.1,
+   "what": "blba<15> at the WL rise"
+  },
+  {
+   "out": "R5_t_rwl",
+   "max": 5e-09,
+   "what": "dm_rwl pin to internal rwl, within a clock"
+  },
+  {
+   "out": "R5_Vpre_c0",
+   "max": 0.01,
+   "what": "BL_B pair within 10 mV of VDD when precharge ends"
+  },
+  {
+   "out": "R5_dV_c0",
+   "min": 0.05,
+   "what": "bitline difference at SAE, right sign (assumed sense-amp need)"
+  },
+  {
+   "out": "R5_t50mV_c0",
+   "max": 5e-09,
+   "what": "50 mV within ACCESS"
+  },
+  {
+   "out": "R5_Vpre_c15",
+   "max": 0.01,
+   "what": "BL_B pair within 10 mV of VDD when precharge ends"
+  },
+  {
+   "out": "R5_dV_c15",
+   "min": 0.05,
+   "what": "bitline difference at SAE, right sign (assumed sense-amp need)"
+  },
+  {
+   "out": "R5_t50mV_c15",
+   "max": 5e-09,
+   "what": "50 mV within ACCESS"
+  },
+  {
+   "out": "R5_word",
+   "eq": 43690,
+   "what": "read word at the capture edge"
+  },
+  {
+   "out": "R5_nerr",
+   "max": 0.5,
+   "what": "sum of bit errors at the capture edge"
+  },
+  {
+   "out": "R5_setup_c15",
+   "min": 0.0,
+   "what": "dm_sensed valid before the capture edge"
+  },
+  {
+   "out": "R5_hold_c15",
+   "min": 0.0,
+   "what": "dm_sensed still valid after the capture edge"
+  }
+ ],
+ "outputs": [
+  "W1_t_wl",
+  "W1_t_bl_c0",
+  "W1_Vbl_c0",
+  "W1_t_bl_c15",
+  "W1_Vbl_c15",
+  "W1_E",
+  "R2_t_rwl",
+  "R2_Vpre_c0",
+  "R2_dV_c0",
+  "R2_t50mV_c0",
+  "R2_t100mV_c0",
+  "R2_Vpre_c15",
+  "R2_dV_c15",
+  "R2_t50mV_c15",
+  "R2_t100mV_c15",
+  "R2_word",
+  "R2_nerr",
+  "R2_t_sense_c0",
+  "R2_setup_c0",
+  "R2_hold_c0",
+  "R2_E",
+  "R3_t_rwl",
+  "R3_Vpre_c0",
+  "R3_dV_c0",
+  "R3_t50mV_c0",
+  "R3_t100mV_c0",
+  "R3_Vpre_c15",
+  "R3_dV_c15",
+  "R3_t50mV_c15",
+  "R3_t100mV_c15",
+  "R3_word",
+  "R3_nerr",
+  "R3_t_sense_c15",
+  "R3_setup_c15",
+  "R3_hold_c15",
+  "R3_E",
+  "W4_t_wl",
+  "W4_t_bl_c0",
+  "W4_Vbl_c0",
+  "W4_t_bl_c15",
+  "W4_Vbl_c15",
+  "W4_E",
+  "R5_t_rwl",
+  "R5_Vpre_c0",
+  "R5_dV_c0",
+  "R5_t50mV_c0",
+  "R5_t100mV_c0",
+  "R5_Vpre_c15",
+  "R5_dV_c15",
+  "R5_t50mV_c15",
+  "R5_t100mV_c15",
+  "R5_word",
+  "R5_nerr",
+  "R5_t_sense_c15",
+  "R5_setup_c15",
+  "R5_hold_c15",
+  "R5_E",
+  "P_leak",
+  "W1_Edyn",
+  "R2_Edyn",
+  "R3_Edyn",
+  "W4_Edyn",
+  "R5_Edyn"
+ ]
+}

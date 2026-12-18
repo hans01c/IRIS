@@ -1,0 +1,8 @@
+// dm_macro tb: Spectre save of every signal dm_outputs.csv uses (gen_dm_tb.py).
+// ADE: Definition Files, next to dm_stim.scs; Outputs -> Save All -> select "selected".
+simulator lang=spectre
+save IDM.bla\<0\> IDM.bla\<15\> IDM.blba\<0\> IDM.blba\<15\> IDM.blbr\<0\> IDM.blbr\<15\> IDM.blr\<0\> IDM.blr\<15\>
+save IDM.preb IDM.rwl\<0\> IDM.rwl\<1\> IDM.sae IDM.we IDM.wwl\<0\> dm_pre dm_rwl\<0\>
+save dm_rwl\<1\> dm_sae dm_sensed\<0\> dm_sensed\<10\> dm_sensed\<11\> dm_sensed\<12\> dm_sensed\<13\> dm_sensed\<14\>
+save dm_sensed\<15\> dm_sensed\<1\> dm_sensed\<2\> dm_sensed\<3\> dm_sensed\<4\> dm_sensed\<5\> dm_sensed\<6\> dm_sensed\<7\>
+save dm_sensed\<8\> dm_sensed\<9\> dm_wdrv_en dm_wwl\<0\> V_VDD:p

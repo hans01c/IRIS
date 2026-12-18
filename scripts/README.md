@@ -8,6 +8,7 @@ its top; the folders with a README have the full steps.
 | Folder | Contents |
 |---|---|
 | [full_chip_flow/](full_chip_flow/) | The flow that built and checked the final chip, steps 1–8: periphery cells, memory macros, macro timing, synthesis, place and route, padframe and signoff, power/area/timing, MNIST and tamper test. `WORKFLOW.md` explains how the chip is put together. Results: `reports/full_chip/` |
+| [dm_macro/](dm_macro/) | In progress: PEX of `dm_macro` (DOMEM), its testbench at corners, its `.lib` with the step-3 scripts, and the chip's signoff timing with it. Results: `reports/dm_macro/` |
 
 ## Block level
 

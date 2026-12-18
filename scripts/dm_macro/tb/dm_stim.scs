@@ -1,0 +1,71 @@
+// dm_macro tb stimulus, written by scripts/dm_macro/gen_dm_tb.py; do not edit by hand.
+// ops W0:5555,R0,R1,W0:AAAA,R0, init write 0xAAAA, tclk 5e-09, tco 5e-10, edges 5e-11; tran stop = 1.85e-07
+// Uses the design variable vdd. Add this file in ADE: Setup -> Simulation Files -> Definition Files.
+simulator lang=spectre
+V_dm_wwl_0 (dm_wwl\<0\> 0) vsource type=pwl wave=[0 0 5.5e-09 0 5.55e-09 vdd 1.05e-08 vdd 1.055e-08 0 3.05e-08 0 3.055e-08 vdd 3.55e-08 vdd 3.555e-08 0 1.255e-07 0 1.2555e-07 vdd 1.305e-07 vdd 1.3055e-07 0]
+V_dm_wwl_1 (dm_wwl\<1\> 0) vsource type=pwl wave=[0 0 5.5e-09 0 5.55e-09 vdd 1.05e-08 vdd 1.055e-08 0]
+V_dm_wwl_2 (dm_wwl\<2\> 0) vsource type=pwl wave=[0 0 5.5e-09 0 5.55e-09 vdd 1.05e-08 vdd 1.055e-08 0]
+V_dm_wwl_3 (dm_wwl\<3\> 0) vsource type=pwl wave=[0 0 5.5e-09 0 5.55e-09 vdd 1.05e-08 vdd 1.055e-08 0]
+V_dm_wwl_4 (dm_wwl\<4\> 0) vsource type=pwl wave=[0 0 5.5e-09 0 5.55e-09 vdd 1.05e-08 vdd 1.055e-08 0]
+V_dm_wwl_5 (dm_wwl\<5\> 0) vsource type=pwl wave=[0 0 5.5e-09 0 5.55e-09 vdd 1.05e-08 vdd 1.055e-08 0]
+V_dm_wwl_6 (dm_wwl\<6\> 0) vsource type=pwl wave=[0 0 5.5e-09 0 5.55e-09 vdd 1.05e-08 vdd 1.055e-08 0]
+V_dm_wwl_7 (dm_wwl\<7\> 0) vsource type=pwl wave=[0 0 5.5e-09 0 5.55e-09 vdd 1.05e-08 vdd 1.055e-08 0]
+V_dm_wwl_8 (dm_wwl\<8\> 0) vsource type=pwl wave=[0 0 5.5e-09 0 5.55e-09 vdd 1.05e-08 vdd 1.055e-08 0]
+V_dm_wwl_9 (dm_wwl\<9\> 0) vsource type=pwl wave=[0 0 5.5e-09 0 5.55e-09 vdd 1.05e-08 vdd 1.055e-08 0]
+V_dm_wwl_10 (dm_wwl\<10\> 0) vsource type=pwl wave=[0 0 5.5e-09 0 5.55e-09 vdd 1.05e-08 vdd 1.055e-08 0]
+V_dm_wwl_11 (dm_wwl\<11\> 0) vsource type=pwl wave=[0 0 5.5e-09 0 5.55e-09 vdd 1.05e-08 vdd 1.055e-08 0]
+V_dm_wwl_12 (dm_wwl\<12\> 0) vsource type=pwl wave=[0 0 5.5e-09 0 5.55e-09 vdd 1.05e-08 vdd 1.055e-08 0]
+V_dm_wwl_13 (dm_wwl\<13\> 0) vsource type=pwl wave=[0 0 5.5e-09 0 5.55e-09 vdd 1.05e-08 vdd 1.055e-08 0]
+V_dm_wwl_14 (dm_wwl\<14\> 0) vsource type=pwl wave=[0 0 5.5e-09 0 5.55e-09 vdd 1.05e-08 vdd 1.055e-08 0]
+V_dm_wwl_15 (dm_wwl\<15\> 0) vsource type=pwl wave=[0 0 5.5e-09 0 5.55e-09 vdd 1.05e-08 vdd 1.055e-08 0]
+V_dm_rwl_0 (dm_rwl\<0\> 0) vsource type=pwl wave=[0 0 5.55e-08 0 5.555e-08 vdd 7.05e-08 vdd 7.055e-08 0 1.505e-07 0 1.5055e-07 vdd 1.655e-07 vdd 1.6555e-07 0]
+V_dm_rwl_1 (dm_rwl\<1\> 0) vsource type=pwl wave=[0 0 9.05e-08 0 9.055e-08 vdd 1.055e-07 vdd 1.0555e-07 0]
+V_dm_rwl_2 (dm_rwl\<2\> 0) vsource dc=0
+V_dm_rwl_3 (dm_rwl\<3\> 0) vsource dc=0
+V_dm_rwl_4 (dm_rwl\<4\> 0) vsource dc=0
+V_dm_rwl_5 (dm_rwl\<5\> 0) vsource dc=0
+V_dm_rwl_6 (dm_rwl\<6\> 0) vsource dc=0
+V_dm_rwl_7 (dm_rwl\<7\> 0) vsource dc=0
+V_dm_rwl_8 (dm_rwl\<8\> 0) vsource dc=0
+V_dm_rwl_9 (dm_rwl\<9\> 0) vsource dc=0
+V_dm_rwl_10 (dm_rwl\<10\> 0) vsource dc=0
+V_dm_rwl_11 (dm_rwl\<11\> 0) vsource dc=0
+V_dm_rwl_12 (dm_rwl\<12\> 0) vsource dc=0
+V_dm_rwl_13 (dm_rwl\<13\> 0) vsource dc=0
+V_dm_rwl_14 (dm_rwl\<14\> 0) vsource dc=0
+V_dm_rwl_15 (dm_rwl\<15\> 0) vsource dc=0
+V_dm_pre (dm_pre 0) vsource type=pwl wave=[0 0 4.55e-08 0 4.555e-08 vdd 5.05e-08 vdd 5.055e-08 0 8.05e-08 0 8.055e-08 vdd 8.55e-08 vdd 8.555e-08 0 1.405e-07 0 1.4055e-07 vdd 1.455e-07 vdd 1.4555e-07 0]
+V_dm_sae (dm_sae 0) vsource type=pwl wave=[0 0 6.05e-08 0 6.055e-08 vdd 7.05e-08 vdd 7.055e-08 0 9.55e-08 0 9.555e-08 vdd 1.055e-07 vdd 1.0555e-07 0 1.555e-07 0 1.5555e-07 vdd 1.655e-07 vdd 1.6555e-07 0]
+V_dm_wdrv_en (dm_wdrv_en 0) vsource type=pwl wave=[0 0 5e-10 0 5.5e-10 vdd 1.55e-08 vdd 1.555e-08 0 2.05e-08 0 2.055e-08 vdd 4.05e-08 vdd 4.055e-08 0 1.155e-07 0 1.1555e-07 vdd 1.355e-07 vdd 1.3555e-07 0]
+V_m_wdata_0 (m_wdata\<0\> 0) vsource type=pwl wave=[0 0 2.05e-08 0 2.055e-08 vdd 1.155e-07 vdd 1.1555e-07 0]
+V_m_wdata_1 (m_wdata\<1\> 0) vsource type=pwl wave=[0 vdd 2.05e-08 vdd 2.055e-08 0 1.155e-07 0 1.1555e-07 vdd]
+V_m_wdata_2 (m_wdata\<2\> 0) vsource type=pwl wave=[0 0 2.05e-08 0 2.055e-08 vdd 1.155e-07 vdd 1.1555e-07 0]
+V_m_wdata_3 (m_wdata\<3\> 0) vsource type=pwl wave=[0 vdd 2.05e-08 vdd 2.055e-08 0 1.155e-07 0 1.1555e-07 vdd]
+V_m_wdata_4 (m_wdata\<4\> 0) vsource type=pwl wave=[0 0 2.05e-08 0 2.055e-08 vdd 1.155e-07 vdd 1.1555e-07 0]
+V_m_wdata_5 (m_wdata\<5\> 0) vsource type=pwl wave=[0 vdd 2.05e-08 vdd 2.055e-08 0 1.155e-07 0 1.1555e-07 vdd]
+V_m_wdata_6 (m_wdata\<6\> 0) vsource type=pwl wave=[0 0 2.05e-08 0 2.055e-08 vdd 1.155e-07 vdd 1.1555e-07 0]
+V_m_wdata_7 (m_wdata\<7\> 0) vsource type=pwl wave=[0 vdd 2.05e-08 vdd 2.055e-08 0 1.155e-07 0 1.1555e-07 vdd]
+V_m_wdata_8 (m_wdata\<8\> 0) vsource type=pwl wave=[0 0 2.05e-08 0 2.055e-08 vdd 1.155e-07 vdd 1.1555e-07 0]
+V_m_wdata_9 (m_wdata\<9\> 0) vsource type=pwl wave=[0 vdd 2.05e-08 vdd 2.055e-08 0 1.155e-07 0 1.1555e-07 vdd]
+V_m_wdata_10 (m_wdata\<10\> 0) vsource type=pwl wave=[0 0 2.05e-08 0 2.055e-08 vdd 1.155e-07 vdd 1.1555e-07 0]
+V_m_wdata_11 (m_wdata\<11\> 0) vsource type=pwl wave=[0 vdd 2.05e-08 vdd 2.055e-08 0 1.155e-07 0 1.1555e-07 vdd]
+V_m_wdata_12 (m_wdata\<12\> 0) vsource type=pwl wave=[0 0 2.05e-08 0 2.055e-08 vdd 1.155e-07 vdd 1.1555e-07 0]
+V_m_wdata_13 (m_wdata\<13\> 0) vsource type=pwl wave=[0 vdd 2.05e-08 vdd 2.055e-08 0 1.155e-07 0 1.1555e-07 vdd]
+V_m_wdata_14 (m_wdata\<14\> 0) vsource type=pwl wave=[0 0 2.05e-08 0 2.055e-08 vdd 1.155e-07 vdd 1.1555e-07 0]
+V_m_wdata_15 (m_wdata\<15\> 0) vsource type=pwl wave=[0 vdd 2.05e-08 vdd 2.055e-08 0 1.155e-07 0 1.1555e-07 vdd]
+C_dm_sensed_0 (dm_sensed\<0\> 0) capacitor c=5f
+C_dm_sensed_1 (dm_sensed\<1\> 0) capacitor c=5f
+C_dm_sensed_2 (dm_sensed\<2\> 0) capacitor c=5f
+C_dm_sensed_3 (dm_sensed\<3\> 0) capacitor c=5f
+C_dm_sensed_4 (dm_sensed\<4\> 0) capacitor c=5f
+C_dm_sensed_5 (dm_sensed\<5\> 0) capacitor c=5f
+C_dm_sensed_6 (dm_sensed\<6\> 0) capacitor c=5f
+C_dm_sensed_7 (dm_sensed\<7\> 0) capacitor c=5f
+C_dm_sensed_8 (dm_sensed\<8\> 0) capacitor c=5f
+C_dm_sensed_9 (dm_sensed\<9\> 0) capacitor c=5f
+C_dm_sensed_10 (dm_sensed\<10\> 0) capacitor c=5f
+C_dm_sensed_11 (dm_sensed\<11\> 0) capacitor c=5f
+C_dm_sensed_12 (dm_sensed\<12\> 0) capacitor c=5f
+C_dm_sensed_13 (dm_sensed\<13\> 0) capacitor c=5f
+C_dm_sensed_14 (dm_sensed\<14\> 0) capacitor c=5f
+C_dm_sensed_15 (dm_sensed\<15\> 0) capacitor c=5f

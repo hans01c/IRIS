@@ -1,0 +1,31 @@
+;; pex_netlist.ocn -- netlist the final memory macros (or their extracted views) for char_gen_pex.py.
+;; Same as Ana's 3_macro_timing/char_netlist.ocn, with the library, view and macros set below.
+;; Edit the three lines below, then run in the CIW:
+;;   load("<this folder>/pex_netlist.ocn")
+;; pexView "calibre"   = the Calibre xRC calibre view (PEX), made as in scripts/dm_macro/README.md
+;; pexView "schematic" = the macro schematic written by mac_build.il (baseline for the comparison)
+;; The netlist goes to /tmp/<user>_pex_<view>/netlist_<cell>/ (local disk, mode 700), where
+;; char_gen_pex.py looks for it.
+pexLib    = "dm_pex"
+pexView   = "calibre"
+pexCells  = list("dm_macro")
+
+pexRoot = strcat("/tmp/" getShellEnvVar("USER") "_pex_" pexView)
+sh(sprintf(nil "mkdir -p %s && chmod 700 %s" pexRoot pexRoot))
+;; ADE writes netlists under its project folder (default ~/simulation, in the home quota):
+;; point it to the work folder while netlisting, then put it back.
+pexOldProj = envGetVal("asimenv.startup" "projectDir")
+envSetVal("asimenv.startup" "projectDir" 'string pexRoot)
+foreach(m pexCells
+  if(ddGetObj(pexLib m pexView) then
+    simulator('spectre)
+    design(pexLib m pexView)
+    resultsDir(strcat(pexRoot "/netlist_" m))
+    if(createNetlist(?recreateAll t ?display nil) then
+      printf("PEX: netlist of %s/%s/%s done (in %s/netlist_%s)\n" pexLib m pexView pexRoot m)
+    else
+      printf("PEX ERROR: netlist of %s/%s/%s failed (see the CIW messages above)\n" pexLib m pexView))
+  else
+    printf("PEX ERROR: %s/%s/%s does not exist (Library Manager: is the view there?)\n" pexLib m pexView)))
+when(pexOldProj envSetVal("asimenv.startup" "projectDir" 'string pexOldProj))
+printf("PEX: next, in the terminal: python3 char_gen_pex.py gen --view %s --lib %s --macros ...\n" pexView pexLib)
