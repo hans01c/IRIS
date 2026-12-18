@@ -1,6 +1,8 @@
 # digital_top: synthesis and place-and-route results
 
-Owner: Jiawei. Runs on UG, 2026-11-24 to 2026-11-25, course flow `ece1388_digital_flow_tsmcN65` (Design Compiler N-2017.09, Innovus 18.10).
+[← IRIS overview](../../README.md) · [All reports](../README.md)
+
+Owner: Jiawei Yang. Runs on UG, 2026-11-24 to 2026-11-25, course flow `ece1388_digital_flow_tsmcN65` (Design Compiler N-2017.09, Innovus 18.10).
 
 `digital_top` is the one synthesized block of the chip (`rtl/digital_top.v`): blocks 01–06, 13 and 14 (`digital_ctrl`), PUF + ASCON (`puf_ascon_top`), 07 (`cim_if`), 11 (`ccu`), 08's digital part (`periph_ctrl`), two 2-FF synchronizers (RST_N, TEST_SCAN) and one scan flop. How to run the flow: [reports/digital_ctrl/full_chip_sim.md](../../reports/digital_ctrl/full_chip_sim.md), section 2.
 

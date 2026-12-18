@@ -1,6 +1,8 @@
 # B08 periph_ctrl: WL drivers, phase sequencing and memory periphery
 
-Owners: Hans, Irene (the guide says the split is still to be confirmed). Last updated: 2026-12-08.
+[← IRIS overview](../../README.md) · [All reports](../README.md)
+
+Owners: Kuan-Yu Chang, Irene Li. Last updated: 2026-12-08.
 
 B08 sits between the CIM interface (07) and the three memories (09 Weight SRAM, 10 DAMEM with the
 Group MUX, 12 DOMEM). It turns one command from 07 into a timed sequence of wordlines, enables,
@@ -455,9 +457,23 @@ Pitch to match, per cell:
 - `cutb_driver`: the layout has 12 devices against 6 in the schematic before reduction, because each
   finger of the last stage is extracted as its own device. Calibre merges them, and the reduced
   netlists match.
-- Only these totals go into git. The Calibre screenshots and the layout screenshots stay local
-  (TSMC rule decks and PDK device shapes; see `CLAUDE.md`).
+- Each cell folder has the cell's Calibre DRC / LVS screenshots. The layout views below are shown at
+  reduced resolution on purpose: the full-resolution screenshots show PDK device shapes and stay
+  local. `bl_precharge` has no layout screenshot.
 - None of these is checked yet in its strip, next to the array cells (sub-step 4).
+
+<table>
+  <tr>
+    <td align="center"><img src="wl_buffer/wl_buffer_layout.png" alt="wl_buffer layout, reduced resolution" height="200"><br><code>wl_buffer</code></td>
+    <td align="center"><img src="weight_line_buffer/weight_line_buffer_layout.png" alt="weight_line_buffer layout, reduced resolution" height="200"><br><code>weight_line_buffer</code></td>
+    <td align="center"><img src="cutb_driver/cutb_driver_layout.png" alt="cutb_driver layout, reduced resolution" height="200"><br><code>cutb_driver</code></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="write_driver/write_driver_layout.png" alt="write_driver layout, reduced resolution" height="200"><br><code>write_driver</code></td>
+    <td align="center"><img src="puf_pulldown/puf_pulldown_layout.png" alt="puf_pulldown layout, reduced resolution" width="200"><br><code>puf_pulldown</code></td>
+    <td align="center"><img src="sense_amp/sense_amp_layout.png" alt="sense_amp layout, reduced resolution" height="200"><br><code>sense_amp</code></td>
+  </tr>
+</table>
 
 #### PEX: what it is for, cell by cell (proposal)
 
@@ -988,7 +1004,7 @@ Unchanged: the PUF phase order, `puf_eval` (one line), the latency (15 clocks fo
 | `reports/periph_ctrl/README.md` | This page |
 | `reports/periph_ctrl/fig/` | `periph_overview` and `periph_fsm` (`render.cjs` draws the SVG and PNG; run `node render.cjs`, which needs `sharp`, or set `CIM_NODE_MODULES`) |
 | `reports/periph_ctrl/periph_ctrl_synth/synth_summary.txt` | Synthesis of 11/24: design-level totals only |
-| `reports/periph_ctrl/<cell>/*.png` | Schematic, testbench and waveform of each custom circuit (section 5.3). Calibre and layout screenshots (`*_drc.png`, `*_lvs.png`, `*_layout.png`) stay local |
+| `reports/periph_ctrl/<cell>/*.png` | Schematic, testbench and waveform of each custom circuit (section 5.3), Calibre DRC / LVS screenshots, and a reduced-resolution layout view (`*_layout.png`; the full-resolution layout screenshots stay local) |
 | `reports/tb_mem_ams/fig/` | `mem_system`, `mem_phases`, `mem_cells`, `mem_timeline` (used above) |
 
 The Cadence views live in `final_project_lib` on EECG, not in git. `periph_ctrl` has no block-level

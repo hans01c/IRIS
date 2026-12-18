@@ -1,21 +1,24 @@
 # docs/
 
-Specifications, drawings, requirements and reference papers. The final results of the chip are in
-[../reports/full_chip/](../reports/full_chip/).
+[← IRIS overview](../README.md)
+
+Specifications, drawings, slides and background material. The final results of the chip are in
+[../reports/full_chip/](../reports/full_chip/); the overview is the [top-level README](../README.md).
 
 | Folder | Contents |
 |---|---|
-| [cim-chip-guide/](cim-chip-guide/) | Team website: one page per block with its tasks, interface signals, owners and status. Open `index.html`; no server is needed |
-| [architecture/](architecture/) | Hardware drawings: the whole-chip block diagram, the CIM overview and one folder per block |
-| [archive/floorplan/](archive/floorplan/) | Early chip, core and padframe floorplan drafts (November 2026); the final layout is in `reports/full_chip/` |
-| [requirements/final-project.md](requirements/final-project.md) | Course requirement map: source pages, requirements versus recommendations, schedule |
-| [archive/discussion/](archive/discussion/) | Topic-selection brief from October 2026; older than the architecture, it does not override it |
-| [paper/](paper/) | Reference papers (PDF) |
+| [cim-chip-guide/](cim-chip-guide/) | Team website: one page per block with its interface, tasks, owners and status, plus interactive walk-throughs of the block diagram and the controller. Open `index.html`; no server is needed |
+| [architecture/](architecture/) | Block drawings: the whole-chip block diagram, the CIM overview and one folder per block |
+| [images/](images/) | Figures of the top-level README and the script that draws them |
+| [presentation/](presentation/) | Final and progress presentation slides (PDF) |
+| [requirements/](requirements/) | Course requirement map: sources, requirements versus recommendations, schedule |
+| [paper/](paper/) | The reference papers the design builds on |
+| [archive/](archive/) | Material from before the architecture was fixed: topic-selection brief, first floorplan drafts |
 
 ## cim-chip-guide/
 
-The website has 18 block pages. See [cim-chip-guide/README.md](cim-chip-guide/README.md) for
-details. Run these inside `cim-chip-guide/`:
+The website has 18 block pages. Details in [cim-chip-guide/README.md](cim-chip-guide/README.md).
+Run these inside `cim-chip-guide/`:
 
 | Command | What it does |
 |---|---|
@@ -23,7 +26,8 @@ details. Run these inside `cim-chip-guide/`:
 | `node tools/build.js` | Writes one shareable file, `dist/cim-guide.html` |
 | `node tools/sync-arch.js` | Copies the SVGs from `architecture/` into `arch/` (run after a drawing changes) |
 
-The arithmetic reference is `mac()` in `cim-chip-guide/site/model.js`; testbenches compare against it.
+The arithmetic reference is `mac()` in [cim-chip-guide/site/model.js](cim-chip-guide/site/model.js);
+the testbenches compare against it.
 
 ## architecture/
 
@@ -53,6 +57,12 @@ with the block page in `cim-chip-guide/blocks/`, the block page wins.
 
 † Partly superseded: these drawings still show older bit-serial loops or widths. The block pages in
 `cim-chip-guide/blocks/` have the current interfaces.
+
+## images/
+
+`iris_dataflow` (how data moves through the chip) and `iris_mac` (one dot product, plane by plane)
+are drawn by [images/render.cjs](images/render.cjs): `node render.cjs` writes the SVG and the PNG of
+each. It uses `sharp` if it can load it and headless Chrome or Edge otherwise.
 
 ## paper/
 

@@ -1,6 +1,8 @@
 # B12 DOMEM 16 × 16 (data-output memory)
 
-Owner: Hans. Last updated: 2026-12-08.
+[← IRIS overview](../../README.md) · [All reports](../README.md)
+
+Owner: Kuan-Yu Chang. Last updated: 2026-12-08.
 
 DOMEM is a small custom SRAM that stores the CCU's eight 32-bit dot-product results until
 post-processing reads them. This page explains what it does, how it is built, how it operates, and how
@@ -378,8 +380,14 @@ Columns 0 and 15 are shown, and both read back correctly.
 
 The bit cell and the row were drawn first (12/06), then the 16 × 16 array was built from the row
 (12/07); the bit cell and row checks were rerun on 12/08 with the same results. All three are DRC
-clean and LVS correct; the numbers are in section 4, step 7. The Calibre and layout screenshots stay
-local (see section 8), except the array's `domem8t_array16/domem8t_array16_drc.png` and `domem8t_array16/domem8t_array16_lvs.png`.
+clean and LVS correct; the numbers are in section 4, step 7. The DRC / LVS screenshots of each level
+are in its folder. The layout views below are shown at reduced resolution on purpose: the
+full-resolution screenshots show design-rule geometry and stay local.
+
+| Level | Layout (reduced resolution) |
+|---|---|
+| Bit cell, 6.58 × 4.475 µm | <img src="domem8t_cell/domem8t_cell_layout.png" alt="domem8t_cell layout, reduced resolution" height="150"> |
+| Row of 16 cells, 106.2 × 4.475 µm | <img src="domem8t_row16/domem8t_row16_layout.png" alt="domem8t_row16 layout, reduced resolution" width="600"> |
 
 ### Whole memory, transistor level (11/22)
 
@@ -433,8 +441,9 @@ again, and the whole-memory run has not been repeated since.
 4. Periphery placement next to the array (all cells have layouts; none is placed yet), then PEX of
    the array and the macro, and a rerun of steps 5 and 6 with the extracted netlist (step 7).
 5. Re-run `tb_mem_ams` with the 11/24 `write_driver`.
-6. Decide where the 16 × 16 behavioural model lives (`models/` is the natural place) and who uses it
-   at chip level. `tb/periph_ctrl/ams/mem_arrays.v` already contains one for the AMS testbench.
+6. Decide where the 16 × 16 behavioural model lives and who uses it at chip level.
+   `tb/periph_ctrl/ams/mem_arrays.v` already contains one for the AMS testbench. (Settled later: the
+   chip-level models of all three macros are in `scripts/full_chip_flow/4_synthesis/sim/macro_models.v`.)
 
 ### History
 
@@ -459,7 +468,7 @@ again, and the whole-memory run has not been repeated since.
 |---|---|
 | `reports/domem/README.md` | This page |
 | `reports/domem/fig/` | Explanation diagrams (`render.cjs` draws the SVG and PNG; run `node render.cjs`, which needs `sharp`, or set `CIM_NODE_MODULES`) |
-| `reports/domem/domem8t_cell/`, `domem8t_row16/`, `domem8t_array16/` | Cadence schematics, testbenches and waveforms of each level (sections 2 and 5). The Calibre and layout screenshots (`*_drc.png`, `*_lvs.png`, `*_layout.png`) stay local, except the array's DRC / LVS screenshots |
+| `reports/domem/domem8t_cell/`, `domem8t_row16/`, `domem8t_array16/` | Cadence schematics, testbenches and waveforms of each level (sections 2 and 5), DRC / LVS screenshots, and reduced-resolution layout views of the cell and the row (`*_layout.png`; the full-resolution layout screenshots stay local) |
 | `reports/domem/domem8t_array16/README.md` | 16 × 16 array layout: routing, pins, DRC / LVS (12/07) |
 | `docs/cim-chip-guide/blocks/domem.js` | Guide page for B12 (the spec) |
 | `docs/architecture/12-domem/` | Block drawing (10/26; older signal names, see section 2.4) |
@@ -467,6 +476,6 @@ again, and the whole-memory run has not been repeated since.
 | `tb/periph_ctrl/tb_periph_ctrl.v` | Contains a behavioural DOMEM model (`DM_MEM`) used to test B08 |
 | `tb/periph_ctrl/ams/` | Whole-memory AMS testbench; `mem_arrays.v` also models DOMEM |
 | `reports/tb_mem_ams/` | AMS results; `fig/mem_cells.png` also draws `domem8t_cell` with its sizes |
-| `models/` (planned) | 16 × 16 behavioural model for chip-level simulation |
+| `scripts/full_chip_flow/4_synthesis/sim/macro_models.v` | Behavioural models of the three macros (`dm_macro` is the DOMEM) for chip-level simulation |
 
 The Cadence views (schematic, layout) live in the Cadence library on EECG, not in git.

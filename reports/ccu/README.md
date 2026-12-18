@@ -1,5 +1,9 @@
 # CCU (block 11)
 
+[← IRIS overview](../../README.md) · [All reports](../README.md)
+
+Owner: Ana Liu.
+
 The CCU turns the 16 NAND bytes of each weight plane into one signed dot product. It is plain RTL and is synthesized with the other digital blocks (digital top).
 
 ![CCU block diagram](../../docs/architecture/11-ccu/11-ccu.png)

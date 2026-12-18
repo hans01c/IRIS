@@ -1,6 +1,8 @@
 # mem_arrays layout: macro plans and the DOMEM macro
 
-Owner: Hans (B08 periphery). Last updated: 2026-12-09.
+[← IRIS overview](../../README.md) · [All reports](../README.md)
+
+Owner: Kuan-Yu Chang (B08 periphery). Last updated: 2026-12-09.
 
 This folder covers the layout of `mem_arrays`, the custom memory block next to `digital_top`. It
 holds four memories with their B08 periphery: the Weight SRAM (09), the DAMEM with the Group MUX

@@ -1,5 +1,7 @@
 # B08 記憶體測試：Virtuoso AMS（`tb_mem_ams`）
 
+[← 返回 IRIS 總覽](../../README.md) · [全部報告](../README.md)
+
 English version: [README.md](README.md)
 
 這個 testbench 把 B08 和它驅動的所有記憶體放在一起模擬：

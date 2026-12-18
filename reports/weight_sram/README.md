@@ -1,7 +1,9 @@
 # B09 Weight SRAM 32 × 16 (weight memory and SRAM PUF)
 
-Owner: Alex (cell, array, macro verification). Periphery circuits: Hans (B08); periphery layout and
-macro builder: Ana. Last updated: 2026-12-14.
+[← IRIS overview](../../README.md) · [All reports](../README.md)
+
+Owner: Shenghao Jin (cell, array, macro verification). Periphery circuits: Kuan-Yu Chang (B08);
+periphery layout and macro builder: Ana Liu. Last updated: 2026-12-14.
 
 The Weight SRAM stores the 512 weight bits of one job and, at power-up, doubles as the chip's SRAM
 PUF: the same 512 cells give the 128-bit key. This page explains what the block does, how it is

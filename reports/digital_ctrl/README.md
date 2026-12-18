@@ -1,96 +1,12 @@
 # Blocks 01–06, 13, 14: RTL, verification and how to run it
 
-Status 2026-11-24 (v4, in `main` since PR #1). 11-23: whole digital chip tested with the real PUF + ASCON (`tb/full_chip/tb_chip_real.v`). 11-24: `rtl/digital_top.v` (the one synthesized block of the chip), its course-flow files (`scripts/digital_top/`, `constraints/digital_top.sdc`) and the whole-chip test for Virtuoso AMS (`tb/full_chip/ams/chip_host_driver.v`); how to run it: [full_chip_sim.md](full_chip_sim.md). v1 was 2026-11-14, v2 and v3 2026-11-17; see the "Changes in" sections below. Since 11-22 the system test runs on the team files in `main` (Ana's `cim_if` v2 and `ccu`, Hans's 11-18 `periph_ctrl` through Ana's `tb/cim_if/periph_real.v`). Covers **01 Serial, 02 Config/Status, 03 Controller, 04 AGU, 05 Input buffer, 06 Formatter, 13 Post-processing, 14 Output buffer**. All are RTL-complete and verified in simulation (RTL and gate-level), alone and wired to the team's `cim_if` + `ccu` (07 + 11, Ana) and `periph_ctrl` (08, Hans). Not yet done: Design Compiler / Innovus runs on the UG machines (section 5 gives the steps), and the open team decisions in section 4.
+[← IRIS overview](../../README.md) · [All reports](../README.md)
+
+Owner: Jiawei Yang.
+
+Status 2026-11-24 (v4, in `main` since PR #1). 11-23: whole digital chip tested with the real PUF + ASCON (`tb/full_chip/tb_chip_real.v`). 11-24: `rtl/digital_top.v` (the one synthesized block of the chip), its course-flow files (`scripts/digital_top/`, `constraints/digital_top.sdc`) and the whole-chip test for Virtuoso AMS (`tb/full_chip/ams/chip_host_driver.v`); how to run it: [full_chip_sim.md](full_chip_sim.md). v1 was 2026-11-14, v2 and v3 2026-11-17; see [Change history](#change-history) at the end. Since 11-22 the system test runs on the team files in `main` (Ana's `cim_if` v2 and `ccu`, Hans's 11-18 `periph_ctrl` through Ana's `tb/cim_if/periph_real.v`). Covers **01 Serial, 02 Config/Status, 03 Controller, 04 AGU, 05 Input buffer, 06 Formatter, 13 Post-processing, 14 Output buffer**. All are RTL-complete and verified in simulation (RTL and gate-level), alone and wired to the team's `cim_if` + `ccu` (07 + 11, Ana) and `periph_ctrl` (08, Hans). Not yet done: Design Compiler / Innovus runs on the UG machines (section 5 gives the steps), and the open team decisions in section 4.
 
 Sources the design follows: the block pages in `docs/cim-chip-guide/blocks/*.js` (11/11 versions), `content/fsm.js`, Irene's original specs (`docs/architecture/blocks/0x-*.md`, commit f4a08a8), Ana's `rtl/cim_if.v` / `rtl/ccu.v` and Hans's `rtl/periph_ctrl.v` (now in `main`).
-
----
-
-## Changes in v4 (2026-11-17, night): enrollment strap on TEST_SCAN, no new pad
-
-The padframe has no room, so Hans and Alex decided: no `ENROLL` pad. Alex rejected a plain CSR bit on purpose. Our threat model gives the attacker the serial bus, and with a CSR bit he could reset, set the bit, read the raw PUF bits and, with the public helper data, compute the key. Instead, the existing **TEST_SCAN pad is a reset-time strap**: it still needs a chip pin, it adds no pad, and it costs one flip-flop.
-
-| # | File | Change |
-|---|---|---|
-| 1 | `rtl/controller.v` | `ENROLL` input removed. `ENROLL_Q <= SEC & TEST_SCAN` while RST_N is low, held until the next reset. `service_busy` is now 0 in the ENROLL state, so CSR writes work there. |
-| 2 | `rtl/digital_ctrl.v`, `rtl/digital_ctrl_plain.v` | port `ENROLL` removed; the other six enrollment ports stay |
-| 3 | `rtl/serial_route.v` | enrollment mode now allows RD_CSR, **WR_CSR** and RD_PUF (Alex's revised point 3) |
-| 4 | `rtl/csr.v` | a WR_CSR that sets START is **ERROR** in enrollment mode (not BUSY: no job can ever run there); CLEAR_STATUS and other writes are fine |
-| 5 | `sw/cim_regs.vh`, `reports/digital_ctrl/for_ana/dtop_sim_jw.v` | strap rule; the `ENROLL` tie-off removed from Ana's test top |
-| 6 | tests | `tb_serial_route` (WR_CSR in enrollment), `tb_csr` (START → ERROR in enrollment, other writes OK), `tb_controller` F and `tb_system` 10: strap through TEST_SCAN during reset; state held in PUF_EVAL while TEST_SCAN is still high; TEST_SCAN raised **after** reset does not open enrollment; raising it again later doesn't change the mode; WR_CSR works and START is refused |
-| 7 | `tb/system/tb_system.v` monitor | raw sums are counted only inside a job. The new strap test exposed that Ana's `cim_if` hides `raw_valid` during TEST_SCAN and shows it again afterwards, which the old monitor counted as a 9th sum. That's correct `cim_if` behaviour, not a bug. |
-
-**Host procedure (replaces the v3 one):**
-1. Drive TEST_SCAN = 1, then pull RST_N low for at least 2 clocks, then release RST_N.
-2. Drop TEST_SCAN to 0. Until then everything is held, as in any TEST_SCAN period.
-3. RD_CSR STATUS: ENROLL_MODE (bit 20) = 1, state 30.
-4. Read all 32 rows: 3 times at 1.0 V, then once each at 0.85 V and 1.15 V (160 × RD_PUF, each followed by polling STATUS bit 19 and RD_CSR 0x07).
-5. Off chip: mask every bit that ever disagreed, take the reference values, build the 64 helper words.
-6. Reset with TEST_SCAN = 0 (tied to ground on the board from now on). The chip boots normally; send the 64 LOAD_H words.
-
-**Interaction with scan testing:** after any scan session, the reset that returns to normal mode must have TEST_SCAN = 0; otherwise the chip boots into enrollment. Entering scan *during* reset is now the enrollment strap.
-
----
-
-## Changes in v3 (2026-11-17, evening)
-
-(The `ENROLL` pad described in this section was replaced by the TEST_SCAN strap in v4; everything else still holds.)
-
-Made after Ana's ASCON answer, Alex's enrollment proposal, Irene's confirmation of block 13 and the team's confirmation of block 14.
-
-| # | File | Change | Why |
-|---|---|---|---|
-| 1 | `rtl/serial_if.v` | opcode 07 is now a known command | new command RD_PUF |
-| 2 | `rtl/serial_route.v` (rewritten) | routes 07 RD_PUF to the controller (row = ADDR[4:0], ADDR[7:5] must be 0); new input `enroll_mode`. In enrollment mode only RD_CSR and RD_PUF reach a target, everything else answers ERROR; in normal mode RD_PUF answers ERROR | Alex's proposal, points 1 and 3. All mode checks are in one place. |
-| 3 | `rtl/controller.v` | new input `ENROLL` (pad), sampled only while RST_N is low (`ENROLL_Q`); new state **ENROLL = 30**: no `puf_start` (no key is ever built), no memory request (so 08's `PF_LOCK` is never set), every accepted RD_PUF → one `puf_raw_req` pulse with `puf_raw_row` (when `puf_raw_ready`); `ecc_fail` → FAULT. New ports `enroll_mode`, `host_p_*`, `puf_raw_req/row/ready` | Alex's points 1–3 |
-| 4 | `rtl/csr.v` | new RO register **0x07 PUF_RAW** = `{11'b0, row[4:0], bits[15:0]}`; STATUS bit 19 **PUF_RAW_VALID**, bit 20 **ENROLL_MODE** | The two-step read Alex allowed (see below why it must be two-step) |
-| 5 | `rtl/digital_ctrl.v`, `rtl/digital_ctrl_plain.v` | new ports `ENROLL`, `enroll_mode`, `puf_raw_req`, `puf_raw_row`, `puf_raw_ready`, `puf_raw_valid`, `puf_raw_data[15:0]` (tied off in the plaintext wrapper) | to the pad and to `puf_ctrl` |
-| 6 | `rtl/postproc.v`, `rtl/output_buffer.v` | comments only: formula confirmed by Irene, consume rule confirmed by the team | no logic change; `REQUIRE_CONSUME = 1` stays the default |
-| 7 | `sw/cim_regs.vh`, `tb/common/host_bfm.vh` | `OP_RD_PUF`, `REG_PUF_RAW`, the new STATUS bits, Ana's fixed AD block "ECE1388 CIM W v1", and her byte-order confirmation | host side |
-| 8 | tests | `tb_serial_if`, `tb_serial_route` (both modes, 262,144 cases), `tb_csr`, `tb_controller` (new section F), `tb/system/sec_stub.v` (PUF stand-in answers raw reads, two noisy bits per row), `tb_system` test 10 (Alex's whole enrollment procedure through the pins) | cover all of the above |
-| 9 | `reports/digital_ctrl/for_ana/dtop_sim_jw.v` | Ana's test top with the 7 new `digital_ctrl` pins tied off (`ENROLL = 0`) | with her old copy `ENROLL` would float, read as X in simulation, and break the boot |
-
-**Why RD_PUF is a two-step read.** One PUF evaluation through 07 and 08 takes at least 15 clocks with today's 1-clock phases, and more with real phase lengths. A serial frame has to know its reply at edge 49, the same clock the command is accepted. So:
-1. RD_PUF row r answers OK and starts one evaluation. If one is still running it answers BUSY; retry.
-2. Poll STATUS until bit 19 (PUF_RAW_VALID) is 1.
-3. RD_CSR 0x07 returns `{row, 16 bits}`. Bit k of the 16 is column k of row r.
-
-Each RD_PUF clears the previous result first, so a stale value can't be read as new.
-
-**Enrollment procedure (host):**
-1. Hold ENROLL high during reset. (v4: hold TEST_SCAN high instead; see "Changes in v4".)
-2. Check STATUS: ENROLL_MODE = 1, state 30.
-3. Read all 32 rows 3 times at 1.0 V, then once each at 0.85 V and 1.15 V (160 RD_PUF).
-4. Off chip, mask every bit that ever disagreed, take the reference value, and build the 64 helper words.
-5. Ground ENROLL and reset. The chip now boots normally; send the 64 LOAD_H words.
-
-The system test does exactly this through the pins.
-
-**Limitation (for the report).** There's no OTP or eFuse, so enrollment can't be locked forever in silicon. After enrollment TEST_SCAN is tied to ground on the board (v4). Anyone who can drive that pin during reset can read the raw bits, which together with the public helper data gives the key. The serial bus alone can't open enrollment.
-
-**Ana's answer needed no change on my side.** Her handshake matches my controller, and she moved the byte order to my v2 convention. Her serial-pin test with the official KAT key and nonce passed on my v2 `digital_ctrl`. Her block counts the 32 words itself, so `asc_ct_last` is still produced but unused; I left it in as a free check.
-
----
-
-## Changes in v2 (2026-11-17)
-
-Made after the team interface questionnaire and Alex's security answers (A, B, F). Ana and Hans keep their sides as they are.
-
-| # | File | Change | Why |
-|---|---|---|---|
-| 1 | `rtl/serial_route.v` | `helper_valid = req_valid & sel_h & (req_addr[7:6] == 2'b00)` | **Bug fix.** v1 answered ERROR for a LOAD_H address above 63, but still sent `helper_valid` to the PUF with the address cut to 6 bits, so address 64 could be stored as word 0. The v1 system test missed it: by the time it sent the bad address, the PUF stand-in already had its key and was not taking words. |
-| 2 | `rtl/csr.v`, `rtl/digital_ctrl.v` | STATUS bit 18 = `PUF_ERROR` (= `ecc_fail`) | Alex: without it the host can't tell "no key" from "wrong tag". `puf_ctrl` turns any `puf_rsp_error` into `ecc_fail`, so one bit covers both. |
-| 3 | `rtl/serial_if.v`, `rtl/digital_ctrl.v` | new input `scan_lock`; `MISO = TEST_SCAN ? (scan_out & ~scan_lock) : TX`; `scan_lock = key_valid` (SECURE 1) | Alex: once the key exists, no scan data (key, ASCON state, plaintext, raw PUF bits) may leave the chip. Before the key exists, scan still works. The `key_valid` flop must stay off any scan chain. |
-| 4 | `rtl/digital_ctrl.v`, `rtl/digital_ctrl_plain.v`, `rtl/controller.v` | comments only | The weight mux lives inside Ana's `cim_if` v2 (no `host_w_data` port). `digital_ctrl_plain` (SECURE 0) is simulation/bring-up only, never the chip. Why KEY_RECON has no timeout. |
-| 5 | `sw/cim_regs.vh` | `ST_PUF_ERROR = 18`; byte-order and host rules | NONCE/TAG are a big-endian byte string: `NONCE0[31:24]` = N0, so `asc_nonce[127:120]` = N0. In a LOAD_W word, `DATA[15:8]` is the earlier byte. New nonce for every weight image. 64 LOAD_H words right after reset. |
-| 6 | `tb/serial_route/tb_serial_route.v` (new) | all 256 opcodes × 256 addresses; an invalid LOAD_H with the PUF ready must not raise `helper_valid` | The questionnaire was right that routing had no unit test. This test fails on v1. |
-| 7 | `tb/system/sec_stub.v`, `tb/system/tb_system.v` | PUF stand-in waits for all 64 helper words (as the real `puf_ctrl` will), logs every stored word; the host sends 64 LOAD_H at every boot; new checks: invalid LOAD_H addresses with the PUF ready store nothing, the key is not made before 64 words, PUF_ERROR on key failure (AUTH_ERROR clear), scan blocked after the key, scan works without a key | Cover changes 1–3 at system level. The system test fails on v1's `serial_route.v`. |
-| 8 | `tb/serial_if`, `tb/csr` | `scan_lock` and bit 18 cases | unit coverage of 2 and 3 |
-
-Not changed, on purpose:
-- **No KEY_RECON timeout.** `puf_ctrl` waits for the host's 64 LOAD_H words, so when `key_valid` arrives depends on how fast the host sends them. A fixed timeout would fault a slow host, and `ecc_fail` already covers a stuck PUF.
-- **NONCE/TAG lock:** already freezes from the first accepted LOAD_W (= `asc_start`) to the end of AUTH, as Alex asks.
-- **Ciphertext / plaintext-before-tag / zeroize flow:** already matches Alex's answer: words are written one by one, unusable until `tag_ok`, and all 32 rows are zeroed on a mismatch.
 
 ---
 
@@ -346,3 +262,91 @@ APR is not needed now: the team plan (11/11) is one digital top placed and route
 ## 6. Later, when the repo is updated
 - Merge `Jiawei-Yang` into `main` when the team agrees (it only adds files; nothing of the others is changed).
 - Update the guide pages (`blocks/serial.js`, `config-status.js`, `controller.js`, `agu.js`, `input-buffer.js`, `formatter.js`, `postproc.js`, `output-buffer.js`): tick the tasks, set stage to `verify`, and record the decisions in section 4.
+
+---
+
+## Change history
+
+### Changes in v4 (2026-11-17, night): enrollment strap on TEST_SCAN, no new pad
+
+The padframe has no room, so Hans and Alex decided: no `ENROLL` pad. Alex rejected a plain CSR bit on purpose. Our threat model gives the attacker the serial bus, and with a CSR bit he could reset, set the bit, read the raw PUF bits and, with the public helper data, compute the key. Instead, the existing **TEST_SCAN pad is a reset-time strap**: it still needs a chip pin, it adds no pad, and it costs one flip-flop.
+
+| # | File | Change |
+|---|---|---|
+| 1 | `rtl/controller.v` | `ENROLL` input removed. `ENROLL_Q <= SEC & TEST_SCAN` while RST_N is low, held until the next reset. `service_busy` is now 0 in the ENROLL state, so CSR writes work there. |
+| 2 | `rtl/digital_ctrl.v`, `rtl/digital_ctrl_plain.v` | port `ENROLL` removed; the other six enrollment ports stay |
+| 3 | `rtl/serial_route.v` | enrollment mode now allows RD_CSR, **WR_CSR** and RD_PUF (Alex's revised point 3) |
+| 4 | `rtl/csr.v` | a WR_CSR that sets START is **ERROR** in enrollment mode (not BUSY: no job can ever run there); CLEAR_STATUS and other writes are fine |
+| 5 | `sw/cim_regs.vh`, `reports/digital_ctrl/for_ana/dtop_sim_jw.v` | strap rule; the `ENROLL` tie-off removed from Ana's test top |
+| 6 | tests | `tb_serial_route` (WR_CSR in enrollment), `tb_csr` (START → ERROR in enrollment, other writes OK), `tb_controller` F and `tb_system` 10: strap through TEST_SCAN during reset; state held in PUF_EVAL while TEST_SCAN is still high; TEST_SCAN raised **after** reset does not open enrollment; raising it again later doesn't change the mode; WR_CSR works and START is refused |
+| 7 | `tb/system/tb_system.v` monitor | raw sums are counted only inside a job. The new strap test exposed that Ana's `cim_if` hides `raw_valid` during TEST_SCAN and shows it again afterwards, which the old monitor counted as a 9th sum. That's correct `cim_if` behaviour, not a bug. |
+
+**Host procedure (replaces the v3 one):**
+1. Drive TEST_SCAN = 1, then pull RST_N low for at least 2 clocks, then release RST_N.
+2. Drop TEST_SCAN to 0. Until then everything is held, as in any TEST_SCAN period.
+3. RD_CSR STATUS: ENROLL_MODE (bit 20) = 1, state 30.
+4. Read all 32 rows: 3 times at 1.0 V, then once each at 0.85 V and 1.15 V (160 × RD_PUF, each followed by polling STATUS bit 19 and RD_CSR 0x07).
+5. Off chip: mask every bit that ever disagreed, take the reference values, build the 64 helper words.
+6. Reset with TEST_SCAN = 0 (tied to ground on the board from now on). The chip boots normally; send the 64 LOAD_H words.
+
+**Interaction with scan testing:** after any scan session, the reset that returns to normal mode must have TEST_SCAN = 0; otherwise the chip boots into enrollment. Entering scan *during* reset is now the enrollment strap.
+
+
+### Changes in v3 (2026-11-17, evening)
+
+(The `ENROLL` pad described in this section was replaced by the TEST_SCAN strap in v4; everything else still holds.)
+
+Made after Ana's ASCON answer, Alex's enrollment proposal, Irene's confirmation of block 13 and the team's confirmation of block 14.
+
+| # | File | Change | Why |
+|---|---|---|---|
+| 1 | `rtl/serial_if.v` | opcode 07 is now a known command | new command RD_PUF |
+| 2 | `rtl/serial_route.v` (rewritten) | routes 07 RD_PUF to the controller (row = ADDR[4:0], ADDR[7:5] must be 0); new input `enroll_mode`. In enrollment mode only RD_CSR and RD_PUF reach a target, everything else answers ERROR; in normal mode RD_PUF answers ERROR | Alex's proposal, points 1 and 3. All mode checks are in one place. |
+| 3 | `rtl/controller.v` | new input `ENROLL` (pad), sampled only while RST_N is low (`ENROLL_Q`); new state **ENROLL = 30**: no `puf_start` (no key is ever built), no memory request (so 08's `PF_LOCK` is never set), every accepted RD_PUF → one `puf_raw_req` pulse with `puf_raw_row` (when `puf_raw_ready`); `ecc_fail` → FAULT. New ports `enroll_mode`, `host_p_*`, `puf_raw_req/row/ready` | Alex's points 1–3 |
+| 4 | `rtl/csr.v` | new RO register **0x07 PUF_RAW** = `{11'b0, row[4:0], bits[15:0]}`; STATUS bit 19 **PUF_RAW_VALID**, bit 20 **ENROLL_MODE** | The two-step read Alex allowed (see below why it must be two-step) |
+| 5 | `rtl/digital_ctrl.v`, `rtl/digital_ctrl_plain.v` | new ports `ENROLL`, `enroll_mode`, `puf_raw_req`, `puf_raw_row`, `puf_raw_ready`, `puf_raw_valid`, `puf_raw_data[15:0]` (tied off in the plaintext wrapper) | to the pad and to `puf_ctrl` |
+| 6 | `rtl/postproc.v`, `rtl/output_buffer.v` | comments only: formula confirmed by Irene, consume rule confirmed by the team | no logic change; `REQUIRE_CONSUME = 1` stays the default |
+| 7 | `sw/cim_regs.vh`, `tb/common/host_bfm.vh` | `OP_RD_PUF`, `REG_PUF_RAW`, the new STATUS bits, Ana's fixed AD block "ECE1388 CIM W v1", and her byte-order confirmation | host side |
+| 8 | tests | `tb_serial_if`, `tb_serial_route` (both modes, 262,144 cases), `tb_csr`, `tb_controller` (new section F), `tb/system/sec_stub.v` (PUF stand-in answers raw reads, two noisy bits per row), `tb_system` test 10 (Alex's whole enrollment procedure through the pins) | cover all of the above |
+| 9 | `reports/digital_ctrl/for_ana/dtop_sim_jw.v` | Ana's test top with the 7 new `digital_ctrl` pins tied off (`ENROLL = 0`) | with her old copy `ENROLL` would float, read as X in simulation, and break the boot |
+
+**Why RD_PUF is a two-step read.** One PUF evaluation through 07 and 08 takes at least 15 clocks with today's 1-clock phases, and more with real phase lengths. A serial frame has to know its reply at edge 49, the same clock the command is accepted. So:
+1. RD_PUF row r answers OK and starts one evaluation. If one is still running it answers BUSY; retry.
+2. Poll STATUS until bit 19 (PUF_RAW_VALID) is 1.
+3. RD_CSR 0x07 returns `{row, 16 bits}`. Bit k of the 16 is column k of row r.
+
+Each RD_PUF clears the previous result first, so a stale value can't be read as new.
+
+**Enrollment procedure (host):**
+1. Hold ENROLL high during reset. (v4: hold TEST_SCAN high instead; see "Changes in v4".)
+2. Check STATUS: ENROLL_MODE = 1, state 30.
+3. Read all 32 rows 3 times at 1.0 V, then once each at 0.85 V and 1.15 V (160 RD_PUF).
+4. Off chip, mask every bit that ever disagreed, take the reference value, and build the 64 helper words.
+5. Ground ENROLL and reset. The chip now boots normally; send the 64 LOAD_H words.
+
+The system test does exactly this through the pins.
+
+**Limitation (for the report).** There's no OTP or eFuse, so enrollment can't be locked forever in silicon. After enrollment TEST_SCAN is tied to ground on the board (v4). Anyone who can drive that pin during reset can read the raw bits, which together with the public helper data gives the key. The serial bus alone can't open enrollment.
+
+**Ana's answer needed no change on my side.** Her handshake matches my controller, and she moved the byte order to my v2 convention. Her serial-pin test with the official KAT key and nonce passed on my v2 `digital_ctrl`. Her block counts the 32 words itself, so `asc_ct_last` is still produced but unused; I left it in as a free check.
+
+
+### Changes in v2 (2026-11-17)
+
+Made after the team interface questionnaire and Alex's security answers (A, B, F). Ana and Hans keep their sides as they are.
+
+| # | File | Change | Why |
+|---|---|---|---|
+| 1 | `rtl/serial_route.v` | `helper_valid = req_valid & sel_h & (req_addr[7:6] == 2'b00)` | **Bug fix.** v1 answered ERROR for a LOAD_H address above 63, but still sent `helper_valid` to the PUF with the address cut to 6 bits, so address 64 could be stored as word 0. The v1 system test missed it: by the time it sent the bad address, the PUF stand-in already had its key and was not taking words. |
+| 2 | `rtl/csr.v`, `rtl/digital_ctrl.v` | STATUS bit 18 = `PUF_ERROR` (= `ecc_fail`) | Alex: without it the host can't tell "no key" from "wrong tag". `puf_ctrl` turns any `puf_rsp_error` into `ecc_fail`, so one bit covers both. |
+| 3 | `rtl/serial_if.v`, `rtl/digital_ctrl.v` | new input `scan_lock`; `MISO = TEST_SCAN ? (scan_out & ~scan_lock) : TX`; `scan_lock = key_valid` (SECURE 1) | Alex: once the key exists, no scan data (key, ASCON state, plaintext, raw PUF bits) may leave the chip. Before the key exists, scan still works. The `key_valid` flop must stay off any scan chain. |
+| 4 | `rtl/digital_ctrl.v`, `rtl/digital_ctrl_plain.v`, `rtl/controller.v` | comments only | The weight mux lives inside Ana's `cim_if` v2 (no `host_w_data` port). `digital_ctrl_plain` (SECURE 0) is simulation/bring-up only, never the chip. Why KEY_RECON has no timeout. |
+| 5 | `sw/cim_regs.vh` | `ST_PUF_ERROR = 18`; byte-order and host rules | NONCE/TAG are a big-endian byte string: `NONCE0[31:24]` = N0, so `asc_nonce[127:120]` = N0. In a LOAD_W word, `DATA[15:8]` is the earlier byte. New nonce for every weight image. 64 LOAD_H words right after reset. |
+| 6 | `tb/serial_route/tb_serial_route.v` (new) | all 256 opcodes × 256 addresses; an invalid LOAD_H with the PUF ready must not raise `helper_valid` | The questionnaire was right that routing had no unit test. This test fails on v1. |
+| 7 | `tb/system/sec_stub.v`, `tb/system/tb_system.v` | PUF stand-in waits for all 64 helper words (as the real `puf_ctrl` will), logs every stored word; the host sends 64 LOAD_H at every boot; new checks: invalid LOAD_H addresses with the PUF ready store nothing, the key is not made before 64 words, PUF_ERROR on key failure (AUTH_ERROR clear), scan blocked after the key, scan works without a key | Cover changes 1–3 at system level. The system test fails on v1's `serial_route.v`. |
+| 8 | `tb/serial_if`, `tb/csr` | `scan_lock` and bit 18 cases | unit coverage of 2 and 3 |
+
+Not changed, on purpose:
+- **No KEY_RECON timeout.** `puf_ctrl` waits for the host's 64 LOAD_H words, so when `key_valid` arrives depends on how fast the host sends them. A fixed timeout would fault a slow host, and `ecc_fail` already covers a stuck PUF.
+- **NONCE/TAG lock:** already freezes from the first accepted LOAD_W (= `asc_start`) to the end of AUTH, as Alex asks.
+- **Ciphertext / plaintext-before-tag / zeroize flow:** already matches Alex's answer: words are written one by one, unusable until `tag_ok`, and all 32 rows are zeroed on a mismatch.

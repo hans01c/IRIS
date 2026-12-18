@@ -1,5 +1,9 @@
 # Full chip results
 
+[← IRIS overview](../../README.md) · [All reports](../README.md)
+
+Flow and results: Ana Liu.
+
 These are the numbers measured on the IRIS chip as it is now (December 2026).
 IRIS is a 65 nm secure digital CIM accelerator. Everything here comes from layout and simulation, not from silicon.
 The scripts that made these files are in [`scripts/full_chip_flow/`](../../scripts/full_chip_flow/), and the step numbers below refer to that folder.

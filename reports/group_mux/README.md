@@ -1,5 +1,9 @@
 # Group MUX
 
+[← IRIS overview](../../README.md) · [All reports](../README.md)
+
+Owners: Irene Li, Ana Liu.
+
 The Group MUX sits between DAMEM and the CCU. DAMEM gives 256 outputs, `dout[16k + 8g + p]` = A AND W, for two activation groups (g = 0, 1). The Group MUX picks one group with `grp_sel` and inverts it, so the CCU gets 16 NAND bytes:
 
 ```

@@ -1,5 +1,9 @@
 # CIM interface (block 07)
 
+[← IRIS overview](../../README.md) · [All reports](../README.md)
+
+Owner: Ana Liu.
+
 07 holds one memory transaction at a time between the controller (03) and the memory periphery (08). Every memory access goes through 07, and only 07 sends commands to 08. It is plain RTL and is synthesized with the other digital blocks (digital top).
 
 What it does:

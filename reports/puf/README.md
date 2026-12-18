@@ -1,6 +1,8 @@
 # reports/puf/
 
-Weight SRAM 兼作 SRAM-PUF 的单 cell 验证结果（Alex）。电路是 Ashok JSSC 2025 Fig. 7 的 8T 反馈切断 (feedback-cut, FBC) cell，用在 32×16 weight SRAM 上，提供 512 个 PUF 位。
+[← 返回 IRIS 总览](../../README.md) · [全部报告](../README.md)
+
+Weight SRAM 兼作 SRAM-PUF 的单 cell 验证结果（Shenghao Jin）。电路是 Ashok JSSC 2025 Fig. 7 的 8T 反馈切断 (feedback-cut, FBC) cell，用在 32×16 weight SRAM 上，提供 512 个 PUF 位。
 
 这里只放精选结果。原始 CSV（约 15 MB）不进 repo，脚本说明见 `scripts/puf/README.md`。
 

@@ -1,5 +1,9 @@
 # PUF + ASCON (puf_ascon_top)
 
+[← IRIS overview](../../README.md) · [All reports](../README.md)
+
+Owner: Shenghao Jin (PUF and Ascon blocks). RTL and this page: Ana Liu.
+
 This block makes the chip's 128-bit key from the weight SRAM (SRAM PUF) at power-up, and then decrypts the encrypted weights with Ascon-AEAD128 (NIST SP 800-232), with a tag check. The key never leaves the block. It is plain RTL and is synthesized with the other digital blocks (digital top).
 
 Since 11/18 it also has the enrollment mode of the v4 controller: no key, only raw PUF reads.
