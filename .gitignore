@@ -52,16 +52,10 @@ node_modules/
 AGENTS.md
 CLAUDE.md
 
-# Kept local on purpose (see CLAUDE.md, "no sensitive data")
-# Transistor-level layout screenshots (nch / pch shapes come from the TSMC PDK pcells)
-reports/domem/domem8t_cell/domem8t_cell_layout.png
-reports/domem/domem8t_row16/domem8t_row16_layout.png
-reports/periph_ctrl/cutb_driver/cutb_driver_layout.png
-reports/periph_ctrl/puf_pulldown/puf_pulldown_layout.png
-reports/periph_ctrl/sense_amp/sense_amp_layout.png
-reports/periph_ctrl/weight_line_buffer/weight_line_buffer_layout.png
-reports/periph_ctrl/wl_buffer/wl_buffer_layout.png
-reports/periph_ctrl/write_driver/write_driver_layout.png
+# Kept local on purpose (no TSMC design-rule detail in git)
+# Full-resolution transistor-level layout screenshots: git has a reduced-detail copy
+# under the same name without the _fullres suffix
+*_fullres.png
 # mem_arrays raw probe / map / check output and shortened Calibre results (totals are in the README)
 reports/mem_array/*.txt
 
