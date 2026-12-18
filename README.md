@@ -193,7 +193,7 @@ in 398 loads of 64 bytes.
 | Tamper sweep (model) | Without the tag check, the worst single-bit flip drops MNIST accuracy to 10.26 %. The tag check rejected every flipped load. |
 | PUF cell, post-layout Monte Carlo | Uniformity 51.6 %, raw bit-error rate under noise 1.08 %, error rate after enrollment 1.7 × 10⁻⁴ |
 | Weight SRAM macro, post-layout Monte Carlo (800 cells) | Uniformity 48.9 % |
-| Enrollment | 6.4 % of bits masked, about 479 stable bits left; the 128-bit key needs 384 |
+| Enrollment | about 7 % of bits masked, about 476 stable bits left; the 128-bit key needs 384 |
 
 PUF details: [reports/puf/](reports/puf/) and [reports/weight_sram/](reports/weight_sram/).
 
