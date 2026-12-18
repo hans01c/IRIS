@@ -1,0 +1,297 @@
+\documentclass[12pt]{article}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{float}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage{subcaption}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage[hidelinks]{hyperref}
+\usepackage{placeins}
+
+\graphicspath{{figures/}}
+
+% Section spacing
+\titlespacing*{\section}{0pt}{8pt}{3pt}
+\titleformat*{\section}{\large\bfseries}
+
+% \fig{file}{width}: insert the figure if it exists, otherwise draw a dashed box with the file name
+\newcommand{\fig}[2]{%
+  \IfFileExists{figures/#1}%
+    {\includegraphics[width=#2]{#1}}%
+    {\fbox{\parbox[c][0.45\linewidth][c]{\dimexpr#2-2\fboxsep-2\fboxrule\relax}{\centering\small\color{gray}%
+      missing: \texttt{\detokenize{#1}}}}}%
+}
+
+% float pages: start at the top, not centred
+\makeatletter\setlength{\@fptop}{0pt}\setlength{\@fpsep}{14pt}\makeatother
+\renewcommand{\floatpagefraction}{0.7}
+\renewcommand{\topfraction}{0.95}\renewcommand{\bottomfraction}{0.9}\renewcommand{\textfraction}{0.05}
+\setcounter{topnumber}{4}\setcounter{bottomnumber}{3}\setcounter{totalnumber}{6}
+
+\makeatletter\@secpenalty=0\makeatother
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+
+\title{\vspace{-1.2cm}\textbf{ECE1388 Final Project Report}\\[3pt]
+\large IRIS: A 65-nm Secure Digital SRAM Compute-in-Memory Accelerator\\ with a PUF Key and Authenticated Weight Loading}
+\author{Kuan-Yu Liu \quad Irene Li \quad Shenghao Jin \quad Kuan-Yu Chang \quad Jiawei Yang}
+\date{\vspace{-1.2em}}
+
+\begin{document}
+\maketitle
+\vspace{-0.8cm}
+
+% =====================================================================
+\section{What the chip does and why}
+
+IRIS is a digital static random-access memory (SRAM) compute-in-memory (CIM) accelerator for small neural networks in TSMC 65\,nm. It computes 16-element dot products of unsigned 8-bit activations and signed 8-bit weights inside the memory, with signed 32-bit results. The host sends the weights encrypted with Ascon-AEAD128, the lightweight authenticated-encryption standard~[5]. The chip makes its key from the power-up state of its own weight SRAM (a physical unclonable function, PUF), decrypts the weights, and checks a 128-bit authentication tag before any compute.
+
+\textbf{Research gap.} Earlier secure CIM designs~[2],~[3] encrypt the weights but do not check whether they were changed, and a few flipped weight bits can break a network~[4]. IRIS keeps the PUF and Ascon scheme of Ashok \textit{et al.}~[2] and adds the tag check. To our knowledge, it is the first secure CIM design that authenticates its weights and blocks compute on a failed check. The 9T compute cell comes from GPCIM~[1].
+
+% =====================================================================
+\section{Architecture and data flow (Figs.~\ref{fig:block}--\ref{fig:sch})}
+
+The host talks to the chip through a serial port. Only the CIM interface sends memory commands, and the periphery control turns them into word-line and sensing pulses.
+\begin{enumerate}[leftmargin=*,itemsep=0pt,topsep=1pt,parsep=0pt]
+  \item \textbf{Key generation.} At power-up, the PUF controller reads the weight SRAM in PUF mode, corrects unstable bits with helper data, and derives the key with the Ascon core.
+  \item \textbf{Weight load.} 64 bytes of encrypted weights, a one-time number and the tag pass through Ascon. Decrypted weights reach the $32\times16$ weight SRAM only through the CIM interface.
+  \item \textbf{Compute.} Two activation vectors (16 bytes each) sit in the $16\times16$ CIM array. The weights are applied one bit position at a time (a bit-plane), most significant bit first, and each cell outputs activation bit AND weight bit. The Group MUX picks one vector (128 product bits). The central compute unit (CCU) adds the 16 products of each plane and combines the 8 plane sums into a 32-bit result, weighting bit $k$ by $2^k$ and the sign bit by $-2^7$ (two's complement).
+  \item \textbf{Output.} The 8 results of a job (2 activation $\times$ 4 weight vectors) go to the $16\times16$ output memory. Post-processing adds a bias, zeroes negative values, shifts, and limits the result to the 8-bit range.
+\end{enumerate}
+
+% =====================================================================
+\section{Circuit design (Figs.~\ref{fig:gmux}, \ref{fig:cellsch}, \ref{fig:macros}, \ref{fig:cells})}
+
+\textbf{Weight SRAM:} $32\times16$ eight-transistor (8T) feedback-cut cells ($3.325\times2.68\,\mu$m). Cutting the feedback at power-up lets transistor mismatch set each cell, so the same array is the PUF. \textbf{CIM array:} $16\times16$ nine-transistor (9T) cells, a six-transistor (6T) storage cell plus a three-transistor AND port. \textbf{Group MUX:} 128 inverting 8T tri-state 2:1 bits ($2.54\times2.62\,\mu$m) at the array edge. \textbf{Output memory:} $16\times16$ 8T cells with separate write and read ports.
+
+% =====================================================================
+\section{Physical design (Figs.~\ref{fig:chip}--\ref{fig:core})}
+
+\textbf{Digital top.} All other blocks are written in Verilog, synthesized to TSMC standard cells, and go through automatic placement and routing (APR) in Cadence Innovus around the three macros (7 metal layers, 5\,ns clock). Timing is met at the slow (SS: 0.9\,V, 125\,$^\circ$C), typical (TT) and fast (FF) corners. The logic and the memories have separate 1.0\,V supplies.
+
+\textbf{Pad frame.} 19 TSMC input/output (I/O) cells ring the core: 7 for signals, 12 for power. We used circuit under pad, following feedback from our classmates: the bond pads sit on top of the I/O cells instead of outside the ring, so the chip shrinks from 1.49 to 0.77\,mm$^2$.
+
+% =====================================================================
+\section{Verification and results (Tables~\ref{tab:spec}--\ref{tab:drc}, Figs.~\ref{fig:puf}--\ref{fig:lvs})}
+
+\textbf{Function.} The routed netlist, simulated with its layout delays at TT, passes the full test bench (1,196 checks, 0 errors). Ascon passes all 1,089 official known-answer tests, and one flipped bit in the encrypted weights or the tag gives an authentication error and clears the weights. A full-chip analog/mixed-signal simulation with the transistor-level memories matches all 8 outputs, and the PUF key is correct in 99.69--99.85\% of chips at every corner (Fig.~\ref{fig:puf}). A small three-layer neural network reads handwritten digits (MNIST): 784 input pixels, 32 hidden neurons and 10 outputs (Fig.~\ref{fig:mnist}). The chip computes the dot products in 16-input slices, and the host adds the slices. In post-layout gate-level simulation with I/O cells, the chip classifies 8 test images correctly, and its bit-exact model reaches 97.13\% on 10,000 test images.
+
+\textbf{Power.} At TT, 1.0\,V and 200\,MHz, power comes from PrimePower for the logic and from Spectre on the macros' layout-extracted netlists, both driven by the gate-level activity. At the peak rate (one bit-plane per 22 cycles) the chip uses 4.70\,mW, or 258\,pJ per 8-bit multiply-accumulate (5.1\% leakage). Layout parasitics raise the macro dynamic energy 1.6--3.3$\times$, but the macros are 1.5\% of the energy, so the total changes by 0.2\%. The clock uses 90.5\% of the logic power (no gating). Security logic takes 20.0\% of the area and 30.3\% of the energy.
+
+\textbf{Layout checks.} The full-chip layout-versus-schematic (LVS) check in Calibre is \textbf{CORRECT}: 44,767 nets, 79,376 instances, 13 ports (Fig.~\ref{fig:lvs}). The full-chip design-rule check (DRC, Table~\ref{tab:drc}) has 73 results of two kinds, both waived by the teaching assistant: metal-density gradient on metals 3--7 and an electrostatic-discharge rule inside a TSMC I/O cell.
+
+% =====================================================================
+\section{Who did what (Fig.~\ref{fig:owners})}
+
+\begin{center}\footnotesize
+\begin{tabularx}{\linewidth}{@{}l X@{}}
+\toprule
+Kuan-Yu Liu & CIM interface, CCU, Ascon, Group MUX, full-chip integration, pad frame, MNIST test \\
+Irene Li & 9T CIM array, macro PEX and delay analysis, output memory 8T cell and row layout \\
+Shenghao Jin & Weight SRAM (8T PUF cell, array and macro, PEX and delay analysis), PUF controller \\
+Kuan-Yu Chang & Memory periphery, output memory, memory controller and mixed-signal simulation \\
+Jiawei Yang & Serial port, registers, controller, post-processing, output buffer, digital top APR \\
+\bottomrule
+\end{tabularx}
+\end{center}
+\vspace{-6pt}
+
+{\raggedright\textbf{Cadence library:} \texttt{\$HOME/CRN65GP/AL\_core} (top cell \texttt{chip\_top\_cup}).\par}
+
+% =====================================================================
+\clearpage
+\section*{Figures and tables}
+
+\begin{table}[H]
+\centering\small
+\caption{Chip specifications. Power, efficiency and MNIST energy at TT, 1.0\,V, 200\,MHz, with PEX memory macros.}
+\label{tab:spec}
+\begin{tabular}{ll}
+\toprule
+Technology & TSMC 65\,nm \\
+Chip area & 0.77\,mm$^2$ (circuit under pad, 1.49\,mm$^2$ with outward bond pads) \\
+Core area & $476\times316.6\,\mu$m (0.151\,mm$^2$) \\
+CIM macro size & 32 bytes (256 bits) \\
+CIM macro / array area & 0.035 / 0.029\,mm$^2$ \\
+Total SRAM & 128 bytes (64 weight + 32 CIM + 32 output) \\
+Bit precision & 8-bit activations and weights, 32-bit results \\
+Clock & 200\,MHz, met at SS, TT and FF \\
+Supply & 1.0\,V \\
+Power & 4.70\,mW \\
+Energy & 258\,pJ per 8-bit multiply-accumulate \\
+Performance & 0.036\,GOPS (8-bit) \\
+Chip efficiency & 0.0077\,TOPS/W (8-bit) \\
+Datapath efficiency & 0.24\,TOPS/W (8-bit) \\
+Weight protection & Ascon-AEAD128 with a PUF key, tag check on chip \\
+MNIST (784-32-10) & 27.3\,$\mu$J and 5.85\,ms per image \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[!htbp]
+  \centering
+  \fig{block_diagram.png}{0.9\linewidth}
+  \caption{Block diagram. Solid arrows: data. Dashed arrows: control.}
+  \label{fig:block}
+\end{figure}
+
+\begin{figure}[!htbp]
+  \centering
+  \fig{top_schematic.png}{\linewidth}
+  \caption{Top-level schematic: I/O cells, synthesized digital top and the three memory macros, with bus widths.}
+  \label{fig:sch}
+\end{figure}
+
+\begin{figure}[!htbp]
+  \centering
+  \begin{subfigure}[b]{0.47\linewidth}\centering
+    \includegraphics[width=\linewidth]{gmux_bit_sch.png}
+    \caption{One bit (8T)}
+  \end{subfigure}\hfill
+  \begin{subfigure}[b]{0.47\linewidth}\centering
+    \includegraphics[width=\linewidth]{gmux_drv.png}
+    \caption{Gate view and select drivers}
+  \end{subfigure}
+  \caption{Group MUX. In (a), the select transistors sit next to the output. In (b), the numbers are inverter sizes, chosen by logical effort for the 128-bit load.}
+  \label{fig:gmux}
+\end{figure}
+
+
+\begin{figure}[!htbp]
+  \centering
+  \begin{subfigure}[b]{\linewidth}\centering
+    \includegraphics[width=0.72\linewidth]{cell_sch_cim9t.png}
+    \caption{9T CIM cell, based on~[1]. Output = activation AND weight.}
+  \end{subfigure}\\[6pt]
+  \begin{subfigure}[b]{\linewidth}\centering
+    \includegraphics[width=0.6\linewidth]{cell_sch_puf8t.png}
+    \caption{8T feedback-cut PUF cell, based on~[2].}
+  \end{subfigure}\\[6pt]
+  \begin{subfigure}[b]{\linewidth}\centering
+    \includegraphics[width=0.5\linewidth]{cell_sch_outmem8t.png}
+    \caption{8T output-memory cell.}
+  \end{subfigure}
+  \caption{Schematics of the custom memory cells.}
+  \label{fig:cellsch}
+\end{figure}
+
+\begin{figure}[!htbp]
+  \centering
+  \fig{chip_cup_vs_standard.jpg}{0.92\linewidth}
+  \caption{Full chip at the same scale: outward bond pads (top, $1328\times1119\,\mu$m, 1.49\,mm$^2$) and circuit under pad (bottom, $986\times777\,\mu$m, 0.77\,mm$^2$).}
+  \label{fig:chip}
+\end{figure}
+
+\begin{figure}[!htbp]
+  \centering
+  \fig{core_layout_pair.jpg}{\linewidth}
+  \caption{Core layout ($476\times316.6\,\mu$m): (a) as drawn, (b) coloured by function, red outline: digital logic. From an earlier run with the same floorplan.}
+  \label{fig:core}
+\end{figure}
+
+\begin{figure}[!htbp]
+  \centering
+  \begin{subfigure}[b]{0.27\linewidth}\centering
+    \includegraphics[height=6cm]{ws_macro.png}
+    \caption{Weight SRAM / PUF}
+  \end{subfigure}\hfill
+  \begin{subfigure}[b]{0.23\linewidth}\centering
+    \includegraphics[height=6cm]{da_macro.png}
+    \caption{CIM + Group MUX}
+  \end{subfigure}\hfill
+  \begin{subfigure}[b]{0.46\linewidth}\centering
+    \includegraphics[height=6cm]{dm_macro.png}
+    \caption{Output memory}
+  \end{subfigure}
+  \caption{Memory macros with periphery, not to scale: (a) $87.8\times123.0$, (b) $119.8\times291.65$, (c) $117.4\times91.4\,\mu$m. (a) is an earlier version with the same size and pins.}
+  \label{fig:macros}
+\end{figure}
+
+\begin{figure}[!htbp]
+  \centering
+  \begin{subfigure}[b]{0.34\linewidth}\centering
+    \includegraphics[width=\linewidth]{cell_fbc8t.jpg}
+    \caption{8T PUF cells}
+  \end{subfigure}\hfill
+  \begin{subfigure}[b]{0.30\linewidth}\centering
+    \includegraphics[width=\linewidth]{cell_cim9t.png}
+    \caption{9T CIM cell}
+  \end{subfigure}\hfill
+  \begin{subfigure}[b]{0.32\linewidth}\centering
+    \includegraphics[width=\linewidth]{cell_outmem8t.png}
+    \caption{8T output-memory cell}
+  \end{subfigure}
+  \caption{Custom cell layouts.}
+  \label{fig:cells}
+\end{figure}
+
+\begin{figure}[!htbp]
+  \centering
+  \fig{puf_key_rate.png}{0.9\linewidth}
+  \caption{128-bit PUF key success rate per condition (Monte Carlo on the extracted cell, 8,000 virtual chips each, no majority vote).}
+  \label{fig:puf}
+\end{figure}
+
+\begin{figure}[!htbp]
+  \centering
+  \fig{mnist_map.png}{\linewidth}
+  \caption{MNIST network on IRIS: (a) the network, (b) one layer. ReLU sets negative values to zero.}
+  \label{fig:mnist}
+\end{figure}
+
+\FloatBarrier
+\begin{table}[H]
+\centering\small
+\caption{Last lines of the full-chip Calibre DRC summary. All 73 results are waived (Section~5).}
+\label{tab:drc}
+\begin{tabular}{lr}
+\toprule
+DRC summary & Value \\
+\midrule
+Total CPU time & 110 \\
+Total real time & 111 \\
+Original layer geometries & 369,300 (69,183,903) \\
+DRC rule checks executed & 1,522 \\
+DRC results generated & 73 (457) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[!htbp]
+  \centering
+  \fig{chip_lvs_summary.png}{\linewidth}
+  \caption{Full-chip Calibre LVS: CORRECT.}
+  \label{fig:lvs}
+\end{figure}
+
+\begin{figure}[!htbp]
+  \centering
+  \fig{chip_by_designer.pdf}{0.95\linewidth}
+  \caption{Full chip coloured by designer. Blue outlines: pad frame. Grey: routing and empty rows.}
+  \label{fig:owners}
+\end{figure}
+
+
+% =====================================================================
+\FloatBarrier
+\section*{References}
+{\small
+\begin{enumerate}[label={[\arabic*]},leftmargin=*,itemsep=1pt]
+  \item Y. Ju, Y. Wei and J. Gu, ``A 65 nm General-Purpose Compute-in-Memory Processor Supporting Both General Programming and Deep Learning Tasks,'' \textit{IEEE JSSC}, vol.~60, no.~4, pp.~1500--1511, 2025.
+  \item M. Ashok \textit{et al.}, ``Digital In-Memory Compute for Machine Learning Applications With Input and Model Security,'' \textit{IEEE JSSC}, vol.~60, no.~9, pp.~3390--3402, 2025.
+  \item S. Huang \textit{et al.}, ``Secure XOR-CIM Engine: Compute-In-Memory SRAM Architecture With Embedded XOR Encryption,'' \textit{IEEE TVLSI}, 2021.
+  \item A. S. Rakin, Z. He and D. Fan, ``Bit-Flip Attack: Crushing Neural Network with Progressive Bit Search,'' \textit{ICCV}, 2019.
+  \item NIST, ``Ascon-Based Lightweight Cryptography Standards for Constrained Devices,'' SP 800-232, 2025.
+\end{enumerate}
+}
+
+\end{document}
