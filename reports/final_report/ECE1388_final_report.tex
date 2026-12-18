@@ -87,7 +87,7 @@ The host talks to the chip through a serial port. Only the CIM interface sends m
 
 \textbf{Power.} At TT, 1.0\,V and 200\,MHz, power comes from PrimePower for the logic and from Spectre on the macros' layout-extracted netlists, both driven by the gate-level activity. At the peak rate (one bit-plane per 22 cycles) the chip uses 4.70\,mW, or 258\,pJ per 8-bit multiply-accumulate (5.1\% leakage). Layout parasitics raise the macro dynamic energy 1.6--3.3$\times$, but the macros are 1.5\% of the energy, so the total changes by 0.2\%. The clock uses 90.5\% of the logic power (no gating). Security logic takes 20.0\% of the area and 30.3\% of the energy.
 
-\textbf{Layout checks.} The full-chip layout-versus-schematic (LVS) check in Calibre is \textbf{CORRECT}: 44,767 nets, 79,376 instances, 13 ports (Fig.~\ref{fig:lvs}). The full-chip design-rule check (DRC, Table~\ref{tab:drc}) has 73 results of two kinds, both waived by the teaching assistant: metal-density gradient on metals 3--7 and an electrostatic-discharge rule inside a TSMC I/O cell.
+\textbf{Layout checks.} The full-chip layout-versus-schematic (LVS) check in Calibre is \textbf{CORRECT}: 44,767 nets, 79,376 instances, 13 ports (Fig.~\ref{fig:lvs}). The full-chip design-rule check (DRC, Table~\ref{tab:drc}, Fig.~\ref{fig:drc}) has 73 results of two kinds, both waived by the teaching assistant: metal-density gradient on metals 3--7 and an electrostatic-discharge rule inside a TSMC I/O cell.
 
 % =====================================================================
 \section{Who did what (Fig.~\ref{fig:owners})}
@@ -266,7 +266,14 @@ DRC results generated & 73 (457) \\
 \end{tabular}
 \end{table}
 
-\begin{figure}[!htbp]
+\begin{figure}[H]
+  \centering
+  \fig{chip_drc_rve.png}{\linewidth}
+  \caption{Full-chip Calibre DRC: 73 results of the two waived kinds (metal density on metals 3--7, electrostatic-discharge check inside a TSMC I/O cell).}
+  \label{fig:drc}
+\end{figure}
+
+\begin{figure}[H]
   \centering
   \fig{chip_lvs_summary.png}{\linewidth}
   \caption{Full-chip Calibre LVS: CORRECT.}
