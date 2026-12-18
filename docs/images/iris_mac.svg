@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="640" viewBox="0 0 1000 640"><title>One IRIS dot product</title><defs>
+<marker id="m_ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#1f2328"/></marker>
+<marker id="m_red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#c62828"/></marker>
+<marker id="m_sec" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#2e75b6"/></marker>
+<marker id="m_mem" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#c55a11"/></marker>
+<marker id="m_cmp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#2e8b57"/></marker>
+</defs><rect width="1000" height="640" fill="white"/>
+<text xml:space="preserve" x="30" y="38" font-family="Arial,Helvetica,sans-serif" font-size="22" font-weight="700" fill="#1f3864" text-anchor="start">One dot product: 16 activations × 16 signed weights, MSB plane first</text>
+<text xml:space="preserve" x="30" y="64" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="400" fill="#57606a" text-anchor="start">x = 8-bit unsigned activation, w = 8-bit signed weight, q = weight bit-plane (q7 is the sign bit).</text>
+<rect x="30" y="90" width="210" height="92" rx="8" fill="#e2f0d9" stroke="#2e8b57" stroke-width="2.2"/>
+<text xml:space="preserve" x="135" y="123.5" font-family="Arial,Helvetica,sans-serif" font-size="16.5" font-weight="700" fill="#1f2328" text-anchor="middle">1  In memory</text>
+<text xml:space="preserve" x="135" y="144.5" font-family="Arial,Helvetica,sans-serif" font-size="14" font-weight="400" fill="#57606a" text-anchor="middle">each row gives a NAND byte</text>
+<text xml:space="preserve" x="135" y="162.5" font-family="Arial,Helvetica,sans-serif" font-size="14" font-weight="400" fill="#57606a" text-anchor="middle">N = 255 − x·w[q]</text>
+<path d="M240 136 L268 136" fill="none" stroke="#1f2328" stroke-width="2.2" marker-end="url(#m_ink)"/>
+<rect x="270" y="90" width="210" height="92" rx="8" fill="#e2f0d9" stroke="#2e8b57" stroke-width="2.2"/>
+<text xml:space="preserve" x="375" y="123.5" font-family="Arial,Helvetica,sans-serif" font-size="16.5" font-weight="700" fill="#1f2328" text-anchor="middle">2  Adder tree</text>
+<text xml:space="preserve" x="375" y="144.5" font-family="Arial,Helvetica,sans-serif" font-size="14" font-weight="400" fill="#57606a" text-anchor="middle">S = sum of 16 NAND bytes</text>
+<text xml:space="preserve" x="375" y="162.5" font-family="Arial,Helvetica,sans-serif" font-size="14" font-weight="400" fill="#57606a" text-anchor="middle">= 4080 − Σ x·w[q]</text>
+<path d="M480 136 L508 136" fill="none" stroke="#1f2328" stroke-width="2.2" marker-end="url(#m_ink)"/>
+<rect x="510" y="90" width="210" height="92" rx="8" fill="#e2f0d9" stroke="#2e8b57" stroke-width="2.2"/>
+<text xml:space="preserve" x="615" y="123.5" font-family="Arial,Helvetica,sans-serif" font-size="16.5" font-weight="700" fill="#1f2328" text-anchor="middle">3  Accumulate</text>
+<text xml:space="preserve" x="615" y="144.5" font-family="Arial,Helvetica,sans-serif" font-size="14" font-weight="400" fill="#57606a" text-anchor="middle">q7: A = S</text>
+<text xml:space="preserve" x="615" y="162.5" font-family="Arial,Helvetica,sans-serif" font-size="14" font-weight="400" fill="#57606a" text-anchor="middle">q6 … q0: A ← 2A − S</text>
+<path d="M720 136 L748 136" fill="none" stroke="#1f2328" stroke-width="2.2" marker-end="url(#m_ink)"/>
+<rect x="750" y="90" width="210" height="92" rx="8" fill="#fbe5d6" stroke="#c55a11" stroke-width="2.2"/>
+<text xml:space="preserve" x="855" y="123.5" font-family="Arial,Helvetica,sans-serif" font-size="16.5" font-weight="700" fill="#1f2328" text-anchor="middle">4  Correct once</text>
+<text xml:space="preserve" x="855" y="144.5" font-family="Arial,Helvetica,sans-serif" font-size="14" font-weight="400" fill="#57606a" text-anchor="middle">Y = A − 4080</text>
+<text xml:space="preserve" x="855" y="162.5" font-family="Arial,Helvetica,sans-serif" font-size="14" font-weight="400" fill="#57606a" text-anchor="middle">then store in DOMEM</text>
+<rect x="30" y="220" width="610" height="372" rx="8" fill="none" stroke="#d0d7de" stroke-width="1.5"/>
+<text xml:space="preserve" x="48" y="252" font-family="Arial,Helvetica,sans-serif" font-size="14.5" font-weight="700" fill="#57606a" text-anchor="start">Plane</text>
+<text xml:space="preserve" x="205" y="252" font-family="Arial,Helvetica,sans-serif" font-size="14.5" font-weight="700" fill="#57606a" text-anchor="end">NAND sum S</text>
+<text xml:space="preserve" x="235" y="252" font-family="Arial,Helvetica,sans-serif" font-size="14.5" font-weight="700" fill="#57606a" text-anchor="start">CCU step</text>
+<text xml:space="preserve" x="470" y="252" font-family="Arial,Helvetica,sans-serif" font-size="14.5" font-weight="700" fill="#57606a" text-anchor="end">A</text>
+<text xml:space="preserve" x="495" y="252" font-family="Arial,Helvetica,sans-serif" font-size="14.5" font-weight="700" fill="#57606a" text-anchor="start">Size of A</text>
+<rect x="31" y="272" width="608" height="40" fill="#f6f8fa"/>
+<text xml:space="preserve" x="48" y="298" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="700" fill="#1f2328" text-anchor="start">q7</text>
+<text xml:space="preserve" x="205" y="298" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="700" fill="#2e8b57" text-anchor="end">3,161</text>
+<text xml:space="preserve" x="235" y="298" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="400" fill="#1f2328" text-anchor="start">A = 3,161</text>
+<text xml:space="preserve" x="470" y="298" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="700" fill="#1f2328" text-anchor="end">3,161</text>
+<rect x="495" y="283" width="9" height="18" rx="3" fill="#8fcfa9"/>
+<text xml:space="preserve" x="48" y="338" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="700" fill="#1f2328" text-anchor="start">q6</text>
+<text xml:space="preserve" x="205" y="338" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="700" fill="#2e8b57" text-anchor="end">2,694</text>
+<text xml:space="preserve" x="235" y="338" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="400" fill="#1f2328" text-anchor="start">2 × 3,161 − 2,694</text>
+<text xml:space="preserve" x="470" y="338" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="700" fill="#1f2328" text-anchor="end">3,628</text>
+<rect x="495" y="323" width="11" height="18" rx="3" fill="#8fcfa9"/>
+<rect x="31" y="352" width="608" height="40" fill="#f6f8fa"/>
+<text xml:space="preserve" x="48" y="378" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="700" fill="#1f2328" text-anchor="start">q5</text>
+<text xml:space="preserve" x="205" y="378" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="700" fill="#2e8b57" text-anchor="end">3,128</text>
+<text xml:space="preserve" x="235" y="378" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="400" fill="#1f2328" text-anchor="start">2 × 3,628 − 3,128</text>
+<text xml:space="preserve" x="470" y="378" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="700" fill="#1f2328" text-anchor="end">4,128</text>
+<rect x="495" y="363" width="12" height="18" rx="3" fill="#8fcfa9"/>
+<text xml:space="preserve" x="48" y="418" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="700" fill="#1f2328" text-anchor="start">q4</text>
+<text xml:space="preserve" x="205" y="418" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="700" fill="#2e8b57" text-anchor="end">2,827</text>
+<text xml:space="preserve" x="235" y="418" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="400" fill="#1f2328" text-anchor="start">2 × 4,128 − 2,827</text>
+<text xml:space="preserve" x="470" y="418" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="700" fill="#1f2328" text-anchor="end">5,429</text>
+<rect x="495" y="403" width="16" height="18" rx="3" fill="#8fcfa9"/>
+<rect x="31" y="432" width="608" height="40" fill="#f6f8fa"/>
+<text xml:space="preserve" x="48" y="458" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="700" fill="#1f2328" text-anchor="start">q3</text>
+<text xml:space="preserve" x="205" y="458" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="700" fill="#2e8b57" text-anchor="end">2,739</text>
+<text xml:space="preserve" x="235" y="458" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="400" fill="#1f2328" text-anchor="start">2 × 5,429 − 2,739</text>
+<text xml:space="preserve" x="470" y="458" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="700" fill="#1f2328" text-anchor="end">8,119</text>
+<rect x="495" y="443" width="24" height="18" rx="3" fill="#8fcfa9"/>
+<text xml:space="preserve" x="48" y="498" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="700" fill="#1f2328" text-anchor="start">q2</text>
+<text xml:space="preserve" x="205" y="498" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="700" fill="#2e8b57" text-anchor="end">3,489</text>
+<text xml:space="preserve" x="235" y="498" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="400" fill="#1f2328" text-anchor="start">2 × 8,119 − 3,489</text>
+<text xml:space="preserve" x="470" y="498" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="700" fill="#1f2328" text-anchor="end">12,749</text>
+<rect x="495" y="483" width="38" height="18" rx="3" fill="#8fcfa9"/>
+<rect x="31" y="512" width="608" height="40" fill="#f6f8fa"/>
+<text xml:space="preserve" x="48" y="538" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="700" fill="#1f2328" text-anchor="start">q1</text>
+<text xml:space="preserve" x="205" y="538" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="700" fill="#2e8b57" text-anchor="end">3,297</text>
+<text xml:space="preserve" x="235" y="538" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="400" fill="#1f2328" text-anchor="start">2 × 12,749 − 3,297</text>
+<text xml:space="preserve" x="470" y="538" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="700" fill="#1f2328" text-anchor="end">22,201</text>
+<rect x="495" y="523" width="67" height="18" rx="3" fill="#8fcfa9"/>
+<text xml:space="preserve" x="48" y="578" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="700" fill="#1f2328" text-anchor="start">q0</text>
+<text xml:space="preserve" x="205" y="578" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="700" fill="#2e8b57" text-anchor="end">2,770</text>
+<text xml:space="preserve" x="235" y="578" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="400" fill="#1f2328" text-anchor="start">2 × 22,201 − 2,770</text>
+<text xml:space="preserve" x="470" y="578" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="700" fill="#c55a11" text-anchor="end">41,632</text>
+<rect x="495" y="563" width="125" height="18" rx="3" fill="#c55a11"/>
+<rect x="665" y="220" width="305" height="150" rx="8" fill="#fbe5d6" stroke="#c55a11" stroke-width="2.2"/>
+<text xml:space="preserve" x="817.5" y="254" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="700" fill="#1f2328" text-anchor="middle">Result for output slot 0</text>
+<text xml:space="preserve" x="817.5" y="294" font-family="Arial,Helvetica,sans-serif" font-size="19" font-weight="700" fill="#1f2328" text-anchor="middle">Y = 41,632 − 4,080</text>
+<text xml:space="preserve" x="817.5" y="330" font-family="Arial,Helvetica,sans-serif" font-size="25" font-weight="700" fill="#c55a11" text-anchor="middle">Y = 37,552</text>
+<text xml:space="preserve" x="817.5" y="356" font-family="Arial,Helvetica,sans-serif" font-size="14" font-weight="700" fill="#2e8b57" text-anchor="middle">✓ matches the golden model</text>
+<rect x="665" y="390" width="305" height="202" rx="8" fill="none" stroke="#d0d7de" stroke-width="1.5"/>
+<text xml:space="preserve" x="681" y="418" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="700" fill="#1f2328" text-anchor="start">Why subtract 4080 only once?</text>
+<text xml:space="preserve" x="681" y="446" font-family="Arial,Helvetica,sans-serif" font-size="14" font-weight="400" fill="#1f2328" text-anchor="start">Signed weight:</text>
+<text xml:space="preserve" x="681" y="467" font-family="Arial,Helvetica,sans-serif" font-size="14" font-weight="400" fill="#1f2328" text-anchor="start">   w = −128·w[7] + Σ 2^q·w[q]</text>
+<text xml:space="preserve" x="681" y="488" font-family="Arial,Helvetica,sans-serif" font-size="14" font-weight="400" fill="#1f2328" text-anchor="start">The loop gives</text>
+<text xml:space="preserve" x="681" y="509" font-family="Arial,Helvetica,sans-serif" font-size="14" font-weight="400" fill="#1f2328" text-anchor="start">   A = 128·S7 − Σ 2^q·Sq</text>
+<text xml:space="preserve" x="681" y="530" font-family="Arial,Helvetica,sans-serif" font-size="14" font-weight="400" fill="#1f2328" text-anchor="start">Each S carries one 4080:</text>
+<text xml:space="preserve" x="681" y="551" font-family="Arial,Helvetica,sans-serif" font-size="14" font-weight="400" fill="#1f2328" text-anchor="start">   4080 × (128 − 127) = 4080,</text>
+<text xml:space="preserve" x="681" y="572" font-family="Arial,Helvetica,sans-serif" font-size="14" font-weight="400" fill="#1f2328" text-anchor="start">   so Y = A − 4080 = Σ x·w.</text>
+<text xml:space="preserve" x="30" y="622" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="400" fill="#57606a" text-anchor="start">Example: slot 0 (channel 0, vector 0) of the whole-chip test tb_chip_top (tb/full_chip/ams); Y matches mac() in docs/cim-chip-guide/site/model.js.</text>
+</svg>
