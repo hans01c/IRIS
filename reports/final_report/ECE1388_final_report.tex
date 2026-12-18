@@ -53,7 +53,7 @@
 % =====================================================================
 \section{What the chip does and why}
 
-IRIS is a digital static random-access memory (SRAM) compute-in-memory (CIM) accelerator for small neural networks in TSMC 65\,nm. It computes 16-element dot products of unsigned 8-bit activations and signed 8-bit weights inside the memory, with signed 32-bit results. The host sends the weights encrypted with Ascon-AEAD128, the lightweight authenticated-encryption standard~[5]. The chip makes its key from the power-up state of its own weight SRAM (a physical unclonable function, PUF), decrypts the weights, and checks a 128-bit authentication tag before any compute.
+IRIS is a digital static random-access memory (SRAM) compute-in-memory (CIM) accelerator for small neural networks in TSMC 65\,nm. It computes 16-element dot products of unsigned 8-bit activations and signed 8-bit weights inside the memory, with signed 32-bit results. The host sends the weights encrypted with Ascon-AEAD128, the lightweight authenticated-encryption standard~[5]. At power-up, the chip evaluates its own weight SRAM as a physical unclonable function (PUF) to make its key, decrypts the weights, and checks a 128-bit authentication tag before any compute.
 
 \textbf{Research gap.} Earlier secure CIM designs~[2],~[3] encrypt the weights but do not check whether they were changed, and a few flipped weight bits can break a network~[4]. IRIS keeps the PUF and Ascon scheme of Ashok \textit{et al.}~[2] and adds the tag check. To our knowledge, it is the first secure CIM design that authenticates its weights and blocks compute on a failed check. The 9T compute cell comes from GPCIM~[1].
 
@@ -62,7 +62,7 @@ IRIS is a digital static random-access memory (SRAM) compute-in-memory (CIM) acc
 
 The host talks to the chip through a serial port. Only the CIM interface sends memory commands, and the periphery control turns them into word-line and sensing pulses.
 \begin{enumerate}[leftmargin=*,itemsep=0pt,topsep=1pt,parsep=0pt]
-  \item \textbf{Key generation.} At power-up, the PUF controller reads the weight SRAM in PUF mode, corrects unstable bits with helper data, and derives the key with the Ascon core.
+  \item \textbf{Key generation.} At power-up, the PUF controller reads the weight SRAM in PUF mode, drops unstable bits and corrects errors with a 3$\times$ repetition code using public helper data, and derives the key with the Ascon core.
   \item \textbf{Weight load.} 64 bytes of encrypted weights, a one-time number and the tag pass through Ascon. Decrypted weights reach the $32\times16$ weight SRAM only through the CIM interface.
   \item \textbf{Compute.} Two activation vectors (16 bytes each) sit in the $16\times16$ CIM array. The weights are applied one bit position at a time (a bit-plane), most significant bit first, and each cell outputs activation bit AND weight bit. The Group MUX picks one vector (128 product bits). The central compute unit (CCU) adds the 16 products of each plane and combines the 8 plane sums into a 32-bit result, weighting bit $k$ by $2^k$ and the sign bit by $-2^7$ (two's complement).
   \item \textbf{Output.} The 8 results of a job (2 activation $\times$ 4 weight vectors) go to the $16\times16$ output memory. Post-processing adds a bias, zeroes negative values, shifts, and limits the result to the 8-bit range.
@@ -71,7 +71,7 @@ The host talks to the chip through a serial port. Only the CIM interface sends m
 % =====================================================================
 \section{Circuit design (Figs.~\ref{fig:gmux}, \ref{fig:cellsch}, \ref{fig:macros}, \ref{fig:cells})}
 
-\textbf{Weight SRAM:} $32\times16$ eight-transistor (8T) feedback-cut cells ($3.325\times2.68\,\mu$m). Cutting the feedback at power-up lets transistor mismatch set each cell, so the same array is the PUF. \textbf{CIM array:} $16\times16$ nine-transistor (9T) cells, a six-transistor (6T) storage cell plus a three-transistor AND port. \textbf{Group MUX:} 128 inverting 8T tri-state 2:1 bits ($2.54\times2.62\,\mu$m) at the array edge. \textbf{Output memory:} $16\times16$ 8T cells with separate write and read ports.
+\textbf{Weight SRAM:} $32\times16$ eight-transistor (8T) feedback-cut cells ($3.325\times2.68\,\mu$m). The same array is the PUF. At power-up, each row is evaluated once: CUTB\,=\,0 splits the latch, the bitlines pre-discharge both internal nodes, then the halves rejoin and transistor mismatch decides the bit. After layout extraction, 48.9\% of the bits are 1, and every read, write and PUF phase fits one 5\,ns clock. \textbf{CIM array:} $16\times16$ nine-transistor (9T) cells, a six-transistor (6T) storage cell plus a three-transistor AND port. \textbf{Group MUX:} 128 inverting 8T tri-state 2:1 bits ($2.54\times2.62\,\mu$m) at the array edge. \textbf{Output memory:} $16\times16$ 8T cells with separate write and read ports.
 
 % =====================================================================
 \section{Physical design (Figs.~\ref{fig:chip}--\ref{fig:core})}
@@ -83,7 +83,7 @@ The host talks to the chip through a serial port. Only the CIM interface sends m
 % =====================================================================
 \section{Verification and results (Tables~\ref{tab:spec}--\ref{tab:drc}, Figs.~\ref{fig:puf}--\ref{fig:lvs})}
 
-\textbf{Function.} The routed netlist, simulated with its layout delays at TT, passes the full test bench (1,196 checks, 0 errors). Ascon passes all 1,089 official known-answer tests, and one flipped bit in the encrypted weights or the tag gives an authentication error and clears the weights. A full-chip analog/mixed-signal simulation with the transistor-level memories matches all 8 outputs, and the PUF key is correct in 99.69--99.85\% of chips at every corner (Fig.~\ref{fig:puf}). A small three-layer neural network reads handwritten digits (MNIST): 784 input pixels, 32 hidden neurons and 10 outputs (Fig.~\ref{fig:mnist}). The chip computes the dot products in 16-input slices, and the host adds the slices. In post-layout gate-level simulation with I/O cells, the chip classifies 8 test images correctly, and its bit-exact model reaches 97.13\% on 10,000 test images.
+\textbf{Function.} The routed netlist, simulated with its layout delays at TT, passes the full test bench (1,196 checks, 0 errors). Ascon passes all 1,089 official known-answer tests, and one flipped bit in the encrypted weights or the tag gives an authentication error and clears the weights. A full-chip analog/mixed-signal simulation with the transistor-level memories matches all 8 outputs, and the PUF key is correct in 99.69--99.85\% of chips at every corner (Fig.~\ref{fig:puf}). Enrollment reads each cell three times at 1.0\,V and once each at 0.85 and 1.15\,V (memory supply set off chip) and masks every cell that disagrees (about 7\%). At FF and 85\,$^\circ$C, 4.1\% of the bits lean toward previously written data, so the PUF is evaluated only after power-up, before any weight write. A small three-layer neural network reads handwritten digits (MNIST): 784 input pixels, 32 hidden neurons and 10 outputs (Fig.~\ref{fig:mnist}). The chip computes the dot products in 16-input slices, and the host adds the slices. In post-layout gate-level simulation with I/O cells, the chip classifies 8 test images correctly, and its bit-exact model reaches 97.13\% on 10,000 test images.
 
 \textbf{Power.} At TT, 1.0\,V and 200\,MHz, power comes from PrimePower for the logic and from Spectre on the macros' layout-extracted netlists, both driven by the gate-level activity. At the peak rate (one bit-plane per 22 cycles) the chip uses 4.70\,mW, or 258\,pJ per 8-bit multiply-accumulate (5.1\% leakage). Layout parasitics raise the macro dynamic energy 1.6--3.3$\times$, but the macros are 1.5\% of the energy, so the total changes by 0.2\%. The clock uses 90.5\% of the logic power (no gating). Security logic takes 20.0\% of the area and 30.3\% of the energy.
 
@@ -97,7 +97,7 @@ The host talks to the chip through a serial port. Only the CIM interface sends m
 \toprule
 Kuan-Yu Liu & CIM interface, CCU, Ascon, Group MUX, full-chip integration, pad frame, MNIST test \\
 Irene Li & 9T CIM array, macro PEX and delay analysis, output memory 8T cell and row layout \\
-Shenghao Jin & Weight SRAM (8T PUF cell, array and macro, PEX and delay analysis), PUF controller \\
+Shenghao Jin & Weight SRAM and PUF (8T cell design, PUF Monte Carlo and corner verification, enrollment scheme, cell, array and macro layout, PEX, timing and sense-amplifier verification), PUF controller \\
 Kuan-Yu Chang & Memory periphery, output memory, memory controller and mixed-signal simulation \\
 Jiawei Yang & Serial port, registers, controller, post-processing, output buffer, digital top APR \\
 \bottomrule
@@ -237,7 +237,7 @@ MNIST (784-32-10) & 27.3\,$\mu$J and 5.85\,ms per image \\
 \begin{figure}[!htbp]
   \centering
   \fig{puf_key_rate.png}{0.9\linewidth}
-  \caption{128-bit PUF key success rate per condition (Monte Carlo on the extracted cell, 8,000 virtual chips each, no majority vote).}
+  \caption{128-bit PUF key success rate per condition (Monte Carlo on the extracted cell, 8,000 virtual chips each, with enrollment masking and the 3$\times$ repetition code, without temporal majority voting).}
   \label{fig:puf}
 \end{figure}
 
