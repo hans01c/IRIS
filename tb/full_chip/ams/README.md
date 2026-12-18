@@ -47,7 +47,7 @@ The arrays are Hans's cell `final_project_lib/mem_arrays`:
 From the repo root, with ModelSim or Questa, or `SIM=iverilog`:
 
 ```sh
-sh scripts/jiawei/sim_all.sh
+sh scripts/digital_ctrl/sim_all.sh
 ```
 
 The `chip_top` line must say `PASS: whole chip, PUF key, ASCON weights, one job` (287 frames). Checked in Questa FSE on 2026-11-24 after the files moved here.

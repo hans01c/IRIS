@@ -121,8 +121,8 @@ Not changed, on purpose:
 | `tb/full_chip/gen_chip_real.py`, `tb/full_chip/data/*.hex` | its data: helper words from Ana's `puf_golden.py`, weights encrypted with Ana's `ascon_golden.py` (official Ascon-AEAD128 model) |
 | `sw/cim_regs.vh` | register / command numbers for testbench hosts |
 | `constraints/digital_ctrl.sdc` | 5 ns clock, 30 % I/O budget (same rules as `periph_ctrl.sdc`, `cim_if.sdc`) |
-| `scripts/jiawei/install.sh` | copies one block into a fresh course flow (Tutorial 4) |
-| `scripts/jiawei/sim_all.sh` | runs every test in one go (ModelSim or Icarus) |
+| `scripts/digital_ctrl/install.sh` | copies one block into a fresh course flow (Tutorial 4) |
+| `scripts/digital_ctrl/sim_all.sh` | runs every test in one go (ModelSim or Icarus) |
 
 ---
 
@@ -298,15 +298,15 @@ git pull                                  # everything the tests need is in this
 ```tcsh
 source <flow>/setup.csh                   # any unzipped course flow: puts ModelSim on the PATH
 cd ~/sram-cim-accelerator
-sh scripts/jiawei/sim_all.sh
+sh scripts/digital_ctrl/sim_all.sh
 ```
-Expect 18 lines, each `PASS: …  [0 error lines]`. Logs are in `sim_out/`. (Without ModelSim: `SIM=iverilog sh scripts/jiawei/sim_all.sh`.)
+Expect 18 lines, each `PASS: …  [0 error lines]`. Logs are in `sim_out/`. (Without ModelSim: `SIM=iverilog sh scripts/digital_ctrl/sim_all.sh`.)
 
 ### 5.2 One block through the course flow (repeat per block)
 Recommended order: `serial_if` → `serial_route` → `csr` → `agu` → `input_buffer` → `formatter` → `postproc` → `output_buffer` → `controller` → `digital_ctrl_plain` → `digital_ctrl`.
 ```tcsh
 unzip ece1388_digital_flow_tsmcN65.zip -d ~/flow_serial_if          # a fresh copy per block
-sh ~/sram-cim-accelerator/scripts/jiawei/install.sh serial_if ~/flow_serial_if/ece1388_digital_flow_tsmcN65
+sh ~/sram-cim-accelerator/scripts/digital_ctrl/install.sh serial_if ~/flow_serial_if/ece1388_digital_flow_tsmcN65
 cd ~/flow_serial_if/ece1388_digital_flow_tsmcN65
 source setup.csh                  # prompt shows [ece1388_serial_if]
 

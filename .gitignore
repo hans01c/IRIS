@@ -64,3 +64,6 @@ reports/periph_ctrl/wl_buffer/wl_buffer_layout.png
 reports/periph_ctrl/write_driver/write_driver_layout.png
 # mem_arrays raw probe / map / check output and shortened Calibre results (totals are in the README)
 reports/mem_array/*.txt
+
+# Output of scripts/digital_ctrl/sim_all.sh
+sim_out/

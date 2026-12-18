@@ -6,7 +6,7 @@ Timing constraints (SDC) for the block-level synthesis runs. All use a 5 ns cloc
 |---|---|
 | `ccu.sdc` | CCU synthesis (`scripts/ccu/`) |
 | `cim_if.sdc` | CIM interface synthesis (`scripts/cim_if/`) |
-| `digital_ctrl.sdc` | Blocks 01–06, 13, 14 (`digital_ctrl`; `scripts/jiawei/install.sh` copies it in) |
+| `digital_ctrl.sdc` | Blocks 01–06, 13, 14 (`digital_ctrl`; `scripts/digital_ctrl/install.sh` copies it in) |
 | `periph_ctrl.sdc` | Block 08 synthesis (`scripts/periph_ctrl/`) |
 | `digital_top.sdc` | `digital_top` course flow (`scripts/digital_top/install.sh` copies it in) |
 

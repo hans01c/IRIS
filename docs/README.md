@@ -7,9 +7,9 @@ Specifications, drawings, requirements and reference papers. The final results o
 |---|---|
 | [cim-chip-guide/](cim-chip-guide/) | Team website: one page per block with its tasks, interface signals, owners and status. Open `index.html`; no server is needed |
 | [architecture/](architecture/) | Hardware drawings: the whole-chip block diagram, the CIM overview and one folder per block |
-| [floorplan/](floorplan/) | Early chip, core and padframe floorplan drafts (November 2026); the final layout is in `reports/full_chip/` |
+| [archive/floorplan/](archive/floorplan/) | Early chip, core and padframe floorplan drafts (November 2026); the final layout is in `reports/full_chip/` |
 | [requirements/final-project.md](requirements/final-project.md) | Course requirement map: source pages, requirements versus recommendations, schedule |
-| [discussion/](discussion/) | Topic-selection brief from October 2026; older than the architecture, it does not override it |
+| [archive/discussion/](archive/discussion/) | Topic-selection brief from October 2026; older than the architecture, it does not override it |
 | [paper/](paper/) | Reference papers (PDF) |
 
 ## cim-chip-guide/

@@ -40,7 +40,7 @@ Every check writes an `AMS ...` line (time in ns) to the simulator log and to `c
 ## 1. On your own computer (repo)
 
 1. In VS Code: switch to your branch, merge `main` into it, unzip the package into the repo root.
-2. Run `SIM=iverilog sh scripts/jiawei/sim_all.sh` (or ModelSim on UG). Expect 18 lines with PASS; the last one is `chip_top`, which is the same test as in Virtuoso, all digital.
+2. Run `SIM=iverilog sh scripts/digital_ctrl/sim_all.sh` (or ModelSim on UG). Expect 18 lines with PASS; the last one is `chip_top`, which is the same test as in Virtuoso, all digital.
 3. Commit and push (don't commit `sim_out/` or `chip_ams.log`).
 
 ## 2. Course flow for `digital_top` (UG machine): needed for layout

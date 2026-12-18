@@ -2,7 +2,7 @@
 # pin_placement.tcl -- digital_top (replaces apr/user_scripts/pin_placement.tcl)
 # Copied by scripts/digital_top/install.sh.
 #
-# Floorplan idea (docs/floorplan, padframe.js): the CIM core (mem_arrays) sits
+# Floorplan idea (docs/archive/floorplan, padframe.js): the CIM core (mem_arrays) sits
 # on the LEFT of the digital block, the pads with the serial pins on the RIGHT.
 # So every memory-side pin is on the LEFT edge, grouped by memory in the order
 # below (top to bottom), and the 7 chip pins are on the RIGHT edge.

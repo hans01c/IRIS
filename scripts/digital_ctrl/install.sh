@@ -3,7 +3,7 @@
 # course digital flow (Tutorial 4), ready for: RTL sim -> synthesis -> post-synth sim.
 #
 # Usage (on a UG machine):
-#   sh <repo>/scripts/jiawei/install.sh <block> <path>/ece1388_digital_flow_tsmcN65
+#   sh <repo>/scripts/digital_ctrl/install.sh <block> <path>/ece1388_digital_flow_tsmcN65
 #   <block> = serial_if | csr | controller | agu | input_buffer | formatter |
 #             postproc | output_buffer | digital_ctrl_plain | digital_ctrl
 #

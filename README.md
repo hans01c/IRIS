@@ -153,15 +153,14 @@ The team website [docs/cim-chip-guide/](docs/cim-chip-guide/) has the specificat
 | [constraints/](constraints/) | Timing constraints (SDC) for the block-level synthesis runs |
 | [reports/](reports/) | Results and write-ups per block and for the full chip |
 | [sw/](sw/) | Register and command definitions for the host |
-| `custom/`, `models/`, `physical/` | Placeholders; their contents live in `tb/`, `scripts/full_chip_flow/` and the Cadence libraries |
 
 Cadence views (schematics, layouts) are in the team members' Cadence libraries on the EECG
 servers, not in git.
 
 ## How to run
 
-- **Block testbenches** (all digital blocks and the system tests): `sh scripts/jiawei/sim_all.sh`
-  (ModelSim) or `SIM=iverilog sh scripts/jiawei/sim_all.sh`.
+- **Block testbenches** (all digital blocks and the system tests): `sh scripts/digital_ctrl/sim_all.sh`
+  (ModelSim) or `SIM=iverilog sh scripts/digital_ctrl/sim_all.sh`.
 - **Full chip**: follow [scripts/full_chip_flow/README.md](scripts/full_chip_flow/README.md), steps 1–8.
 - **Memory AMS simulation**: [tb/periph_ctrl/ams/README.md](tb/periph_ctrl/ams/README.md); whole-chip
   AMS: [tb/full_chip/ams/README.md](tb/full_chip/ams/README.md).

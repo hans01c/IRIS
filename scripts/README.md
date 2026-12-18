@@ -14,7 +14,7 @@ its top; the folders with a README have the full steps.
 
 | Folder | Block | Contents |
 |---|---|---|
-| `jiawei/` | 01–06, 13, 14 | `sim_all.sh` runs every digital testbench and the system tests; `install.sh` puts one block into the course digital flow; `blocks.txt` lists the blocks and their testbenches |
+| `digital_ctrl/` | 01–06, 13, 14 | `sim_all.sh` runs every digital testbench and the system tests; `install.sh` puts one block into the course digital flow; `blocks.txt` lists the blocks and their testbenches |
 | `cim_if/`, `ccu/` | 07, 11 | Block-level synthesis (`synth.tcl`, `rtl.f`) |
 | [periph_ctrl/](periph_ctrl/) | 08 | Course flow for `periph_ctrl` (RTL sim, synthesis, post-synthesis sim); `pack_ams.sh` packs the memory AMS testbench for the UG machines |
 | `digital_top/` | 01–08, 11, PUF + Ascon | Course flow for `digital_top` (synthesis, floorplan, pin placement, Innovus plug-ins); `make_virtuoso_files.py` writes the Verilog views for the AMS testbench |

@@ -7,8 +7,8 @@ self-checking. They compare against Python golden models or against `mac()` in
 Run every digital testbench and the system tests from the repo root:
 
 ```sh
-sh scripts/jiawei/sim_all.sh                 # ModelSim
-SIM=iverilog sh scripts/jiawei/sim_all.sh    # Icarus Verilog 11+
+sh scripts/digital_ctrl/sim_all.sh                 # ModelSim
+SIM=iverilog sh scripts/digital_ctrl/sim_all.sh    # Icarus Verilog 11+
 ```
 
 The testbench of the final chip core (`cim_chip_core`, gate level with SDF) is in

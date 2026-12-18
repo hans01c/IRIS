@@ -1,7 +1,7 @@
 #!/bin/sh
 # Run every testbench of blocks 01-06, 13, 14 (RTL) plus the system tests, from the repo root.
-#   sh scripts/jiawei/sim_all.sh            ModelSim (UG machines, after sourcing the course setup.csh)
-#   SIM=iverilog sh scripts/jiawei/sim_all.sh   Icarus Verilog 11+ (any Linux / macOS)
+#   sh scripts/digital_ctrl/sim_all.sh            ModelSim (UG machines, after sourcing the course setup.csh)
+#   SIM=iverilog sh scripts/digital_ctrl/sim_all.sh   Icarus Verilog 11+ (any Linux / macOS)
 # Prints one PASS / FAIL line per test; full logs go to sim_out/<test>.log.
 # The system tests use the team files that are in main: rtl/cim_if.v (07 v2), rtl/ccu.v,
 # rtl/periph_ctrl.v, tb/cim_if/periph_stub.v and tb/cim_if/periph_real.v.
