@@ -4,7 +4,7 @@ Verified October 25, 2026 against the supplied local sources. Requirements below
 
 ## Authoritative files
 
-All are in `$HOME/Library/Mobile Documents/com~apple~CloudDocs/School/Ece1388`:
+All are course documents (local copies, not in git):
 
 - `Final+Project.pdf`, titled **Final Project Guidelines (Tentative)**,17 PDF pages. Its year is not established by the title; do not invent a2026 version label.
 - `outline_2026.pdf`, p.1: newer dated schedule; the handout itself says the outline contains the latest schedule.
