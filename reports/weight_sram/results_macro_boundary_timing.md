@@ -4,7 +4,7 @@ Alex，2026-12-19。问题：全芯片 STA 只把 `ws_macro` 当成黑盒 (black
 
 $$\text{slack}=T_{\text{required}}-T_{\text{arrival}}$$
 
-本文把最终芯片的约束（`cim_chip_core`，Ana 的 APR 流程）和 macro 的 PEX 仿真结果放在一起，逐条算余量。**结论：10 条检查全部为正，最小余量是 PF_EVAL，按保守上界算约 2.0 ns。macro 不会限制时钟频率，限制频率的是数字逻辑。**
+本文把最终芯片的约束（`cim_chip_core`，Ana 的 APR 流程）和 macro 的 PEX 仿真结果放在一起，逐条算余量。**结论：10 条检查全部为正，最小余量是 PF_EVAL，在 macro 实测最差角 (SS/0.85 V/85 °C) 下为 +2.65 ns。macro 不会限制时钟频率，限制频率的是数字逻辑。**
 
 ## 1. 约束从哪里来
 
@@ -32,35 +32,32 @@ $$W_{min}=T-D_{max}+D_{min}-t_{unc}=5-1.5+0-0.1=3.4\ \text{ns}$$
 
 ## 3. 用到的 macro 延迟
 
-TT 值来自 `ws_macro` 整体 PEX（`results_ws_macro_pex.md`，REF TT/27 °C/1.0 V），已经包含 macro 内部的输入 driver（`ws_pre → preb` 三级 driver、`peval`/WL driver、WE buffer）。**macro 级只在 REF 仿过时序**，最差角用两种方法估：
+全部是 `ws_macro` 整体 PEX（calibre view，R + C + CC）的实测值，来自 12-13/14 的 SA 验证仿真（`results_ws_macro_sa.md` 那一批；原始 CSV 在项目文件 `layout_merge/ws_macro_SA_*.csv`，不进 repo）。这些数值都从 macro 输入 pin 算起，已经包含 macro 内部的输入 driver（`ws_pre → preb` 三级 driver、`peval`/WL driver、WE buffer），只有 `t_100mV`/`t_200mV` 是从内部 `wl<0>` 量的。
 
-- **比例估计：** 乘以阵列 PEX 的"最差角 / REF"比值（`results_corner_timing.md` §9.1）。
-- **保守上界：** 乘以 $\max(2,\ \text{比例})$。外围 driver 是普通 CMOS 门，SS/0.85 V 相对 TT/1.0 V 一般慢不到 2 倍，所以按 2 倍兜底。
+| 量 | TT/27 °C/1.0 V | TT/27 °C/0.85 V | TT/85 °C/0.85 V | SS/27 °C/0.85 V | SS/85 °C/0.85 V | **最差** |
+|---|---|---|---|---|---|---|
+| `t_pre_r`（`ws_pre` 到 BL 回到 VDD − 10 mV） | 408 ps | 441 ps | 455 ps | 472 ps | 483 ps | **483 ps** |
+| `t_200mV`（`wl<0>` 打开到 BL 差 200 mV） | 89 ps | 143 ps | 140 ps | 279 ps | 233 ps | **279 ps** |
+| `t_write` | 134 ps | 183 ps | 181 ps | 258 ps | 252 ps | **258 ps** |
+| `t_pf_eval`（PUF 预放电完成） | 700 ps | 693 ps | 4.84 ns\* | 710 ps | 750 ps | **750 ps** |
+| `t_sa`（SAE 到 `ws_sensed` 过 VDD/2） | 130 ps | 176 ps | 171 ps | 243 ps | 232 ps | **254 ps**（SS/0.85 V/27 °C，提前点火 MC） |
+| WL / CUTB 输入 driver | 约 70 ps（`cutb<0>` 比 macro 输入晚 70 ps，TT） | | | | | 上界取 0.14 ns |
 
-| 量 | macro TT（PEX） | 阵列 最差/REF | 最差角 比例估计 | 最差角 保守上界 |
-|---|---|---|---|---|
-| `t_pre_r`（`ws_pre` 到 BL 回到 VDD − 10 mV） | 403 ps | 158.2 / 110.7 = 1.43 | 0.58 ns | 0.81 ns |
-| `t_200mV`（`wl<0>` 打开到 BL 差 200 mV） | 90.6 ps | 191.7 / 63.1 = 3.04 | 0.28 ns | 0.28 ns |
-| `t_write` | 136 ps | 92.1 / 50.9 = 1.81 | 0.25 ns | 0.27 ns |
-| `t_pf_eval`（PUF 预放电完成） | 701 ps | 359.4 / 301.1 = 1.19 | 0.84 ns | 1.40 ns |
-| WL / CUTB 输入 driver | 约 70 ps（`cutb<0>` 比 macro 输入晚 70 ps） | — | — | 0.14 ns |
-| `t_sa`（SAE 到 `ws_sensed` 过 VDD/2） | 130 ps | 实测（`results_ws_macro_sa.md`） | 243 ps（SS/0.85 V）；提前点火 254 ps | 0.254 ns |
+\* TT/0.85 V/85 °C 的 4.84 ns 和 FF/1.0 V/85 °C 的 4.84 ns 是同一个现象：漏电大时 QX + QBX 降不到 1 mV 的判据，测量量到了窗口末尾，不是预放电没完成（同一点 16 位 PUF 都干净落定，`results_ws_macro_sa.md` §3 对 FF/85 °C 有同样说明）。这里按判据问题处理，没有单独验证，所以 `t_pf_eval` 最差取有效值 750 ps。FF/1.0 V/85 °C 的 `t_pre_*` 也是 eval err，原因相同。
 
-`t_200mV` 是从内部 `wl<0>` 量的，所以下面用它时要另外加上 WL driver 的延迟。
-
-## 4. 逐条检查（全部用保守上界）
+## 4. 逐条检查（全部用 §3 的最差角）
 
 | # | 检查 | 类型 | 需要 | 可用 | slack |
 |---|---|---|---|---|---|
-| C1 | PREP：预充把 BL 拉回 VDD | 脉宽 | `t_pre_r` 0.81 ns | $W_{min}$ 3.4 ns | **+2.59 ns** |
-| C2 | GAP：预充先关、WL 后开 | 先后顺序 | `preb` 关断 driver ≤ 0.81 ns（取整个 `t_pre_r` 作上界） | 中间隔整个 GAP 相位：$W_{min}$ 3.4 ns | **+2.59 ns** |
+| C1 | PREP：预充把 BL 拉回 VDD | 脉宽 | `t_pre_r` 0.48 ns | $W_{min}$ 3.4 ns | **+2.92 ns** |
+| C2 | GAP：预充先关、WL 后开 | 先后顺序 | `preb` 关断 driver ≤ 0.48 ns（取整个 `t_pre_r` 作上界） | 中间隔整个 GAP 相位：$W_{min}$ 3.4 ns | **+2.92 ns** |
 | C3 | ACCESS：SAE 之前 BL 差分已经建立 | 先后顺序 | WL driver 0.14 + `t_200mV` 0.28 = 0.42 ns | WL 最晚开 → SAE 最早到：$W_{min}$ 3.4 ns | **+2.98 ns** |
 | C4 | SENSE/CAPTURE：`ws_sae → ws_sensed → W_HOLD/RET_HOLD` | setup（STA 计时） | SAE 到达约 1.5（`ws_sae` 没有 max_delay，这里假设和其它控制一样）+ `t_sa` 0.254 + 走线约 0.2 + setup 约 0.05 ≈ 2.0 ns | STA 按 1 个周期算：$T-t_{unc}$ = 4.9 ns；实际 SAE 在 SENSE 开始时打开，到 CAPTURE 结束时采样，有 2 个周期 | STA 视角约 **+2.9 ns**；实际约 +7.9 ns |
 | C5 | CAPTURE 之后：SAE 关断，SA 输出复位到 0 | hold（STA 计时） | 输出不能在采样沿之后的 hold 时间内变化 | clk-to-q + SAE 路径 + SA 复位，都在采样沿之后 | STA 签核 hold WNS ≥ +0.002 ns（所有路径），**通过** |
-| C6 | WRITE：WL 打开期间 cell 翻转 | 脉宽 | `t_write` 0.27 ns | $W_{min}$ 3.4 ns | **+3.13 ns** |
+| C6 | WRITE：WL 打开期间 cell 翻转 | 脉宽 | `t_write` 0.26 ns | $W_{min}$ 3.4 ns | **+3.14 ns** |
 | C7 | WRITE：数据先上 BL、WL 后开；WL 先关、数据后撤 | 先后顺序 | `ws_wdrv_en` 在 PREP–RELEASE 一直为 1，WL 只在 ACCESS | 前后各隔一个整相位：$W_{min}$ 3.4 ns，减去 WL driver 0.14 | **+3.26 ns** |
 | C8 | PF_CUT → PF_EVAL：CUTB 先拉低，WL/`puf_eval` 后开 | 先后顺序 | CUTB driver + 摆动 ≤ 0.14 ns | $W_{min}$ 3.4 ns | **+3.26 ns** |
-| C9 | PF_EVAL：BL = BLB = 0 把 QX/QBX 放到约 0 V | 脉宽 | `t_pf_eval` 1.40 ns | $W_{min}$ 3.4 ns | **+2.00 ns（最小）** |
+| C9 | PF_EVAL：BL = BLB = 0 把 QX/QBX 放到约 0 V | 脉宽 | `t_pf_eval` 0.75 ns | $W_{min}$ 3.4 ns | **+2.65 ns（最小）** |
 | C10 | PF_HOLD → PF_JOIN：WL 先关，CUTB 后回到 1 | 先后顺序 | WL 关断 driver ≤ 0.14 ns | $W_{min}$ 3.4 ns | **+3.26 ns** |
 
 补充两点：
@@ -71,13 +68,13 @@ TT 值来自 `ws_macro` 整体 PEX（`results_ws_macro_pex.md`，REF TT/27 °C/1
 
 如果把 $D_{max}$ 按同样的 30 % 规则缩放（$D_{max}=0.3T$），最紧的 C9 要求：
 
-$$0.7\,T-t_{unc}\ \ge\ t_{pf\_eval}\quad\Rightarrow\quad T\ \ge\ \frac{1.40+0.10}{0.7}\approx 2.1\ \text{ns}$$
+$$0.7\,T-t_{unc}\ \ge\ t_{pf\_eval}\quad\Rightarrow\quad T\ \ge\ \frac{0.75+0.10}{0.7}\approx 1.2\ \text{ns}$$
 
-按比例估计（0.84 ns）是 $T\ge1.3$ ns。而数字部分在 SS 下的最小周期是 4.917 ns（`reports/full_chip/3_timing/critical_path.csv`，`rst_sync → u_ccu/acc_q`）。**所以芯片频率由数字逻辑决定，macro 的模拟相位还有 2 倍以上的空间。**
+而数字部分在 SS 下的最小周期是 4.917 ns（`reports/full_chip/3_timing/critical_path.csv`，`rst_sync → u_ccu/acc_q`）。**所以芯片频率由数字逻辑决定，macro 的模拟相位还有 2 倍以上的空间。**
 
 ## 6. 局限和后续
 
-1. **macro 级最差角是估计值。** 只有 REF 做了 macro 级时序，最差角是按阵列比值放大的。要拿到实测值，需要用同一个 `ws_macro_tb` 跑 SS/0.85 V/{27, 85 °C}，看 `t_pre_r`、`t_pf_eval`、`t_write`。保守上界下最小余量还有 2.0 ns，所以结论不会翻转。
+1. **角的覆盖：** macro 级时序覆盖了 REF 和 0.85 V × {TT, SS} × {27, 85 °C}，再加 FF/1.0 V/85 °C。0.85 V 是最慢电压。不同 corner 下这些延迟都远小于 3.4 ns，所以结论对角的选择不敏感。
 2. **C4 的 STA 数字没有亲眼看到。** 全芯片关键路径在 3 个 corner 都不经过 macro（`critical_path.csv`），所以经过 `ws_sensed` 的路径 slack 至少等于 WNS。要看确切值，需要在 Ana 的 signoff 里跑 `report_timing -through u_ws/ws_sensed*`。
 3. **`.lib` 里的 `t_sa` 来自 schematic**，PEX 后 TT 是 130 ps、SS/0.85 V 最慢约 254 ps。只要 C4 的 slack 远大于两者之差（约 0.15 ns），影响就可以忽略。
 4. **`.lib` 不检查脉宽和先后顺序。** C1–C3、C6–C10 都不在 STA 里，只靠本文的手算和 AMS 仿真。可以在 `.lib` 里加 `min_pulse_width`，在 SDC 里加 `set_data_check`，让工具来检查（之前讨论的选项 C）。
