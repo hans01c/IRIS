@@ -16,12 +16,17 @@
 \usepackage{titlesec}
 \usepackage[hidelinks]{hyperref}
 \usepackage{placeins}
+\usepackage{etoolbox}
 
 \graphicspath{{figures/}}
 
 % Section spacing
 \titlespacing*{\section}{0pt}{8pt}{3pt}
 \titleformat*{\section}{\large\bfseries}
+
+\makeatletter
+\patchcmd{\@maketitle}{\vskip 1.5em}{\vskip 0.25em}{}{\PackageError{report}{Unable to adjust title spacing}{}}
+\makeatother
 
 % \fig{file}{width}: insert the figure if it exists, otherwise draw a dashed box with the file name
 \newcommand{\fig}[2]{%
