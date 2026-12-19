@@ -30,6 +30,12 @@ tool output. Start with [full_chip/](full_chip/), which has the final results of
 | [group_mux/](group_mux/) | Group MUX | Irene Li, Ana Liu | Circuit choice (6T versus 8T), verification, layout and PEX at 5 corners |
 | [domem/](domem/) | 12 DOMEM | Kuan-Yu Chang | Cell choice and margins; cell, row and array layouts |
 
+## Checks across blocks
+
+| Folder | Contents |
+|---|---|
+| [lint/](lint/) | Verilator lint of both synthesized tops with reviewed waivers; clocks and resets (CDC view) |
+
 ## Integration and chip-level tests
 
 | Folder | Owner | Contents |

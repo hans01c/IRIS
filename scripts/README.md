@@ -24,6 +24,7 @@ its top; the folders with a README have the full steps.
 | [mem_arrays/](mem_arrays/) | 08 periphery, 12 DOMEM | Layout plans of the memory macros, DOMEM macro generator, layout probes, short DRC/LVS summaries |
 | [weight_sram/](weight_sram/) | 09 | Monte Carlo analysis (data remanence, PUF on the extracted macro); `ws_macro/` builds the Weight SRAM macro |
 | [puf/](puf/) | PUF cell | Analysis of the PUF single-cell simulations (stages B–T, PEX) and the host enrollment script; needs numpy |
+| [lint/](lint/) | All RTL | `run_lint.sh`: Verilator lint of `cim_chip_core` and `digital_top` with the reviewed waivers in `waivers.vlt`. Results: [reports/lint/](../reports/lint/) |
 
 ## Running the digital testbenches
 
