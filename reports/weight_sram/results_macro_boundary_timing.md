@@ -43,7 +43,7 @@ $$W_{min}=T-D_{max}+D_{min}-t_{unc}=5-1.5+0-0.1=3.4\ \text{ns}$$
 | `t_sa`（SAE 到 `ws_sensed` 过 VDD/2） | 130 ps | 176 ps | 171 ps | 243 ps | 232 ps | **254 ps**（SS/0.85 V/27 °C，提前点火 MC） |
 | WL / CUTB 输入 driver | 约 70 ps（`cutb<0>` 比 macro 输入晚 70 ps，TT） | | | | | 上界取 0.14 ns |
 
-\* TT/0.85 V/85 °C 的 4.84 ns 和 FF/1.0 V/85 °C 的 4.84 ns 是同一个现象：漏电大时 QX + QBX 降不到 1 mV 的判据，测量量到了窗口末尾，不是预放电没完成（同一点 16 位 PUF 都干净落定，`results_ws_macro_sa.md` §3 对 FF/85 °C 有同样说明）。这里按判据问题处理，没有单独验证，所以 `t_pf_eval` 最差取有效值 750 ps。FF/1.0 V/85 °C 的 `t_pre_*` 也是 eval err，原因相同。
+\* TT/0.85 V/85 °C 的 4.84 ns 和 FF/1.0 V/85 °C 的 4.84 ns 是同一个现象：漏电大时 QX + QBX 降不到 1 mV 的判据，测量量到了窗口末尾，不是预放电没完成（同一点 16 位 PUF 都干净落定，`results_ws_macro_sa.md` §3 对 FF/85 °C 有同样说明）。Alex 12-19 确认当时看过，原因是漏电。所以 `t_pf_eval` 最差取有效值 750 ps。FF/1.0 V/85 °C 的 `t_pre_*` 也是 eval err，原因相同。
 
 ## 4. 逐条检查（全部用 §3 的最差角）
 
