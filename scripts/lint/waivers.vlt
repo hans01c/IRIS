@@ -1,0 +1,40 @@
+`verilator_config
+// waivers.vlt -- reviewed Verilator lint warnings for the IRIS RTL (read by run_lint.sh).
+// Every waiver names one rule, one file and the warning text, and says why it is safe.
+// A new warning, or the same warning in a new place, is NOT covered and makes run_lint.sh fail.
+// Reviewed 2026-12-19 on weight_sram_puf (Verilator 5.020, -Wall). Details: reports/lint/README.md
+
+// ---- W1-W3 puf_ctrl.v (Ana): vote counter, E = 7 so CW = 3, HALF = 4 -----------------------------
+// W1 cnt >= HALF: 3-bit count compared with a 32-bit localparam; zero-extension, no bits lost.
+lint_off -rule WIDTHEXPAND -file "*rtl/puf_ctrl.v" -match "*Operator GTE expects 32 bits on the LHS, but LHS's SEL generates 3 bits*"
+// W2 cnt + puf_rsp_data[j]: adds one read bit to the 3-bit count; max count E = 7 fits in 3 bits.
+lint_off -rule WIDTHEXPAND -file "*rtl/puf_ctrl.v" -match "*Operator ADD expects 3 bits on the RHS, but RHS's SEL generates 1 bits*"
+// W3 ev == E - 1: 3-bit evaluation counter against a 32-bit integer expression; zero-extension.
+lint_off -rule WIDTHEXPAND -file "*rtl/puf_ctrl.v" -match "*Operator EQ expects 32 bits on the LHS, but LHS's VARREF 'ev' generates 3 bits*"
+
+// ---- W4 ascon_dec.v (Ana): padding mask, k < nb / k == nb with integer k ------------------------
+lint_off -rule WIDTHEXPAND -file "*rtl/ascon_dec.v" -match "*Operator EQ expects 32 bits on the RHS, but RHS's VARREF 'nb' generates 4 bits*"
+// W5 x2 is a named slice of the state kept for readability next to x0..x4; the key XOR uses S directly.
+lint_off -rule UNUSEDSIGNAL -file "*rtl/ascon_dec.v" -match "*Signal is not used: 'x2'*"
+
+// ---- W6 ccu.v (Ana): blocking '=' on chk_plane, an integer inside synopsys translate_off/on.
+// It is a simulation-only protocol checker that prints ERROR lines; DC never sees it.
+lint_off -rule BLKSEQ -file "*rtl/ccu.v" -match "*Blocking assignment '=' in sequential logic process*"
+
+// ---- W7 outputs left open on purpose (each is commented at the instance) ------------------------
+lint_off -rule PINCONNECTEMPTY -file "*rtl/digital_ctrl.v" -match "*empty reference: 'q'*"
+lint_off -rule PINCONNECTEMPTY -file "*rtl/digital_ctrl.v" -match "*empty reference: 'slot'*"
+lint_off -rule PINCONNECTEMPTY -file "*rtl/puf_ascon_top.v" -match "*empty reference: 'puf_busy'*"
+lint_off -rule PINCONNECTEMPTY -file "*cim_chip_core.v" -match "*empty reference: 'scan_in'*"
+lint_off -rule PINCONNECTEMPTY -file "*cim_chip_core.v" -match "*empty reference: 'asc_ct_last'*"
+lint_off -rule PINCONNECTEMPTY -file "*cim_chip_core.v" -match "*empty reference: 'da_pre'*"
+lint_off -rule PINCONNECTEMPTY -file "*cim_chip_core.v" -match "*empty reference: 'da_eval'*"
+lint_off -rule PINCONNECTEMPTY -file "*cim_chip_core.v" -match "*empty reference: 'puf_kdf'*"
+// digital_top.v (earlier synthesized top): the same two status outputs, declared and left unread.
+lint_off -rule UNUSEDSIGNAL -file "*rtl/digital_top.v" -match "*Signal is not used: 'puf_kdf'*"
+lint_off -rule UNUSEDSIGNAL -file "*rtl/digital_top.v" -match "*Signal is not used: 'asc_ct_last'*"
+
+// ---- W8 macro_bb.v: the three hard macros are port-only black boxes for synthesis -------------
+// (their behaviour is the transistor-level macro; timing comes from the macro .lib in APR).
+lint_off -rule UNUSEDSIGNAL -file "*4_synthesis/rtl/macro_bb.v"
+lint_off -rule UNDRIVEN     -file "*4_synthesis/rtl/macro_bb.v"

@@ -364,6 +364,7 @@ What the waveform shows, for column 0 of row 0:
 | `ws_macro` PEX (12/10) | TT / 27 °C / 1.0 V + MC 50 points × 16 cells | U = 48.9 % (CI 45.4–52.3 %), no row, column or edge bias; `t_pf_eval` 707 ps, minimum margin about 7× | `results_ws_macro_pex.md` |
 | `ws_macro` sense-amp readout (12/13–12/14) | 6 corners (SAE 7.4 ns); MC 20 points at SS / 0.85 V, SAE 7.2 ns | All reads and PUF readouts correct; smallest BL difference at firing 181 mV (corners), 28.5 mV (MC, early SAE); 0/320 read errors, 0/320 PUF readout errors; read energy with SA 859 fJ per row (REF) | `results_ws_macro_sa.md` |
 | FF / 1.0 V / 85 °C remanence (12/14) | MC 20 points, original vs inverted data | 13/320 PUF bits (4.1 %) differ, all toward the old data → evaluate the PUF only before any weight write | `results_ws_macro_sa.md` §5 |
+| Boundary timing budget (12/19) | Final-chip SDC (control pins ≤ 1.5 ns, $T$ = 5 ns) + macro PEX delays, worst corner bounded at 2× TT | All 10 pulse-width / ordering / setup / hold checks positive; smallest slack PF_EVAL +2.0 ns; the macro allows $T \ge$ about 2.1 ns, so the digital logic (4.917 ns in SS) sets the clock | `results_macro_boundary_timing.md` |
 | Handoff (12/14) | LEF (M7 OBS), GDS, C + CC netlist | 87.8 × 123 µm, 102 pins; 26,516 capacitors, about 2.66 pF | `ws_macro_handoff.md` |
 
 **Conclusion.** From the schematic through the extracted macro, read, write, precharge and PUF each
@@ -453,6 +454,7 @@ PUF bits correctly at every corner tested.
 | `results_array_pex_timing_power.md` | Post-PEX timing, energy and leakage of the array |
 | `results_ws_macro_pex.md` | `ws_macro` PEX, nominal tb, PUF uniformity MC |
 | `results_ws_macro_sa.md` | Sense-amp readout and FF / 85 °C remanence |
+| `results_macro_boundary_timing.md` | Hand STA of the macro boundary: phase windows at the macro pins vs. post-PEX delays |
 | `ws_macro_handoff.md` | What was handed to Ana for APR |
 | `fig/` | `ws_macro_block` block diagram (SVG + PNG; hand-written SVG, rendered with a headless browser); 11/24 intermediate cell layout and 2 × 2 abutment screenshots |
 | `fbc8t/` | Cadence schematic and final layout of the cell |

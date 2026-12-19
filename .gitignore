@@ -61,3 +61,6 @@ reports/mem_array/*.txt
 
 # Output of scripts/digital_ctrl/sim_all.sh
 sim_out/
+
+# Output of scripts/lint/run_lint.sh
+lint_out/
