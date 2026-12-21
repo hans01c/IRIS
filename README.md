@@ -53,7 +53,7 @@ taken from RTL and transistor-level cells to a DRC/LVS-checked full-chip layout 
 - [Getting started](#getting-started)
 - [Documentation](#documentation)
 - [Team](#team)
-- [Presentations](#presentations)
+- [Report and presentations](#report-and-presentations)
 - [Notes](#notes)
 
 ## How IRIS works
@@ -260,13 +260,14 @@ sram-cim-accelerator/
 ├── scripts/             Simulation, synthesis, layout and analysis scripts
 │   └── full_chip_flow/  The 8-step flow that built and checked the final chip
 ├── reports/             Results and write-ups, one folder per block
-│   └── full_chip/       Final results: layout, area, timing, DRC/LVS, power, MNIST, tamper test
+│   ├── full_chip/       Final results: layout, area, timing, DRC/LVS, power, MNIST, tamper test
+│   └── final_report/    Final report: LaTeX source, figures and HTML version
 ├── sw/                  Host-side command codes and register map
 └── docs/
     ├── cim-chip-guide/  Specification website (open index.html)
     ├── architecture/    Block drawings and their sources
     ├── images/          Figures of this README and their source
-    ├── presentation/    Final and progress presentation slides (PDF)
+    ├── presentation/    Final report and presentation slides (PDF)
     ├── requirements/    Course requirement map
     ├── paper/           Reference papers (citations and DOI links)
     └── archive/         Topic-selection brief and early floorplan drafts
@@ -323,10 +324,11 @@ explains how the chip is put together.
 | **Shenghao Jin** | Weight SRAM 32 × 16 with the 8T feedback-cut PUF cell (09): cell and array design, macro verification after extraction; PUF characterization: Monte Carlo, voltage and temperature, enrollment rule; security requirements of the PUF and Ascon blocks |
 | **Kuan-Yu Chang** | DOMEM 16 × 16 (12); memory periphery (08) with Irene Li: `periph_ctrl` RTL and the seven custom periphery circuits; whole-memory transistor-level AMS testbench (`tb_mem_ams`); pad-frame plan (15); extraction of the DOMEM macro (`dm_macro`) |
 
-## Presentations
+## Report and presentations
 
-| Slides | Contents |
+| Document | Contents |
 |---|---|
+| **Final report** (December 2026): [PDF](docs/presentation/ECE1388_final_report.pdf) · [HTML](reports/final_report/ECE1388_final_report.html) | Two pages of text, then figures and tables: what the chip does and why, architecture and data flow, circuit and physical design, verification and results, who did what. Source: [reports/final_report/](reports/final_report/) |
 | [Final presentation](docs/presentation/Final_presentation.pdf) (December 2026) | Motivation, architecture, PUF key reliability, layout, timing, power, MNIST and tamper results; appendix with waveforms, DRC/LVS and block layouts |
 | [Progress presentation](docs/presentation/IRIS_presentation.pdf) (November 2026) | Motivation, block diagram, DAMEM and PUF cells, first whole-chip simulation, floorplan plan |
 

@@ -10,6 +10,7 @@ tool output. Start with [full_chip/](full_chip/), which has the final results of
 | Folder | Contents |
 |---|---|
 | [full_chip/](full_chip/) | The final IRIS chip (flow and results: Ana Liu): layout, area, timing in three corners, DRC/LVS, power and energy, clock-gating estimate, MNIST on the chip, tamper test |
+| [final_report/](final_report/) | The final report: LaTeX source, figures and the HTML version; the PDF is in [docs/presentation/](../docs/presentation/) |
 
 ## Digital blocks (RTL, synthesized with standard cells)
 

@@ -10,7 +10,7 @@ Specifications, drawings, slides and background material. The final results of t
 | [cim-chip-guide/](cim-chip-guide/) | Team website: one page per block with its interface, tasks, owners and status, plus interactive walk-throughs of the block diagram and the controller. Open `index.html`; no server is needed |
 | [architecture/](architecture/) | Block drawings: the whole-chip block diagram, the CIM overview and one folder per block |
 | [images/](images/) | Figures of the top-level README and the script that draws them |
-| [presentation/](presentation/) | Final and progress presentation slides (PDF) |
+| [presentation/](presentation/) | Final report and presentation slides (PDF) |
 | [requirements/](requirements/) | Course requirement map: sources, requirements versus recommendations, schedule |
 | [paper/](paper/) | The reference papers the design builds on: citations and DOI links |
 | [archive/](archive/) | Material from before the architecture was fixed: topic-selection brief, first floorplan drafts |
