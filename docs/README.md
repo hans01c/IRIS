@@ -12,7 +12,7 @@ Specifications, drawings, slides and background material. The final results of t
 | [images/](images/) | Figures of the top-level README and the script that draws them |
 | [presentation/](presentation/) | Final and progress presentation slides (PDF) |
 | [requirements/](requirements/) | Course requirement map: sources, requirements versus recommendations, schedule |
-| [paper/](paper/) | The reference papers the design builds on |
+| [paper/](paper/) | The reference papers the design builds on: citations and DOI links |
 | [archive/](archive/) | Material from before the architecture was fixed: topic-selection brief, first floorplan drafts |
 
 ## cim-chip-guide/
@@ -66,9 +66,5 @@ each. It uses `sharp` if it can load it and headless Chrome or Edge otherwise.
 
 ## paper/
 
-- *A 65 nm General-Purpose Compute-in-Memory Processor Supporting Both General Programming and Deep
-  Learning Tasks* (the base design of the CIM array and the adder).
-- *A General-Purpose Compute-in-Memory Processor Combining CPU and Deep Learning with Elevated CPU
-  Efficiency and Enhanced Data Locality*.
-- *Digital In-Memory Compute for Machine Learning Applications With Input and Model Security* (the
-  source of the 8T feedback-cut PUF cell).
+Citations and DOI links of the three papers the design builds on: [paper/README.md](paper/README.md).
+The PDFs are not in the repository (IEEE copyright).

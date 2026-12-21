@@ -268,7 +268,7 @@ sram-cim-accelerator/
     ├── images/          Figures of this README and their source
     ├── presentation/    Final and progress presentation slides (PDF)
     ├── requirements/    Course requirement map
-    ├── paper/           Reference papers
+    ├── paper/           Reference papers (citations and DOI links)
     └── archive/         Topic-selection brief and early floorplan drafts
 ```
 

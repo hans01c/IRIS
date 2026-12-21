@@ -132,6 +132,7 @@ function renderSecSpec() {
 
 // ---------------- nav ----------------
 function initGuideTabs() {
+  if (!$("#presentation")) return;
   const tabs = $$('.guide-tabs a');
   const showPage = () => {
     const isPresentation = location.hash === '#presentation';

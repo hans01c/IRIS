@@ -64,3 +64,6 @@ sim_out/
 
 # Output of scripts/lint/run_lint.sh
 lint_out/
+
+# Reference paper PDFs (IEEE copyright): citations and DOI links in docs/paper/README.md
+docs/paper/*.pdf
