@@ -205,7 +205,7 @@ Synthesis (Yosys, generic cells; for scale only, not TSMC): 1,349 flip-flops (v3
 
 ### 5.0 Get the files together (once)
 ```tcsh
-cd ~/sram-cim-accelerator                 # your clone
+cd ~/IRIS                                 # your clone
 git checkout Jiawei-Yang
 git pull                                  # everything the tests need is in this branch (team files come from main)
 ```
@@ -213,7 +213,7 @@ git pull                                  # everything the tests need is in this
 ### 5.1 Quick check of everything (about 2–5 min in ModelSim)
 ```tcsh
 source <flow>/setup.csh                   # any unzipped course flow: puts ModelSim on the PATH
-cd ~/sram-cim-accelerator
+cd ~/IRIS
 sh scripts/digital_ctrl/sim_all.sh
 ```
 Expect 18 lines, each `PASS: …  [0 error lines]`. Logs are in `sim_out/`. (Without ModelSim: `SIM=iverilog sh scripts/digital_ctrl/sim_all.sh`.)
@@ -222,7 +222,7 @@ Expect 18 lines, each `PASS: …  [0 error lines]`. Logs are in `sim_out/`. (Wit
 Recommended order: `serial_if` → `serial_route` → `csr` → `agu` → `input_buffer` → `formatter` → `postproc` → `output_buffer` → `controller` → `digital_ctrl_plain` → `digital_ctrl`.
 ```tcsh
 unzip ece1388_digital_flow_tsmcN65.zip -d ~/flow_serial_if          # a fresh copy per block
-sh ~/sram-cim-accelerator/scripts/digital_ctrl/install.sh serial_if ~/flow_serial_if/ece1388_digital_flow_tsmcN65
+sh ~/IRIS/scripts/digital_ctrl/install.sh serial_if ~/flow_serial_if/ece1388_digital_flow_tsmcN65
 cd ~/flow_serial_if/ece1388_digital_flow_tsmcN65
 source setup.csh                  # prompt shows [ece1388_serial_if]
 

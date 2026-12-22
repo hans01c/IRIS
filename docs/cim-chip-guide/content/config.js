@@ -1,7 +1,7 @@
 // Word-parallel datapath revision; newer serial/controller infrastructure retained.
 CIM.set("config",{
   "course": "ECE1388",
-  "repo": "hans01c/sram-cim-accelerator",
+  "repo": "hans01c/IRIS",
   "branch": "main",
   "path": "docs/cim-chip-guide",
   "baseline": {

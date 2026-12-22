@@ -253,7 +253,7 @@ The tests build up from single blocks to the whole chip; every testbench checks 
 ## Repository structure
 
 ```text
-sram-cim-accelerator/
+IRIS/
 ├── rtl/                 Synthesizable Verilog of every digital block
 ├── tb/                  Self-checking testbenches, golden models, AMS testbenches
 ├── constraints/         SDC constraints for the block-level synthesis runs
@@ -288,8 +288,8 @@ them: the scripts that build and check them, their simulation models, and the re
 The digital testbenches need only a Verilog simulator: ModelSim / Questa, or Icarus Verilog 11+.
 
 ```sh
-git clone https://github.com/hans01c/sram-cim-accelerator.git
-cd sram-cim-accelerator
+git clone https://github.com/hans01c/IRIS.git
+cd IRIS
 sh scripts/digital_ctrl/sim_all.sh                 # ModelSim / Questa
 SIM=iverilog sh scripts/digital_ctrl/sim_all.sh    # Icarus Verilog
 ```

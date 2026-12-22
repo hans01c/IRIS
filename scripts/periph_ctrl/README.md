@@ -36,9 +36,9 @@ periph_ctrl 只負責 `*_wdrv_en`。
 # 課程 flow：解壓一份新的給 periph_ctrl 用
 unzip ece1388_digital_flow_tsmcN65.zip -d ~/periph_ctrl_flow
 # repo：clone 或 git pull 到最新
-git clone https://github.com/hans01c/sram-cim-accelerator.git ~/sram-cim-accelerator
+git clone https://github.com/hans01c/IRIS.git ~/IRIS
 # 把 periph_ctrl 的檔案裝進 flow
-sh ~/sram-cim-accelerator/scripts/periph_ctrl/install.sh ~/periph_ctrl_flow/ece1388_digital_flow_tsmcN65
+sh ~/IRIS/scripts/periph_ctrl/install.sh ~/periph_ctrl_flow/ece1388_digital_flow_tsmcN65
 cd ~/periph_ctrl_flow/ece1388_digital_flow_tsmcN65
 source setup.csh            # 提示字元會出現 [ece1388_periph_ctrl]
 ```
